@@ -34,7 +34,7 @@ export function LoginClient() {
             🦁
           </div>
           <h1 className="vera-gradient-text text-3xl font-extrabold tracking-tight mb-2">Mufasa Lab</h1>
-          <p className="text-sm font-medium text-slate-400">
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
             Sign in to your intelligent workspace
           </p>
         </div>
@@ -48,7 +48,7 @@ export function LoginClient() {
 
           <form onSubmit={handleSignIn} className="space-y-5">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider ml-1">Work Email</label>
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider ml-1">Work Email</label>
               <div className="relative group">
                 <Mail className="h-5 w-5 absolute left-3.5 top-3.5 text-slate-400 group-focus-within:text-purple-400 transition-colors" />
                 <Input
@@ -56,14 +56,14 @@ export function LoginClient() {
                   placeholder="name@mufasalab.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="pl-11 h-12 bg-white/5 border-white/10 text-base focus:border-purple-500 text-white placeholder:text-slate-500 rounded-xl transition-all"
+                  className="pl-11 h-12 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-base focus:border-purple-500 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl transition-all"
                   required
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider ml-1">Password</label>
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider ml-1">Password</label>
               <div className="relative group">
                 <Lock className="h-5 w-5 absolute left-3.5 top-3.5 text-slate-400 group-focus-within:text-purple-400 transition-colors" />
                 <Input
@@ -71,7 +71,7 @@ export function LoginClient() {
                   placeholder="••••••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pl-11 h-12 bg-white/5 border-white/10 text-base focus:border-purple-500 text-white placeholder:text-slate-500 rounded-xl transition-all"
+                  className="pl-11 h-12 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-base focus:border-purple-500 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl transition-all"
                   required
                 />
               </div>
