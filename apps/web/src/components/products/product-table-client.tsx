@@ -22,7 +22,7 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
   const [searchQuery, setSearchQuery] = useState("");
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [formData, setFormData] = useState({
-    name: '', sku: '', category: '', base_price: 0, cost_price: 0, description: ''
+    name: '', sku: '', category: '', sale_price: 0, cost_price: 0, description: ''
   });
 
   const filteredProducts = initialProducts.filter((p) => {
@@ -36,7 +36,7 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
       try {
         await addProduct(formData);
         setIsAddOpen(false);
-        setFormData({ name: '', sku: '', category: '', base_price: 0, cost_price: 0, description: '' });
+        setFormData({ name: '', sku: '', category: '', sale_price: 0, cost_price: 0, description: '' });
         router.refresh();
       } catch (err) {
         console.error(err);
@@ -82,7 +82,7 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
               <TableHead className="w-[100px] text-slate-600 dark:text-slate-300">SKU</TableHead>
               <TableHead className="text-slate-600 dark:text-slate-300">Name</TableHead>
               <TableHead className="text-slate-600 dark:text-slate-300">Category</TableHead>
-              <TableHead className="text-right text-slate-600 dark:text-slate-300">Base Price</TableHead>
+              <TableHead className="text-right text-slate-600 dark:text-slate-300">Sale Price</TableHead>
               <TableHead className="text-right text-slate-600 dark:text-slate-300">Cost Price</TableHead>
               <TableHead className="w-[100px]"></TableHead>
             </TableRow>
@@ -110,7 +110,7 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
                     {p.category || "Uncategorized"}
                   </TableCell>
                   <TableCell className="text-right font-medium text-slate-700 dark:text-slate-300">
-                    ₦{p.base_price?.toLocaleString()}
+                    ₦{p.sale_price?.toLocaleString()}
                   </TableCell>
                   <TableCell className="text-right text-muted-foreground">
                     ₦{p.cost_price?.toLocaleString() || '0'}
@@ -169,14 +169,14 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Base Price (₦)</label>
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Sale Price (₦)</label>
                 <Input 
                   type="number" 
                   required 
                   min="0" 
                   className="bg-white/40 dark:bg-black/20" 
-                  value={formData.base_price || ''} 
-                  onChange={e => setFormData({...formData, base_price: Number(e.target.value)})} 
+                  value={formData.sale_price || ''} 
+                  onChange={e => setFormData({...formData, sale_price: Number(e.target.value)})} 
                 />
               </div>
               <div className="space-y-2">

@@ -16,7 +16,7 @@ export const productSchema = z.object({
   id: z.string().uuid().optional(),
   name: z.string().min(1, "Product name is required"),
   description: z.string().optional(),
-  base_price: z.number().min(0),
+  sale_price: z.number().min(0),
   cost_price: z.number().min(0).optional(),
   sku: z.string().optional(),
   category: z.string().optional(),
