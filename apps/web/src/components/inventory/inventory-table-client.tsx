@@ -84,7 +84,7 @@ export function InventoryTableClient({ products, movements }: { products: any[],
         </div>
       </div>
 
-      <div className="glass-panel overflow-hidden">
+      <div className="glass-panel overflow-x-auto">
         <Table>
           <TableHeader className="bg-slate-100/50 dark:bg-slate-800/30">
             <TableRow className="border-b border-slate-200 dark:border-white/10 hover:bg-transparent">

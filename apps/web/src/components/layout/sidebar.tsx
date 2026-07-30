@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Users, LayoutDashboard, PhoneCall, Package, Truck, Warehouse, ShoppingBag, ShieldCheck, BarChart3, Settings, ExternalLink } from "lucide-react";
 
-export function Sidebar() {
+export function Sidebar({ onClose }: { onClose?: () => void }) {
   const routes = [
     { name: "Overview", href: "/", icon: LayoutDashboard },
     { name: "Call Center", href: "/call-center", icon: PhoneCall },
@@ -16,15 +16,16 @@ export function Sidebar() {
   ];
 
   return (
-    <div className="flex flex-col h-full w-64 bg-white/40 dark:bg-slate-900/40 backdrop-blur-3xl border-r border-white/60 dark:border-white/10 shadow-[4px_0_24px_0_rgba(0,0,0,0.02)] dark:shadow-[4px_0_24px_0_rgba(0,0,0,0.2)] transition-all duration-500">
-      <div className="p-6">
+    <div className="flex flex-col h-full w-64 bg-white/90 md:bg-white/40 dark:bg-slate-900/90 md:dark:bg-slate-900/40 backdrop-blur-3xl border-r border-white/60 dark:border-white/10 shadow-[4px_0_24px_0_rgba(0,0,0,0.02)] dark:shadow-[4px_0_24px_0_rgba(0,0,0,0.2)] transition-all duration-500">
+      <div className="p-6 hidden md:block">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white drop-shadow-sm">🦁 Mufasa Lab</h1>
       </div>
-      <div className="flex-1 px-4 space-y-1.5 overflow-y-auto">
+      <div className="flex-1 px-4 py-4 md:py-0 space-y-1.5 overflow-y-auto">
         {routes.map((route) => (
           <Link
             key={route.name}
             href={route.href}
+            onClick={onClose}
             className="flex items-center gap-3 px-3 py-2 rounded-xl border border-transparent hover:bg-white/60 dark:hover:bg-slate-800/60 hover:border-white/60 dark:hover:border-white/10 transition-all text-sm font-medium text-slate-700 dark:text-slate-200 hover:shadow-[0_4px_12px_0_rgba(0,0,0,0.05)] dark:hover:shadow-none"
           >
             <route.icon className="h-4 w-4" />
