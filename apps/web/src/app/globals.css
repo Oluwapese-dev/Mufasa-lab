@@ -123,18 +123,20 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* iOS Clear Glass Background */
+    /* Rich iOS 26 Glass Background Mesh */
+    background-color: #020617;
     background-image: 
-      radial-gradient(circle at 15% 50%, rgba(96, 165, 250, 0.15), transparent 25%),
-      radial-gradient(circle at 85% 30%, rgba(192, 132, 252, 0.15), transparent 25%);
-    background-color: #0f172a; /* Deep luxury dark background by default */
+      radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+      radial-gradient(at 50% 0%, hsla(225,39%,30%,0.2) 0, transparent 50%), 
+      radial-gradient(at 100% 0%, hsla(339,49%,30%,0.2) 0, transparent 50%);
     background-attachment: fixed;
   }
   .light body {
+    background-color: #f8fafc;
     background-image: 
-      radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.1), transparent 25%),
-      radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.1), transparent 25%);
-    background-color: #f1f5f9;
+      radial-gradient(at 0% 0%, hsla(253,16%,97%,1) 0, transparent 50%), 
+      radial-gradient(at 50% 0%, hsla(225,39%,70%,0.4) 0, transparent 50%), 
+      radial-gradient(at 100% 0%, hsla(339,49%,70%,0.4) 0, transparent 50%);
   }
   html {
     @apply font-sans;
@@ -142,6 +144,6 @@
   
   /* Glassmorphism Utilities */
   .glass-panel {
-    @apply bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl border border-white/40 dark:border-slate-700/50 shadow-lg;
+    @apply bg-white/60 dark:bg-slate-900/40 backdrop-blur-3xl border border-white/60 dark:border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.05)] dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.2)];
   }
 }
