@@ -22,7 +22,7 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
   const [searchQuery, setSearchQuery] = useState("");
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [formData, setFormData] = useState({
-    name: '', sku: '', category: '', sale_price: 0, cost_price: 0, description: ''
+    name: '', sku: '', category: '', sale_price: 0, cost_price: 0, description: '', image_url: ''
   });
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -42,7 +42,7 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
           return;
         }
         setIsAddOpen(false);
-        setFormData({ name: '', sku: '', category: '', sale_price: 0, cost_price: 0, description: '' });
+        setFormData({ name: '', sku: '', category: '', sale_price: 0, cost_price: 0, description: '', image_url: '' });
         router.refresh();
       } catch (err: any) {
         setErrorMsg(err.message || 'An unexpected error occurred');
@@ -86,6 +86,7 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
         <Table>
           <TableHeader className="bg-slate-100/50 dark:bg-slate-800/30">
             <TableRow className="border-b border-slate-200 dark:border-white/10 hover:bg-transparent">
+              <TableHead className="w-[80px]">Image</TableHead>
               <TableHead className="w-[100px] text-slate-600 dark:text-slate-300">SKU</TableHead>
               <TableHead className="text-slate-600 dark:text-slate-300">Name</TableHead>
               <TableHead className="text-slate-600 dark:text-slate-300">Category</TableHead>
@@ -97,7 +98,7 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
           <TableBody>
             {!filteredProducts || filteredProducts.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
                   No products found. Add a new product to get started.
                 </TableCell>
               </TableRow>
@@ -107,6 +108,17 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
                   key={p.id} 
                   className="group hover:bg-white/50 dark:hover:bg-slate-800/40 border-b border-slate-100 dark:border-white/5 transition-all"
                 >
+                  <TableCell>
+                    {p.image_url ? (
+                      <div className="h-10 w-10 rounded-md overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        <img src={p.image_url} alt={p.name} className="h-full w-full object-cover" />
+                      </div>
+                    ) : (
+                      <div className="h-10 w-10 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 text-xs">
+                        No img
+                      </div>
+                    )}
+                  </TableCell>
                   <TableCell className="font-medium text-slate-500 dark:text-slate-400">
                     {p.sku || "N/A"}
                   </TableCell>
@@ -162,6 +174,15 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
                   className="bg-white/40 dark:bg-black/20" 
                   value={formData.name} 
                   onChange={e => setFormData({...formData, name: e.target.value})} 
+                />
+              </div>
+              <div className="space-y-2 col-span-2">
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Image URL</label>
+                <Input 
+                  placeholder="https://example.com/image.png"
+                  className="bg-white/40 dark:bg-black/20" 
+                  value={formData.image_url} 
+                  onChange={e => setFormData({...formData, image_url: e.target.value})} 
                 />
               </div>
               <div className="space-y-2">

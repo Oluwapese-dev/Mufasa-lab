@@ -20,6 +20,7 @@ export const productSchema = z.object({
   cost_price: z.number().min(0).optional(),
   sku: z.string().optional(),
   category: z.string().optional(),
+  image_url: z.string().optional(),
 });
 
 export type Product = z.infer<typeof productSchema>;
