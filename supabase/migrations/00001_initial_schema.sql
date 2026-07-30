@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- ROLES
 CREATE TABLE public.roles (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name TEXT NOT NULL UNIQUE,
     description TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
@@ -30,7 +30,7 @@ CREATE TABLE public.user_roles (
 
 -- COMPANIES / ORG SETTINGS
 CREATE TABLE public.companies (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name TEXT NOT NULL,
     tax_id TEXT,
     address TEXT,
@@ -40,7 +40,7 @@ CREATE TABLE public.companies (
 
 -- REGIONS
 CREATE TABLE public.regions (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name TEXT NOT NULL,
     country TEXT NOT NULL,
     state TEXT,
@@ -50,7 +50,7 @@ CREATE TABLE public.regions (
 
 -- LOGISTICS PARTNERS
 CREATE TABLE public.logistics_partners (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name TEXT NOT NULL,
     contact_email TEXT,
     contact_phone TEXT,
@@ -61,7 +61,7 @@ CREATE TABLE public.logistics_partners (
 
 -- PARTNER WAREHOUSES
 CREATE TABLE public.partner_warehouses (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     partner_id UUID REFERENCES public.logistics_partners(id) ON DELETE CASCADE,
     name TEXT NOT NULL,
     address TEXT,
@@ -70,7 +70,7 @@ CREATE TABLE public.partner_warehouses (
 
 -- PRODUCTS
 CREATE TABLE public.products (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name TEXT NOT NULL,
     description TEXT,
     base_price DECIMAL(10,2) NOT NULL,
@@ -84,7 +84,7 @@ CREATE TABLE public.products (
 
 -- PRODUCT VARIANTS
 CREATE TABLE public.product_variants (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     product_id UUID REFERENCES public.products(id) ON DELETE CASCADE,
     sku TEXT UNIQUE,
     name TEXT NOT NULL,
@@ -94,7 +94,7 @@ CREATE TABLE public.product_variants (
 
 -- PRODUCT IMAGES
 CREATE TABLE public.product_images (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     product_id UUID REFERENCES public.products(id) ON DELETE CASCADE,
     image_url TEXT NOT NULL,
     is_primary BOOLEAN DEFAULT false,
@@ -104,7 +104,7 @@ CREATE TABLE public.product_images (
 
 -- INVENTORY
 CREATE TABLE public.inventory (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     variant_id UUID REFERENCES public.product_variants(id) ON DELETE CASCADE,
     warehouse_id UUID REFERENCES public.partner_warehouses(id) ON DELETE CASCADE,
     quantity INT DEFAULT 0,
@@ -115,7 +115,7 @@ CREATE TABLE public.inventory (
 
 -- INVENTORY MOVEMENTS
 CREATE TABLE public.inventory_movements (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     inventory_id UUID REFERENCES public.inventory(id) ON DELETE CASCADE,
     movement_type TEXT NOT NULL, -- 'IN', 'OUT', 'ADJUSTMENT'
     quantity_change INT NOT NULL,
@@ -127,7 +127,7 @@ CREATE TABLE public.inventory_movements (
 
 -- CUSTOMERS
 CREATE TABLE public.customers (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     first_name TEXT NOT NULL,
     last_name TEXT NOT NULL,
     email TEXT UNIQUE,
@@ -140,7 +140,7 @@ CREATE TABLE public.customers (
 
 -- LEADS / OPPORTUNITIES
 CREATE TABLE public.leads (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     customer_id UUID REFERENCES public.customers(id),
     status TEXT NOT NULL DEFAULT 'NEW', -- NEW, CONTACTED, QUALIFIED, CONVERTED, LOST
     utm_source TEXT,
@@ -154,7 +154,7 @@ CREATE TABLE public.leads (
 
 -- ORDERS
 CREATE TABLE public.orders (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     customer_id UUID REFERENCES public.customers(id) NOT NULL,
     status TEXT NOT NULL DEFAULT 'NEW', -- NEW, CONFIRMED, PACKED, ASSIGNED, IN_TRANSIT, DELIVERED, RETURNED, CANCELLED
     total_amount DECIMAL(10,2) NOT NULL,
@@ -167,7 +167,7 @@ CREATE TABLE public.orders (
 
 -- ORDER ITEMS
 CREATE TABLE public.order_items (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     order_id UUID REFERENCES public.orders(id) ON DELETE CASCADE,
     variant_id UUID REFERENCES public.product_variants(id),
     quantity INT NOT NULL,
@@ -177,7 +177,7 @@ CREATE TABLE public.order_items (
 
 -- ORDER STATUS HISTORY
 CREATE TABLE public.order_status_history (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     order_id UUID REFERENCES public.orders(id) ON DELETE CASCADE,
     status TEXT NOT NULL,
     notes TEXT,
@@ -187,7 +187,7 @@ CREATE TABLE public.order_status_history (
 
 -- DELIVERIES & PROOF OF DELIVERY
 CREATE TABLE public.deliveries (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     order_id UUID REFERENCES public.orders(id) ON DELETE CASCADE,
     driver_id UUID REFERENCES public.profiles(id),
     status TEXT NOT NULL DEFAULT 'PENDING',
@@ -199,7 +199,7 @@ CREATE TABLE public.deliveries (
 
 -- INTERACTIONS / CALL LOGS
 CREATE TABLE public.interactions (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     customer_id UUID REFERENCES public.customers(id) ON DELETE CASCADE,
     lead_id UUID REFERENCES public.leads(id),
     agent_id UUID REFERENCES public.profiles(id),
@@ -212,7 +212,7 @@ CREATE TABLE public.interactions (
 
 -- FOLLOW UP TASKS
 CREATE TABLE public.follow_up_tasks (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     customer_id UUID REFERENCES public.customers(id) ON DELETE CASCADE,
     lead_id UUID REFERENCES public.leads(id),
     assigned_to UUID REFERENCES public.profiles(id),
@@ -226,14 +226,14 @@ CREATE TABLE public.follow_up_tasks (
 
 -- TAGS
 CREATE TABLE public.tags (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name TEXT NOT NULL UNIQUE,
     color TEXT
 );
 
 -- ENTITY TAGS
 CREATE TABLE public.entity_tags (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tag_id UUID REFERENCES public.tags(id) ON DELETE CASCADE,
     entity_type TEXT NOT NULL, -- 'CUSTOMER', 'ORDER', 'PRODUCT'
     entity_id UUID NOT NULL,
