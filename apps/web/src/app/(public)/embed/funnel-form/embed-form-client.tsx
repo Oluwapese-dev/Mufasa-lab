@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Loader2 } from "lucide-react";
-import { submitLead } from "../../funnel/actions";
+import { submitLead } from '@/app/(public)/funnel/actions';
 
 export function EmbedFormClient() {
   const [submitted, setSubmitted] = useState(false);

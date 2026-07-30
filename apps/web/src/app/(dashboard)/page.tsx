@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { OverviewChart } from "@/components/dashboard/overview-chart";
+import { OverviewChart } from '@/components/analytics/overview-chart';
 import { DollarSign, ShoppingBag, Users, Activity } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 

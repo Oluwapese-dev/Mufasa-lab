@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import { OrderTableClient } from "./order-table-client";
+import { OrderTableClient } from '@/components/orders/order-table-client';
 
 export default async function OrdersPage() {
   const { data: orders, error } = await supabase

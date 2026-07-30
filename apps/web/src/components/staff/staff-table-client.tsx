@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { addStaffMember, deleteStaffMember, updateStaffRole } from './actions';
+import { addStaffMember, deleteStaffMember, updateStaffRole } from '@/app/(dashboard)/staff/actions';
 import { useRouter } from 'next/navigation';
 import { StaffProfile } from '@mufasa/shared';
 

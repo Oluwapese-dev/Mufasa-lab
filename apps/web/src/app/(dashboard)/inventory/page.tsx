@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import { InventoryTableClient } from "./inventory-table-client";
+import { InventoryTableClient } from '@/components/inventory/inventory-table-client';
 
 export default async function InventoryPage() {
   const { data: products, error: productError } = await supabase

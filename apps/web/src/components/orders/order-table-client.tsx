@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Search, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { updateOrderStatus } from './actions';
+import { updateOrderStatus } from '@/app/(dashboard)/orders/actions';
 import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 

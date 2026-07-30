@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Phone, CheckCircle, XCircle, Clock, Loader2, MessageSquare } from "lucide-react";
 import { useRouter } from 'next/navigation';
-import { confirmOrder, markOrderCancelled } from './actions';
+import { confirmOrder, markOrderCancelled } from '@/app/(dashboard)/call-center/actions';
 
 export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
   const router = useRouter();

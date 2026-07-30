@@ -14,7 +14,7 @@ import { Search, Plus, Loader2, ArrowDownCircle, ArrowUpCircle } from "lucide-re
 import { Input } from "@/components/ui/input";
 import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { addInventoryMovement } from './actions';
+import { addInventoryMovement } from '@/app/(dashboard)/inventory/actions';
 import { Badge } from "@/components/ui/badge";
 
 export function InventoryTableClient({ products, movements }: { products: any[], movements: any[] }) {

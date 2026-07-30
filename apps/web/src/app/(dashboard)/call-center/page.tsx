@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import { CallCenterClient } from "./call-center-client";
+import { CallCenterClient } from '@/components/call-center/call-center-client';
 
 export const dynamic = 'force-dynamic';
 

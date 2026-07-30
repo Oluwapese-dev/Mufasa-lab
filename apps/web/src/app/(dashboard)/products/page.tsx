@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import { ProductTableClient } from "./product-table-client";
+import { ProductTableClient } from '@/components/products/product-table-client';
 
 export default async function ProductsPage() {
   const { data: products, error } = await supabase

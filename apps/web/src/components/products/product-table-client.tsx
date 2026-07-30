@@ -14,7 +14,7 @@ import { Search, Plus, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { addProduct, updateProduct, deleteProduct } from './actions';
+import { addProduct, updateProduct, deleteProduct } from '@/app/(dashboard)/products/actions';
 
 export function ProductTableClient({ initialProducts }: { initialProducts: any[] }) {
   const router = useRouter();

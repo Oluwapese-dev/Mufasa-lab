@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import { LogisticsTableClient } from "./logistics-table-client";
+import { LogisticsTableClient } from '@/components/logistics/logistics-table-client';
 
 export default async function LogisticsPage() {
   const { data: partners, error } = await supabase

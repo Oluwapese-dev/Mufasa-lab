@@ -14,7 +14,7 @@ import { Search, Plus, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { addLogisticsPartner, updateLogisticsPartnerStatus, deleteLogisticsPartner } from './actions';
+import { addLogisticsPartner, updateLogisticsPartnerStatus, deleteLogisticsPartner } from '@/app/(dashboard)/logistics/actions';
 import { Badge } from "@/components/ui/badge";
 
 const STATUSES = ['ACTIVE', 'INACTIVE', 'SUSPENDED'];

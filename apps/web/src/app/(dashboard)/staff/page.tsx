@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Lock } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { StaffTableClient } from "./staff-table-client";
+import { StaffTableClient } from '@/components/staff/staff-table-client';
 
 export const dynamic = 'force-dynamic';
 

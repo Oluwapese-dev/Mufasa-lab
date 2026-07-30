@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Globe, Key, Save, Loader2, CheckCircle2 } from "lucide-react";
-import { saveSettings } from './actions';
+import { saveSettings } from '@/app/(dashboard)/settings/actions';
 
 export function SettingsClient() {
   const [isPending, startTransition] = useTransition();
