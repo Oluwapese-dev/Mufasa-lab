@@ -13,10 +13,10 @@ import { Button } from "@/components/ui/button";
 import { Search, Plus, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useRouter } from 'next/navigation';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { addProduct, updateProduct, deleteProduct } from '@/app/(dashboard)/products/actions';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { addProduct, updateProduct, deleteProduct, uploadProductImage, addCategory } from '@/app/(dashboard)/products/actions';
 
-export function ProductTableClient({ initialProducts }: { initialProducts: any[] }) {
+export function ProductTableClient({ initialProducts, initialCategories = [] }: { initialProducts: any[], initialCategories?: any[] }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [searchQuery, setSearchQuery] = useState("");
@@ -24,7 +24,14 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
   const [formData, setFormData] = useState({
     name: '', sku: '', category: '', sale_price: 0, cost_price: 0, description: '', image_url: ''
   });
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
+  
+  const [isCategoryOpen, setIsCategoryOpen] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [categories, setCategories] = useState<any[]>(initialCategories);
+
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const filteredProducts = initialProducts.filter((p) => {
     const searchString = `${p.name} ${p.sku} ${p.category}`.toLowerCase();
@@ -36,13 +43,26 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
     setErrorMsg('');
     startTransition(async () => {
       try {
-        const res = await addProduct(formData);
+        let imageUrl = formData.image_url;
+        if (selectedFile) {
+          const uploadData = new FormData();
+          uploadData.append('file', selectedFile);
+          const uploadRes = await uploadProductImage(uploadData);
+          if (uploadRes.error) {
+            setErrorMsg(uploadRes.error);
+            return;
+          }
+          imageUrl = uploadRes.imageUrl;
+        }
+
+        const res = await addProduct({ ...formData, image_url: imageUrl });
         if (res?.error) {
           setErrorMsg(res.error);
           return;
         }
         setIsAddOpen(false);
         setFormData({ name: '', sku: '', category: '', sale_price: 0, cost_price: 0, description: '', image_url: '' });
+        setSelectedFile(null);
         router.refresh();
       } catch (err: any) {
         setErrorMsg(err.message || 'An unexpected error occurred');
@@ -51,13 +71,30 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
     });
   };
 
-  const handleDelete = (id: string) => {
-    if (confirm("Are you sure you want to delete this product?")) {
-      startTransition(async () => {
-        await deleteProduct(id);
-        router.refresh();
-      });
-    }
+  const handleAddCategory = () => {
+    if (!newCategoryName.trim()) return;
+    startTransition(async () => {
+      const res = await addCategory(newCategoryName);
+      if (res?.error) {
+         setErrorMsg(res.error);
+         return;
+      }
+      // Optimistically update
+      setCategories([...categories, { id: 'temp', name: newCategoryName }]);
+      setFormData({ ...formData, category: newCategoryName });
+      setIsCategoryOpen(false);
+      setNewCategoryName('');
+      router.refresh();
+    });
+  };
+
+  const handleDelete = () => {
+    if (!deleteId) return;
+    startTransition(async () => {
+      await deleteProduct(deleteId);
+      setDeleteId(null);
+      router.refresh();
+    });
   };
 
   return (
@@ -139,7 +176,7 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
                         variant="ghost" 
                         size="sm" 
                         className="opacity-0 group-hover:opacity-100 transition-opacity text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30"
-                        onClick={() => handleDelete(p.id)}
+                        onClick={() => setDeleteId(p.id)}
                         disabled={isPending}
                      >
                        Delete
@@ -177,12 +214,12 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
                 />
               </div>
               <div className="space-y-2 col-span-2">
-                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Image URL</label>
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Product Image</label>
                 <Input 
-                  placeholder="https://example.com/image.png"
-                  className="bg-white/40 dark:bg-black/20" 
-                  value={formData.image_url} 
-                  onChange={e => setFormData({...formData, image_url: e.target.value})} 
+                  type="file"
+                  accept="image/*"
+                  className="bg-white/40 dark:bg-black/20 file:text-slate-700 dark:file:text-slate-300 file:bg-slate-100 dark:file:bg-slate-800 file:border-0 file:mr-4 file:py-2 file:px-4 file:rounded-md cursor-pointer" 
+                  onChange={e => setSelectedFile(e.target.files?.[0] || null)} 
                 />
               </div>
               <div className="space-y-2">
@@ -194,12 +231,23 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Category</label>
-                <Input 
-                  className="bg-white/40 dark:bg-black/20" 
+                <div className="flex justify-between items-center mb-1">
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Category</label>
+                  <Button type="button" variant="link" className="h-auto p-0 text-xs text-blue-600" onClick={() => setIsCategoryOpen(true)}>
+                    + New Category
+                  </Button>
+                </div>
+                <select 
+                  className="flex h-10 w-full rounded-md border border-white/60 dark:border-white/10 bg-white/40 dark:bg-black/20 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50"
                   value={formData.category} 
-                  onChange={e => setFormData({...formData, category: e.target.value})} 
-                />
+                  onChange={e => setFormData({...formData, category: e.target.value})}
+                  required
+                >
+                  <option value="" disabled>Select a category</option>
+                  {categories.map(c => (
+                    <option key={c.name} value={c.name}>{c.name}</option>
+                  ))}
+                </select>
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Sale Price (₦)</label>
@@ -231,6 +279,56 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
               </Button>
             </div>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isCategoryOpen} onOpenChange={setIsCategoryOpen}>
+        <DialogContent className="glass-panel border-white/20 sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="text-xl text-slate-900 dark:text-white">New Category</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 pt-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Category Name</label>
+              <Input 
+                className="bg-white/40 dark:bg-black/20" 
+                value={newCategoryName} 
+                onChange={e => setNewCategoryName(e.target.value)} 
+                placeholder="e.g. Electronics"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddCategory();
+                  }
+                }}
+              />
+            </div>
+            <DialogFooter>
+              <Button variant="ghost" onClick={() => setIsCategoryOpen(false)} disabled={isPending}>Cancel</Button>
+              <Button onClick={handleAddCategory} disabled={isPending || !newCategoryName.trim()} className="bg-blue-600 text-white hover:bg-blue-700">
+                {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                Add
+              </Button>
+            </DialogFooter>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}>
+        <DialogContent className="glass-panel border-white/20 sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="text-xl text-slate-900 dark:text-white">Confirm Deletion</DialogTitle>
+            <DialogDescription className="text-slate-500 dark:text-slate-400">
+              Are you sure you want to delete this product? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="pt-4">
+            <Button variant="ghost" onClick={() => setDeleteId(null)} disabled={isPending}>Cancel</Button>
+            <Button onClick={handleDelete} disabled={isPending} className="bg-red-600 text-white hover:bg-red-700">
+              {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              Delete
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

@@ -12,5 +12,14 @@ export default async function ProductsPage() {
     console.error("Error fetching products:", error);
   }
 
-  return <ProductTableClient initialProducts={products || []} />;
+  const { data: categories, error: categoryError } = await supabase
+    .from("categories")
+    .select("*")
+    .order('name', { ascending: true });
+
+  if (categoryError) {
+    console.error("Error fetching categories:", categoryError);
+  }
+
+  return <ProductTableClient initialProducts={products || []} initialCategories={categories || []} />;
 }
