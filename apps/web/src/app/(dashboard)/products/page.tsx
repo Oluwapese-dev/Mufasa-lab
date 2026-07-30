@@ -1,8 +1,7 @@
-import { createClient } from "@/lib/supabase/server";
+import { supabase } from "@/lib/supabase";
 import { ProductTableClient } from '@/components/products/product-table-client';
 
 export default async function ProductsPage() {
-  const supabase = await createClient();
   const { data: products, error } = await supabase
     .from("products")
     .select("*")
