@@ -28,6 +28,20 @@ import { signOutAction } from "@/app/(auth)/login/actions";
 import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 
+interface RouteItem {
+  name: string;
+  href: string;
+  icon: any;
+  badge?: string;
+  badgeColor?: string;
+}
+
+interface CategoryGroup {
+  title: string;
+  subtitle: string;
+  items: RouteItem[];
+}
+
 export function Sidebar({ onClose }: { onClose?: () => void }) {
   const pathname = usePathname();
   const [activeCategory, setActiveCategory] = useState<'dashboard' | 'crm' | 'logistics' | 'products' | 'system'>('dashboard');
@@ -42,7 +56,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
   ];
 
   // Secondary Sub-Menu Panel Groups
-  const categorySubMenus = {
+  const categorySubMenus: Record<string, CategoryGroup> = {
     dashboard: {
       title: "WORKSPACE",
       subtitle: "Main Executive Hub",
@@ -87,7 +101,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
     }
   };
 
-  const currentGroup = categorySubMenus[activeCategory];
+  const currentGroup = categorySubMenus[activeCategory] || categorySubMenus.dashboard;
 
   return (
     <div className="flex h-full font-sans transition-all duration-300">
@@ -157,7 +171,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
 
         {/* Sub-menu Navigation Links */}
         <div className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {currentGroup.items.map((route) => {
+          {currentGroup.items.map((route: RouteItem) => {
             const isActive = pathname === route.href;
             return (
               <Link
