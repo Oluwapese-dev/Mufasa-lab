@@ -6,6 +6,7 @@ export const customerSchema = z.object({
   last_name: z.string().min(1, "Last name is required"),
   email: z.string().email().optional().or(z.literal('')),
   phone: z.string().optional(),
+  whatsapp: z.string().optional(),
   address: z.string().optional(),
 });
 
@@ -28,6 +29,11 @@ export const orderSchema = z.object({
   customer_id: z.string().uuid(),
   status: z.enum(['NEW', 'CONFIRMED', 'PACKED', 'ASSIGNED', 'IN_TRANSIT', 'DELIVERED', 'RETURNED', 'CANCELLED']).default('NEW'),
   total_amount: z.number().min(0),
+  items: z.array(z.object({
+    product_name: z.string().min(1),
+    quantity: z.number().min(1),
+    price: z.number().min(0)
+  })).optional(),
   shipping_address: z.string().min(5),
   logistics_partner_id: z.string().uuid().optional(),
 });

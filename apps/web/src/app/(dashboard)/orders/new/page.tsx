@@ -1,8 +1,153 @@
-export default function Page() {
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Loader2, ArrowLeft, Package, User } from "lucide-react";
+import Link from "next/link";
+import { createOrder } from "../actions";
+
+export default function NewOrderPage() {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  const [quantity, setQuantity] = useState(1);
+  const [price, setPrice] = useState(0);
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setError(null);
+    const formData = new FormData(e.currentTarget);
+    
+    startTransition(async () => {
+      try {
+        await createOrder(formData);
+        router.push("/orders");
+      } catch (err: any) {
+        setError(err.message || "An error occurred while creating the order.");
+      }
+    });
+  };
+
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">New Page</h1>
-      <p className="text-muted-foreground">This is a placeholder for the (dashboard)/orders/new route.</p>
+    <div className="max-w-5xl mx-auto space-y-6">
+      <div className="flex items-center gap-4">
+        <Link href="/orders">
+          <Button variant="ghost" size="icon" className="hover:bg-slate-200 dark:hover:bg-slate-800">
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+        </Link>
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white drop-shadow-sm">Create New Order</h2>
+          <p className="text-muted-foreground">Manually enter a new customer order into the system.</p>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="grid md:grid-cols-2 gap-6">
+        {/* Left Column: Customer Info */}
+        <div className="space-y-6">
+          <Card className="glass-panel border-white/20 shadow-sm">
+            <CardHeader className="pb-4">
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <User className="h-5 w-5 text-blue-500" />
+                Customer Information
+              </CardTitle>
+              <CardDescription>Enter the customer's contact details.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="full_name">Full Name <span className="text-red-500">*</span></Label>
+                <Input id="full_name" name="full_name" required placeholder="e.g. John Doe" className="bg-white/50 dark:bg-slate-900/50" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="mobile_number">Mobile Number <span className="text-red-500">*</span></Label>
+                <Input id="mobile_number" name="mobile_number" required placeholder="e.g. +234 800 000 0000" className="bg-white/50 dark:bg-slate-900/50" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="whatsapp_number">WhatsApp Number</Label>
+                <Input id="whatsapp_number" name="whatsapp_number" placeholder="Optional if same as mobile" className="bg-white/50 dark:bg-slate-900/50" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Right Column: Order Details */}
+        <div className="space-y-6">
+          <Card className="glass-panel border-white/20 shadow-sm">
+            <CardHeader className="pb-4">
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Package className="h-5 w-5 text-purple-500" />
+                Order Details
+              </CardTitle>
+              <CardDescription>What is the customer purchasing?</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="product_name">Product Name <span className="text-red-500">*</span></Label>
+                <Input id="product_name" name="product_name" required placeholder="e.g. Mufasa Signature Blend" className="bg-white/50 dark:bg-slate-900/50" />
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="quantity">Quantity <span className="text-red-500">*</span></Label>
+                  <Input 
+                    id="quantity" 
+                    name="quantity" 
+                    type="number" 
+                    min="1" 
+                    required 
+                    value={quantity}
+                    onChange={(e) => setQuantity(parseInt(e.target.value) || 0)}
+                    className="bg-white/50 dark:bg-slate-900/50" 
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="price">Unit Price (₦) <span className="text-red-500">*</span></Label>
+                  <Input 
+                    id="price" 
+                    name="price" 
+                    type="number" 
+                    min="0" 
+                    required 
+                    value={price}
+                    onChange={(e) => setPrice(parseFloat(e.target.value) || 0)}
+                    className="bg-white/50 dark:bg-slate-900/50" 
+                  />
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
+                <div className="flex justify-between items-center bg-blue-500/5 dark:bg-blue-500/10 p-4 rounded-lg border border-blue-500/20">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">Total Amount</span>
+                  <span className="text-2xl font-bold text-slate-900 dark:text-white">
+                    ₦{(quantity * price).toLocaleString()}
+                  </span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {error && (
+            <div className="p-3 text-sm text-red-600 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md">
+              {error}
+            </div>
+          )}
+
+          <div className="flex justify-end gap-3 pt-2">
+            <Button variant="outline" type="button" onClick={() => router.back()} disabled={isPending}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={isPending} className="bg-blue-600 hover:bg-blue-700 text-white">
+              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Create Order
+            </Button>
+          </div>
+        </div>
+      </form>
     </div>
   );
 }
