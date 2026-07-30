@@ -53,7 +53,7 @@ export function LoginClient() {
 
         <div className="w-full space-y-6">
           <Dialog open={!!errorMsg} onOpenChange={(open) => { if (!open) setErrorMsg(''); }}>
-            <DialogContent className="sm:max-w-sm">
+            <DialogContent className="sm:max-w-sm bg-white dark:bg-slate-950 border-slate-200 dark:border-white/10 shadow-2xl">
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2 text-destructive">
                   <AlertCircle className="h-5 w-5" />
