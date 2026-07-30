@@ -3,9 +3,17 @@
 import { useState, useTransition } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Lock, Mail, Shield, Loader2 } from "lucide-react";
+import { Lock, Mail, Shield, Loader2, AlertCircle } from "lucide-react";
 import { signInAction } from "./actions";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
 export function LoginClient() {
   const [isPending, startTransition] = useTransition();
@@ -44,11 +52,24 @@ export function LoginClient() {
         </div>
 
         <div className="w-full space-y-6">
-          {errorMsg && (
-            <div className="p-4 text-sm bg-destructive/10 border border-destructive/20 text-destructive rounded-xl text-center font-medium animate-in fade-in slide-in-from-top-2">
-              {errorMsg}
-            </div>
-          )}
+          <Dialog open={!!errorMsg} onOpenChange={(open) => { if (!open) setErrorMsg(''); }}>
+            <DialogContent className="sm:max-w-sm">
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2 text-destructive">
+                  <AlertCircle className="h-5 w-5" />
+                  Authentication Failed
+                </DialogTitle>
+                <DialogDescription className="pt-2 text-base">
+                  {errorMsg}
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter className="mt-4">
+                <Button onClick={() => setErrorMsg('')} variant="outline" className="w-full">
+                  Try Again
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
 
           <form onSubmit={handleSignIn} className="space-y-5">
             <div className="space-y-1.5">
