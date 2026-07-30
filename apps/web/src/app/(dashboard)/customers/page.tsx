@@ -9,17 +9,18 @@ import {
 import { Input } from "@/components/ui/input";
 import { Search, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/lib/supabase";
 
-const mockCustomers = [
-  { id: "CUST-001", name: "Liam Johnson", email: "liam@example.com", phone: "+234 801 234 5678", ltv: "₦125,500", joined: "2025-01-15" },
-  { id: "CUST-002", name: "Olivia Williams", email: "olivia@example.com", phone: "+234 802 345 6789", ltv: "₦42,000", joined: "2025-03-22" },
-  { id: "CUST-003", name: "Noah Brown", email: "noah@example.com", phone: "+234 803 456 7890", ltv: "₦280,000", joined: "2024-11-05" },
-  { id: "CUST-004", name: "Emma Jones", email: "emma@example.com", phone: "+234 804 567 8901", ltv: "₦9,100", joined: "2026-05-10" },
-  { id: "CUST-005", name: "Ava Garcia", email: "ava@example.com", phone: "+234 805 678 9012", ltv: "₦15,350", joined: "2026-06-18" },
-  { id: "CUST-006", name: "Isabella Martinez", email: "isabella@example.com", phone: "+234 806 789 0123", ltv: "₦550,000", joined: "2023-08-30" },
-];
+export default async function CustomersPage() {
+  const { data: customers, error } = await supabase
+    .from("customers")
+    .select("*")
+    .order("created_at", { ascending: false });
 
-export default function CustomersPage() {
+  if (error) {
+    console.error("Error fetching customers:", error);
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -37,7 +38,7 @@ export default function CustomersPage() {
         </div>
       </div>
 
-      <div className="border rounded-md">
+      <div className="border rounded-md glass-panel">
         <Table>
           <TableHeader>
             <TableRow>
@@ -48,20 +49,28 @@ export default function CustomersPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {mockCustomers.map((customer) => (
-              <TableRow key={customer.id}>
-                <TableCell>
-                  <div className="font-medium">{customer.name}</div>
-                  <div className="text-xs text-muted-foreground">{customer.id}</div>
+            {!customers || customers.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} className="text-center py-6 text-muted-foreground">
+                  No customers found. Please add data to Supabase.
                 </TableCell>
-                <TableCell>
-                  <div className="text-sm">{customer.email}</div>
-                  <div className="text-xs text-muted-foreground">{customer.phone}</div>
-                </TableCell>
-                <TableCell className="text-muted-foreground">{customer.joined}</TableCell>
-                <TableCell className="text-right font-medium text-green-600">{customer.ltv}</TableCell>
               </TableRow>
-            ))}
+            ) : (
+              customers.map((customer: any) => (
+                <TableRow key={customer.id}>
+                  <TableCell>
+                    <div className="font-medium">{customer.first_name} {customer.last_name}</div>
+                    <div className="text-xs text-muted-foreground">{customer.id.split('-')[0]}</div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="text-sm">{customer.email}</div>
+                    <div className="text-xs text-muted-foreground">{customer.phone}</div>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{new Date(customer.created_at).toLocaleDateString()}</TableCell>
+                  <TableCell className="text-right font-medium text-green-600 dark:text-green-400">₦{customer.ltv?.toLocaleString()}</TableCell>
+                </TableRow>
+              ))
+            )}
           </TableBody>
         </Table>
       </div>
