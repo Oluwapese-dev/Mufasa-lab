@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Users, LayoutDashboard, PhoneCall, Package, Truck, Warehouse, ShoppingBag, ShieldCheck, BarChart3, Settings, ExternalLink, MapPin } from "lucide-react";
+import { Users, LayoutDashboard, PhoneCall, Package, Truck, Warehouse, ShoppingBag, ShieldCheck, BarChart3, Settings, ExternalLink, MapPin, LogOut } from "lucide-react";
+import { signOutAction } from "@/app/(auth)/login/actions";
 
 export function Sidebar({ onClose }: { onClose?: () => void }) {
   const routes = [
@@ -9,6 +10,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
     { name: "Logistics", href: "/logistics", icon: Truck },
     { name: "Deliveries", href: "/driver", icon: MapPin },
     { name: "Inventory", href: "/inventory", icon: Warehouse },
+    { name: "Warehouse", href: "/warehouse", icon: Warehouse },
     { name: "Products", href: "/products", icon: ShoppingBag },
     { name: "Customers", href: "/customers", icon: Users },
     { name: "Staff & Roles", href: "/staff", icon: ShieldCheck },
@@ -46,16 +48,25 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
           </Link>
         </div>
       </div>
-      <div className="p-4 border-t border-white/20 dark:border-slate-800/50">
+      <div className="p-4 border-t border-white/20 dark:border-slate-800/50 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center text-white shadow-inner font-semibold">
-            U
+            M
           </div>
           <div className="text-sm">
-            <p className="font-semibold text-slate-800 dark:text-slate-200">Admin User</p>
-            <p className="text-slate-500 dark:text-slate-400 text-xs font-medium">Super Admin</p>
+            <p className="font-semibold text-slate-800 dark:text-slate-200">Staff Portal</p>
+            <p className="text-slate-500 dark:text-slate-400 text-xs font-medium">Role Active</p>
           </div>
         </div>
+        <form action={signOutAction}>
+          <button 
+            type="submit"
+            title="Sign Out" 
+            className="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 rounded-lg transition-colors"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
+        </form>
       </div>
     </div>
   );
