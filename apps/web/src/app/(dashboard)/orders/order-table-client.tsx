@@ -1,0 +1,199 @@
+'use client';
+
+import { useState, useTransition } from 'react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Search, Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { updateOrderStatus } from './actions';
+import { useRouter } from 'next/navigation';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+
+const STATUSES = ['NEW', 'CONFIRMED', 'PACKED', 'ASSIGNED', 'IN_TRANSIT', 'DELIVERED', 'RETURNED', 'CANCELLED'];
+
+function getStatusBadge(status: string) {
+  switch (status.toUpperCase()) {
+    case "NEW": return <Badge variant="secondary" className="bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-500/30">New</Badge>;
+    case "CONFIRMED": return <Badge variant="secondary" className="bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/30">Confirmed</Badge>;
+    case "IN_TRANSIT": return <Badge variant="secondary" className="bg-purple-500/20 text-purple-700 dark:text-purple-300 border-purple-500/30">In Transit</Badge>;
+    case "DELIVERED": return <Badge variant="secondary" className="bg-green-500/20 text-green-700 dark:text-green-300 border-green-500/30">Delivered</Badge>;
+    case "CANCELLED": return <Badge variant="destructive" className="bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/30">Cancelled</Badge>;
+    default: return <Badge variant="outline" className="capitalize">{status.replace('_', ' ')}</Badge>;
+  }
+}
+
+export function OrderTableClient({ initialOrders }: { initialOrders: any[] }) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
+
+  const filteredOrders = initialOrders.filter((order) => {
+    const searchString = `${order.id} ${order.customers?.first_name} ${order.customers?.last_name}`.toLowerCase();
+    return searchString.includes(searchQuery.toLowerCase());
+  });
+
+  const handleStatusChange = (orderId: string, newStatus: string) => {
+    startTransition(async () => {
+      await updateOrderStatus(orderId, newStatus);
+      router.refresh();
+    });
+  };
+
+  const handleExportCSV = () => {
+    const csvContent = [
+      ["Order ID", "Customer Name", "Status", "Total Amount", "Date"],
+      ...filteredOrders.map(o => [
+        o.id,
+        `${o.customers?.first_name || ''} ${o.customers?.last_name || ''}`,
+        o.status,
+        o.total_amount,
+        new Date(o.created_at).toISOString()
+      ])
+    ].map(e => e.join(",")).join("\n");
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.setAttribute("download", "orders_export.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white drop-shadow-sm">Orders Management</h2>
+        <Button onClick={handleExportCSV} className="bg-white/10 hover:bg-white/20 text-slate-900 dark:text-white border border-slate-200 dark:border-white/10 shadow-sm backdrop-blur-md transition-all">
+          Export CSV
+        </Button>
+      </div>
+
+      <div className="flex items-center gap-4">
+        <div className="relative w-full max-w-sm shadow-sm rounded-md">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input 
+            type="search" 
+            placeholder="Search by ID or customer..." 
+            className="pl-8 bg-white/40 dark:bg-slate-900/40 backdrop-blur-3xl border-white/60 dark:border-white/10 focus-visible:ring-blue-500/50 transition-all" 
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="glass-panel overflow-hidden">
+        <Table>
+          <TableHeader className="bg-slate-100/50 dark:bg-slate-800/30">
+            <TableRow className="border-b border-slate-200 dark:border-white/10 hover:bg-transparent">
+              <TableHead className="w-[100px] text-slate-600 dark:text-slate-300">Order ID</TableHead>
+              <TableHead className="text-slate-600 dark:text-slate-300">Customer</TableHead>
+              <TableHead className="text-slate-600 dark:text-slate-300">Status</TableHead>
+              <TableHead className="text-slate-600 dark:text-slate-300">Date</TableHead>
+              <TableHead className="text-right text-slate-600 dark:text-slate-300">Total Amount</TableHead>
+              <TableHead className="w-[100px]"></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {!filteredOrders || filteredOrders.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                  No orders found matching your search.
+                </TableCell>
+              </TableRow>
+            ) : (
+              filteredOrders.map((order: any) => (
+                <TableRow 
+                  key={order.id} 
+                  className="group hover:bg-white/50 dark:hover:bg-slate-800/40 border-b border-slate-100 dark:border-white/5 transition-all cursor-pointer"
+                  onClick={() => setSelectedOrder(order)}
+                >
+                  <TableCell className="font-medium text-slate-700 dark:text-slate-300">
+                    {order.id.split('-')[0]}
+                  </TableCell>
+                  <TableCell className="text-slate-700 dark:text-slate-200 font-medium">
+                    {order.customers?.first_name} {order.customers?.last_name}
+                  </TableCell>
+                  <TableCell onClick={(e) => e.stopPropagation()}>
+                    <select 
+                      className="bg-transparent text-sm p-1 rounded-md border border-transparent hover:border-slate-300 dark:hover:border-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500/50 cursor-pointer font-medium text-slate-700 dark:text-slate-200"
+                      value={order.status}
+                      onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                      disabled={isPending}
+                    >
+                      {STATUSES.map(s => (
+                        <option key={s} value={s} className="bg-white dark:bg-slate-800">{s.replace('_', ' ')}</option>
+                      ))}
+                    </select>
+                    {isPending && <Loader2 className="inline h-3 w-3 ml-2 animate-spin text-muted-foreground" />}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground text-sm">
+                    {new Date(order.created_at).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell className="text-right font-medium text-slate-700 dark:text-slate-300">
+                    ₦{order.total_amount?.toLocaleString()}
+                  </TableCell>
+                  <TableCell className="text-right">
+                     <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 transition-opacity text-blue-600 dark:text-blue-400">View</Button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      <Dialog open={!!selectedOrder} onOpenChange={(open) => !open && setSelectedOrder(null)}>
+        <DialogContent className="glass-panel border-white/20 sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle className="text-2xl text-slate-900 dark:text-white">Order #{selectedOrder?.id.split('-')[0]}</DialogTitle>
+            <DialogDescription className="text-slate-500 dark:text-slate-400">
+              Placed on {selectedOrder && new Date(selectedOrder.created_at).toLocaleString()}
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedOrder && (
+            <div className="grid gap-6 py-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Customer</h4>
+                  <p className="font-semibold text-base text-slate-800 dark:text-slate-200">
+                    {selectedOrder.customers?.first_name} {selectedOrder.customers?.last_name}
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Status</h4>
+                  <div className="pt-1">{getStatusBadge(selectedOrder.status)}</div>
+                </div>
+                <div className="space-y-2 col-span-2 mt-2">
+                  <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Shipping Address</h4>
+                  <p className="text-sm text-slate-700 dark:text-slate-300 bg-white/40 dark:bg-black/20 p-4 rounded-xl border border-white/50 dark:border-white/10 shadow-inner">
+                    {selectedOrder.shipping_address || "No shipping address provided."}
+                  </p>
+                </div>
+              </div>
+              
+              <div className="border-t border-slate-200 dark:border-white/10 pt-6 mt-2">
+                <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-4">Financial Summary</h4>
+                <div className="flex justify-between items-center bg-blue-500/5 dark:bg-blue-500/10 p-5 rounded-xl border border-blue-500/20 shadow-sm">
+                  <span className="font-medium text-slate-700 dark:text-slate-300">Total Amount Paid</span>
+                  <span className="text-2xl font-bold text-slate-900 dark:text-white">₦{selectedOrder.total_amount?.toLocaleString()}</span>
+                </div>
+              </div>
+
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
