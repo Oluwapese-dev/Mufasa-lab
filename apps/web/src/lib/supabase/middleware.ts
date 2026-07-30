@@ -1,0 +1,67 @@
+import { createServerClient } from '@supabase/ssr'
+import { NextResponse, type NextRequest } from 'next/server'
+
+export async function updateSession(request: NextRequest) {
+  let supabaseResponse = NextResponse.next({
+    request,
+  })
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co',
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder',
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll()
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) => request.cookies.set(name, value))
+          supabaseResponse = NextResponse.next({
+            request,
+          })
+          cookiesToSet.forEach(({ name, value, options }) =>
+            supabaseResponse.cookies.set(name, value, options)
+          )
+        },
+      },
+    }
+  )
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  const isAuthPage = request.nextUrl.pathname.startsWith('/login')
+
+  // If there is no user and the route is not /login, redirect to /login
+  if (!user && !isAuthPage) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/login'
+    return NextResponse.redirect(url)
+  }
+
+  // If there is a user and the route is /login, redirect to / (or their dashboard)
+  if (user && isAuthPage) {
+    const role = request.cookies.get('mufasa_user_role')?.value || 'SUPER_ADMIN'
+    
+    const url = request.nextUrl.clone()
+    switch (role) {
+      case 'CALL_CENTER_AGENT':
+      case 'CALL_CENTER_SUPERVISOR':
+        url.pathname = '/call-center'
+        break
+      case 'DELIVERY_DRIVER':
+        url.pathname = '/driver'
+        break
+      case 'WAREHOUSE_MANAGER':
+      case 'INVENTORY_CLERK':
+        url.pathname = '/warehouse'
+        break
+      default:
+        url.pathname = '/'
+    }
+    return NextResponse.redirect(url)
+  }
+
+  return supabaseResponse
+}

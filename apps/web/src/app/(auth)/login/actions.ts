@@ -1,8 +1,8 @@
 'use server';
 
-import { supabase } from '@/lib/supabase';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
+import { createClient } from '@/lib/supabase/server';
 
 export async function signInAction(formData: FormData) {
   const email = formData.get('email') as string;
@@ -13,14 +13,16 @@ export async function signInAction(formData: FormData) {
   }
 
   // 1. Attempt Supabase Auth Sign In
+  const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
   });
 
   if (error) {
-    // If Supabase auth credentials fail, check if email matches staff_profiles for fallback
+    // If Supabase auth credentials fail, return error
     console.error('Supabase auth error:', error.message);
+    return { error: 'Invalid email or password. Please try again.' };
   }
 
   // 2. Fetch User Profile & Role from DB
@@ -41,19 +43,16 @@ export async function signInAction(formData: FormData) {
   redirectByRole(role);
 }
 
-export async function demoLoginAction(role: string, email: string) {
-  const cookieStore = await cookies();
-  cookieStore.set('mufasa_user_role', role, { path: '/' });
-  cookieStore.set('mufasa_user_email', email, { path: '/' });
 
-  redirectByRole(role);
-}
 
 export async function signOutAction() {
   const cookieStore = await cookies();
   cookieStore.delete('mufasa_user_role');
   cookieStore.delete('mufasa_user_email');
+  
+  const supabase = await createClient();
   await supabase.auth.signOut();
+  
   redirect('/login');
 }
 

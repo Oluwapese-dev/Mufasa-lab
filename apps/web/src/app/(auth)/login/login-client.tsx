@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Lock, Mail, Shield, PhoneCall, Truck, Warehouse, UserCheck, Loader2 } from "lucide-react";
-import { signInAction, demoLoginAction } from "./actions";
+import { signInAction } from "./actions";
 
 export function LoginClient() {
   const [isPending, startTransition] = useTransition();
@@ -27,11 +27,7 @@ export function LoginClient() {
     });
   };
 
-  const handleDemoLogin = (role: string, demoEmail: string) => {
-    startTransition(async () => {
-      await demoLoginAction(role, demoEmail);
-    });
-  };
+
 
   return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 relative overflow-hidden font-sans">
@@ -98,50 +94,7 @@ export function LoginClient() {
             </Button>
           </form>
 
-          {/* Quick Demo Role Switcher */}
-          <div className="pt-4 border-t border-white/10 space-y-2">
-            <p className="text-[11px] font-semibold text-slate-400 text-center uppercase tracking-wider">
-              ⚡ Instant Demo Role Login Shortcuts
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <Button 
-                variant="outline"
-                size="sm"
-                className="bg-white/5 border-white/10 hover:bg-white/10 text-slate-200 text-xs justify-start"
-                onClick={() => handleDemoLogin('CALL_CENTER_AGENT', 'agent@mufasalab.com')}
-                disabled={isPending}
-              >
-                <PhoneCall className="h-3.5 w-3.5 mr-2 text-amber-400" /> Call Agent
-              </Button>
-              <Button 
-                variant="outline"
-                size="sm"
-                className="bg-white/5 border-white/10 hover:bg-white/10 text-slate-200 text-xs justify-start"
-                onClick={() => handleDemoLogin('DELIVERY_DRIVER', 'driver@mufasalab.com')}
-                disabled={isPending}
-              >
-                <Truck className="h-3.5 w-3.5 mr-2 text-blue-400" /> Driver
-              </Button>
-              <Button 
-                variant="outline"
-                size="sm"
-                className="bg-white/5 border-white/10 hover:bg-white/10 text-slate-200 text-xs justify-start"
-                onClick={() => handleDemoLogin('WAREHOUSE_MANAGER', 'warehouse@mufasalab.com')}
-                disabled={isPending}
-              >
-                <Warehouse className="h-3.5 w-3.5 mr-2 text-emerald-400" /> Warehouse
-              </Button>
-              <Button 
-                variant="outline"
-                size="sm"
-                className="bg-white/5 border-white/10 hover:bg-white/10 text-slate-200 text-xs justify-start"
-                onClick={() => handleDemoLogin('SUPER_ADMIN', 'admin@mufasalab.com')}
-                disabled={isPending}
-              >
-                <UserCheck className="h-3.5 w-3.5 mr-2 text-purple-400" /> Super Admin
-              </Button>
-            </div>
-          </div>
+
         </CardContent>
       </Card>
     </div>
