@@ -16,6 +16,20 @@ export default async function DashboardPage() {
   // Recent sales for list
   const recentSales = orders?.slice(0, 5) || [];
 
+  // Group orders by month for chart
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const chartData = months.map(month => ({ name: month, total: 0 }));
+  
+  if (orders) {
+    orders.forEach((order: any) => {
+      const date = new Date(order.created_at);
+      const monthIndex = date.getMonth();
+      if (order.status !== 'CANCELLED' && order.status !== 'RETURNED') {
+        chartData[monthIndex].total += (order.total_amount || 0);
+      }
+    });
+  }
+
   return (
     <div className="space-y-6">
       <h2 className="text-3xl font-bold tracking-tight">Overview</h2>
@@ -69,7 +83,7 @@ export default async function DashboardPage() {
             <CardTitle>Sales Overview</CardTitle>
           </CardHeader>
           <CardContent className="pl-2">
-            <OverviewChart />
+            <OverviewChart data={chartData} />
           </CardContent>
         </Card>
         <Card className="col-span-3 glass-panel">
