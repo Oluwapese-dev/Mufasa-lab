@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Sidebar } from "@/components/layout/sidebar";
-import { Menu, X, Search, Bell, ShieldCheck, Sparkles } from "lucide-react";
+import { Menu, X, Search, Bell, Sparkles, Crown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 
@@ -12,10 +12,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-screen overflow-hidden bg-slate-950 text-slate-100 font-sans antialiased">
       {/* Mobile Top Bar */}
-      <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-slate-900/80 backdrop-blur-xl border-b border-white/10 flex items-center justify-between px-4 z-40">
+      <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-slate-950/85 backdrop-blur-xl border-b border-white/10 flex items-center justify-between px-4 z-40">
         <div className="flex items-center gap-2">
           <span className="text-xl">🦁</span>
-          <h1 className="text-lg font-bold tracking-tight text-white">Mufasa Lab</h1>
+          <h1 className="text-lg font-bold tracking-tight text-white flex items-center gap-1">
+            Mufasa Lab <Crown className="h-3.5 w-3.5 text-amber-400" />
+          </h1>
         </div>
         <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -28,7 +30,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       {/* Sidebar overlay for mobile */}
       {isMobileMenuOpen && (
         <div 
-          className="md:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-40"
+          className="md:hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-40"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
@@ -44,22 +46,22 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Desktop Glass Top Navigation Bar */}
-        <header className="hidden md:flex h-16 items-center justify-between px-8 border-b border-white/10 bg-slate-900/40 backdrop-blur-2xl shrink-0">
+        <header className="hidden md:flex h-16 items-center justify-between px-8 border-b border-white/10 bg-slate-950/40 backdrop-blur-2xl shrink-0">
           {/* Search Input */}
           <div className="relative w-80">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <Input 
               type="search" 
               placeholder="Search leads, orders, SKUs, customers..." 
-              className="pl-9 bg-white/5 border-white/10 text-xs focus:border-purple-500 text-white rounded-xl placeholder:text-slate-500"
+              className="pl-9 bg-white/5 border-white/10 text-xs focus:border-purple-500 text-white rounded-xl placeholder:text-slate-500 shadow-inner"
             />
           </div>
 
           {/* System Status & Profile Bar */}
           <div className="flex items-center gap-4">
-            <Badge variant="outline" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 text-[11px] font-semibold px-3 py-1 flex items-center gap-1.5 rounded-full">
+            <Badge variant="outline" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/25 text-[11px] font-semibold px-3 py-1 flex items-center gap-1.5 rounded-full shadow-sm">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              SYSTEM ONLINE
+              VERA ONLINE
             </Badge>
 
             <button className="relative p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-xl transition-colors">
@@ -70,14 +72,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <div className="h-6 w-px bg-white/10" />
 
             <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center text-white font-bold text-sm shadow-md shadow-purple-500/20 border border-white/20">
+              <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-purple-600 via-blue-600 to-pink-500 flex items-center justify-center text-white font-bold text-sm shadow-md shadow-purple-500/20 border border-white/20">
                 M
               </div>
               <div className="text-xs">
                 <p className="font-bold text-white flex items-center gap-1">
-                  Mufasa Admin <Sparkles className="h-3 w-3 text-amber-400" />
+                  Mufasa Admin <Sparkles className="h-3 w-3 text-purple-400" />
                 </p>
-                <p className="text-slate-400 font-mono text-[10px]">Super Administrator</p>
+                <p className="text-purple-400 font-mono text-[10px]">Vera Super Admin</p>
               </div>
             </div>
           </div>
