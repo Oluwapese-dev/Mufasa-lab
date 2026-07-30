@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Users, LayoutDashboard, PhoneCall, Package, Truck, Warehouse, ShoppingBag, ShieldCheck, BarChart3, Settings, ExternalLink } from "lucide-react";
+import { Users, LayoutDashboard, PhoneCall, Package, Truck, Warehouse, ShoppingBag, ShieldCheck, BarChart3, Settings, ExternalLink, MapPin } from "lucide-react";
 
 export function Sidebar({ onClose }: { onClose?: () => void }) {
   const routes = [
@@ -7,6 +7,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
     { name: "Call Center", href: "/call-center", icon: PhoneCall },
     { name: "Orders", href: "/orders", icon: Package },
     { name: "Logistics", href: "/logistics", icon: Truck },
+    { name: "Deliveries", href: "/driver", icon: MapPin },
     { name: "Inventory", href: "/inventory", icon: Warehouse },
     { name: "Products", href: "/products", icon: ShoppingBag },
     { name: "Customers", href: "/customers", icon: Users },
