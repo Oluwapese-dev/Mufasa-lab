@@ -3,12 +3,28 @@
 import { supabase } from "@/lib/supabase";
 import { revalidatePath } from "next/cache";
 
-export async function addLogisticsPartner(formData: FormData) {
-  const companyName = formData.get('company_name') as string;
-  const region = formData.get('region') as string;
-  const contactName = formData.get('contact_name') as string;
-  const contactPhone = formData.get('contact_phone') as string;
-  const contactEmail = formData.get('contact_email') as string;
+export async function addLogisticsPartner(dataOrFormData: any) {
+  let companyName = '';
+  let region = '';
+  let contactName = '';
+  let contactPhone = '';
+  let contactEmail = '';
+
+  if (typeof dataOrFormData?.get === 'function') {
+    // Handling FormData
+    companyName = dataOrFormData.get('company_name') as string;
+    region = dataOrFormData.get('region') as string;
+    contactName = dataOrFormData.get('contact_name') as string || '';
+    contactPhone = dataOrFormData.get('contact_phone') as string || '';
+    contactEmail = dataOrFormData.get('contact_email') as string || '';
+  } else if (typeof dataOrFormData === 'object' && dataOrFormData !== null) {
+    // Handling JS Object
+    companyName = dataOrFormData.company_name || '';
+    region = dataOrFormData.region || '';
+    contactName = dataOrFormData.contact_name || '';
+    contactPhone = dataOrFormData.contact_phone || '';
+    contactEmail = dataOrFormData.contact_email || '';
+  }
 
   if (!companyName || !region) {
     return { error: 'Company Name and Region are required.' };
@@ -19,9 +35,9 @@ export async function addLogisticsPartner(formData: FormData) {
     .insert({
       company_name: companyName,
       region,
-      contact_name: contactName || '',
-      contact_phone: contactPhone || '',
-      contact_email: contactEmail || '',
+      contact_name: contactName,
+      contact_phone: contactPhone,
+      contact_email: contactEmail,
       status: 'ACTIVE',
     });
 
