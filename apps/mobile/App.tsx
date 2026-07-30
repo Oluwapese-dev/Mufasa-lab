@@ -36,8 +36,13 @@ export default function App() {
         {/* DRIVER ROLE VIEW */}
         {activeRole === 'driver' && (
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>🚚 Delivery Driver Dashboard</Text>
-            <Text style={styles.cardDesc}>3 Deliveries Assigned Today</Text>
+            <View style={styles.rowBetween}>
+              <Text style={styles.cardTitle}>🚚 Delivery Dashboard</Text>
+              <View style={[styles.statusBadge, { backgroundColor: '#059669' }]}>
+                <Text style={{ color: '#fff', fontSize: 10, fontWeight: 'bold' }}>● ONLINE</Text>
+              </View>
+            </View>
+            <Text style={styles.cardDesc}>3 Deliveries Assigned Today. Updates will sync automatically.</Text>
 
             {[
               { id: 'DEL-901', customer: 'John Doe', address: '14 Ikeja Way, Lagos', amount: '$299.00', status: 'In Transit' },
@@ -51,8 +56,17 @@ export default function App() {
                 <Text style={styles.itemSub}>{del.address}</Text>
                 <Text style={styles.itemPrice}>Collect: {del.amount}</Text>
 
+                <View style={styles.rowBetween}>
+                  <TouchableOpacity style={[styles.btnAction, { backgroundColor: '#3b82f6' }]}>
+                    <Text style={styles.btnText}>Mark Delivered</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={[styles.btnAction, { backgroundColor: '#ef4444' }]}>
+                    <Text style={styles.btnText}>Report Issue</Text>
+                  </TouchableOpacity>
+                </View>
+
                 <TouchableOpacity style={styles.btnPrimary}>
-                  <Text style={styles.btnPrimaryText}>📸 Capture Proof of Delivery (POD)</Text>
+                  <Text style={styles.btnPrimaryText}>📸 Capture Proof of Delivery</Text>
                 </TouchableOpacity>
               </View>
             ))}
