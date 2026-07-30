@@ -24,6 +24,7 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
   const [formData, setFormData] = useState({
     name: '', sku: '', category: '', sale_price: 0, cost_price: 0, description: ''
   });
+  const [errorMsg, setErrorMsg] = useState('');
 
   const filteredProducts = initialProducts.filter((p) => {
     const searchString = `${p.name} ${p.sku} ${p.category}`.toLowerCase();
@@ -32,13 +33,19 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
 
   const handleAddSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg('');
     startTransition(async () => {
       try {
-        await addProduct(formData);
+        const res = await addProduct(formData);
+        if (res?.error) {
+          setErrorMsg(res.error);
+          return;
+        }
         setIsAddOpen(false);
         setFormData({ name: '', sku: '', category: '', sale_price: 0, cost_price: 0, description: '' });
         router.refresh();
-      } catch (err) {
+      } catch (err: any) {
+        setErrorMsg(err.message || 'An unexpected error occurred');
         console.error(err);
       }
     });
@@ -142,6 +149,11 @@ export function ProductTableClient({ initialProducts }: { initialProducts: any[]
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAddSubmit} className="space-y-4 pt-4">
+            {errorMsg && (
+              <div className="p-3 text-sm bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-md border border-red-200 dark:border-red-800">
+                {errorMsg}
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2 col-span-2">
                 <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Product Name</label>
