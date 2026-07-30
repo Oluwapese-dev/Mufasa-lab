@@ -16,7 +16,7 @@ export function Sidebar() {
   ];
 
   return (
-    <div className="flex flex-col h-full w-64 bg-white/10 dark:bg-black/20 backdrop-blur-2xl border-r border-white/20 dark:border-slate-800/50 shadow-2xl transition-all duration-300">
+    <div className="flex flex-col h-full w-64 bg-white/40 dark:bg-slate-900/40 backdrop-blur-3xl border-r border-white/60 dark:border-white/10 shadow-[4px_0_24px_0_rgba(0,0,0,0.02)] dark:shadow-[4px_0_24px_0_rgba(0,0,0,0.2)] transition-all duration-500">
       <div className="p-6">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white drop-shadow-sm">🦁 Mufasa Lab</h1>
       </div>
@@ -25,7 +25,7 @@ export function Sidebar() {
           <Link
             key={route.name}
             href={route.href}
-            className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/20 dark:hover:bg-slate-800/50 transition-all text-sm font-medium text-slate-700 dark:text-slate-200 hover:shadow-sm"
+            className="flex items-center gap-3 px-3 py-2 rounded-xl border border-transparent hover:bg-white/60 dark:hover:bg-slate-800/60 hover:border-white/60 dark:hover:border-white/10 transition-all text-sm font-medium text-slate-700 dark:text-slate-200 hover:shadow-[0_4px_12px_0_rgba(0,0,0,0.05)] dark:hover:shadow-none"
           >
             <route.icon className="h-4 w-4" />
             {route.name}
