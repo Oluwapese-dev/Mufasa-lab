@@ -18,6 +18,7 @@ export const productSchema = z.object({
   base_price: z.number().min(0),
   cost_price: z.number().min(0).optional(),
   sku: z.string().optional(),
+  category: z.string().optional(),
 });
 
 export type Product = z.infer<typeof productSchema>;
@@ -32,3 +33,60 @@ export const orderSchema = z.object({
 });
 
 export type Order = z.infer<typeof orderSchema>;
+
+export const logisticsPartnerSchema = z.object({
+  id: z.string().uuid().optional(),
+  company_name: z.string().min(1, "Company name is required"),
+  region: z.string().min(1, "Region is required"),
+  contact_name: z.string().optional(),
+  contact_phone: z.string().optional(),
+  contact_email: z.string().email().optional(),
+  status: z.enum(['ACTIVE', 'INACTIVE', 'SUSPENDED']).default('ACTIVE'),
+});
+
+export type LogisticsPartner = z.infer<typeof logisticsPartnerSchema>;
+
+export const inventoryMovementSchema = z.object({
+  id: z.string().uuid().optional(),
+  product_id: z.string().uuid(),
+  quantity: z.number().int(),
+  movement_type: z.enum(['INBOUND', 'OUTBOUND', 'ADJUSTMENT', 'TRANSFER']),
+  location: z.string(),
+  reference: z.string().optional(),
+});
+
+export type InventoryMovement = z.infer<typeof inventoryMovementSchema>;
+
+export const staffProfileSchema = z.object({
+  id: z.string().uuid().optional(),
+  full_name: z.string().min(1),
+  role: z.enum([
+    'SUPER_ADMIN',
+    'OPERATIONS_MANAGER',
+    'WAREHOUSE_MANAGER',
+    'INVENTORY_CLERK',
+    'CALL_CENTER_AGENT',
+    'CALL_CENTER_SUPERVISOR',
+    'LOGISTICS_COORDINATOR',
+    'DELIVERY_DRIVER',
+  ]),
+  email: z.string().email(),
+  phone: z.string().optional(),
+  department: z.string().optional(),
+});
+
+export type StaffProfile = z.infer<typeof staffProfileSchema>;
+
+export const leadCaptureSchema = z.object({
+  full_name: z.string().min(2, "Full name is required"),
+  phone: z.string().min(8, "Phone number is required"),
+  email: z.string().email().optional().or(z.literal('')),
+  address: z.string().min(5, "Delivery address is required"),
+  product_id: z.string(),
+  quantity: z.number().min(1).default(1),
+  utm_source: z.string().optional(),
+  utm_medium: z.string().optional(),
+  utm_campaign: z.string().optional(),
+});
+
+export type LeadCapture = z.infer<typeof leadCaptureSchema>;

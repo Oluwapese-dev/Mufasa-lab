@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Users, LayoutDashboard, PhoneCall, Package, Truck, Settings } from "lucide-react";
+import { Users, LayoutDashboard, PhoneCall, Package, Truck, Warehouse, ShoppingBag, ShieldCheck, BarChart3, Settings, ExternalLink } from "lucide-react";
 
 export function Sidebar() {
   const routes = [
@@ -7,7 +7,11 @@ export function Sidebar() {
     { name: "Call Center", href: "/call-center", icon: PhoneCall },
     { name: "Orders", href: "/orders", icon: Package },
     { name: "Logistics", href: "/logistics", icon: Truck },
+    { name: "Inventory", href: "/inventory", icon: Warehouse },
+    { name: "Products", href: "/products", icon: ShoppingBag },
     { name: "Customers", href: "/customers", icon: Users },
+    { name: "Staff & Roles", href: "/staff", icon: ShieldCheck },
+    { name: "Analytics", href: "/analytics", icon: BarChart3 },
     { name: "Settings", href: "/settings", icon: Settings },
   ];
 
@@ -16,7 +20,7 @@ export function Sidebar() {
       <div className="p-6">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white drop-shadow-sm">🦁 Mufasa Lab</h1>
       </div>
-      <div className="flex-1 px-4 space-y-2">
+      <div className="flex-1 px-4 space-y-1.5 overflow-y-auto">
         {routes.map((route) => (
           <Link
             key={route.name}
@@ -27,6 +31,18 @@ export function Sidebar() {
             {route.name}
           </Link>
         ))}
+        
+        <div className="pt-4 pb-2">
+          <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider">Storefront</p>
+          <Link
+            href="/funnel"
+            target="_blank"
+            className="flex items-center justify-between px-3 py-2 mt-1 rounded-xl bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-500/20 text-sm font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 transition-all"
+          >
+            <span>Sales Funnel</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       </div>
       <div className="p-4 border-t border-white/20 dark:border-slate-800/50">
         <div className="flex items-center gap-3">
