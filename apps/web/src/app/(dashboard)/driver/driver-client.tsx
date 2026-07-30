@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { MapPin, Phone, MessageSquare, AlertTriangle, CheckCircle2 } from "lucide-react";
-import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
 export function DriverClient({ initialOrders }: { initialOrders: any[] }) {
@@ -17,9 +16,9 @@ export function DriverClient({ initialOrders }: { initialOrders: any[] }) {
     startTransition(async () => {
       const result = await markDelivered(id);
       if (result.error) {
-        toast.error(result.error);
+        alert(result.error);
       } else {
-        toast.success("Order marked as delivered!");
+        alert("Order marked as delivered!");
       }
     });
   };
@@ -30,9 +29,9 @@ export function DriverClient({ initialOrders }: { initialOrders: any[] }) {
       startTransition(async () => {
         const result = await reportIssue(id, "Returned by driver");
         if (result.error) {
-          toast.error(result.error);
+          alert(result.error);
         } else {
-          toast.warning("Order marked as returned.");
+          alert("Order marked as returned.");
         }
       });
     }
