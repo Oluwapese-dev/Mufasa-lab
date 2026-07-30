@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Lock, Mail, Shield, Loader2 } from "lucide-react";
 import { signInAction } from "./actions";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 export function LoginClient() {
   const [isPending, startTransition] = useTransition();
@@ -28,6 +29,9 @@ export function LoginClient() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 relative font-sans">
+      <div className="absolute top-6 right-6 z-50">
+        <ThemeToggle />
+      </div>
       <div className="glass-panel w-full max-w-md p-8 relative z-10 flex flex-col items-center">
         <div className="text-center pb-8 w-full">
           <div className="h-16 w-16 rounded-2xl bg-gradient-to-tr from-purple-600 to-blue-500 flex items-center justify-center text-white mx-auto mb-5 text-4xl shadow-xl shadow-purple-500/30">
