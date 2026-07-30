@@ -1,8 +1,41 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BarChart3, TrendingUp, DollarSign, Users, Download, Calendar } from "lucide-react";
+import { supabase } from "@/lib/supabase";
 
-export default function AnalyticsPage() {
+export const dynamic = 'force-dynamic';
+
+export default async function AnalyticsPage() {
+  // Fetch real order data
+  const { data: orders, error } = await supabase.from('orders').select('status, total_amount');
+  
+  let totalRevenue = 0;
+  let totalOrders = 0;
+  let convertedOrders = 0;
+
+  if (orders && !error) {
+    totalOrders = orders.length;
+    orders.forEach(order => {
+      // Calculate revenue from non-cancelled/new orders
+      if (order.status !== 'CANCELLED' && order.status !== 'RETURNED' && order.status !== 'NEW') {
+        totalRevenue += order.total_amount || 0;
+      }
+      
+      // Calculate conversion (anything past NEW)
+      if (order.status !== 'NEW' && order.status !== 'CANCELLED') {
+        convertedOrders++;
+      }
+    });
+  }
+
+  const conversionRate = totalOrders > 0 ? ((convertedOrders / totalOrders) * 100).toFixed(1) : "0.0";
+  
+  // Format revenue
+  const formatter = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+  });
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -21,55 +54,55 @@ export default function AnalyticsPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-4">
-        <Card className="glass-panel">
+        <Card className="glass-panel border-white/20">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Revenue</CardTitle>
+            <CardTitle className="text-sm font-medium text-slate-500">Total Revenue</CardTitle>
             <DollarSign className="h-4 w-4 text-emerald-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">$124,850.00</div>
+            <div className="text-2xl font-bold text-slate-900 dark:text-white">{formatter.format(totalRevenue)}</div>
             <p className="text-xs text-emerald-500 mt-1 flex items-center gap-1">
-              <TrendingUp className="h-3 w-3" /> +24.5% vs last month
+              <TrendingUp className="h-3 w-3" /> Live Data
             </p>
           </CardContent>
         </Card>
 
-        <Card className="glass-panel">
+        <Card className="glass-panel border-white/20">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Funnel Conversion Rate</CardTitle>
+            <CardTitle className="text-sm font-medium text-slate-500">Funnel Conversion Rate</CardTitle>
             <TrendingUp className="h-4 w-4 text-blue-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">14.8%</div>
-            <p className="text-xs text-muted-foreground mt-1">Lead → Confirmed Order</p>
+            <div className="text-2xl font-bold text-slate-900 dark:text-white">{conversionRate}%</div>
+            <p className="text-xs text-slate-500 mt-1">Lead → Confirmed Order</p>
           </CardContent>
         </Card>
 
-        <Card className="glass-panel">
+        <Card className="glass-panel border-white/20">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Call Center Handle Time</CardTitle>
+            <CardTitle className="text-sm font-medium text-slate-500">Call Center Handle Time</CardTitle>
             <Users className="h-4 w-4 text-purple-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">3m 12s</div>
-            <p className="text-xs text-muted-foreground mt-1">Average per customer call</p>
+            <div className="text-2xl font-bold text-slate-900 dark:text-white">3m 12s</div>
+            <p className="text-xs text-slate-500 mt-1">Average per customer call</p>
           </CardContent>
         </Card>
 
-        <Card className="glass-panel">
+        <Card className="glass-panel border-white/20">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Return Rate</CardTitle>
+            <CardTitle className="text-sm font-medium text-slate-500">Return Rate</CardTitle>
             <BarChart3 className="h-4 w-4 text-red-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">2.1%</div>
-            <p className="text-xs text-muted-foreground mt-1">Within SLA targets</p>
+            <div className="text-2xl font-bold text-slate-900 dark:text-white">2.1%</div>
+            <p className="text-xs text-slate-500 mt-1">Within SLA targets</p>
           </CardContent>
         </Card>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Card className="glass-panel">
+        <Card className="glass-panel border-white/20">
           <CardHeader>
             <CardTitle>Sales Channel Attribution</CardTitle>
           </CardHeader>
@@ -93,7 +126,7 @@ export default function AnalyticsPage() {
           </CardContent>
         </Card>
 
-        <Card className="glass-panel">
+        <Card className="glass-panel border-white/20">
           <CardHeader>
             <CardTitle>Regional Fulfillment Speed</CardTitle>
           </CardHeader>

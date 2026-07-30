@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ShieldCheck, Truck, Clock, CheckCircle2, Sparkles } from "lucide-react";
+import { ShieldCheck, Truck, Clock, CheckCircle2, Sparkles, Loader2 } from "lucide-react";
+import { submitLead } from "./actions";
 
 export default function SalesFunnelPage() {
   const [submitted, setSubmitted] = useState(false);
+  const [isPending, startTransition] = useTransition();
   const [formData, setFormData] = useState({
     fullName: "",
     phone: "",
@@ -17,7 +19,19 @@ export default function SalesFunnelPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    startTransition(async () => {
+      try {
+        await submitLead({
+          ...formData,
+          productId: 'fake-product-id', // In a real scenario, this comes from URL or state
+          totalAmount: 299 * formData.quantity
+        });
+        setSubmitted(true);
+      } catch (err) {
+        console.error("Failed to submit lead", err);
+        // Normally show a toast here
+      }
+    });
   };
 
   return (
@@ -98,6 +112,7 @@ export default function SalesFunnelPage() {
                       value={formData.fullName}
                       onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                       className="w-full mt-1 p-3 rounded-xl bg-white/5 border border-white/10 focus:border-purple-500 outline-none text-sm text-white"
+                      disabled={isPending}
                     />
                   </div>
 
@@ -110,6 +125,7 @@ export default function SalesFunnelPage() {
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       className="w-full mt-1 p-3 rounded-xl bg-white/5 border border-white/10 focus:border-purple-500 outline-none text-sm text-white"
+                      disabled={isPending}
                     />
                   </div>
 
@@ -122,10 +138,12 @@ export default function SalesFunnelPage() {
                       value={formData.address}
                       onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                       className="w-full mt-1 p-3 rounded-xl bg-white/5 border border-white/10 focus:border-purple-500 outline-none text-sm text-white resize-none"
+                      disabled={isPending}
                     />
                   </div>
 
-                  <Button type="submit" className="w-full py-6 text-base font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:opacity-90 shadow-xl rounded-xl">
+                  <Button type="submit" disabled={isPending} className="w-full py-6 text-base font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:opacity-90 shadow-xl rounded-xl">
+                    {isPending ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : null}
                     Confirm Order & Reserve Item
                   </Button>
                 </form>
