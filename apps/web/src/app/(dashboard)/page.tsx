@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { OverviewChart } from "@/components/dashboard/overview-chart";
 import { DollarSign, ShoppingBag, Users, Activity } from "lucide-react";
 
 export default function DashboardPage() {
@@ -55,9 +56,7 @@ export default function DashboardPage() {
             <CardTitle>Sales Overview</CardTitle>
           </CardHeader>
           <CardContent className="pl-2">
-            <div className="h-[300px] w-full bg-slate-100 rounded-md flex items-center justify-center text-slate-400">
-              [ Chart Placeholder ]
-            </div>
+            <OverviewChart />
           </CardContent>
         </Card>
         <Card className="col-span-3">
