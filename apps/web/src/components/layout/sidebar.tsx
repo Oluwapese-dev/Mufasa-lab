@@ -22,7 +22,8 @@ import {
   Boxes,
   Home,
   Headphones,
-  Compass
+  Compass,
+  CalendarClock
 } from "lucide-react";
 import { signOutAction } from "@/app/(auth)/login/actions";
 import { Badge } from "@/components/ui/badge";
@@ -70,6 +71,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
       subtitle: "Call Queue & Leads",
       items: [
         { name: "Call Center Queue", href: "/call-center", icon: PhoneCall, badge: "NEW", badgeColor: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20" },
+        { name: "Today's Scheduled", href: "/orders/today", icon: CalendarClock },
         { name: "Order Management", href: "/orders", icon: Package },
         { name: "Customer Database", href: "/customers", icon: Users },
       ]
