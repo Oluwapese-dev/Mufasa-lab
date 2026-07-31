@@ -11,13 +11,17 @@ export const metadata = {
 export default async function LogisticsPage() {
   const supabase = await createClient();
 
-  const [partnersResponse, locationsResponse] = await Promise.all([
+  const [partnersResponse, locationsResponse, movementsResponse, productsResponse] = await Promise.all([
     supabase.from("logistics_partners").select("*").order("company_name", { ascending: true }),
-    supabase.from("locations").select("*").order("name", { ascending: true })
+    supabase.from("locations").select("*").order("name", { ascending: true }),
+    supabase.from("inventory_movements").select("*, products(name)").order("created_at", { ascending: false }),
+    supabase.from("products").select("id, name")
   ]);
 
   const partners = partnersResponse.data || [];
   const locations = locationsResponse.data || [];
+  const inventoryMovements = movementsResponse.data || [];
+  const products = productsResponse.data || [];
 
   if (partnersResponse.error) {
     console.error("Error fetching logistics partners:", partnersResponse.error);
@@ -60,5 +64,12 @@ export default async function LogisticsPage() {
     }
   ];
 
-  return <RegionsClient partners={initialPartners} locations={locations} />;
+  return (
+    <RegionsClient 
+      partners={initialPartners} 
+      locations={locations} 
+      inventoryMovements={inventoryMovements}
+      products={products}
+    />
+  );
 }

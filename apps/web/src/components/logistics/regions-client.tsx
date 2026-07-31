@@ -10,7 +10,19 @@ import { addLogisticsPartner, updateLogisticsPartnerStatus, deleteLogisticsPartn
 import { useRouter } from 'next/navigation';
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 
-export function RegionsClient({ partners, locations = [] }: { partners: any[], locations?: any[] }) {
+import { Package, RefreshCw } from 'lucide-react';
+
+export function RegionsClient({ 
+  partners, 
+  locations = [], 
+  inventoryMovements = [], 
+  products = [] 
+}: { 
+  partners: any[], 
+  locations?: any[],
+  inventoryMovements?: any[],
+  products?: any[]
+}) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [searchQuery, setSearchQuery] = useState('');
@@ -18,6 +30,7 @@ export function RegionsClient({ partners, locations = [] }: { partners: any[], l
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showLocationsModal, setShowLocationsModal] = useState(false);
+  const [showInventoryModal, setShowInventoryModal] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const [confirmModalState, setConfirmModalState] = useState<{
@@ -285,6 +298,18 @@ export function RegionsClient({ partners, locations = [] }: { partners: any[], l
         {filteredPartners.map((partner) => {
           const isActive = partner.status === 'ACTIVE';
           const partnerLocations = partner.covered_locations || [];
+          
+          const partnerLocationStr = `${partner.company_name} (${partner.region})`;
+          const partnerMovements = inventoryMovements.filter(m => m.location === partnerLocationStr);
+          
+          const hubInventory: Record<string, number> = {};
+          partnerMovements.forEach(m => {
+            if (m.type === 'TRANSFER') {
+               hubInventory[m.product_id] = (hubInventory[m.product_id] || 0) + m.quantity;
+            }
+          });
+          const totalStockItems = Object.values(hubInventory).reduce((a, b) => a + b, 0);
+
           return (
             <Card key={partner.id} className="bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-sm flex flex-col justify-between">
               <CardHeader className="pb-3">
@@ -308,7 +333,7 @@ export function RegionsClient({ partners, locations = [] }: { partners: any[], l
                 </div>
 
                 {partnerLocations.length > 0 && (
-                  <div className="pt-2">
+                  <div className="pt-2 border-t border-slate-100 dark:border-white/5 mt-2">
                     <p className="text-xs font-semibold text-slate-500 mb-2 flex items-center gap-1">
                       <MapPin className="w-3 h-3" /> Coverage Areas:
                     </p>
@@ -321,6 +346,25 @@ export function RegionsClient({ partners, locations = [] }: { partners: any[], l
                     </div>
                   </div>
                 )}
+
+                <div className="pt-2 border-t border-slate-100 dark:border-white/5 mt-2">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-slate-500 flex items-center gap-1">
+                      <Package className="w-3 h-3" /> Hub Inventory:
+                    </p>
+                    <Badge variant="outline" className="bg-blue-500/10 text-blue-600 border-blue-500/20 text-[10px]">
+                      {totalStockItems.toLocaleString()} Units
+                    </Badge>
+                  </div>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="w-full mt-2 h-7 text-[10px] uppercase font-bold tracking-wider text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                    onClick={() => setShowInventoryModal(partner.id)}
+                  >
+                    View Full Inventory
+                  </Button>
+                </div>
 
                 <div className="flex items-center gap-2 pt-4">
                   <Button 
@@ -531,6 +575,83 @@ export function RegionsClient({ partners, locations = [] }: { partners: any[], l
                   </Button>
                 </div>
               </form>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Hub Inventory Modal */}
+      {showInventoryModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <Card className="w-full max-w-2xl bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-2xl flex flex-col max-h-[90vh]">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 border-b border-slate-100 dark:border-white/5 shrink-0">
+              <CardTitle className="text-lg font-bold flex items-center gap-2">
+                <Package className="w-5 h-5 text-blue-600" /> Hub Inventory Balance
+              </CardTitle>
+              <button 
+                onClick={() => setShowInventoryModal(null)} 
+                className="text-slate-400 hover:text-slate-600"
+              >
+                ✕
+              </button>
+            </CardHeader>
+            <CardContent className="pt-4 overflow-y-auto flex-1">
+              {(() => {
+                const partner = partners.find(p => p.id === showInventoryModal);
+                if (!partner) return null;
+                
+                const partnerLocationStr = `${partner.company_name} (${partner.region})`;
+                const partnerMovements = inventoryMovements.filter(m => m.location === partnerLocationStr);
+                
+                const hubInventory: Record<string, number> = {};
+                partnerMovements.forEach(m => {
+                  if (m.type === 'TRANSFER') {
+                     hubInventory[m.product_id] = (hubInventory[m.product_id] || 0) + m.quantity;
+                  }
+                });
+                
+                const stockEntries = Object.entries(hubInventory).filter(([_, qty]) => qty > 0);
+
+                return (
+                  <div className="space-y-4">
+                    <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-100 dark:border-blue-800">
+                      <p className="text-sm text-blue-800 dark:text-blue-300 font-medium">
+                        Showing physical inventory currently assigned to <strong className="font-bold">{partner.company_name}</strong>.
+                      </p>
+                    </div>
+
+                    {stockEntries.length === 0 ? (
+                      <p className="text-center text-slate-500 py-8 italic">No inventory has been transferred to this hub yet.</p>
+                    ) : (
+                      <div className="rounded-lg border border-slate-200 dark:border-white/10 overflow-hidden">
+                        <table className="w-full text-left text-sm">
+                          <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-500 uppercase text-[10px] font-bold">
+                            <tr>
+                              <th className="p-3">Product Name</th>
+                              <th className="p-3 text-right">Available Qty</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+                            {stockEntries.map(([productId, quantity]) => {
+                              const product = products.find(p => p.id === productId);
+                              return (
+                                <tr key={productId} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
+                                  <td className="p-3 font-semibold text-slate-900 dark:text-white">
+                                    {product?.name || 'Unknown Product'}
+                                  </td>
+                                  <td className="p-3 text-right font-bold text-blue-600 dark:text-blue-400">
+                                    {quantity.toLocaleString()}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </CardContent>
           </Card>
         </div>
