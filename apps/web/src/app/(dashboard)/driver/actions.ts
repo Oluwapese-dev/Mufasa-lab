@@ -1,44 +1,36 @@
 "use server";
 
-import { supabase } from "@/lib/supabase";
 import { revalidatePath } from "next/cache";
+import { updateOrderStatus } from "@/app/(dashboard)/orders/actions";
 
 export async function markDelivered(orderId: string) {
   if (orderId.startsWith('DEL-')) {
     return { error: "Cannot mark mock data as delivered. Please connect real Supabase." };
   }
 
-  const { error } = await supabase
-    .from('orders')
-    .update({ status: 'DELIVERED' })
-    .eq('id', orderId);
-
-  if (error) {
+  try {
+    await updateOrderStatus(orderId, 'DELIVERED');
+    revalidatePath("/driver");
+    return { success: true };
+  } catch (error: any) {
     console.error("Error marking delivered:", error);
-    return { error: error.message };
+    return { error: error.message || "Failed to mark delivered" };
   }
-
-  revalidatePath("/driver");
-  return { success: true };
 }
 
-export async function reportIssue(orderId: string, issueText: string) {
+export async function reportIssue(orderId: string, issueReason: string) {
   if (orderId.startsWith('DEL-')) {
     return { error: "Cannot report issue on mock data." };
   }
 
-  // Assuming a basic implementation where we mark status as RETURNED or add a note
-  // In a real app we'd likely add to an 'issues' table or add a note to the order
-  const { error } = await supabase
-    .from('orders')
-    .update({ status: 'RETURNED' })
-    .eq('id', orderId);
-
-  if (error) {
+  try {
+    // In the future, we could also log the specific `issueReason` to an `order_notes` table here.
+    // For now, we utilize the core inventory logic by marking it as RETURNED.
+    await updateOrderStatus(orderId, 'RETURNED');
+    revalidatePath("/driver");
+    return { success: true };
+  } catch (error: any) {
     console.error("Error reporting issue:", error);
-    return { error: error.message };
+    return { error: error.message || "Failed to report issue" };
   }
-
-  revalidatePath("/driver");
-  return { success: true };
 }
