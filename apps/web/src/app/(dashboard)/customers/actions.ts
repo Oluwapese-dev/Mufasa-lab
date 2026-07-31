@@ -10,6 +10,7 @@ export async function addCustomer(data: {
   phone?: string;
   whatsapp?: string;
   address?: string;
+  state?: string;
 }) {
   const supabase = await createClient();
   const { error } = await supabase.from('customers').insert(data);
@@ -28,6 +29,7 @@ export async function updateCustomer(id: string, data: {
   phone?: string;
   whatsapp?: string;
   address?: string;
+  state?: string;
 }) {
   const supabase = await createClient();
   const { error } = await supabase.from('customers').update(data).eq('id', id);

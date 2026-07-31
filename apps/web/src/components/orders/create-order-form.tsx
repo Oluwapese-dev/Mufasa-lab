@@ -219,7 +219,24 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
               </div>
               <div className="space-y-2">
                 <Label htmlFor="state">State / Region <span className="text-red-500">*</span></Label>
-                <Input id="state" name="state" required placeholder="e.g. Lagos" value={state} onChange={e => setState(e.target.value)} className="bg-white/50 dark:bg-slate-900/50" />
+                <select 
+                  id="state" 
+                  name="state" 
+                  required 
+                  value={state} 
+                  onChange={e => setState(e.target.value)} 
+                  className="flex h-10 w-full rounded-md border border-slate-200 bg-white/50 dark:bg-slate-900/50 px-3 py-2 text-sm ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-800 dark:ring-offset-slate-950 dark:focus-visible:ring-slate-300"
+                >
+                  <option value="" disabled>Select State</option>
+                  {[
+                    "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno", 
+                    "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu", "FCT", "Gombe", "Imo", 
+                    "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Kwara", "Lagos", "Nasarawa", 
+                    "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara"
+                  ].map(s => (
+                    <option key={s} value={s} className="bg-white dark:bg-slate-900">{s}</option>
+                  ))}
+                </select>
               </div>
             </CardContent>
           </Card>
