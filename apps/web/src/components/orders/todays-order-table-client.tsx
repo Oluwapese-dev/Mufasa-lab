@@ -2,16 +2,15 @@
 
 import { useState, useTransition } from 'react';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Search, Loader2, Filter, X } from "lucide-react";
+import { Search, Loader2, Filter, X, Phone, MapPin, Package, CalendarDays, CheckCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { updateOrderStatus, deleteOrder } from '@/app/(dashboard)/orders/actions';
 import { useRouter } from 'next/navigation';
@@ -200,64 +199,106 @@ export function TodaysOrderTableClient({ initialOrders }: { initialOrders: any[]
         )}
       </div>
 
-      <div className="glass-panel overflow-x-auto">
-        <Table>
-          <TableHeader className="bg-slate-100/50 dark:bg-slate-800/30">
-            <TableRow className="border-b border-slate-200 dark:border-white/10 hover:bg-transparent">
-              <TableHead className="w-[100px] text-slate-600 dark:text-slate-300">Order ID</TableHead>
-              <TableHead className="text-slate-600 dark:text-slate-300">Customer</TableHead>
-              <TableHead className="text-slate-600 dark:text-slate-300">Status</TableHead>
-              <TableHead className="text-slate-600 dark:text-slate-300">Scheduled Date</TableHead>
-              <TableHead className="text-right text-slate-600 dark:text-slate-300">Total Amount</TableHead>
-              <TableHead className="w-[100px]"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {!filteredOrders || filteredOrders.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                  No orders found matching your search.
-                </TableCell>
-              </TableRow>
-            ) : (
-              filteredOrders.map((order: any) => (
-                <TableRow 
+      <div className="mt-6">
+        {filteredOrders.length === 0 ? (
+          <div className="glass-panel p-12 text-center rounded-2xl border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-slate-900/60 shadow-xl">
+            <CheckCircle className="h-16 w-16 text-emerald-500 mx-auto mb-4 opacity-80" />
+            <h3 className="text-2xl font-bold text-slate-800 dark:text-white">All Caught Up!</h3>
+            <p className="text-slate-500 mt-2">No scheduled orders matching your criteria.</p>
+          </div>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {filteredOrders.map((order: any) => {
+              const customer = order.customers || {};
+              const name = `${customer.first_name || ''} ${customer.last_name || ''}`.trim() || 'Valued Customer';
+              const phone = customer.phone || 'No phone provided';
+              const items = order.order_items || [];
+
+              return (
+                <Card 
                   key={order.id} 
-                  className="group hover:bg-white/50 dark:hover:bg-slate-800/40 border-b border-slate-100 dark:border-white/5 transition-all cursor-pointer"
+                  className="overflow-hidden border-slate-200 dark:border-white/10 shadow-lg hover:shadow-xl transition-all duration-300 bg-white/60 dark:bg-slate-900/60 flex flex-col justify-between backdrop-blur-md cursor-pointer"
                   onClick={() => setSelectedOrder(order)}
                 >
-                  <TableCell className="font-medium text-slate-700 dark:text-slate-300">
-                    {order.id.split('-')[0]}
-                  </TableCell>
-                  <TableCell className="text-slate-700 dark:text-slate-200 font-medium">
-                    {order.customers?.first_name} {order.customers?.last_name}
-                  </TableCell>
-                  <TableCell onClick={(e) => e.stopPropagation()}>
-                    <select className="bg-transparent text-sm p-1 rounded-md border border-transparent hover:border-slate-300 dark:hover:border-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500/50 cursor-pointer font-medium text-slate-700 dark:text-slate-200 text-slate-900 dark:text-white"
-                      value={order.status}
-                      onChange={(e) => handleStatusChange(order.id, e.target.value)}
-                      disabled={isPending}
-                    >
-                      {STATUSES.map(s => (
-                        <option key={s} value={s} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">{s.replace('_', ' ')}</option>
-                      ))}
-                    </select>
-                    {isPending && <Loader2 className="inline h-3 w-3 ml-2 animate-spin text-muted-foreground" />}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground text-sm">
-                    {order.scheduled_date ? new Date(order.scheduled_date).toLocaleDateString() : 'N/A'}
-                  </TableCell>
-                  <TableCell className="text-right font-medium text-slate-700 dark:text-slate-300">
-                    ₦{order.total_amount?.toLocaleString()}
-                  </TableCell>
-                  <TableCell className="text-right">
-                     <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 transition-opacity text-blue-600 dark:text-blue-400">View</Button>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+                  <CardHeader className="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-white/5 pb-4">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <CardTitle className="text-lg font-bold text-slate-900 dark:text-white">{name}</CardTitle>
+                        <CardDescription className="text-slate-500 text-xs font-mono mt-0.5">
+                          Order #{order.id.slice(0, 8)}
+                        </CardDescription>
+                      </div>
+                      <Badge className="bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold uppercase">
+                        SCHEDULED
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="pt-4 space-y-4 flex-1">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
+                        <span className="font-semibold text-base">{phone}</span>
+                        <a 
+                          href={`tel:${phone}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 bg-blue-50 dark:bg-blue-950/50 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-800/50 hover:bg-blue-100 transition-colors"
+                        >
+                          <Phone className="h-3.5 w-3.5" /> Call Now
+                        </a>
+                      </div>
+
+                      <div className="p-3 rounded-lg bg-slate-50/50 dark:bg-slate-950/50 border border-slate-100 dark:border-white/5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed flex items-start gap-2">
+                        <MapPin className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+                        <div>
+                          <span className="font-semibold text-slate-800 dark:text-slate-200 block">Delivery Address:</span>
+                          {order.shipping_address || 'Address not specified'}
+                        </div>
+                      </div>
+
+                      {items.length > 0 && (
+                        <div className="p-3 rounded-lg bg-slate-50/50 dark:bg-slate-950/50 border border-slate-100 dark:border-white/5 text-xs">
+                          <div className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 mb-1.5">
+                            <Package className="h-3.5 w-3.5 text-blue-500" />
+                            <span>Product Details:</span>
+                          </div>
+                          {items.map((item: any, i: number) => (
+                            <div key={i} className="flex justify-between text-slate-600 dark:text-slate-400">
+                              <span>{item.quantity}x {item.product_name}</span>
+                              <span className="font-semibold text-slate-800 dark:text-slate-200">₦{(item.price || 0).toLocaleString()}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="flex justify-between items-center bg-emerald-500/10 p-3 rounded-lg border border-emerald-500/20">
+                        <span className="text-xs font-medium text-emerald-700 dark:text-emerald-300">Total Amount:</span>
+                        <span className="text-base font-bold text-emerald-600 dark:text-emerald-400">
+                          ₦{(order.total_amount || 0).toLocaleString()}
+                        </span>
+                      </div>
+
+                      {order.scheduled_date && (
+                        <div className="p-3 rounded-lg bg-blue-50/50 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/30 text-xs">
+                          <div className="font-semibold text-blue-800 dark:text-blue-200 flex items-center gap-1.5 mb-1">
+                            <CalendarDays className="h-3.5 w-3.5" />
+                            <span>Scheduled For:</span>
+                          </div>
+                          <div className="text-blue-700 dark:text-blue-300 mb-1">
+                            {new Date(order.scheduled_date).toLocaleString()}
+                          </div>
+                          {order.follow_up_comment && (
+                            <div className="text-slate-600 dark:text-slate-400 mt-1.5 italic">
+                              "{order.follow_up_comment}"
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <Dialog open={!!selectedOrder} onOpenChange={(open) => !open && setSelectedOrder(null)}>
