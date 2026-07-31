@@ -26,6 +26,7 @@ export function ProductTableClient({ initialProducts, initialCategories = [] }: 
   });
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
   
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
@@ -63,6 +64,7 @@ export function ProductTableClient({ initialProducts, initialCategories = [] }: 
         setIsAddOpen(false);
         setFormData({ name: '', sku: '', category: '', sale_price: 0, cost_price: 0, description: '', image_url: '' });
         setSelectedFile(null);
+        setSuccessMsg('Product added successfully!');
         router.refresh();
       } catch (err: any) {
         setErrorMsg(err.message || 'An unexpected error occurred');
@@ -198,11 +200,6 @@ export function ProductTableClient({ initialProducts, initialCategories = [] }: 
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAddSubmit} className="space-y-4 pt-4">
-            {errorMsg && (
-              <div className="p-3 text-sm bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-md border border-red-200 dark:border-red-800">
-                {errorMsg}
-              </div>
-            )}
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2 col-span-2">
                 <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Product Name</label>
@@ -327,6 +324,37 @@ export function ProductTableClient({ initialProducts, initialCategories = [] }: 
             <Button onClick={handleDelete} disabled={isPending} className="bg-red-600 text-white hover:bg-red-700">
               {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
               Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={!!successMsg} onOpenChange={(open) => !open && setSuccessMsg('')}>
+        <DialogContent className="glass-panel border-white/20 sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="text-xl text-emerald-600 dark:text-emerald-400">Success</DialogTitle>
+            <DialogDescription className="text-slate-700 dark:text-slate-300">
+              {successMsg}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="pt-4">
+            <Button onClick={() => setSuccessMsg('')} className="bg-emerald-600 text-white hover:bg-emerald-700">
+              OK
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!errorMsg} onOpenChange={(open) => !open && setErrorMsg('')}>
+        <DialogContent className="glass-panel border-white/20 sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="text-xl text-red-600 dark:text-red-400">Error</DialogTitle>
+            <DialogDescription className="text-slate-700 dark:text-slate-300">
+              {errorMsg}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="pt-4">
+            <Button onClick={() => setErrorMsg('')} className="bg-red-600 text-white hover:bg-red-700">
+              Dismiss
             </Button>
           </DialogFooter>
         </DialogContent>
