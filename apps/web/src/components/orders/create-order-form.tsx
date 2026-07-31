@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Loader2, ArrowLeft, Package, User, MapPin, Search } from "lucide-react";
 import Link from "next/link";
 import { createOrder } from "../../app/(dashboard)/orders/actions";
+import { AlertModal } from "@/components/ui/alert-modal";
 
 type Customer = {
   id: string;
@@ -31,7 +32,12 @@ type Product = {
 export function CreateOrderForm({ customers, products }: { customers: Customer[], products: Product[] }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  const [modalState, setModalState] = useState<{
+    isOpen: boolean;
+    type: "success" | "error";
+    title: string;
+    message: string;
+  }>({ isOpen: false, type: "success", title: "", message: "" });
 
   // Form State
   const [customerId, setCustomerId] = useState("");
@@ -101,16 +107,25 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError(null);
     const formData = new FormData(e.currentTarget);
     formData.append("customer_id", customerId); // Pass customerId if it was autocompleted
     
     startTransition(async () => {
       try {
         await createOrder(formData);
-        router.push("/orders");
+        setModalState({
+          isOpen: true,
+          type: "success",
+          title: "Order Created!",
+          message: "The new order has been successfully created and saved.",
+        });
       } catch (err: any) {
-        setError(err.message || "An error occurred while creating the order.");
+        setModalState({
+          isOpen: true,
+          type: "error",
+          title: "Failed to Create Order",
+          message: err.message || "An error occurred while creating the order.",
+        });
       }
     });
   };
@@ -361,12 +376,6 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
             </CardContent>
           </Card>
 
-          {error && (
-            <div className="p-3 mt-4 text-sm text-red-600 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md">
-              {error}
-            </div>
-          )}
-
           <div className="flex justify-end gap-3 mt-6">
             <Button variant="outline" type="button" onClick={() => router.back()} disabled={isPending}>
               Cancel
@@ -378,6 +387,20 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
           </div>
         </div>
       </form>
+
+      <AlertModal
+        isOpen={modalState.isOpen}
+        type={modalState.type}
+        title={modalState.title}
+        message={modalState.message}
+        buttonText={modalState.type === "success" ? "View Orders" : "Try Again"}
+        onClose={() => {
+          setModalState(prev => ({ ...prev, isOpen: false }));
+          if (modalState.type === "success") {
+            router.push("/orders");
+          }
+        }}
+      />
     </div>
   );
 }
