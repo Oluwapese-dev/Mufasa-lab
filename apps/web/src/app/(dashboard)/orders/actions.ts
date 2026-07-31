@@ -91,27 +91,48 @@ export async function createOrder(formData: FormData) {
   const email = (rawData.email as string || '').trim();
   const address = (rawData.address as string || '').trim();
   const state = (rawData.state as string || '').trim();
+  const providedCustomerId = (rawData.customer_id as string || '').trim();
   
-  // 1. Create or upsert Customer
-  const { data: customerData, error: customerError } = await supabase
-    .from("customers")
-    .insert({
-      first_name: firstName,
-      last_name: lastName,
-      email: email || null,
-      phone: rawData.mobile_number,
-      whatsapp: rawData.whatsapp_number || null,
-      address: address,
-      state: state
-    })
-    .select("id")
-    .single();
+  let customerId = providedCustomerId;
 
-  if (customerError) {
-    throw new Error(customerError.message);
+  // 1. Create or update Customer
+  if (customerId) {
+    const { error: customerError } = await supabase
+      .from("customers")
+      .update({
+        first_name: firstName,
+        last_name: lastName,
+        email: email || null,
+        phone: rawData.mobile_number,
+        whatsapp: rawData.whatsapp_number || null,
+        address: address,
+        state: state
+      })
+      .eq("id", customerId);
+
+    if (customerError) {
+      throw new Error(customerError.message);
+    }
+  } else {
+    const { data: customerData, error: customerError } = await supabase
+      .from("customers")
+      .insert({
+        first_name: firstName,
+        last_name: lastName,
+        email: email || null,
+        phone: rawData.mobile_number,
+        whatsapp: rawData.whatsapp_number || null,
+        address: address,
+        state: state
+      })
+      .select("id")
+      .single();
+
+    if (customerError) {
+      throw new Error(customerError.message);
+    }
+    customerId = customerData.id;
   }
-
-  const customerId = customerData.id;
   const quantity = parseInt(rawData.quantity as string) || 1;
   const price = parseFloat(rawData.price as string) || 0;
   const total_amount = quantity * price;
