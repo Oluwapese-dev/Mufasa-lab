@@ -135,7 +135,8 @@ export async function createOrder(formData: FormData) {
   }
   const quantity = parseInt(rawData.quantity as string) || 1;
   const price = parseFloat(rawData.price as string) || 0;
-  const total_amount = quantity * price;
+  const discount = parseFloat(rawData.discount as string) || 0;
+  const total_amount = Math.max(0, (quantity * price) - discount);
   
   const shippingAddress = `${address}, ${state}`;
 
@@ -146,6 +147,7 @@ export async function createOrder(formData: FormData) {
       customer_id: customerId,
       status: 'NEW',
       total_amount: total_amount,
+      discount: discount,
       shipping_address: shippingAddress
     })
     .select("id")

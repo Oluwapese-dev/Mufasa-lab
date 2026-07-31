@@ -46,6 +46,7 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
   const [productName, setProductName] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [price, setPrice] = useState(0);
+  const [discount, setDiscount] = useState(0);
 
   // Autocomplete UI State
   const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
@@ -125,10 +126,10 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="grid xl:grid-cols-3 md:grid-cols-2 gap-6 items-start">
+      <form onSubmit={handleSubmit} className="flex flex-col max-w-3xl mx-auto gap-8 items-stretch">
         {/* Left Column: Customer Info */}
-        <div className="space-y-6 md:col-span-1">
-          <Card className="glass-panel border-white/20 shadow-sm h-full">
+        <div className="space-y-6">
+          <Card className="glass-panel border-white/20 shadow-sm">
             <CardHeader className="pb-4">
               <CardTitle className="flex items-center gap-2 text-lg">
                 <User className="h-5 w-5 text-blue-500" />
@@ -195,8 +196,8 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
         </div>
 
         {/* Middle Column: Shipping Address */}
-        <div className="space-y-6 md:col-span-1">
-          <Card className="glass-panel border-white/20 shadow-sm h-full">
+        <div className="space-y-6">
+          <Card className="glass-panel border-white/20 shadow-sm">
             <CardHeader className="pb-4">
               <CardTitle className="flex items-center gap-2 text-lg">
                 <MapPin className="h-5 w-5 text-emerald-500" />
@@ -243,8 +244,8 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
         </div>
 
         {/* Right Column: Order Details */}
-        <div className="space-y-6 md:col-span-1 xl:col-span-1 md:col-span-2 flex flex-col h-full">
-          <Card className="glass-panel border-white/20 shadow-sm flex-grow">
+        <div className="space-y-6 flex flex-col">
+          <Card className="glass-panel border-white/20 shadow-sm">
             <CardHeader className="pb-4">
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Package className="h-5 w-5 text-purple-500" />
@@ -317,11 +318,24 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
                 </div>
               </div>
 
+              <div className="space-y-2">
+                <Label htmlFor="discount">Discount (₦)</Label>
+                <Input 
+                  id="discount" 
+                  name="discount" 
+                  type="number" 
+                  min="0" 
+                  value={discount}
+                  onChange={(e) => setDiscount(parseFloat(e.target.value) || 0)}
+                  className="bg-white/50 dark:bg-slate-900/50" 
+                />
+              </div>
+
               <div className="pt-4 border-t border-slate-200 dark:border-slate-800 mt-6">
                 <div className="flex justify-between items-center bg-blue-500/5 dark:bg-blue-500/10 p-4 rounded-lg border border-blue-500/20">
                   <span className="font-semibold text-slate-700 dark:text-slate-300">Total Amount</span>
                   <span className="text-2xl font-bold text-slate-900 dark:text-white">
-                    ₦{(quantity * price).toLocaleString()}
+                    ₦{Math.max(0, (quantity * price) - discount).toLocaleString()}
                   </span>
                 </div>
               </div>
