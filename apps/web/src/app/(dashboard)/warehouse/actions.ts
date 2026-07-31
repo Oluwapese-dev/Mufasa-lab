@@ -46,17 +46,23 @@ export async function recordInventoryMovement(formData: FormData) {
     console.error('Error fetching product stock:', fetchError);
   } else {
     // 3. Update product stock level based on movement type
-    let newStock = product.stock_quantity;
-    if (movementType === 'INBOUND' || movementType === 'ADJUSTMENT' || movementType === 'PARTNER_RETURN') {
+    let newStock = Number(product.stock_quantity) || 0;
+    
+    if (movementType === 'INBOUND' || movementType === 'ADJUST_UP' || movementType === 'PARTNER_RETURN') {
       newStock += quantity;
-    } else if (movementType === 'OUTBOUND' || movementType === 'TRANSFER') {
+    } else if (movementType === 'OUTBOUND' || movementType === 'TRANSFER' || movementType === 'ADJUST_DOWN') {
       newStock = Math.max(0, newStock - quantity);
     }
 
-    await supabase
+    const { error: updateError } = await supabase
       .from('products')
       .update({ stock_quantity: newStock })
       .eq('id', productId);
+      
+    if (updateError) {
+      console.error('Error updating stock quantity:', updateError);
+      return { error: updateError.message };
+    }
   }
 
   revalidatePath('/warehouse');

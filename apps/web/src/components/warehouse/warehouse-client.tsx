@@ -42,7 +42,7 @@ export function WarehouseClient({
 
   // Form State
   const [selectedProductId, setSelectedProductId] = useState('');
-  const [movementType, setMovementType] = useState<'INBOUND' | 'OUTBOUND' | 'ADJUSTMENT' | 'TRANSFER' | 'PARTNER_RETURN'>('INBOUND');
+  const [movementType, setMovementType] = useState<'INBOUND' | 'OUTBOUND' | 'ADJUST_UP' | 'ADJUST_DOWN' | 'TRANSFER' | 'PARTNER_RETURN'>('INBOUND');
   const [regionalTransferType, setRegionalTransferType] = useState<'TRANSFER' | 'PARTNER_RETURN'>('TRANSFER');
   const [quantity, setQuantity] = useState('10');
   const [location, setLocation] = useState('Main Warehouse (Local)');
@@ -432,7 +432,8 @@ export function WarehouseClient({
                     >
                       <option value="INBOUND" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Inbound (Restock)</option>
                       <option value="OUTBOUND" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Outbound (Dispatch)</option>
-                      <option value="ADJUSTMENT" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Adjustment</option>
+                      <option value="ADJUST_UP" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Adjustment (Increase)</option>
+                      <option value="ADJUST_DOWN" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Adjustment (Decrease)</option>
                       <option value="TRANSFER" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Regional Transfer</option>
                     </select>
                   </div>
