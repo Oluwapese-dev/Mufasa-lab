@@ -90,6 +90,52 @@ export async function addCategory(name: string) {
   }
 }
 
+export async function addType(name: string) {
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase
+      .from("product_types")
+      .insert([{ name }])
+
+    if (error) return { error: error.message }
+    
+    revalidatePath("/products")
+    return { success: true }
+  } catch (err: any) {
+    return { error: err.message || 'Validation failed' }
+  }
+}
+
+export async function deleteType(name: string) {
+  try {
+    const supabase = await createClient();
+    
+    // First, verify no products are attached to this type
+    const { data: products, error: pError } = await supabase
+      .from("products")
+      .select("id")
+      .eq("type", name)
+      .limit(1);
+      
+    if (pError) return { error: pError.message };
+    if (products && products.length > 0) {
+      return { error: `Cannot delete type "${name}" because it is currently attached to one or more products.` };
+    }
+
+    const { error } = await supabase
+      .from("product_types")
+      .delete()
+      .eq("name", name);
+
+    if (error) return { error: error.message };
+    
+    revalidatePath("/products");
+    return { success: true };
+  } catch (err: any) {
+    return { error: err.message || 'Failed to delete type' };
+  }
+}
+
 export async function uploadProductImage(formData: FormData) {
   try {
     const file = formData.get("file") as File;

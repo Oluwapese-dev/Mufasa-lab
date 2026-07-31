@@ -22,7 +22,16 @@ export default async function ProductsPage() {
       console.error("Error fetching categories:", categoryError);
     }
 
-    return <ProductTableClient initialProducts={products || []} initialCategories={categories || []} />;
+    const { data: types, error: typeError } = await supabase
+      .from("product_types")
+      .select("*")
+      .order('name', { ascending: true });
+
+    if (typeError) {
+      console.error("Error fetching types:", typeError);
+    }
+
+    return <ProductTableClient initialProducts={products || []} initialCategories={categories || []} initialTypes={types || []} />;
   } catch (err: any) {
     return (
       <div className="p-8 text-red-500">
