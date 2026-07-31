@@ -53,18 +53,20 @@ export function WarehouseClient({
     (p.sku && p.sku.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
-  const handleSubmitMovement = (e: React.FormEvent) => {
+  const handleSubmitMovement = (e: React.FormEvent, overrideType?: string) => {
     e.preventDefault();
     if (!selectedProductId) {
       setAlertState({ isOpen: true, title: 'Error', description: 'Please select a product first.', type: 'error' });
       return;
     }
 
+    const typeToUse = overrideType || movementType;
+
     startTransition(async () => {
       const formData = new FormData();
       formData.append('product_id', selectedProductId);
       formData.append('quantity', quantity);
-      formData.append('movement_type', movementType);
+      formData.append('movement_type', typeToUse);
       formData.append('location', location);
       formData.append('reference', reference);
 
@@ -72,7 +74,7 @@ export function WarehouseClient({
       if (result.error) {
         setAlertState({ isOpen: true, title: 'Action Failed', description: result.error, type: 'error' });
       } else {
-        setAlertState({ isOpen: true, title: 'Success', description: `Successfully recorded ${movementType} movement of ${quantity} units!`, type: 'success' });
+        setAlertState({ isOpen: true, title: 'Success', description: `Successfully recorded ${typeToUse} movement of ${quantity} units!`, type: 'success' });
         setShowLogModal(false);
         setQuantity('1');
         router.refresh();
@@ -320,8 +322,7 @@ export function WarehouseClient({
           </CardHeader>
           <CardContent>
             <form onSubmit={(e) => {
-              setMovementType(regionalTransferType);
-              handleSubmitMovement(e);
+              handleSubmitMovement(e, regionalTransferType);
             }} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Transfer Type</label>
