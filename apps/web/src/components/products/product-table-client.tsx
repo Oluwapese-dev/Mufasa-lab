@@ -2,15 +2,13 @@
 
 import { useState, useTransition } from 'react';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Search, Plus, Loader2 } from "lucide-react";
+import { Search, Plus, Loader2, Package, Edit, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -197,92 +195,84 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
         </div>
       </div>
 
-      <div className="glass-panel overflow-x-auto">
-        <Table>
-          <TableHeader className="bg-slate-100/50 dark:bg-slate-800/30">
-            <TableRow className="border-b border-slate-200 dark:border-white/10 hover:bg-transparent">
-              <TableHead className="w-[80px]">Image</TableHead>
-              <TableHead className="w-[100px] text-slate-600 dark:text-slate-300">SKU</TableHead>
-              <TableHead className="text-slate-600 dark:text-slate-300">Name</TableHead>
-              <TableHead className="text-slate-600 dark:text-slate-300">Category</TableHead>
-              <TableHead className="text-slate-600 dark:text-slate-300">Type</TableHead>
-              <TableHead className="text-right text-slate-600 dark:text-slate-300">Sale Price</TableHead>
-              <TableHead className="text-right text-slate-600 dark:text-slate-300">Cost Price</TableHead>
-              <TableHead className="text-right text-slate-600 dark:text-slate-300">Content Qty</TableHead>
-              <TableHead className="w-[100px]"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {!filteredProducts || filteredProducts.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
-                  No products found. Add a new product to get started.
-                </TableCell>
-              </TableRow>
-            ) : (
-              filteredProducts.map((p: any) => (
-                <TableRow 
-                  key={p.id} 
-                  className="group hover:bg-white/50 dark:hover:bg-slate-800/40 border-b border-slate-100 dark:border-white/5 transition-all"
-                >
-                  <TableCell>
-                    {p.image_url ? (
-                      <div className="h-10 w-10 rounded-md overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                        <img src={p.image_url} alt={p.name} className="h-full w-full object-cover" />
-                      </div>
-                    ) : (
-                      <div className="h-10 w-10 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 text-xs">
-                        No img
-                      </div>
-                    )}
-                  </TableCell>
-                  <TableCell className="font-medium text-slate-500 dark:text-slate-400">
-                    {p.sku || "N/A"}
-                  </TableCell>
-                  <TableCell className="text-slate-700 dark:text-slate-200 font-medium">
-                    {p.name}
-                  </TableCell>
-                  <TableCell className="text-slate-600 dark:text-slate-300">
-                    {p.category || "Uncategorized"}
-                  </TableCell>
-                  <TableCell className="text-slate-600 dark:text-slate-300">
-                    {p.type || "N/A"}
-                  </TableCell>
-                  <TableCell className="text-right font-medium text-slate-700 dark:text-slate-300">
-                    ₦{Number(p.sale_price || 0).toLocaleString()}
-                  </TableCell>
-                  <TableCell className="text-right text-muted-foreground">
-                    ₦{Number(p.cost_price || 0).toLocaleString()}
-                  </TableCell>
-                  <TableCell className="text-right font-medium text-slate-700 dark:text-slate-300">
-                    {p.content_quantity || 0}
-                  </TableCell>
-                  <TableCell className="text-right space-x-2">
-                     <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        className="opacity-0 group-hover:opacity-100 transition-opacity text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/30"
-                        onClick={() => handleEditClick(p)}
-                        disabled={isPending}
-                     >
-                       Edit
-                     </Button>
-                     <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        className="opacity-0 group-hover:opacity-100 transition-opacity text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30"
-                        onClick={() => setDeleteId(p.id)}
-                        disabled={isPending}
-                     >
-                       Delete
-                     </Button>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      {filteredProducts.length === 0 ? (
+        <div className="glass-panel p-12 text-center rounded-2xl border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-slate-900/60 shadow-xl">
+          <Package className="h-12 w-12 text-slate-400 mx-auto mb-4 opacity-80" />
+          <p className="text-slate-500 mt-2">No products found. Add a new product to get started.</p>
+        </div>
+      ) : (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {filteredProducts.map((p: any) => (
+            <Card key={p.id} className="overflow-hidden border-slate-200 dark:border-white/10 shadow-lg hover:shadow-xl transition-all duration-300 bg-white dark:bg-slate-900 flex flex-col group relative">
+              <div className="aspect-video w-full bg-slate-100 dark:bg-slate-800 relative">
+                {p.image_url ? (
+                  <img src={p.image_url} alt={p.name} className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex items-center justify-center h-full text-slate-400">
+                    <Package className="h-8 w-8" />
+                  </div>
+                )}
+                
+                {/* Hover overlay actions */}
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                  <Button 
+                    size="sm" 
+                    className="bg-blue-600 hover:bg-blue-700 text-white"
+                    onClick={() => handleEditClick(p)}
+                    disabled={isPending}
+                  >
+                    <Edit className="h-4 w-4 mr-2" /> Edit
+                  </Button>
+                  <Button 
+                    size="sm" 
+                    variant="destructive"
+                    onClick={() => setDeleteId(p.id)}
+                    disabled={isPending}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+              
+              <CardContent className="p-4 flex-1 flex flex-col">
+                <div className="flex justify-between items-start mb-2">
+                  <h3 className="font-bold text-slate-900 dark:text-white line-clamp-1">{p.name}</h3>
+                </div>
+                
+                <div className="text-sm text-slate-500 dark:text-slate-400 mb-4 space-y-1">
+                  <div className="flex justify-between">
+                    <span>SKU:</span>
+                    <span className="font-medium text-slate-700 dark:text-slate-300">{p.sku || "N/A"}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Category:</span>
+                    <span className="font-medium text-slate-700 dark:text-slate-300">{p.category || "Uncategorized"}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Type:</span>
+                    <span className="font-medium text-slate-700 dark:text-slate-300">{p.type || "N/A"}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Content Qty:</span>
+                    <span className="font-medium text-slate-700 dark:text-slate-300">{p.content_quantity || 0}</span>
+                  </div>
+                </div>
+
+                <div className="mt-auto pt-3 border-t border-slate-100 dark:border-white/5 space-y-1">
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-slate-500 dark:text-slate-400">Sale Price</span>
+                    <span className="font-bold text-slate-900 dark:text-white">₦{Number(p.sale_price || 0).toLocaleString()}</span>
+                  </div>
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="text-slate-500 dark:text-slate-400">Cost Price</span>
+                    <span className="text-slate-500 dark:text-slate-400">₦{Number(p.cost_price || 0).toLocaleString()}</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
 
       <Dialog open={isAddOpen} onOpenChange={(open) => {
         setIsAddOpen(open);
