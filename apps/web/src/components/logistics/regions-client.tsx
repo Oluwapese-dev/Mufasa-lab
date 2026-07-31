@@ -234,36 +234,7 @@ export function RegionsClient({ partners, locations = [] }: { partners: any[], l
         </Card>
       </div>
 
-      {/* Main Local Warehouse Card */}
-      <Card className="bg-gradient-to-r from-blue-900 to-indigo-950 text-white border-none shadow-xl overflow-hidden relative">
-        <div className="absolute right-0 top-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl" />
-        <CardHeader>
-          <div className="flex justify-between items-start">
-            <div>
-              <Badge className="bg-blue-400/20 text-blue-300 border-blue-400/30 text-[10px] font-bold uppercase mb-2">
-                PRIMARY HUB (LOCAL)
-              </Badge>
-              <CardTitle className="text-2xl font-bold">Mufasa Central Warehouse & Logistics</CardTitle>
-              <CardDescription className="text-blue-200 mt-1">
-                Lagos Head Office & Direct Delivery Fleet (Internal Drivers)
-              </CardDescription>
-            </div>
-            <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/30 px-3 py-1 font-bold">
-              OPERATIONAL
-            </Badge>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-2 text-sm text-blue-100 pt-0">
-          <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-blue-400" />
-            <span>14 Ikeja Industrial Estate, Lagos Region</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Phone className="h-4 w-4 text-blue-400" />
-            <span>+234 800 MUFASA WH</span>
-          </div>
-        </CardContent>
-      </Card>
+
 
       {/* Search Bar */}
       <div className="relative max-w-md">
