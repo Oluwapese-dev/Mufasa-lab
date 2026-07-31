@@ -24,8 +24,8 @@ export function AlertModal({
   const isSuccess = type === "success";
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-      <Card className="w-full max-w-md bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-white/20 dark:border-white/10 shadow-2xl">
+    <div className="fixed inset-0 z-[100] bg-black/50  flex items-center justify-center p-4">
+      <Card className="w-full max-w-md glass-panel  border-white/20 shadow-2xl">
         <CardHeader className="flex flex-col items-center gap-3 pb-2 text-center">
           {isSuccess ? (
             <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center shrink-0 mb-2">

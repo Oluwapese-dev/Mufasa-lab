@@ -447,7 +447,7 @@ export function RegionsClient({
       {/* Manage Locations Modal */}
       {showLocationsModal && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="w-full max-w-md bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-2xl flex flex-col max-h-[90vh]">
+          <Card className="w-full max-w-md glass-panel border-white/20 shadow-2xl flex flex-col max-h-[90vh]">
             <CardHeader className="flex flex-row items-center justify-between pb-2 border-b border-slate-100 dark:border-white/5 shrink-0">
               <CardTitle className="text-lg font-bold flex items-center gap-2">
                 <Map className="w-5 h-5 text-blue-600" /> Delivery Locations
@@ -503,7 +503,7 @@ export function RegionsClient({
       {/* Add / Edit Partner Modal */}
       {(showAddModal || showEditModal) && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="w-full max-w-lg bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-2xl max-h-[95vh] flex flex-col">
+          <Card className="w-full max-w-lg glass-panel border-white/20 shadow-2xl max-h-[95vh] flex flex-col">
             <CardHeader className="flex flex-row items-center justify-between pb-2 border-b border-slate-100 dark:border-white/5 shrink-0">
               <CardTitle className="text-lg font-bold">
                 {showEditModal ? 'Edit Regional Logistics Partner' : 'Add Regional Logistics Partner'}
@@ -626,7 +626,7 @@ export function RegionsClient({
       {/* Hub Inventory Modal */}
       {showInventoryModal && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="w-full max-w-2xl bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-2xl flex flex-col max-h-[90vh]">
+          <Card className="w-full max-w-2xl glass-panel border-white/20 shadow-2xl flex flex-col max-h-[90vh]">
             <CardHeader className="flex flex-row items-center justify-between pb-2 border-b border-slate-100 dark:border-white/5 shrink-0">
               <CardTitle className="text-lg font-bold flex items-center gap-2">
                 <Package className="w-5 h-5 text-blue-600" /> Hub Inventory Balance

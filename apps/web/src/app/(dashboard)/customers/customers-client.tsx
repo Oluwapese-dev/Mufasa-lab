@@ -149,7 +149,7 @@ export function CustomersClient({ initialCustomers }: { initialCustomers: any[] 
           <Input 
             type="search" 
             placeholder="Search customers..." 
-            className="pl-8" 
+            className="pl-8 bg-white/40 dark:bg-black/20" 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -249,7 +249,7 @@ export function CustomersClient({ initialCustomers }: { initialCustomers: any[] 
       {/* Add / Edit Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="w-full max-w-md bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-2xl">
+          <Card className="w-full max-w-md glass-panel border-white/20 shadow-2xl">
             <CardHeader className="border-b border-slate-100 dark:border-white/5 pb-4">
               <div className="flex justify-between items-center">
                 <CardTitle>{editingId ? 'Edit Customer' : 'Add New Customer'}</CardTitle>
@@ -339,7 +339,7 @@ export function CustomersClient({ initialCustomers }: { initialCustomers: any[] 
       {/* Alert Glass Modal */}
       {alertState.isOpen && (
         <div className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <Card className="w-full max-w-sm bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-white/20 dark:border-slate-700 shadow-2xl">
+          <Card className="w-full max-w-sm glass-panel backdrop-blur-xl border border-white/20 dark:border-slate-700 shadow-2xl">
             <CardContent className="pt-6 pb-6 flex flex-col items-center text-center">
               {alertState.type === 'success' ? (
                 <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-500/20 flex items-center justify-center mb-4">

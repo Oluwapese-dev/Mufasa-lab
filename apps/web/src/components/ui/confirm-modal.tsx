@@ -26,8 +26,8 @@ export function ConfirmModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-      <Card className="w-full max-w-md bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-2xl">
+    <div className="fixed inset-0 z-[100] bg-black/50  flex items-center justify-center p-4">
+      <Card className="w-full max-w-md glass-panel border-white/20 shadow-2xl">
         <CardHeader className="flex flex-row items-center gap-3 pb-2 border-b border-slate-100 dark:border-white/5">
           {isDestructive ? (
             <div className="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-900/20 flex items-center justify-center shrink-0">

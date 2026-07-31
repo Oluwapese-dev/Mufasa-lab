@@ -104,7 +104,7 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
       {/* CANCEL MODAL */}
       {cancelModalState.isOpen && (
         <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl">
+          <Card className="w-full max-w-md glass-panel shadow-2xl">
             <CardHeader>
               <CardTitle className="text-lg text-rose-600">Cancel Order</CardTitle>
             </CardHeader>
@@ -133,7 +133,7 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
       {/* SCHEDULE MODAL */}
       {scheduleModalState.isOpen && (
         <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl">
+          <Card className="w-full max-w-md glass-panel shadow-2xl">
             <CardHeader>
               <CardTitle className="text-lg text-blue-600 flex items-center gap-2">
                 <CalendarDays className="h-5 w-5" /> Schedule Follow-up

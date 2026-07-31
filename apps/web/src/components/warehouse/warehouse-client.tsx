@@ -402,7 +402,7 @@ export function WarehouseClient({
       {/* Log Stock Modal */}
       {showLogModal && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="w-full max-w-lg bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-2xl">
+          <Card className="w-full max-w-lg glass-panel border-white/20 shadow-2xl">
             <CardHeader className="flex flex-row items-center justify-between pb-2 border-b border-slate-100 dark:border-white/5">
               <CardTitle className="text-lg font-bold">Log Inventory Movement</CardTitle>
               <button onClick={() => setShowLogModal(false)} className="text-slate-400 hover:text-slate-600">✕</button>

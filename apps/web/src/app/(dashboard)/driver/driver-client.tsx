@@ -112,7 +112,7 @@ export function DriverClient({ initialOrders }: { initialOrders: any[] }) {
       {/* ERROR MODAL */}
       {errorModalState.isOpen && (
         <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="w-full max-w-sm bg-white dark:bg-slate-900 border border-rose-500/20 shadow-2xl animate-in zoom-in-95">
+          <Card className="w-full max-w-sm glass-panel border border-rose-500/20 shadow-2xl animate-in zoom-in-95">
             <div className="p-5 text-center">
               <div className="w-12 h-12 rounded-full bg-rose-500/10 flex items-center justify-center mx-auto mb-4">
                 <AlertTriangle className="w-6 h-6 text-rose-500" />
@@ -134,7 +134,7 @@ export function DriverClient({ initialOrders }: { initialOrders: any[] }) {
       {/* ISSUE MODAL */}
       {issueModalState.isOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="w-full max-w-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-2xl animate-in zoom-in-95">
+          <Card className="w-full max-w-sm glass-panel border-white/20 shadow-2xl animate-in zoom-in-95">
             <div className="p-5">
               <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Report Delivery Issue</h3>
               <p className="text-sm text-slate-500 mb-4">Select the reason for marking this delivery as failed.</p>
