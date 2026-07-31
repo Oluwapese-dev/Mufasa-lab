@@ -166,10 +166,10 @@ export function ProductTableClient({ initialProducts, initialCategories = [] }: 
                     {p.category || "Uncategorized"}
                   </TableCell>
                   <TableCell className="text-right font-medium text-slate-700 dark:text-slate-300">
-                    ₦{p.sale_price?.toLocaleString()}
+                    ₦{Number(p.sale_price || 0).toLocaleString()}
                   </TableCell>
                   <TableCell className="text-right text-muted-foreground">
-                    ₦{p.cost_price?.toLocaleString() || '0'}
+                    ₦{Number(p.cost_price || 0).toLocaleString()}
                   </TableCell>
                   <TableCell className="text-right space-x-2">
                      <Button 
