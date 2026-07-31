@@ -14,13 +14,14 @@ import { Search, Plus, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { addProduct, updateProduct, deleteProduct, uploadProductImage, addCategory } from '@/app/(dashboard)/products/actions';
+import { addProduct, updateProduct, deleteProduct, uploadProductImage, addCategory, deleteCategory } from '@/app/(dashboard)/products/actions';
 
 export function ProductTableClient({ initialProducts, initialCategories = [] }: { initialProducts: any[], initialCategories?: any[] }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [searchQuery, setSearchQuery] = useState("");
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '', sku: '', category: '', sale_price: 0, cost_price: 0, description: '', image_url: ''
   });
@@ -56,15 +57,26 @@ export function ProductTableClient({ initialProducts, initialCategories = [] }: 
           imageUrl = uploadRes.imageUrl;
         }
 
-        const res = await addProduct({ ...formData, image_url: imageUrl });
-        if (res?.error) {
-          setErrorMsg(res.error);
-          return;
+        if (editingProductId) {
+          const res = await updateProduct(editingProductId, { ...formData, image_url: imageUrl });
+          if (res?.error) {
+            setErrorMsg(res.error);
+            return;
+          }
+          setSuccessMsg('Product updated successfully!');
+        } else {
+          const res = await addProduct({ ...formData, image_url: imageUrl });
+          if (res?.error) {
+            setErrorMsg(res.error);
+            return;
+          }
+          setSuccessMsg('Product added successfully!');
         }
+        
         setIsAddOpen(false);
+        setEditingProductId(null);
         setFormData({ name: '', sku: '', category: '', sale_price: 0, cost_price: 0, description: '', image_url: '' });
         setSelectedFile(null);
-        setSuccessMsg('Product added successfully!');
         router.refresh();
       } catch (err: any) {
         setErrorMsg(err.message || 'An unexpected error occurred');
@@ -81,13 +93,41 @@ export function ProductTableClient({ initialProducts, initialCategories = [] }: 
          setErrorMsg(res.error);
          return;
       }
-      // Optimistically update
       setCategories([...categories, { id: 'temp', name: newCategoryName }]);
       setFormData({ ...formData, category: newCategoryName });
-      setIsCategoryOpen(false);
       setNewCategoryName('');
       router.refresh();
     });
+  };
+
+  const handleDeleteCategory = (name: string) => {
+    startTransition(async () => {
+      const res = await deleteCategory(name);
+      if (res?.error) {
+         setErrorMsg(res.error);
+         return;
+      }
+      setCategories(categories.filter(c => c.name !== name));
+      if (formData.category === name) {
+        setFormData({ ...formData, category: '' });
+      }
+      router.refresh();
+    });
+  };
+
+  const handleEditClick = (p: any) => {
+    setEditingProductId(p.id);
+    setFormData({
+      name: p.name || '',
+      sku: p.sku || '',
+      category: p.category || '',
+      sale_price: p.sale_price || 0,
+      cost_price: p.cost_price || 0,
+      description: p.description || '',
+      image_url: p.image_url || ''
+    });
+    setSelectedFile(null);
+    setIsAddOpen(true);
   };
 
   const handleDelete = () => {
@@ -103,7 +143,7 @@ export function ProductTableClient({ initialProducts, initialCategories = [] }: 
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white drop-shadow-sm">Products</h2>
-        <Button onClick={() => setIsAddOpen(true)} className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-500/20 backdrop-blur-md transition-all">
+        <Button onClick={() => { setEditingProductId(null); setFormData({ name: '', sku: '', category: '', sale_price: 0, cost_price: 0, description: '', image_url: '' }); setSelectedFile(null); setIsAddOpen(true); }} className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-500/20 backdrop-blur-md transition-all">
           <Plus className="mr-2 h-4 w-4" /> Add Product
         </Button>
       </div>
@@ -177,6 +217,15 @@ export function ProductTableClient({ initialProducts, initialCategories = [] }: 
                      <Button 
                         variant="ghost" 
                         size="sm" 
+                        className="opacity-0 group-hover:opacity-100 transition-opacity text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/30"
+                        onClick={() => handleEditClick(p)}
+                        disabled={isPending}
+                     >
+                       Edit
+                     </Button>
+                     <Button 
+                        variant="ghost" 
+                        size="sm" 
                         className="opacity-0 group-hover:opacity-100 transition-opacity text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30"
                         onClick={() => setDeleteId(p.id)}
                         disabled={isPending}
@@ -191,12 +240,19 @@ export function ProductTableClient({ initialProducts, initialCategories = [] }: 
         </Table>
       </div>
 
-      <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+      <Dialog open={isAddOpen} onOpenChange={(open) => {
+        setIsAddOpen(open);
+        if (!open) {
+          setEditingProductId(null);
+          setFormData({ name: '', sku: '', category: '', sale_price: 0, cost_price: 0, description: '', image_url: '' });
+          setSelectedFile(null);
+        }
+      }}>
         <DialogContent className="glass-panel border-white/20 sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-2xl text-slate-900 dark:text-white">Add Product</DialogTitle>
+            <DialogTitle className="text-2xl text-slate-900 dark:text-white">{editingProductId ? 'Edit Product' : 'Add Product'}</DialogTitle>
             <DialogDescription className="text-slate-500 dark:text-slate-400">
-              Create a new product in the catalog.
+              {editingProductId ? 'Update the details for this product.' : 'Create a new product in the catalog.'}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAddSubmit} className="space-y-4 pt-4">
@@ -231,7 +287,7 @@ export function ProductTableClient({ initialProducts, initialCategories = [] }: 
                 <div className="flex justify-between items-center mb-1">
                   <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Category</label>
                   <Button type="button" variant="link" className="h-auto p-0 text-xs text-blue-600" onClick={() => setIsCategoryOpen(true)}>
-                    + New Category
+                    Manage Categories
                   </Button>
                 </div>
                 <select 
@@ -240,9 +296,9 @@ export function ProductTableClient({ initialProducts, initialCategories = [] }: 
                   onChange={e => setFormData({...formData, category: e.target.value})}
                   required
                 >
-                  <option value="" disabled>Select a category</option>
+                  <option value="" disabled className="text-black dark:text-white bg-white dark:bg-slate-900">Select a category</option>
                   {categories.map(c => (
-                    <option key={c.name} value={c.name}>{c.name}</option>
+                    <option key={c.name} value={c.name} className="text-black dark:text-white bg-white dark:bg-slate-900">{c.name}</option>
                   ))}
                 </select>
               </div>
@@ -272,7 +328,7 @@ export function ProductTableClient({ initialProducts, initialCategories = [] }: 
               <Button type="button" variant="ghost" onClick={() => setIsAddOpen(false)} disabled={isPending}>Cancel</Button>
               <Button type="submit" disabled={isPending} className="bg-blue-600 text-white hover:bg-blue-700">
                 {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                Save Product
+                {editingProductId ? 'Update Product' : 'Save Product'}
               </Button>
             </div>
           </form>
@@ -280,32 +336,58 @@ export function ProductTableClient({ initialProducts, initialCategories = [] }: 
       </Dialog>
 
       <Dialog open={isCategoryOpen} onOpenChange={setIsCategoryOpen}>
-        <DialogContent className="glass-panel border-white/20 sm:max-w-sm">
+        <DialogContent className="glass-panel border-white/20 sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-xl text-slate-900 dark:text-white">New Category</DialogTitle>
+            <DialogTitle className="text-xl text-slate-900 dark:text-white">Manage Categories</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Category Name</label>
-              <Input 
-                className="bg-white/40 dark:bg-black/20" 
-                value={newCategoryName} 
-                onChange={e => setNewCategoryName(e.target.value)} 
-                placeholder="e.g. Electronics"
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleAddCategory();
-                  }
-                }}
-              />
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Add New Category</label>
+              <div className="flex gap-2">
+                <Input 
+                  className="bg-white/40 dark:bg-black/20 flex-1" 
+                  value={newCategoryName} 
+                  onChange={e => setNewCategoryName(e.target.value)} 
+                  placeholder="e.g. Electronics"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddCategory();
+                    }
+                  }}
+                />
+                <Button onClick={handleAddCategory} disabled={isPending || !newCategoryName.trim()} className="bg-blue-600 text-white hover:bg-blue-700">
+                  {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Add'}
+                </Button>
+              </div>
             </div>
-            <DialogFooter>
-              <Button variant="ghost" onClick={() => setIsCategoryOpen(false)} disabled={isPending}>Cancel</Button>
-              <Button onClick={handleAddCategory} disabled={isPending || !newCategoryName.trim()} className="bg-blue-600 text-white hover:bg-blue-700">
-                {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                Add
-              </Button>
+
+            <div className="mt-6">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2 block">Existing Categories</label>
+              <div className="border border-white/60 dark:border-white/10 rounded-md bg-white/20 dark:bg-black/10 divide-y divide-white/20 dark:divide-white/5 max-h-48 overflow-y-auto">
+                {categories.length === 0 ? (
+                  <div className="p-3 text-sm text-muted-foreground text-center">No categories found</div>
+                ) : (
+                  categories.map(c => (
+                    <div key={c.name} className="flex items-center justify-between p-2 pl-3">
+                      <span className="text-sm font-medium text-slate-700 dark:text-slate-300">{c.name}</span>
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        className="text-red-500 hover:text-red-700 hover:bg-red-100 dark:hover:bg-red-900/30 h-8 px-2"
+                        onClick={() => handleDeleteCategory(c.name)}
+                        disabled={isPending}
+                      >
+                        Delete
+                      </Button>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+            <DialogFooter className="mt-4">
+              <Button variant="ghost" onClick={() => setIsCategoryOpen(false)} disabled={isPending}>Close</Button>
             </DialogFooter>
           </div>
         </DialogContent>

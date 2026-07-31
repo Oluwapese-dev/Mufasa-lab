@@ -28,16 +28,50 @@ export async function addProduct(data: z.infer<typeof productSchema>) {
 }
 
 export async function updateProduct(id: string, data: Partial<z.infer<typeof productSchema>>) {
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("products")
-    .update(data)
-    .eq("id", id)
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase
+      .from("products")
+      .update(data)
+      .eq("id", id)
 
-  if (error) throw new Error(error.message)
-  
-  revalidatePath("/products")
-  return { success: true }
+    if (error) return { error: error.message };
+    
+    revalidatePath("/products")
+    return { success: true }
+  } catch (err: any) {
+    return { error: err.message || 'Failed to update product' };
+  }
+}
+
+export async function deleteCategory(name: string) {
+  try {
+    const supabase = await createClient();
+    
+    // First, verify no products are attached to this category
+    const { data: products, error: pError } = await supabase
+      .from("products")
+      .select("id")
+      .eq("category", name)
+      .limit(1);
+      
+    if (pError) return { error: pError.message };
+    if (products && products.length > 0) {
+      return { error: `Cannot delete category "${name}" because it is currently attached to one or more products.` };
+    }
+
+    const { error } = await supabase
+      .from("categories")
+      .delete()
+      .eq("name", name);
+
+    if (error) return { error: error.message };
+    
+    revalidatePath("/products");
+    return { success: true };
+  } catch (err: any) {
+    return { error: err.message || 'Failed to delete category' };
+  }
 }
 
 export async function addCategory(name: string) {
