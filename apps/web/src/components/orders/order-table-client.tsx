@@ -124,8 +124,7 @@ export function OrderTableClient({ initialOrders }: { initialOrders: any[] }) {
                     {order.customers?.first_name} {order.customers?.last_name}
                   </TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>
-                    <select 
-                      className="bg-transparent text-sm p-1 rounded-md border border-transparent hover:border-slate-300 dark:hover:border-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500/50 cursor-pointer font-medium text-slate-700 dark:text-slate-200"
+                    <select className="bg-transparent text-sm p-1 rounded-md border border-transparent hover:border-slate-300 dark:hover:border-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500/50 cursor-pointer font-medium text-slate-700 dark:text-slate-200 text-slate-900 dark:text-white"
                       value={order.status}
                       onChange={(e) => handleStatusChange(order.id, e.target.value)}
                       disabled={isPending}

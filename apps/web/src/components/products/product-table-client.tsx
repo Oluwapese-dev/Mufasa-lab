@@ -334,8 +334,7 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
                     Manage Categories
                   </Button>
                 </div>
-                <select 
-                  className="flex h-10 w-full rounded-md border border-white/60 dark:border-white/10 bg-white/40 dark:bg-black/20 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50"
+                <select className="flex h-10 w-full rounded-md border border-white/60 dark:border-white/10 bg-white/40 dark:bg-black/20 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 text-slate-900 dark:text-white"
                   value={formData.category} 
                   onChange={e => setFormData({...formData, category: e.target.value})}
                   required
@@ -353,8 +352,7 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
                     Manage Types
                   </Button>
                 </div>
-                <select 
-                  className="flex h-10 w-full rounded-md border border-white/60 dark:border-white/10 bg-white/40 dark:bg-black/20 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50"
+                <select className="flex h-10 w-full rounded-md border border-white/60 dark:border-white/10 bg-white/40 dark:bg-black/20 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 text-slate-900 dark:text-white"
                   value={formData.type || ''} 
                   onChange={e => setFormData({...formData, type: e.target.value})}
                 >
