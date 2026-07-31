@@ -307,16 +307,16 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="price">Unit Price (₦) <span className="text-red-500">*</span></Label>
+                  <Label htmlFor="price">Unit Price (₦)</Label>
                   <Input 
                     id="price" 
                     name="price" 
                     type="number" 
                     min="0" 
                     required 
+                    readOnly
                     value={price}
-                    onChange={(e) => setPrice(parseFloat(e.target.value) || 0)}
-                    className="bg-white/50 dark:bg-slate-900/50" 
+                    className="bg-slate-100 dark:bg-slate-800/50 cursor-not-allowed opacity-80" 
                   />
                 </div>
               </div>
