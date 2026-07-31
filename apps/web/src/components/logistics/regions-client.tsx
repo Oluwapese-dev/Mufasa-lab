@@ -82,7 +82,7 @@ export function RegionsClient({
   const handleAddPartner = (e: React.FormEvent) => {
     e.preventDefault();
     if (!companyName || !region) {
-      alert("Company Name and Region are required.");
+      setAlertState({ isOpen: true, title: "Error", message: "Company Name and Region are required.", type: 'error' });
       return;
     }
 
@@ -97,10 +97,11 @@ export function RegionsClient({
 
       const result = await addLogisticsPartner(formData);
       if (result?.error) {
-        alert(result.error);
+        setAlertState({ isOpen: true, title: "Error", message: result.error, type: 'error' });
       } else {
         setShowAddModal(false);
         resetForm();
+        setAlertState({ isOpen: true, title: "Success", message: "Partner added successfully.", type: 'success' });
         router.refresh();
       }
     });
@@ -109,7 +110,7 @@ export function RegionsClient({
   const handleEditPartner = (e: React.FormEvent) => {
     e.preventDefault();
     if (!companyName || !region || !editingId) {
-      alert("Company Name and Region are required.");
+      setAlertState({ isOpen: true, title: "Error", message: "Company Name and Region are required.", type: 'error' });
       return;
     }
 
@@ -124,10 +125,11 @@ export function RegionsClient({
 
       const result = await editLogisticsPartner(editingId, formData);
       if (result?.error) {
-        alert(result.error);
+        setAlertState({ isOpen: true, title: "Error", message: result.error, type: 'error' });
       } else {
         setShowEditModal(false);
         resetForm();
+        setAlertState({ isOpen: true, title: "Success", message: "Partner updated successfully.", type: 'success' });
         router.refresh();
       }
     });
@@ -174,7 +176,7 @@ export function RegionsClient({
     startTransition(async () => {
       const result = await addLocation(newLocationName.trim());
       if (result?.error) {
-        alert(result.error);
+        setAlertState({ isOpen: true, title: "Error", message: result.error, type: 'error' });
       } else {
         setNewLocationName('');
         router.refresh();
@@ -185,8 +187,8 @@ export function RegionsClient({
   const handleDeleteLocation = (name: string) => {
     setConfirmModalState({
       isOpen: true,
-      title: "Remove Location",
-      message: `Are you sure you want to remove ${name}?`,
+      title: "Delete Location",
+      message: `Are you sure you want to delete ${name}? Logistics partners relying on this location will lose it in their coverage.`,
       onConfirm: () => {
         startTransition(async () => {
           await deleteLocation(name);
@@ -208,6 +210,33 @@ export function RegionsClient({
         }}
         onCancel={() => setConfirmModalState(prev => ({ ...prev, isOpen: false }))}
       />
+
+      {/* ALERT MODAL */}
+      {alertState.isOpen && (
+        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <Card className={`w-full max-w-sm bg-white dark:bg-slate-900 shadow-2xl animate-in zoom-in-95 border ${alertState.type === 'error' ? 'border-rose-500/20' : 'border-emerald-500/20'}`}>
+            <div className="p-5 text-center">
+              <div className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 ${alertState.type === 'error' ? 'bg-rose-500/10' : 'bg-emerald-500/10'}`}>
+                {alertState.type === 'error' ? (
+                  <AlertTriangle className="w-6 h-6 text-rose-500" />
+                ) : (
+                  <CheckCircle2 className="w-6 h-6 text-emerald-500" />
+                )}
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{alertState.title}</h3>
+              <p className="text-sm text-slate-500 mb-6">{alertState.message}</p>
+              
+              <Button 
+                onClick={() => setAlertState({ isOpen: false, title: '', message: '', type: 'success' })} 
+                className={`w-full text-white ${alertState.type === 'error' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}
+              >
+                Dismiss
+              </Button>
+            </div>
+          </Card>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

@@ -27,6 +27,18 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
     onConfirm: () => {},
   });
 
+  const [alertState, setAlertState] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: 'success' | 'error';
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    type: 'success',
+  });
+
   const filteredOrders = pendingOrders.filter(order => {
     const customer = order.customers || {};
     const fullName = `${customer.first_name || ''} ${customer.last_name || ''}`.toLowerCase();
@@ -39,10 +51,10 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
     startTransition(async () => {
       try {
         await confirmOrder(id);
-        alert("Order successfully confirmed and moved to dispatch!");
+        setAlertState({ isOpen: true, title: "Success", message: "Order successfully confirmed and moved to dispatch!", type: 'success' });
         router.refresh();
       } catch (err: any) {
-        alert(err.message || "Failed to confirm order.");
+        setAlertState({ isOpen: true, title: "Error", message: err.message || "Failed to confirm order.", type: 'error' });
       }
     });
   };
@@ -56,10 +68,10 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
         startTransition(async () => {
           try {
             await markOrderCancelled(id, "Customer rejected or unreachable");
-            alert("Order cancelled.");
+            setAlertState({ isOpen: true, title: "Success", message: "Order cancelled.", type: 'success' });
             router.refresh();
           } catch (err: any) {
-            alert(err.message || "Failed to cancel order.");
+            setAlertState({ isOpen: true, title: "Error", message: err.message || "Failed to cancel order.", type: 'error' });
           }
         });
       }
@@ -86,6 +98,33 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
         }}
         onCancel={() => setConfirmModalState(prev => ({ ...prev, isOpen: false }))}
       />
+
+      {/* ALERT MODAL */}
+      {alertState.isOpen && (
+        <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <Card className={`w-full max-w-sm bg-white dark:bg-slate-900 shadow-2xl animate-in zoom-in-95 border ${alertState.type === 'error' ? 'border-rose-500/20' : 'border-emerald-500/20'}`}>
+            <div className="p-5 text-center">
+              <div className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 ${alertState.type === 'error' ? 'bg-rose-500/10' : 'bg-emerald-500/10'}`}>
+                {alertState.type === 'error' ? (
+                  <XCircle className="w-6 h-6 text-rose-500" />
+                ) : (
+                  <CheckCircle className="w-6 h-6 text-emerald-500" />
+                )}
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{alertState.title}</h3>
+              <p className="text-sm text-slate-500 mb-6">{alertState.message}</p>
+              
+              <Button 
+                onClick={() => setAlertState({ isOpen: false, title: '', message: '', type: 'success' })} 
+                className={`w-full text-white ${alertState.type === 'error' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}
+              >
+                Dismiss
+              </Button>
+            </div>
+          </Card>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

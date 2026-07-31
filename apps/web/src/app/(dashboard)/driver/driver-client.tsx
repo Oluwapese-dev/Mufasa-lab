@@ -28,6 +28,14 @@ export function DriverClient({ initialOrders }: { initialOrders: any[] }) {
     onConfirm: () => {},
   });
 
+  const [errorModalState, setErrorModalState] = useState<{
+    isOpen: boolean;
+    message: string;
+  }>({
+    isOpen: false,
+    message: '',
+  });
+
   const [issueModalState, setIssueModalState] = useState<{
     isOpen: boolean;
     orderId: string | null;
@@ -47,7 +55,7 @@ export function DriverClient({ initialOrders }: { initialOrders: any[] }) {
         startTransition(async () => {
           const result = await markDelivered(id);
           if (result.error) {
-            alert(result.error);
+            setErrorModalState({ isOpen: true, message: result.error });
           } else {
             router.refresh();
           }
@@ -66,7 +74,7 @@ export function DriverClient({ initialOrders }: { initialOrders: any[] }) {
     startTransition(async () => {
       const result = await reportIssue(id, reason);
       if (result.error) {
-        alert(result.error);
+        setErrorModalState({ isOpen: true, message: result.error });
       } else {
         router.refresh();
       }
@@ -100,6 +108,28 @@ export function DriverClient({ initialOrders }: { initialOrders: any[] }) {
         }}
         onCancel={() => setConfirmModalState(prev => ({ ...prev, isOpen: false }))}
       />
+
+      {/* ERROR MODAL */}
+      {errorModalState.isOpen && (
+        <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <Card className="w-full max-w-sm bg-white dark:bg-slate-900 border border-rose-500/20 shadow-2xl animate-in zoom-in-95">
+            <div className="p-5 text-center">
+              <div className="w-12 h-12 rounded-full bg-rose-500/10 flex items-center justify-center mx-auto mb-4">
+                <AlertTriangle className="w-6 h-6 text-rose-500" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Action Failed</h3>
+              <p className="text-sm text-slate-500 mb-6">{errorModalState.message}</p>
+              
+              <Button 
+                onClick={() => setErrorModalState({ isOpen: false, message: '' })} 
+                className="w-full bg-rose-600 hover:bg-rose-700 text-white"
+              >
+                Dismiss
+              </Button>
+            </div>
+          </Card>
+        </div>
+      )}
 
       {/* ISSUE MODAL */}
       {issueModalState.isOpen && (
