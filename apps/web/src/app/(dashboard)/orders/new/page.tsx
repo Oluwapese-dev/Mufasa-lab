@@ -6,7 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, ArrowLeft, Package, User } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Loader2, ArrowLeft, Package, User, MapPin } from "lucide-react";
 import Link from "next/link";
 import { createOrder } from "../actions";
 
@@ -34,7 +35,7 @@ export default function NewOrderPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
+    <div className="max-w-6xl mx-auto space-y-8">
       <div className="flex items-center gap-4">
         <Link href="/orders">
           <Button variant="ghost" size="icon" className="hover:bg-slate-200 dark:hover:bg-slate-800">
@@ -47,21 +48,31 @@ export default function NewOrderPage() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="grid md:grid-cols-2 gap-6">
+      <form onSubmit={handleSubmit} className="grid xl:grid-cols-3 md:grid-cols-2 gap-6 items-start">
         {/* Left Column: Customer Info */}
-        <div className="space-y-6">
-          <Card className="glass-panel border-white/20 shadow-sm">
+        <div className="space-y-6 md:col-span-1">
+          <Card className="glass-panel border-white/20 shadow-sm h-full">
             <CardHeader className="pb-4">
               <CardTitle className="flex items-center gap-2 text-lg">
                 <User className="h-5 w-5 text-blue-500" />
-                Customer Information
+                Customer Info
               </CardTitle>
               <CardDescription>Enter the customer's contact details.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="first_name">First Name <span className="text-red-500">*</span></Label>
+                  <Input id="first_name" name="first_name" required placeholder="e.g. John" className="bg-white/50 dark:bg-slate-900/50" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="last_name">Last Name <span className="text-red-500">*</span></Label>
+                  <Input id="last_name" name="last_name" required placeholder="e.g. Doe" className="bg-white/50 dark:bg-slate-900/50" />
+                </div>
+              </div>
               <div className="space-y-2">
-                <Label htmlFor="full_name">Full Name <span className="text-red-500">*</span></Label>
-                <Input id="full_name" name="full_name" required placeholder="e.g. John Doe" className="bg-white/50 dark:bg-slate-900/50" />
+                <Label htmlFor="email">Email Address</Label>
+                <Input id="email" name="email" type="email" placeholder="e.g. john@example.com" className="bg-white/50 dark:bg-slate-900/50" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="mobile_number">Mobile Number <span className="text-red-500">*</span></Label>
@@ -75,9 +86,38 @@ export default function NewOrderPage() {
           </Card>
         </div>
 
+        {/* Middle Column: Shipping Address */}
+        <div className="space-y-6 md:col-span-1">
+          <Card className="glass-panel border-white/20 shadow-sm h-full">
+            <CardHeader className="pb-4">
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <MapPin className="h-5 w-5 text-emerald-500" />
+                Shipping Info
+              </CardTitle>
+              <CardDescription>Where should this order be delivered?</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="address">Full Address <span className="text-red-500">*</span></Label>
+                <Textarea 
+                  id="address" 
+                  name="address" 
+                  required 
+                  placeholder="e.g. 123 Main Street, Apt 4B" 
+                  className="bg-white/50 dark:bg-slate-900/50 min-h-[100px] resize-none" 
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="state">State / Region <span className="text-red-500">*</span></Label>
+                <Input id="state" name="state" required placeholder="e.g. Lagos" className="bg-white/50 dark:bg-slate-900/50" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
         {/* Right Column: Order Details */}
-        <div className="space-y-6">
-          <Card className="glass-panel border-white/20 shadow-sm">
+        <div className="space-y-6 md:col-span-1 xl:col-span-1 md:col-span-2 flex flex-col h-full">
+          <Card className="glass-panel border-white/20 shadow-sm flex-grow">
             <CardHeader className="pb-4">
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Package className="h-5 w-5 text-purple-500" />
@@ -120,7 +160,7 @@ export default function NewOrderPage() {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
+              <div className="pt-4 border-t border-slate-200 dark:border-slate-800 mt-6">
                 <div className="flex justify-between items-center bg-blue-500/5 dark:bg-blue-500/10 p-4 rounded-lg border border-blue-500/20">
                   <span className="font-semibold text-slate-700 dark:text-slate-300">Total Amount</span>
                   <span className="text-2xl font-bold text-slate-900 dark:text-white">
@@ -132,12 +172,12 @@ export default function NewOrderPage() {
           </Card>
 
           {error && (
-            <div className="p-3 text-sm text-red-600 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md">
+            <div className="p-3 mt-4 text-sm text-red-600 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md">
               {error}
             </div>
           )}
 
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex justify-end gap-3 mt-6">
             <Button variant="outline" type="button" onClick={() => router.back()} disabled={isPending}>
               Cancel
             </Button>

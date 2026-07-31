@@ -86,28 +86,28 @@ export async function deleteOrder(orderId: string) {
 export async function createOrder(formData: FormData) {
   const rawData = Object.fromEntries(formData.entries());
   
-  // Basic split for full name
-  const nameParts = (rawData.full_name as string).trim().split(' ');
-  const firstName = nameParts[0] || 'Unknown';
-  const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : 'Unknown';
+  const firstName = (rawData.first_name as string || '').trim();
+  const lastName = (rawData.last_name as string || '').trim();
+  const email = (rawData.email as string || '').trim();
+  const address = (rawData.address as string || '').trim();
+  const state = (rawData.state as string || '').trim();
   
   // 1. Create or upsert Customer
-  // Since we don't have a strict upsert key without email, we'll insert a new customer
   const { data: customerData, error: customerError } = await supabase
     .from("customers")
     .insert({
       first_name: firstName,
       last_name: lastName,
+      email: email || null,
       phone: rawData.mobile_number,
       whatsapp: rawData.whatsapp_number || null,
-      email: '', // Placeholders if necessary
+      address: address,
+      state: state
     })
     .select("id")
     .single();
 
   if (customerError) {
-    // If it fails because of unique constraint on email/phone, you'd handle it here
-    // For now we'll just throw
     throw new Error(customerError.message);
   }
 
@@ -115,6 +115,8 @@ export async function createOrder(formData: FormData) {
   const quantity = parseInt(rawData.quantity as string) || 1;
   const price = parseFloat(rawData.price as string) || 0;
   const total_amount = quantity * price;
+  
+  const shippingAddress = `${address}, ${state}`;
 
   // 2. Create Order
   const { data: newOrder, error: orderError } = await supabase
@@ -123,7 +125,7 @@ export async function createOrder(formData: FormData) {
       customer_id: customerId,
       status: 'NEW',
       total_amount: total_amount,
-      shipping_address: 'TBD'
+      shipping_address: shippingAddress
     })
     .select("id")
     .single();
