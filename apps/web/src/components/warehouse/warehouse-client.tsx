@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { recordInventoryMovement } from '@/app/(dashboard)/warehouse/actions';
 import { useRouter } from 'next/navigation';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 
 export function WarehouseClient({ 
   initialProducts, 
@@ -35,6 +36,10 @@ export function WarehouseClient({
   const [searchQuery, setSearchQuery] = useState('');
   const [showLogModal, setShowLogModal] = useState(false);
 
+  const [alertState, setAlertState] = useState<{ isOpen: boolean; title: string; description: string; type: 'success' | 'error' }>({
+    isOpen: false, title: '', description: '', type: 'success'
+  });
+
   // Form State
   const [selectedProductId, setSelectedProductId] = useState('');
   const [movementType, setMovementType] = useState<'INBOUND' | 'OUTBOUND' | 'ADJUSTMENT' | 'TRANSFER'>('INBOUND');
@@ -50,7 +55,7 @@ export function WarehouseClient({
   const handleSubmitMovement = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedProductId) {
-      alert("Please select a product first.");
+      setAlertState({ isOpen: true, title: 'Error', description: 'Please select a product first.', type: 'error' });
       return;
     }
 
@@ -64,10 +69,11 @@ export function WarehouseClient({
 
       const result = await recordInventoryMovement(formData);
       if (result.error) {
-        alert(result.error);
+        setAlertState({ isOpen: true, title: 'Action Failed', description: result.error, type: 'error' });
       } else {
-        alert(`Successfully recorded ${movementType} movement of ${quantity} units!`);
+        setAlertState({ isOpen: true, title: 'Success', description: `Successfully recorded ${movementType} movement of ${quantity} units!`, type: 'success' });
         setShowLogModal(false);
+        setQuantity('1');
         router.refresh();
       }
     });
@@ -457,6 +463,25 @@ export function WarehouseClient({
           </Card>
         </div>
       )}
+
+      {/* Alert Modal */}
+      <Dialog open={alertState.isOpen} onOpenChange={(isOpen) => setAlertState(prev => ({ ...prev, isOpen }))}>
+        <DialogContent className="glass-panel border-white/20 sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className={`text-xl font-bold ${alertState.type === 'error' ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+              {alertState.title}
+            </DialogTitle>
+            <DialogDescription className="text-slate-600 dark:text-slate-300 pt-2 text-base">
+              {alertState.description}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="sm:justify-end">
+            <Button onClick={() => setAlertState(prev => ({ ...prev, isOpen: false }))}>
+              OK
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -59,7 +59,7 @@ export const inventoryMovementSchema = z.object({
   id: z.string().uuid().optional(),
   product_id: z.string().uuid(),
   quantity: z.number().int(),
-  movement_type: z.enum(['INBOUND', 'OUTBOUND', 'ADJUSTMENT', 'TRANSFER']),
+  type: z.enum(['INBOUND', 'OUTBOUND', 'ADJUSTMENT', 'TRANSFER']),
   location: z.string(),
   reference: z.string().optional(),
 });

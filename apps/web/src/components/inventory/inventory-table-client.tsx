@@ -23,15 +23,15 @@ export function InventoryTableClient({ products, movements }: { products: any[],
   const [searchQuery, setSearchQuery] = useState("");
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [formData, setFormData] = useState({
-    product_id: products[0]?.id || '', quantity: 1, movement_type: 'INBOUND', location: '', reference: ''
+    product_id: products[0]?.id || '', quantity: 1, type: 'INBOUND', location: '', reference: ''
   });
 
   // Calculate stock levels per product
   const stockLevels = products.map(product => {
     const productMovements = movements.filter(m => m.product_id === product.id);
     const stock = productMovements.reduce((acc, m) => {
-      if (m.movement_type === 'INBOUND' || m.movement_type === 'ADJUSTMENT' && m.quantity > 0) return acc + m.quantity;
-      if (m.movement_type === 'OUTBOUND' || m.movement_type === 'TRANSFER' || (m.movement_type === 'ADJUSTMENT' && m.quantity < 0)) return acc - Math.abs(m.quantity);
+      if (m.type === 'INBOUND' || m.type === 'ADJUSTMENT' && m.quantity > 0) return acc + m.quantity;
+      if (m.type === 'OUTBOUND' || m.type === 'TRANSFER' || (m.type === 'ADJUSTMENT' && m.quantity < 0)) return acc - Math.abs(m.quantity);
       return acc;
     }, 0);
     return { ...product, stock };
@@ -48,8 +48,8 @@ export function InventoryTableClient({ products, movements }: { products: any[],
       try {
         await addInventoryMovement({
           product_id: formData.product_id,
-          quantity: formData.movement_type === 'OUTBOUND' ? -Math.abs(formData.quantity) : formData.quantity,
-          movement_type: formData.movement_type as any,
+          quantity: formData.type === 'OUTBOUND' ? -Math.abs(formData.quantity) : formData.quantity,
+          type: formData.type as any,
           location: formData.location || 'Main Warehouse',
           reference: formData.reference
         });
@@ -155,8 +155,8 @@ export function InventoryTableClient({ products, movements }: { products: any[],
                 <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Type</label>
                 <select 
                   className="w-full bg-white/40 dark:bg-black/20 border border-white/20 rounded-md p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" 
-                  value={formData.movement_type} 
-                  onChange={e => setFormData({...formData, movement_type: e.target.value})} 
+                  value={formData.type} 
+                  onChange={e => setFormData({...formData, type: e.target.value})} 
                 >
                   <option value="INBOUND">Inbound</option>
                   <option value="OUTBOUND">Outbound</option>
