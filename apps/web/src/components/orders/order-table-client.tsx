@@ -73,9 +73,14 @@ export function OrderTableClient({ initialOrders }: { initialOrders: any[] }) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white drop-shadow-sm">Orders Management</h2>
-        <Button onClick={handleExportCSV} className="bg-white/10 hover:bg-white/20 text-slate-900 dark:text-white border border-slate-200 dark:border-white/10 shadow-sm backdrop-blur-md transition-all">
-          Export CSV
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button onClick={handleExportCSV} className="bg-white/10 hover:bg-white/20 text-slate-900 dark:text-white border border-slate-200 dark:border-white/10 shadow-sm backdrop-blur-md transition-all">
+            Export CSV
+          </Button>
+          <Button onClick={() => router.push('/orders/new')} className="bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/20">
+            Create New Order
+          </Button>
+        </div>
       </div>
 
       <div className="flex items-center gap-4">
@@ -180,8 +185,26 @@ export function OrderTableClient({ initialOrders }: { initialOrders: any[] }) {
                   </p>
                 </div>
               </div>
+              <div className="border-t border-slate-200 dark:border-white/10 pt-4 mt-2">
+                <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Order Items</h4>
+                <div className="space-y-3">
+                  {selectedOrder.order_items && selectedOrder.order_items.length > 0 ? (
+                    selectedOrder.order_items.map((item: any, idx: number) => (
+                      <div key={idx} className="flex justify-between items-center bg-white/40 dark:bg-slate-800/40 p-3 rounded-lg border border-slate-200 dark:border-white/5">
+                        <div className="flex flex-col">
+                          <span className="font-semibold text-slate-800 dark:text-slate-200">{item.product_name}</span>
+                          <span className="text-sm text-slate-500 dark:text-slate-400">Qty: {item.quantity} × ₦{item.price?.toLocaleString()}</span>
+                        </div>
+                        <span className="font-bold text-slate-900 dark:text-white">₦{(item.quantity * item.price).toLocaleString()}</span>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-sm text-slate-500 italic">No items found for this order.</p>
+                  )}
+                </div>
+              </div>
               
-              <div className="border-t border-slate-200 dark:border-white/10 pt-6 mt-2">
+              <div className="border-t border-slate-200 dark:border-white/10 pt-6 mt-4">
                 <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-4">Financial Summary</h4>
                 <div className="flex justify-between items-center bg-blue-500/5 dark:bg-blue-500/10 p-5 rounded-xl border border-blue-500/20 shadow-sm">
                   <span className="font-medium text-slate-700 dark:text-slate-300">Total Amount Paid</span>

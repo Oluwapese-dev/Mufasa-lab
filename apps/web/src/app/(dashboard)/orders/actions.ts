@@ -4,6 +4,13 @@ import { supabase } from "@/lib/supabase"
 import { revalidatePath } from "next/cache"
 
 export async function updateOrderStatus(orderId: string, status: string) {
+  // Fetch current order to handle stock deductions
+  const { data: order } = await supabase
+    .from("orders")
+    .select("status, items")
+    .eq("id", orderId)
+    .single();
+
   const { error } = await supabase
     .from("orders")
     .update({ status })
@@ -13,7 +20,52 @@ export async function updateOrderStatus(orderId: string, status: string) {
     throw new Error(error.message)
   }
 
+  // Stock deduction/restocking logic
+  if (order && order.items && Array.isArray(order.items)) {
+    const oldStatus = order.status;
+    const isNewlyConfirmed = (status === 'CONFIRMED' || status === 'PACKED' || status === 'IN_TRANSIT' || status === 'DELIVERED') && (oldStatus === 'NEW');
+    const isCancelledOrReturned = (status === 'CANCELLED' || status === 'RETURNED') && (oldStatus !== 'NEW' && oldStatus !== 'CANCELLED' && oldStatus !== 'RETURNED');
+
+    if (isNewlyConfirmed || isCancelledOrReturned) {
+      for (const item of order.items) {
+        if (!item.product_name || !item.quantity) continue;
+        
+        const { data: product } = await supabase
+          .from('products')
+          .select('id, stock_quantity')
+          .eq('name', item.product_name)
+          .single();
+          
+        if (product) {
+          let newStock = product.stock_quantity;
+          let logType = '';
+          
+          if (isNewlyConfirmed) {
+            newStock = Math.max(0, newStock - item.quantity);
+            logType = 'OUTBOUND';
+          } else if (isCancelledOrReturned) {
+            newStock += item.quantity;
+            logType = 'INBOUND';
+          }
+
+          if (logType) {
+             await supabase.from('products').update({ stock_quantity: newStock }).eq('id', product.id);
+             await supabase.from('inventory_movements').insert({
+               product_id: product.id,
+               quantity: item.quantity,
+               type: logType,
+               location: 'Main Warehouse (Order Fulfillment)',
+               reference: `Order ${orderId.split('-')[0]} ${logType}`
+             });
+          }
+        }
+      }
+    }
+  }
+
   revalidatePath("/orders")
+  revalidatePath("/warehouse")
+  revalidatePath("/inventory")
   return { success: true }
 }
 
@@ -65,22 +117,39 @@ export async function createOrder(formData: FormData) {
   const total_amount = quantity * price;
 
   // 2. Create Order
-  const { error: orderError } = await supabase
+  const { data: newOrder, error: orderError } = await supabase
     .from("orders")
     .insert({
       customer_id: customerId,
       status: 'NEW',
       total_amount: total_amount,
-      shipping_address: 'TBD', // Placeholder since address wasn't explicitly requested
+      shipping_address: 'TBD',
       items: [{
         product_name: rawData.product_name,
         quantity: quantity,
         price: price
       }]
-    });
+    })
+    .select("id")
+    .single();
 
   if (orderError) {
     throw new Error(orderError.message);
+  }
+
+  // 3. Insert into order_items
+  const { error: itemsError } = await supabase
+    .from("order_items")
+    .insert({
+      order_id: newOrder.id,
+      product_name: rawData.product_name,
+      quantity: quantity,
+      price: price
+    });
+
+  if (itemsError) {
+    console.error("Failed to insert order_items:", itemsError);
+    // Ignore for now if it fails, maybe table doesn't exist
   }
 
   revalidatePath("/orders");

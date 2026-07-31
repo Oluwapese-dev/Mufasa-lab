@@ -17,6 +17,11 @@ export default async function OrdersPage() {
         last_name,
         email,
         phone
+      ),
+      order_items (
+        product_name,
+        quantity,
+        price
       )
     `)
     .order('created_at', { ascending: false });
