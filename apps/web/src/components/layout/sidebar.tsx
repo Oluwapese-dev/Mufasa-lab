@@ -194,7 +194,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
           {currentGroup.items.map((route: RouteItem) => {
             const isActive = route.href === '/' 
               ? pathname === '/' 
-              : pathname.startsWith(route.href);
+              : pathname === route.href || (route.href === '/orders' && pathname.startsWith('/orders/new'));
             return (
               <Link
                 key={route.name}

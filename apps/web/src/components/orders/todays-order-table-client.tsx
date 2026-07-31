@@ -10,11 +10,13 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Search, Loader2, Filter, X, Phone, MapPin, Package, CalendarDays, CheckCircle } from "lucide-react";
+import { Search, Loader2, Filter, X, Phone, MapPin, Package, CalendarDays, CheckCircle, MessageSquare, XCircle, Clock } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { updateOrderStatus, deleteOrder } from '@/app/(dashboard)/orders/actions';
+import { confirmOrder, markOrderCancelled, scheduleOrder } from '@/app/(dashboard)/call-center/actions';
 import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Textarea } from "@/components/ui/textarea";
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { Trash2 } from 'lucide-react';
 
@@ -36,13 +38,38 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
   const [isPending, startTransition] = useTransition();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
-  const [orderToDelete, setOrderToDelete] = useState<any | null>(null);
+  const [orderToDelete, setOrderToDelete] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [minAmount, setMinAmount] = useState("");
   const [maxAmount, setMaxAmount] = useState("");
+
+  const [cancelModalState, setCancelModalState] = useState<{
+    isOpen: boolean;
+    orderId: string;
+    reason: string;
+  }>({ isOpen: false, orderId: '', reason: '' });
+
+  const [scheduleModalState, setScheduleModalState] = useState<{
+    isOpen: boolean;
+    orderId: string;
+    date: string;
+    comment: string;
+  }>({ isOpen: false, orderId: '', date: '', comment: '' });
+
+  const [alertState, setAlertState] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: 'success' | 'error';
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    type: 'success',
+  });
 
   const filteredOrders = initialOrders.filter((order) => {
     const searchString = `${order.id} ${order.customers?.first_name} ${order.customers?.last_name}`.toLowerCase();
@@ -84,19 +111,68 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
     });
   };
 
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!orderToDelete) return;
-    setIsDeleting(true);
-    try {
-      await deleteOrder(orderToDelete.id);
-      setOrderToDelete(null);
-      setSelectedOrder(null);
-      router.refresh();
-    } catch (error) {
-      console.error('Failed to delete order', error);
-    } finally {
-      setIsDeleting(false);
-    }
+    startTransition(async () => {
+      try {
+        await deleteOrder(orderToDelete);
+        setOrderToDelete(null);
+        setSelectedOrder(null);
+        router.refresh();
+      } catch (error) {
+        console.error("Failed to delete order:", error);
+      }
+    });
+  };
+
+  const handleConfirmAction = (id: string) => {
+    startTransition(async () => {
+      try {
+        await confirmOrder(id);
+        setAlertState({ isOpen: true, title: "Success", message: "Order successfully confirmed and moved to dispatch!", type: 'success' });
+        router.refresh();
+      } catch (err: any) {
+        setAlertState({ isOpen: true, title: "Error", message: err.message || "Failed to confirm order.", type: 'error' });
+      }
+    });
+  };
+
+  const handleCancelSubmit = () => {
+    if (!cancelModalState.reason) return;
+    
+    startTransition(async () => {
+      try {
+        await markOrderCancelled(cancelModalState.orderId, cancelModalState.reason);
+        setAlertState({ isOpen: true, title: "Success", message: "Order cancelled.", type: 'success' });
+        setCancelModalState({ isOpen: false, orderId: '', reason: '' });
+        router.refresh();
+      } catch (err: any) {
+        setAlertState({ isOpen: true, title: "Error", message: err.message || "Failed to cancel order.", type: 'error' });
+      }
+    });
+  };
+
+  const handleScheduleSubmit = () => {
+    if (!scheduleModalState.date) return;
+    
+    startTransition(async () => {
+      try {
+        await scheduleOrder(scheduleModalState.orderId, scheduleModalState.date, scheduleModalState.comment);
+        setAlertState({ isOpen: true, title: "Success", message: "Order scheduled.", type: 'success' });
+        setScheduleModalState({ isOpen: false, orderId: '', date: '', comment: '' });
+        router.refresh();
+      } catch (err: any) {
+        setAlertState({ isOpen: true, title: "Error", message: err.message || "Failed to schedule order.", type: 'error' });
+      }
+    });
+  };
+
+  const openWhatsApp = (customerName: string, phoneNum: string, orderId: string) => {
+    const cleanPhone = (phoneNum || '').replace(/[^0-9]/g, '');
+    const message = encodeURIComponent(
+      `Hello ${customerName}, this is Mufasa Lab following up on your recent order (#${orderId.slice(0, 8)}). Could you please confirm your delivery address so we can dispatch your item? Thank you!`
+    );
+    window.open(`https://wa.me/${cleanPhone}?text=${message}`, '_blank');
   };
 
   const handleExportCSV = () => {
@@ -122,6 +198,100 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
 
   return (
     <div className="space-y-6">
+      {/* CANCEL MODAL */}
+      {cancelModalState.isOpen && (
+        <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <Card className="w-full max-w-md glass-panel shadow-2xl">
+            <CardHeader>
+              <CardTitle className="text-lg text-rose-600">Cancel Order</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <label className="text-sm font-medium mb-1 block">Reason for Cancellation</label>
+                <Textarea 
+                  placeholder="e.g. Customer changed mind, unreachable, etc." 
+                  value={cancelModalState.reason}
+                  onChange={(e) => setCancelModalState(prev => ({ ...prev, reason: e.target.value }))}
+                />
+              </div>
+              <div className="flex justify-end gap-3">
+                <Button variant="outline" onClick={() => setCancelModalState({ isOpen: false, orderId: '', reason: '' })}>
+                  Close
+                </Button>
+                <Button variant="destructive" onClick={handleCancelSubmit} disabled={isPending || !cancelModalState.reason.trim()}>
+                  {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm Cancel"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* SCHEDULE MODAL */}
+      {scheduleModalState.isOpen && (
+        <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <Card className="w-full max-w-md glass-panel shadow-2xl">
+            <CardHeader>
+              <CardTitle className="text-lg text-blue-600 flex items-center gap-2">
+                <CalendarDays className="h-5 w-5" /> Schedule Follow-up
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <label className="text-sm font-medium mb-1 block">Scheduled Date & Time</label>
+                <Input 
+                  type="datetime-local" 
+                  value={scheduleModalState.date}
+                  onChange={(e) => setScheduleModalState(prev => ({ ...prev, date: e.target.value }))}
+                />
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-1 block">Additional Comments (Optional)</label>
+                <Textarea 
+                  placeholder="e.g. Call back after 2pm..." 
+                  value={scheduleModalState.comment}
+                  onChange={(e) => setScheduleModalState(prev => ({ ...prev, comment: e.target.value }))}
+                />
+              </div>
+              <div className="flex justify-end gap-3">
+                <Button variant="outline" onClick={() => setScheduleModalState({ isOpen: false, orderId: '', date: '', comment: '' })}>
+                  Close
+                </Button>
+                <Button className="bg-blue-600 hover:bg-blue-700" onClick={handleScheduleSubmit} disabled={isPending || !scheduleModalState.date}>
+                  {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save Schedule"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* ALERT MODAL */}
+      {alertState.isOpen && (
+        <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <Card className={`w-full max-w-sm bg-white dark:bg-slate-900 shadow-2xl animate-in zoom-in-95 border ${alertState.type === 'error' ? 'border-rose-500/20' : 'border-emerald-500/20'}`}>
+            <div className="p-5 text-center">
+              <div className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 ${alertState.type === 'error' ? 'bg-rose-500/10' : 'bg-emerald-500/10'}`}>
+                {alertState.type === 'error' ? (
+                  <XCircle className="w-6 h-6 text-rose-500" />
+                ) : (
+                  <CheckCircle className="w-6 h-6 text-emerald-500" />
+                )}
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{alertState.title}</h3>
+              <p className="text-sm text-slate-500 mb-6">{alertState.message}</p>
+              
+              <Button 
+                onClick={() => setAlertState({ isOpen: false, title: '', message: '', type: 'success' })} 
+                className={`w-full text-white ${alertState.type === 'error' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}
+              >
+                Dismiss
+              </Button>
+            </div>
+          </Card>
+        </div>
+      )}
+
       <div className="flex items-center justify-between">
         <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white drop-shadow-sm">{title}</h2>
         <div className="flex items-center gap-3">
@@ -293,6 +463,47 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
                         </div>
                       )}
                     </div>
+                    
+                    {/* Actions */}
+                    <div className="space-y-2 pt-2 mt-4 border-t border-slate-100 dark:border-white/5">
+                      <Button 
+                        variant="outline"
+                        className="w-full text-emerald-600 border-emerald-200 hover:bg-emerald-50 dark:border-emerald-900/50 dark:text-emerald-400"
+                        onClick={(e) => { e.stopPropagation(); openWhatsApp(name, phone, order.id); }}
+                      >
+                        <MessageSquare className="mr-2 h-4 w-4 text-emerald-500" /> WhatsApp Customer
+                      </Button>
+
+                      <div className="grid grid-cols-3 gap-2">
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          className="border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:border-rose-900/50 dark:text-rose-400 text-xs px-0"
+                          onClick={(e) => { e.stopPropagation(); setCancelModalState({ isOpen: true, orderId: order.id, reason: '' }); }}
+                          disabled={isPending}
+                        >
+                          <XCircle className="mr-1 h-3.5 w-3.5" /> Cancel
+                        </Button>
+                        <Button 
+                          variant="outline"
+                          size="sm"
+                          className="border-blue-200 text-blue-600 hover:bg-blue-50 hover:text-blue-700 dark:border-blue-900/50 dark:text-blue-400 text-xs px-0"
+                          onClick={(e) => { e.stopPropagation(); setScheduleModalState({ isOpen: true, orderId: order.id, date: '', comment: '' }); }}
+                          disabled={isPending}
+                        >
+                          <CalendarDays className="mr-1 h-3.5 w-3.5" /> Schedule
+                        </Button>
+                        <Button 
+                          size="sm"
+                          className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 text-xs px-0"
+                          onClick={(e) => { e.stopPropagation(); handleConfirmAction(order.id); }}
+                          disabled={isPending}
+                        >
+                          {isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle className="mr-1 h-3.5 w-3.5" />}
+                          Confirm
+                        </Button>
+                      </div>
+                    </div>
                   </CardContent>
                 </Card>
               );
@@ -364,7 +575,7 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
               </div>
 
               <div className="flex justify-end pt-4 gap-3 border-t border-slate-200 dark:border-white/10 mt-4">
-                <Button variant="destructive" className="bg-red-500 hover:bg-red-600 shadow-md shadow-red-500/20" onClick={() => setOrderToDelete(selectedOrder)}>
+                <Button variant="destructive" className="bg-red-500 hover:bg-red-600 shadow-md shadow-red-500/20" onClick={() => setOrderToDelete(selectedOrder.id)}>
                   <Trash2 className="h-4 w-4 mr-2" />
                   Delete Order
                 </Button>
@@ -381,8 +592,8 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
           onCancel={() => setOrderToDelete(null)}
           onConfirm={handleDelete}
           title="Delete Order"
-          message={`Are you sure you want to delete order #${orderToDelete.id.split('-')[0]}? This action cannot be undone.`}
-          confirmText={isDeleting ? "Deleting..." : "Delete"}
+          message={`Are you sure you want to delete order #${orderToDelete.split('-')[0]}? This action cannot be undone.`}
+          confirmText={isPending ? "Deleting..." : "Delete"}
           isDestructive={true}
         />
       )}
