@@ -47,6 +47,9 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
   const [quantity, setQuantity] = useState(1);
   const [price, setPrice] = useState(0);
   const [discount, setDiscount] = useState(0);
+  const [discountType, setDiscountType] = useState<"N" | "%">("N");
+
+  const actualDiscount = discountType === "%" ? (quantity * price * discount) / 100 : discount;
 
   // Autocomplete UI State
   const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
@@ -318,24 +321,40 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="discount">Discount (₦)</Label>
-                <Input 
-                  id="discount" 
-                  name="discount" 
-                  type="number" 
-                  min="0" 
-                  value={discount}
-                  onChange={(e) => setDiscount(parseFloat(e.target.value) || 0)}
-                  className="bg-white/50 dark:bg-slate-900/50" 
-                />
+              <div className="grid grid-cols-4 gap-4">
+                <div className="space-y-2 col-span-3">
+                  <Label htmlFor="raw_discount">Discount</Label>
+                  <Input 
+                    id="raw_discount" 
+                    name="raw_discount" 
+                    type="number" 
+                    min="0" 
+                    value={discount}
+                    onChange={(e) => setDiscount(parseFloat(e.target.value) || 0)}
+                    className="bg-white/50 dark:bg-slate-900/50" 
+                  />
+                  <input type="hidden" name="discount" value={actualDiscount} />
+                </div>
+                <div className="space-y-2 col-span-1">
+                  <Label htmlFor="discountType">Type</Label>
+                  <select
+                    id="discountType"
+                    name="discountType"
+                    value={discountType}
+                    onChange={(e) => setDiscountType(e.target.value as "N" | "%")}
+                    className="flex h-10 w-full rounded-md border border-slate-200 bg-white/50 dark:bg-slate-900/50 px-3 py-2 text-sm ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 dark:border-slate-800 dark:ring-offset-slate-950"
+                  >
+                    <option value="N">₦ (Naira)</option>
+                    <option value="%">% (Percent)</option>
+                  </select>
+                </div>
               </div>
 
               <div className="pt-4 border-t border-slate-200 dark:border-slate-800 mt-6">
                 <div className="flex justify-between items-center bg-blue-500/5 dark:bg-blue-500/10 p-4 rounded-lg border border-blue-500/20">
                   <span className="font-semibold text-slate-700 dark:text-slate-300">Total Amount</span>
                   <span className="text-2xl font-bold text-slate-900 dark:text-white">
-                    ₦{Math.max(0, (quantity * price) - discount).toLocaleString()}
+                    ₦{Math.max(0, (quantity * price) - actualDiscount).toLocaleString()}
                   </span>
                 </div>
               </div>
