@@ -5,17 +5,18 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { MapPin, Building2, Phone, Mail, Plus, Trash2, CheckCircle2, Clock, Search, ShieldCheck, Edit2 } from 'lucide-react';
-import { addLogisticsPartner, updateLogisticsPartnerStatus, deleteLogisticsPartner, editLogisticsPartner } from '@/app/(dashboard)/logistics/actions';
+import { MapPin, Building2, Phone, Mail, Plus, Trash2, CheckCircle2, Clock, Search, ShieldCheck, Edit2, Map } from 'lucide-react';
+import { addLogisticsPartner, updateLogisticsPartnerStatus, deleteLogisticsPartner, editLogisticsPartner, addLocation, deleteLocation } from '@/app/(dashboard)/logistics/actions';
 import { useRouter } from 'next/navigation';
 
-export function RegionsClient({ partners }: { partners: any[] }) {
+export function RegionsClient({ partners, locations = [] }: { partners: any[], locations?: any[] }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [searchQuery, setSearchQuery] = useState('');
   
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
+  const [showLocationsModal, setShowLocationsModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
   // Form State
@@ -24,6 +25,10 @@ export function RegionsClient({ partners }: { partners: any[] }) {
   const [contactName, setContactName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [contactEmail, setContactEmail] = useState('');
+  const [coveredLocations, setCoveredLocations] = useState<string[]>([]);
+
+  // Locations Form State
+  const [newLocationName, setNewLocationName] = useState('');
 
   const filteredPartners = partners.filter(p => 
     p.company_name.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -36,7 +41,16 @@ export function RegionsClient({ partners }: { partners: any[] }) {
     setContactName('');
     setContactPhone('');
     setContactEmail('');
+    setCoveredLocations([]);
     setEditingId(null);
+  };
+
+  const toggleLocation = (locName: string) => {
+    setCoveredLocations(prev => 
+      prev.includes(locName) 
+        ? prev.filter(l => l !== locName)
+        : [...prev, locName]
+    );
   };
 
   const handleAddPartner = (e: React.FormEvent) => {
@@ -53,6 +67,7 @@ export function RegionsClient({ partners }: { partners: any[] }) {
       formData.append('contact_name', contactName);
       formData.append('contact_phone', contactPhone);
       formData.append('contact_email', contactEmail);
+      formData.append('covered_locations', JSON.stringify(coveredLocations));
 
       const result = await addLogisticsPartner(formData);
       if (result?.error) {
@@ -79,6 +94,7 @@ export function RegionsClient({ partners }: { partners: any[] }) {
       formData.append('contact_name', contactName);
       formData.append('contact_phone', contactPhone);
       formData.append('contact_email', contactEmail);
+      formData.append('covered_locations', JSON.stringify(coveredLocations));
 
       const result = await editLogisticsPartner(editingId, formData);
       if (result?.error) {
@@ -98,6 +114,7 @@ export function RegionsClient({ partners }: { partners: any[] }) {
     setContactName(partner.contact_name || '');
     setContactPhone(partner.contact_phone || '');
     setContactEmail(partner.contact_email || '');
+    setCoveredLocations(partner.covered_locations || []);
     setShowEditModal(true);
   };
 
@@ -118,6 +135,31 @@ export function RegionsClient({ partners }: { partners: any[] }) {
     }
   };
 
+  // Locations Handlers
+  const handleAddLocation = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newLocationName.trim()) return;
+    
+    startTransition(async () => {
+      const result = await addLocation(newLocationName.trim());
+      if (result?.error) {
+        alert(result.error);
+      } else {
+        setNewLocationName('');
+        router.refresh();
+      }
+    });
+  };
+
+  const handleDeleteLocation = (name: string) => {
+    if (confirm(`Remove location ${name}?`)) {
+      startTransition(async () => {
+        await deleteLocation(name);
+        router.refresh();
+      });
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -130,15 +172,24 @@ export function RegionsClient({ partners }: { partners: any[] }) {
             Manage regional fulfillment hubs and partner logistics companies across all operating territories.
           </p>
         </div>
-        <Button 
-          className="bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-md shadow-blue-500/20"
-          onClick={() => {
-            resetForm();
-            setShowAddModal(true);
-          }}
-        >
-          <Plus className="mr-2 h-4 w-4" /> Add Regional Hub / Partner
-        </Button>
+        <div className="flex gap-2">
+          <Button 
+            variant="outline"
+            className="border-blue-200 text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:text-blue-400 dark:hover:bg-blue-900/50"
+            onClick={() => setShowLocationsModal(true)}
+          >
+            <Map className="mr-2 h-4 w-4" /> Manage Locations
+          </Button>
+          <Button 
+            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-md shadow-blue-500/20"
+            onClick={() => {
+              resetForm();
+              setShowAddModal(true);
+            }}
+          >
+            <Plus className="mr-2 h-4 w-4" /> Add Regional Hub / Partner
+          </Button>
+        </div>
       </div>
 
       {/* Overview Cards */}
@@ -229,6 +280,7 @@ export function RegionsClient({ partners }: { partners: any[] }) {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {filteredPartners.map((partner) => {
           const isActive = partner.status === 'ACTIVE';
+          const partnerLocations = partner.covered_locations || [];
           return (
             <Card key={partner.id} className="bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-sm flex flex-col justify-between">
               <CardHeader className="pb-3">
@@ -236,7 +288,7 @@ export function RegionsClient({ partners }: { partners: any[] }) {
                   <div>
                     <CardTitle className="text-lg font-bold text-slate-900 dark:text-white">{partner.company_name}</CardTitle>
                     <CardDescription className="text-xs font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1 mt-1">
-                      <MapPin className="h-3.5 w-3.5" /> {partner.region}
+                      <Building2 className="h-3.5 w-3.5" /> {partner.region}
                     </CardDescription>
                   </div>
                   <Badge variant="outline" className={isActive ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20' : 'bg-slate-500/10 text-slate-500 border-slate-500/20'}>
@@ -251,7 +303,22 @@ export function RegionsClient({ partners }: { partners: any[] }) {
                   <p className="flex items-center gap-1.5"><Mail className="h-3.5 w-3.5 text-slate-400" /> {partner.contact_email || 'N/A'}</p>
                 </div>
 
-                <div className="flex items-center gap-2 pt-2">
+                {partnerLocations.length > 0 && (
+                  <div className="pt-2">
+                    <p className="text-xs font-semibold text-slate-500 mb-2 flex items-center gap-1">
+                      <MapPin className="w-3 h-3" /> Coverage Areas:
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {partnerLocations.map((loc: string, idx: number) => (
+                        <Badge key={idx} variant="secondary" className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                          {loc}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-2 pt-4">
                   <Button 
                     size="sm" 
                     variant="outline" 
@@ -286,11 +353,67 @@ export function RegionsClient({ partners }: { partners: any[] }) {
         })}
       </div>
 
+      {/* Manage Locations Modal */}
+      {showLocationsModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <Card className="w-full max-w-md bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-2xl flex flex-col max-h-[90vh]">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 border-b border-slate-100 dark:border-white/5 shrink-0">
+              <CardTitle className="text-lg font-bold flex items-center gap-2">
+                <Map className="w-5 h-5 text-blue-600" /> Delivery Locations
+              </CardTitle>
+              <button 
+                onClick={() => setShowLocationsModal(false)} 
+                className="text-slate-400 hover:text-slate-600"
+              >
+                ✕
+              </button>
+            </CardHeader>
+            <CardContent className="pt-4 overflow-y-auto flex-1">
+              <p className="text-sm text-slate-500 mb-4">
+                Manage the master list of delivery zones. These locations can be assigned to logistics partners.
+              </p>
+              
+              <form onSubmit={handleAddLocation} className="flex gap-2 mb-6">
+                <Input 
+                  placeholder="e.g. Lagos, Rivers..."
+                  value={newLocationName}
+                  onChange={(e) => setNewLocationName(e.target.value)}
+                  className="flex-1"
+                />
+                <Button type="submit" disabled={isPending || !newLocationName.trim()}>
+                  Add
+                </Button>
+              </form>
+
+              <div className="space-y-2">
+                {locations.length === 0 ? (
+                  <p className="text-sm text-center text-slate-400 italic py-4">No locations added yet.</p>
+                ) : (
+                  locations.map((loc) => (
+                    <div key={loc.id} className="flex items-center justify-between p-2 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50">
+                      <span className="text-sm font-medium">{loc.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteLocation(loc.name)}
+                        disabled={isPending}
+                        className="text-rose-500 hover:text-rose-700 p-1"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
       {/* Add / Edit Partner Modal */}
       {(showAddModal || showEditModal) && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="w-full max-w-lg bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-2xl">
-            <CardHeader className="flex flex-row items-center justify-between pb-2 border-b border-slate-100 dark:border-white/5">
+          <Card className="w-full max-w-lg bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-2xl max-h-[95vh] flex flex-col">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 border-b border-slate-100 dark:border-white/5 shrink-0">
               <CardTitle className="text-lg font-bold">
                 {showEditModal ? 'Edit Regional Logistics Partner' : 'Add Regional Logistics Partner'}
               </CardTitle>
@@ -356,7 +479,38 @@ export function RegionsClient({ partners }: { partners: any[] }) {
                   />
                 </div>
 
-                <div className="flex justify-end gap-2 pt-2">
+                <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <label className="text-xs font-semibold block mb-2">Coverage Areas</label>
+                  <p className="text-[10px] text-slate-400 mb-3">Select the specific states/locations this partner delivers to.</p>
+                  
+                  {locations.length === 0 ? (
+                    <div className="text-xs text-orange-600 bg-orange-50 p-2 rounded border border-orange-100">
+                      No locations found. Please add locations via the "Manage Locations" button first.
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto p-2 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-slate-100 dark:border-slate-800">
+                      {locations.map((loc) => {
+                        const isSelected = coveredLocations.includes(loc.name);
+                        return (
+                          <button
+                            key={loc.id}
+                            type="button"
+                            onClick={() => toggleLocation(loc.name)}
+                            className={`px-3 py-1.5 text-xs font-medium rounded-full border transition-all ${
+                              isSelected 
+                                ? 'bg-blue-600 text-white border-blue-600 shadow-sm' 
+                                : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300'
+                            }`}
+                          >
+                            {loc.name} {isSelected && <CheckCircle2 className="inline w-3 h-3 ml-1" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex justify-end gap-2 pt-4 mt-4 border-t border-slate-100 dark:border-slate-800">
                   <Button 
                     type="button" 
                     variant="outline" 

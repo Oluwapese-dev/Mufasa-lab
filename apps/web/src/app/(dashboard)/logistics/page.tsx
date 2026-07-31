@@ -11,13 +11,19 @@ export const metadata = {
 export default async function LogisticsPage() {
   const supabase = await createClient();
 
-  const { data: partners, error } = await supabase
-    .from("logistics_partners")
-    .select("*")
-    .order("company_name", { ascending: true });
+  const [partnersResponse, locationsResponse] = await Promise.all([
+    supabase.from("logistics_partners").select("*").order("company_name", { ascending: true }),
+    supabase.from("locations").select("*").order("name", { ascending: true })
+  ]);
 
-  if (error) {
-    console.error("Error fetching logistics partners:", error);
+  const partners = partnersResponse.data || [];
+  const locations = locationsResponse.data || [];
+
+  if (partnersResponse.error) {
+    console.error("Error fetching logistics partners:", partnersResponse.error);
+  }
+  if (locationsResponse.error) {
+    console.error("Error fetching locations:", locationsResponse.error);
   }
 
   // Realistic fallback regional partners if DB is empty
@@ -29,6 +35,7 @@ export default async function LogisticsPage() {
       contact_name: 'Haruna Mohammed',
       contact_phone: '+234 803 999 1111',
       contact_email: 'dispatch.abj@speedyexpress.com',
+      covered_locations: ['FCT - Abuja'],
       status: 'ACTIVE'
     },
     {
@@ -38,6 +45,7 @@ export default async function LogisticsPage() {
       contact_name: 'Tamuno Briggs',
       contact_phone: '+234 812 888 2222',
       contact_email: 'ops.ph@deltaswift.com',
+      covered_locations: ['Rivers', 'Delta', 'Bayelsa'],
       status: 'ACTIVE'
     },
     {
@@ -47,9 +55,10 @@ export default async function LogisticsPage() {
       contact_name: 'Sani Bello',
       contact_phone: '+234 805 777 3333',
       contact_email: 'kano.hub@cargologistics.com',
+      covered_locations: ['Kano', 'Kaduna', 'Katsina'],
       status: 'ACTIVE'
     }
   ];
 
-  return <RegionsClient partners={initialPartners} />;
+  return <RegionsClient partners={initialPartners} locations={locations} />;
 }
