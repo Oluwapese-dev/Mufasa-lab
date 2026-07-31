@@ -172,6 +172,7 @@ export async function createOrder(formData: FormData) {
     // Ignore for now if it fails, maybe table doesn't exist
   }
 
-  revalidatePath("/orders");
+  revalidatePath("/orders", "page");
+  revalidatePath("/(dashboard)/orders", "page");
   return { success: true };
 }
