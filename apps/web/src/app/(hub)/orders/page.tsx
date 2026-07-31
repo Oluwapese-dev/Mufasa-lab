@@ -20,8 +20,8 @@ export default async function HubOrdersPage() {
   // To implement this securely, we will normally fetch the hub_id from profiles:
   // const { data: profile } = await supabase.from('profiles').select('hub_id').eq('id', user.id).single();
   // const hubId = profile?.hub_id;
-  // For demonstration, we assume we have a hub_id:
-  const hubId = "LP-101";
+  // For demonstration, we assume we have a hub_id (valid UUID):
+  const hubId = "00000000-0000-0000-0000-000000000101";
 
   // Fetch orders assigned to this hub
   // We need to fetch customer info and items too, so it matches the UI
