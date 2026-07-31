@@ -221,20 +221,6 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
             );
           })}
 
-          {/* Quick Sales Funnel Storefront Link */}
-          <div className="pt-4 pb-2">
-            <p className="px-2 text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest font-mono">STOREFRONT</p>
-            <Link
-              href="/funnel"
-              target="_blank"
-              className="flex items-center justify-between px-3 py-2 mt-1 rounded-xl bg-gradient-to-r from-purple-500/10 via-blue-500/10 to-pink-500/10 border border-purple-500/20 text-xs font-bold text-purple-700 dark:text-purple-300 hover:bg-purple-500/20 transition-all"
-            >
-              <span className="flex items-center gap-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-purple-500 dark:text-purple-400 animate-pulse" /> Live Funnel
-              </span>
-              <ExternalLink className="h-3 w-3 text-slate-400" />
-            </Link>
-          </div>
         </div>
 
         {/* Panel Footer Profile Card */}
