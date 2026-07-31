@@ -70,19 +70,7 @@ export default async function AnalyticsPage() {
   // Fetch Logistics Partners for Regional Data
   const { data: partners } = await supabase.from('logistics_partners').select('id, region, company_name');
   
-  // Create simulated channel attribution based on REAL total revenue
-  // (Assuming we don't have channel source in DB, we use industry standard splits for demo)
-  const fbRev = totalRevenue * 0.58;
-  const tkRev = totalRevenue * 0.24;
-  const ccRev = totalRevenue * 0.12;
-  const orRev = totalRevenue * 0.06;
 
-  const channelsData = [
-    { channel: "Facebook / Instagram Ads", percentage: "58%", revenue: formatter.format(fbRev) },
-    { channel: "TikTok Ads Funnel", percentage: "24%", revenue: formatter.format(tkRev) },
-    { channel: "Call Center Direct Sales", percentage: "12%", revenue: formatter.format(ccRev) },
-    { channel: "Organic & WhatsApp Referral", percentage: "6%", revenue: formatter.format(orRev) },
-  ];
 
   // Aggregate active regions from real logistics partners and computed fulfillment speeds
   let regionData = [];
@@ -194,25 +182,7 @@ export default async function AnalyticsPage() {
         </Card>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card className="glass-panel border-white/20">
-          <CardHeader>
-            <CardTitle>Sales Channel Attribution (Simulated)</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {channelsData.map((c, i) => (
-              <div key={i} className="space-y-1">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium text-slate-800 dark:text-slate-200">{c.channel}</span>
-                  <span className="font-bold text-slate-900 dark:text-white">{c.revenue} ({c.percentage})</span>
-                </div>
-                <div className="w-full bg-slate-200/50 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-                  <div className="bg-gradient-to-r from-blue-500 to-purple-500 h-full rounded-full" style={{ width: c.percentage }} />
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+      <div className="mt-6">
 
         <Card className="glass-panel border-white/20">
           <CardHeader>
