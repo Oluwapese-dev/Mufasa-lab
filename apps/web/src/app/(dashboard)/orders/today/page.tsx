@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { TodaysOrderTableClient } from '@/components/orders/todays-order-table-client';
+import { ScheduledOrdersClient } from '@/components/orders/todays-order-table-client';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -41,5 +41,5 @@ export default async function TodaysOrdersPage() {
     console.error("Error fetching today's scheduled orders:", error);
   }
 
-  return <TodaysOrderTableClient initialOrders={orders || []} />;
+  return <ScheduledOrdersClient initialOrders={orders || []} title="Today's Scheduled Follow-Ups" />;
 }

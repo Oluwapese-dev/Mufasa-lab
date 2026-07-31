@@ -31,7 +31,7 @@ function getStatusBadge(status: string) {
   }
 }
 
-export function TodaysOrderTableClient({ initialOrders }: { initialOrders: any[] }) {
+export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders: any[], title: string }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [searchQuery, setSearchQuery] = useState("");
@@ -123,7 +123,7 @@ export function TodaysOrderTableClient({ initialOrders }: { initialOrders: any[]
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white drop-shadow-sm">Today's Scheduled Follow-Ups</h2>
+        <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white drop-shadow-sm">{title}</h2>
         <div className="flex items-center gap-3">
           <Button onClick={handleExportCSV} className="bg-white/10 hover:bg-white/20 text-slate-900 dark:text-white border border-slate-200 dark:border-white/10 shadow-sm backdrop-blur-md transition-all">
             Export CSV
