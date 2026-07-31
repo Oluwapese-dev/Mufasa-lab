@@ -93,6 +93,11 @@ html.light body {
   background: rgba(255, 255, 255, 0.35);
 }
 
+/* Form element text visibility fallback */
+input, select, textarea {
+  color: var(--foreground);
+}
+
 /* VERA Luxury Glassmorphism Utilities */
 .glass-panel {
   background: rgba(15, 23, 42, 0.65);
@@ -101,6 +106,7 @@ html.light body {
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.45);
   border-radius: 1.25rem;
+  color: #f8fafc; /* Enforce visible text */
 }
 
 html.light .glass-panel {
@@ -109,6 +115,7 @@ html.light .glass-panel {
   -webkit-backdrop-filter: blur(28px);
   border: 1px solid rgba(226, 232, 240, 0.8);
   box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.08);
+  color: #0f172a; /* Enforce visible text */
 }
 
 .glass-card {
@@ -118,11 +125,13 @@ html.light .glass-panel {
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 1.25rem;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #f8fafc; /* Enforce visible text */
 }
 
 html.light .glass-card {
   background: rgba(255, 255, 255, 0.85);
   border: 1px solid rgba(226, 232, 240, 0.8);
+  color: #0f172a; /* Enforce visible text */
 }
 
 .glass-card:hover {

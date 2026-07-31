@@ -315,7 +315,7 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
                 <Input 
                   type="file"
                   accept="image/*"
-                  className="bg-white/40 dark:bg-black/20 file:text-slate-700 dark:file:text-slate-300 file:bg-slate-100 dark:file:bg-slate-800 file:border-0 file:mr-4 file:py-2 file:px-4 file:rounded-md cursor-pointer" 
+                  className="bg-white/40 dark:bg-black/20 file:text-slate-700 dark:file:text-slate-300 file:bg-slate-100 dark:file:bg-slate-800 file:border-0 file:mr-4 file:py-2 file:px-4 file:rounded-md cursor-pointer dark:text-white" 
                   onChange={e => setSelectedFile(e.target.files?.[0] || null)} 
                 />
               </div>
