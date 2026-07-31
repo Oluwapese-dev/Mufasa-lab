@@ -25,9 +25,12 @@ export default async function CallCenterPage() {
         product_name,
         quantity,
         price
-      )
+      ),
+      cancel_reason,
+      scheduled_date,
+      follow_up_comment
     `)
-    .eq("status", "NEW")
+    .in("status", ["NEW", "SCHEDULED"])
     .order("created_at", { ascending: false });
 
   if (error) {
