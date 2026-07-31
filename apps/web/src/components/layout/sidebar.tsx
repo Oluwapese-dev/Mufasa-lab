@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { 
@@ -101,6 +101,23 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
     }
   };
 
+  useEffect(() => {
+    if (pathname === "/") {
+      setActiveCategory('dashboard');
+      return;
+    }
+    
+    for (const [key, category] of Object.entries(categorySubMenus)) {
+      const isMatch = category.items.some(item => 
+        item.href !== "/" && pathname.startsWith(item.href)
+      );
+      if (isMatch) {
+        setActiveCategory(key as any);
+        break;
+      }
+    }
+  }, [pathname]);
+
   const currentGroup = categorySubMenus[activeCategory] || categorySubMenus.dashboard;
 
   return (
@@ -172,7 +189,9 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
         {/* Sub-menu Navigation Links */}
         <div className="flex-1 p-3 space-y-1 overflow-y-auto">
           {currentGroup.items.map((route: RouteItem) => {
-            const isActive = pathname === route.href;
+            const isActive = route.href === '/' 
+              ? pathname === '/' 
+              : pathname.startsWith(route.href);
             return (
               <Link
                 key={route.name}
