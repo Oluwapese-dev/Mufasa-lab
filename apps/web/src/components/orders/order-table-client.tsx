@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Search, Loader2 } from "lucide-react";
+import { Search, Loader2, Filter, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { updateOrderStatus, deleteOrder } from '@/app/(dashboard)/orders/actions';
 import { useRouter } from 'next/navigation';
@@ -38,12 +38,45 @@ export function OrderTableClient({ initialOrders }: { initialOrders: any[] }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
   const [orderToDelete, setOrderToDelete] = useState<any | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [minAmount, setMinAmount] = useState("");
+  const [maxAmount, setMaxAmount] = useState("");
 
   const filteredOrders = initialOrders.filter((order) => {
     const searchString = `${order.id} ${order.customers?.first_name} ${order.customers?.last_name}`.toLowerCase();
-    return searchString.includes(searchQuery.toLowerCase());
+    const matchesSearch = searchString.includes(searchQuery.toLowerCase());
+    
+    const matchesStatus = statusFilter === "ALL" || order.status === statusFilter;
+    
+    let matchesDate = true;
+    if (dateFrom || dateTo) {
+      const orderDate = new Date(order.created_at).getTime();
+      if (dateFrom && orderDate < new Date(dateFrom).getTime()) matchesDate = false;
+      if (dateTo) {
+        const toDate = new Date(dateTo);
+        toDate.setHours(23, 59, 59, 999);
+        if (orderDate > toDate.getTime()) matchesDate = false;
+      }
+    }
+
+    let matchesAmount = true;
+    if (minAmount) matchesAmount = matchesAmount && Number(order.total_amount) >= Number(minAmount);
+    if (maxAmount) matchesAmount = matchesAmount && Number(order.total_amount) <= Number(maxAmount);
+
+    return matchesSearch && matchesStatus && matchesDate && matchesAmount;
   });
+
+  const clearFilters = () => {
+    setSearchQuery("");
+    setStatusFilter("ALL");
+    setDateFrom("");
+    setDateTo("");
+    setMinAmount("");
+    setMaxAmount("");
+  };
 
   const handleStatusChange = (orderId: string, newStatus: string) => {
     startTransition(async () => {
@@ -102,17 +135,69 @@ export function OrderTableClient({ initialOrders }: { initialOrders: any[] }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="relative w-full max-w-sm shadow-sm rounded-md">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input 
-            type="search" 
-            placeholder="Search by ID or customer..." 
-            className="pl-8 bg-white/40 dark:bg-slate-900/40 backdrop-blur-3xl border-white/60 dark:border-white/10 focus-visible:ring-blue-500/50 transition-all" 
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center gap-4">
+          <div className="relative w-full max-w-sm shadow-sm rounded-md">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input 
+              type="search" 
+              placeholder="Search by ID or customer..." 
+              className="pl-8 bg-white/40 dark:bg-slate-900/40 backdrop-blur-3xl border-white/60 dark:border-white/10 focus-visible:ring-blue-500/50 transition-all" 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+          <Button 
+            variant="outline" 
+            onClick={() => setShowFilters(!showFilters)}
+            className={`glass-panel border-white/20 flex items-center gap-2 ${showFilters ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30' : ''}`}
+          >
+            <Filter className="h-4 w-4" />
+            Filters
+          </Button>
         </div>
+
+        {showFilters && (
+          <div className="glass-panel border-white/20 p-5 rounded-xl shadow-sm animate-in fade-in slide-in-from-top-2 border border-slate-200 dark:border-white/10">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Advanced Filters</h3>
+              <Button variant="ghost" size="sm" onClick={clearFilters} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+                <X className="h-3 w-3 mr-1" /> Clear All
+              </Button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Status</label>
+                <select 
+                  className="w-full bg-white/40 dark:bg-black/20 p-2 text-sm rounded-md border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-slate-900 dark:text-white"
+                  value={statusFilter}
+                  onChange={e => setStatusFilter(e.target.value)}
+                >
+                  <option value="ALL" className="bg-white dark:bg-slate-800">All Statuses</option>
+                  {STATUSES.map(s => (
+                    <option key={s} value={s} className="bg-white dark:bg-slate-800">{s.replace('_', ' ')}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Date From</label>
+                <Input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} className="bg-white/40 dark:bg-black/20 text-sm" />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Date To</label>
+                <Input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} className="bg-white/40 dark:bg-black/20 text-sm" />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Amount Range (₦)</label>
+                <div className="flex items-center gap-2">
+                  <Input type="number" placeholder="Min" value={minAmount} onChange={e => setMinAmount(e.target.value)} className="bg-white/40 dark:bg-black/20 text-sm" />
+                  <span className="text-slate-400">-</span>
+                  <Input type="number" placeholder="Max" value={maxAmount} onChange={e => setMaxAmount(e.target.value)} className="bg-white/40 dark:bg-black/20 text-sm" />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="glass-panel overflow-x-auto">
