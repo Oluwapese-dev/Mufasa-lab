@@ -23,7 +23,7 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
-    name: '', sku: '', category: '', type: '', quantity: 0, sale_price: 0, cost_price: 0, description: '', image_url: ''
+    name: '', sku: '', category: '', type: '', content_quantity: 0, sale_price: 0, cost_price: 0, description: '', image_url: ''
   });
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
@@ -79,7 +79,7 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
         
         setIsAddOpen(false);
         setEditingProductId(null);
-        setFormData({ name: '', sku: '', category: '', type: '', quantity: 0, sale_price: 0, cost_price: 0, description: '', image_url: '' });
+        setFormData({ name: '', sku: '', category: '', type: '', content_quantity: 0, sale_price: 0, cost_price: 0, description: '', image_url: '' });
         setSelectedFile(null);
         router.refresh();
       } catch (err: any) {
@@ -156,7 +156,7 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
       sku: p.sku || '',
       category: p.category || '',
       type: p.type || '',
-      quantity: p.quantity || 0,
+      content_quantity: p.content_quantity || 0,
       sale_price: p.sale_price || 0,
       cost_price: p.cost_price || 0,
       description: p.description || '',
@@ -179,7 +179,7 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white drop-shadow-sm">Products</h2>
-        <Button onClick={() => { setEditingProductId(null); setFormData({ name: '', sku: '', category: '', type: '', quantity: 0, sale_price: 0, cost_price: 0, description: '', image_url: '' }); setSelectedFile(null); setIsAddOpen(true); }} className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-500/20 backdrop-blur-md transition-all">
+        <Button onClick={() => { setEditingProductId(null); setFormData({ name: '', sku: '', category: '', type: '', content_quantity: 0, sale_price: 0, cost_price: 0, description: '', image_url: '' }); setSelectedFile(null); setIsAddOpen(true); }} className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-500/20 backdrop-blur-md transition-all">
           <Plus className="mr-2 h-4 w-4" /> Add Product
         </Button>
       </div>
@@ -208,7 +208,7 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
               <TableHead className="text-slate-600 dark:text-slate-300">Type</TableHead>
               <TableHead className="text-right text-slate-600 dark:text-slate-300">Sale Price</TableHead>
               <TableHead className="text-right text-slate-600 dark:text-slate-300">Cost Price</TableHead>
-              <TableHead className="text-right text-slate-600 dark:text-slate-300">Stock</TableHead>
+              <TableHead className="text-right text-slate-600 dark:text-slate-300">Content Qty</TableHead>
               <TableHead className="w-[100px]"></TableHead>
             </TableRow>
           </TableHeader>
@@ -255,7 +255,7 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
                     ₦{Number(p.cost_price || 0).toLocaleString()}
                   </TableCell>
                   <TableCell className="text-right font-medium text-slate-700 dark:text-slate-300">
-                    {p.quantity || 0}
+                    {p.content_quantity || 0}
                   </TableCell>
                   <TableCell className="text-right space-x-2">
                      <Button 
@@ -288,7 +288,7 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
         setIsAddOpen(open);
         if (!open) {
           setEditingProductId(null);
-          setFormData({ name: '', sku: '', category: '', type: '', quantity: 0, sale_price: 0, cost_price: 0, description: '', image_url: '' });
+          setFormData({ name: '', sku: '', category: '', type: '', content_quantity: 0, sale_price: 0, cost_price: 0, description: '', image_url: '' });
           setSelectedFile(null);
         }
       }}>
@@ -386,13 +386,13 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
                 />
               </div>
               <div className="space-y-2 col-span-2">
-                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Quantity in Stock</label>
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Content Quantity</label>
                 <Input 
                   type="number" 
                   min="0" 
                   className="bg-white/40 dark:bg-black/20" 
-                  value={formData.quantity === undefined ? '' : formData.quantity} 
-                  onChange={e => setFormData({...formData, quantity: Number(e.target.value)})} 
+                  value={formData.content_quantity === undefined ? '' : formData.content_quantity} 
+                  onChange={e => setFormData({...formData, content_quantity: Number(e.target.value)})} 
                 />
               </div>
             </div>

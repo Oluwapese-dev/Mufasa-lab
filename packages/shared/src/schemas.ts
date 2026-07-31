@@ -21,7 +21,7 @@ export const productSchema = z.object({
   sku: z.string().optional(),
   category: z.string().optional(),
   type: z.string().optional(),
-  quantity: z.number().int().min(0).optional(),
+  content_quantity: z.number().int().min(0).optional(),
   image_url: z.string().optional(),
 });
 
