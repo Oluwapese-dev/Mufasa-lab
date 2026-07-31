@@ -164,7 +164,9 @@ export async function createOrder(formData: FormData) {
       order_id: newOrder.id,
       product_name: rawData.product_name,
       quantity: quantity,
-      price: price
+      price: price,
+      unit_price: price,
+      total_price: price * quantity
     });
 
   if (itemsError) {
