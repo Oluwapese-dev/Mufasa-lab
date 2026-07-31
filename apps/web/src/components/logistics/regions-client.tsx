@@ -5,15 +5,18 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { MapPin, Building2, Phone, Mail, Plus, Trash2, CheckCircle2, Clock, Search, ShieldCheck } from 'lucide-react';
-import { addLogisticsPartner, updateLogisticsPartnerStatus, deleteLogisticsPartner } from '@/app/(dashboard)/logistics/actions';
+import { MapPin, Building2, Phone, Mail, Plus, Trash2, CheckCircle2, Clock, Search, ShieldCheck, Edit2 } from 'lucide-react';
+import { addLogisticsPartner, updateLogisticsPartnerStatus, deleteLogisticsPartner, editLogisticsPartner } from '@/app/(dashboard)/logistics/actions';
 import { useRouter } from 'next/navigation';
 
 export function RegionsClient({ partners }: { partners: any[] }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [searchQuery, setSearchQuery] = useState('');
+  
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   // Form State
   const [companyName, setCompanyName] = useState('');
@@ -26,6 +29,15 @@ export function RegionsClient({ partners }: { partners: any[] }) {
     p.company_name.toLowerCase().includes(searchQuery.toLowerCase()) || 
     p.region.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  const resetForm = () => {
+    setCompanyName('');
+    setRegion('');
+    setContactName('');
+    setContactPhone('');
+    setContactEmail('');
+    setEditingId(null);
+  };
 
   const handleAddPartner = (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,16 +58,47 @@ export function RegionsClient({ partners }: { partners: any[] }) {
       if (result?.error) {
         alert(result.error);
       } else {
-        alert("New regional hub partner added successfully!");
         setShowAddModal(false);
-        setCompanyName('');
-        setRegion('');
-        setContactName('');
-        setContactPhone('');
-        setContactEmail('');
+        resetForm();
         router.refresh();
       }
     });
+  };
+
+  const handleEditPartner = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!companyName || !region || !editingId) {
+      alert("Company Name and Region are required.");
+      return;
+    }
+
+    startTransition(async () => {
+      const formData = new FormData();
+      formData.append('company_name', companyName);
+      formData.append('region', region);
+      formData.append('contact_name', contactName);
+      formData.append('contact_phone', contactPhone);
+      formData.append('contact_email', contactEmail);
+
+      const result = await editLogisticsPartner(editingId, formData);
+      if (result?.error) {
+        alert(result.error);
+      } else {
+        setShowEditModal(false);
+        resetForm();
+        router.refresh();
+      }
+    });
+  };
+
+  const openEditModal = (partner: any) => {
+    setEditingId(partner.id);
+    setCompanyName(partner.company_name);
+    setRegion(partner.region);
+    setContactName(partner.contact_name || '');
+    setContactPhone(partner.contact_phone || '');
+    setContactEmail(partner.contact_email || '');
+    setShowEditModal(true);
   };
 
   const handleToggleStatus = (id: string, currentStatus: string) => {
@@ -89,7 +132,10 @@ export function RegionsClient({ partners }: { partners: any[] }) {
         </div>
         <Button 
           className="bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-md shadow-blue-500/20"
-          onClick={() => setShowAddModal(true)}
+          onClick={() => {
+            resetForm();
+            setShowAddModal(true);
+          }}
         >
           <Plus className="mr-2 h-4 w-4" /> Add Regional Hub / Partner
         </Button>
@@ -215,6 +261,15 @@ export function RegionsClient({ partners }: { partners: any[] }) {
                   >
                     {isActive ? 'Deactivate' : 'Activate'}
                   </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="text-slate-600 border-slate-200 hover:bg-slate-100 dark:border-slate-800 dark:hover:bg-slate-800"
+                    onClick={() => openEditModal(partner)}
+                    disabled={isPending}
+                  >
+                    <Edit2 className="h-3.5 w-3.5" />
+                  </Button>
                   <Button 
                     size="sm" 
                     variant="outline" 
@@ -231,16 +286,27 @@ export function RegionsClient({ partners }: { partners: any[] }) {
         })}
       </div>
 
-      {/* Add Partner Modal */}
-      {showAddModal && (
+      {/* Add / Edit Partner Modal */}
+      {(showAddModal || showEditModal) && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
           <Card className="w-full max-w-lg bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-2xl">
             <CardHeader className="flex flex-row items-center justify-between pb-2 border-b border-slate-100 dark:border-white/5">
-              <CardTitle className="text-lg font-bold">Add Regional Logistics Partner</CardTitle>
-              <button onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-slate-600">✕</button>
+              <CardTitle className="text-lg font-bold">
+                {showEditModal ? 'Edit Regional Logistics Partner' : 'Add Regional Logistics Partner'}
+              </CardTitle>
+              <button 
+                onClick={() => {
+                  setShowAddModal(false);
+                  setShowEditModal(false);
+                  resetForm();
+                }} 
+                className="text-slate-400 hover:text-slate-600"
+              >
+                ✕
+              </button>
             </CardHeader>
             <CardContent className="pt-4">
-              <form onSubmit={handleAddPartner} className="space-y-4">
+              <form onSubmit={showEditModal ? handleEditPartner : handleAddPartner} className="space-y-4">
                 <div>
                   <label className="text-xs font-semibold block mb-1">Company / Logistics Name</label>
                   <Input 
@@ -291,8 +357,20 @@ export function RegionsClient({ partners }: { partners: any[] }) {
                 </div>
 
                 <div className="flex justify-end gap-2 pt-2">
-                  <Button type="button" variant="outline" onClick={() => setShowAddModal(false)}>Cancel</Button>
-                  <Button type="submit" disabled={isPending} className="bg-blue-600 hover:bg-blue-700 text-white">Add Regional Hub</Button>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={() => {
+                      setShowAddModal(false);
+                      setShowEditModal(false);
+                      resetForm();
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={isPending} className="bg-blue-600 hover:bg-blue-700 text-white">
+                    {showEditModal ? 'Save Changes' : 'Add Regional Hub'}
+                  </Button>
                 </div>
               </form>
             </CardContent>
