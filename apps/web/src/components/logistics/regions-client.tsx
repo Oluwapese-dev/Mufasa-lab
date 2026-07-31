@@ -306,6 +306,8 @@ export function RegionsClient({
           partnerMovements.forEach(m => {
             if (m.type === 'TRANSFER') {
                hubInventory[m.product_id] = (hubInventory[m.product_id] || 0) + m.quantity;
+            } else if (m.type === 'PARTNER_RETURN') {
+               hubInventory[m.product_id] = (hubInventory[m.product_id] || 0) - m.quantity;
             }
           });
           const totalStockItems = Object.values(hubInventory).reduce((a, b) => a + b, 0);
@@ -607,6 +609,8 @@ export function RegionsClient({
                 partnerMovements.forEach(m => {
                   if (m.type === 'TRANSFER') {
                      hubInventory[m.product_id] = (hubInventory[m.product_id] || 0) + m.quantity;
+                  } else if (m.type === 'PARTNER_RETURN') {
+                     hubInventory[m.product_id] = (hubInventory[m.product_id] || 0) - m.quantity;
                   }
                 });
                 

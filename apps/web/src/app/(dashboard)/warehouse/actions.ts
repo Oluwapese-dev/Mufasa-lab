@@ -47,7 +47,7 @@ export async function recordInventoryMovement(formData: FormData) {
   } else {
     // 3. Update product stock level based on movement type
     let newStock = product.stock_quantity;
-    if (movementType === 'INBOUND' || movementType === 'ADJUSTMENT') {
+    if (movementType === 'INBOUND' || movementType === 'ADJUSTMENT' || movementType === 'PARTNER_RETURN') {
       newStock += quantity;
     } else if (movementType === 'OUTBOUND' || movementType === 'TRANSFER') {
       newStock = Math.max(0, newStock - quantity);

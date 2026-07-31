@@ -42,7 +42,8 @@ export function WarehouseClient({
 
   // Form State
   const [selectedProductId, setSelectedProductId] = useState('');
-  const [movementType, setMovementType] = useState<'INBOUND' | 'OUTBOUND' | 'ADJUSTMENT' | 'TRANSFER'>('INBOUND');
+  const [movementType, setMovementType] = useState<'INBOUND' | 'OUTBOUND' | 'ADJUSTMENT' | 'TRANSFER' | 'PARTNER_RETURN'>('INBOUND');
+  const [regionalTransferType, setRegionalTransferType] = useState<'TRANSFER' | 'PARTNER_RETURN'>('TRANSFER');
   const [quantity, setQuantity] = useState('10');
   const [location, setLocation] = useState('Main Warehouse (Local)');
   const [reference, setReference] = useState('Inbound Supplier Shipment');
@@ -319,9 +320,21 @@ export function WarehouseClient({
           </CardHeader>
           <CardContent>
             <form onSubmit={(e) => {
-              setMovementType('TRANSFER');
+              setMovementType(regionalTransferType);
               handleSubmitMovement(e);
             }} className="space-y-4">
+              <div>
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Transfer Type</label>
+                <select 
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 rounded-lg p-2.5 text-sm text-slate-900 dark:text-white"
+                  value={regionalTransferType}
+                  onChange={(e: any) => setRegionalTransferType(e.target.value)}
+                >
+                  <option value="TRANSFER" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Transfer TO Regional Hub (Outbound)</option>
+                  <option value="PARTNER_RETURN" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Receive FROM Regional Hub (Inbound)</option>
+                </select>
+              </div>
+
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Select Product</label>
                 <select 
@@ -378,7 +391,7 @@ export function WarehouseClient({
               </div>
 
               <Button type="submit" disabled={isPending} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold">
-                {isPending ? 'Processing Transfer...' : '🚀 Dispatch Bulk Shipment'}
+                {isPending ? 'Processing Transfer...' : regionalTransferType === 'TRANSFER' ? '🚀 Dispatch Bulk Shipment' : '📦 Receive Returned Shipment'}
               </Button>
             </form>
           </CardContent>
