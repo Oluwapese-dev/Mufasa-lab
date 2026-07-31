@@ -61,6 +61,8 @@ function redirectByRole(role: string) {
     case 'CALL_CENTER_AGENT':
     case 'CALL_CENTER_SUPERVISOR':
       redirect('/call-center');
+    case 'HUB_MANAGER':
+      redirect('/hub');
     case 'DELIVERY_DRIVER':
       redirect('/driver');
     case 'WAREHOUSE_MANAGER':
