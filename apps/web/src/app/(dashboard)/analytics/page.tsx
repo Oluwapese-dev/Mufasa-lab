@@ -9,11 +9,16 @@ export default async function AnalyticsPage() {
   const supabase = await createClient();
 
   // Fetch real order data
-  const { data: orders, error } = await supabase.from('orders').select('status, total_amount');
+  const { data: orders, error } = await supabase.from('orders').select('status, total_amount, created_at, updated_at, logistics_partner_id');
   
   let totalRevenue = 0;
   let totalOrders = 0;
   let convertedOrders = 0;
+  let returnedOrders = 0;
+  let nonNewOrders = 0;
+
+  // For regional speed
+  const partnerFulfillmentTimes: Record<string, { totalMs: number, count: number }> = {};
 
   if (orders && !error) {
     totalOrders = orders.length;
@@ -27,21 +32,46 @@ export default async function AnalyticsPage() {
       if (order.status !== 'NEW' && order.status !== 'CANCELLED') {
         convertedOrders++;
       }
+
+      if (order.status !== 'NEW') {
+        nonNewOrders++;
+      }
+
+      if (order.status === 'RETURNED') {
+        returnedOrders++;
+      }
+
+      // Calculate fulfillment speed for DELIVERED orders
+      if (order.status === 'DELIVERED' && order.logistics_partner_id) {
+        const start = new Date(order.created_at).getTime();
+        const end = new Date(order.updated_at).getTime();
+        const diffMs = end - start;
+        
+        if (diffMs > 0) {
+          if (!partnerFulfillmentTimes[order.logistics_partner_id]) {
+            partnerFulfillmentTimes[order.logistics_partner_id] = { totalMs: 0, count: 0 };
+          }
+          partnerFulfillmentTimes[order.logistics_partner_id].totalMs += diffMs;
+          partnerFulfillmentTimes[order.logistics_partner_id].count++;
+        }
+      }
     });
   }
 
   const conversionRate = totalOrders > 0 ? ((convertedOrders / totalOrders) * 100).toFixed(1) : "0.0";
+  const returnRate = nonNewOrders > 0 ? ((returnedOrders / nonNewOrders) * 100).toFixed(1) : "0.0";
   
   // Format revenue
   const formatter = new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency: 'USD',
+    currency: 'NGN',
   });
 
   // Fetch Logistics Partners for Regional Data
-  const { data: partners } = await supabase.from('logistics_partners').select('region, company_name');
+  const { data: partners } = await supabase.from('logistics_partners').select('id, region, company_name');
   
   // Create simulated channel attribution based on REAL total revenue
+  // (Assuming we don't have channel source in DB, we use industry standard splits for demo)
   const fbRev = totalRevenue * 0.58;
   const tkRev = totalRevenue * 0.24;
   const ccRev = totalRevenue * 0.12;
@@ -54,18 +84,50 @@ export default async function AnalyticsPage() {
     { channel: "Organic & WhatsApp Referral", percentage: "6%", revenue: formatter.format(orRev) },
   ];
 
-  // Aggregate active regions from real logistics partners
-  const activeRegions = partners ? Array.from(new Set(partners.map(p => p.region))) : [];
-  const regionData = activeRegions.length > 0 
-    ? activeRegions.map(region => ({
+  // Aggregate active regions from real logistics partners and computed fulfillment speeds
+  let regionData = [];
+  
+  if (partners && partners.length > 0) {
+    const regionAggregates: Record<string, { totalMs: number, count: number }> = {};
+    
+    partners.forEach(partner => {
+      const stats = partnerFulfillmentTimes[partner.id];
+      if (stats) {
+        if (!regionAggregates[partner.region]) {
+          regionAggregates[partner.region] = { totalMs: 0, count: 0 };
+        }
+        regionAggregates[partner.region].totalMs += stats.totalMs;
+        regionAggregates[partner.region].count += stats.count;
+      } else {
+         // If no delivered orders yet for this partner, add region if not exists
+         if (!regionAggregates[partner.region]) {
+            regionAggregates[partner.region] = { totalMs: 0, count: 0 };
+         }
+      }
+    });
+
+    regionData = Object.entries(regionAggregates).map(([region, stats]) => {
+      let avgHoursStr = "N/A";
+      let status = "Needs Data";
+      if (stats.count > 0) {
+        const avgMs = stats.totalMs / stats.count;
+        const avgHours = avgMs / (1000 * 60 * 60);
+        avgHoursStr = `${avgHours.toFixed(1)} hrs`;
+        if (avgHours < 24) status = "Optimal";
+        else if (avgHours < 48) status = "Good";
+        else status = "Slow";
+      }
+      return {
         region,
-        // Mock average hours per active region since we don't have accurate timestamp tracking yet
-        avgHours: `${Math.floor(Math.random() * 24) + 12} hrs`,
-        status: Math.random() > 0.5 ? "Optimal" : "Good"
-      }))
-    : [
-        { region: "No Active Partners Found", avgHours: "0 hrs", status: "Needs Review" }
-      ];
+        avgHours: avgHoursStr,
+        status
+      };
+    });
+  }
+
+  if (regionData.length === 0) {
+    regionData = [{ region: "No Active Partners Found", avgHours: "0 hrs", status: "Needs Review" }];
+  }
 
   return (
     <div className="space-y-6">
@@ -75,8 +137,8 @@ export default async function AnalyticsPage() {
           <p className="text-sm text-slate-500">Real-time business intelligence across sales funnels, call-center conversion, and logistics SLAs.</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" className="glass-panel flex items-center gap-2">
-            <Calendar className="h-4 w-4" /> Last 30 Days
+          <Button variant="outline" className="glass-panel border-white/20 flex items-center gap-2">
+            <Calendar className="h-4 w-4" /> All Time
           </Button>
           <Button className="bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg flex items-center gap-2">
             <Download className="h-4 w-4" /> Export Report (CSV)
@@ -111,12 +173,12 @@ export default async function AnalyticsPage() {
 
         <Card className="glass-panel border-white/20">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-slate-500">Call Center Handle Time</CardTitle>
+            <CardTitle className="text-sm font-medium text-slate-500">Total Processed Orders</CardTitle>
             <Users className="h-4 w-4 text-purple-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-slate-900 dark:text-white">3m 12s</div>
-            <p className="text-xs text-slate-500 mt-1">Average per customer call</p>
+            <div className="text-2xl font-bold text-slate-900 dark:text-white">{nonNewOrders}</div>
+            <p className="text-xs text-slate-500 mt-1">Out of {totalOrders} total incoming</p>
           </CardContent>
         </Card>
 
@@ -126,8 +188,8 @@ export default async function AnalyticsPage() {
             <BarChart3 className="h-4 w-4 text-red-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-slate-900 dark:text-white">2.1%</div>
-            <p className="text-xs text-slate-500 mt-1">Within SLA targets</p>
+            <div className="text-2xl font-bold text-slate-900 dark:text-white">{returnRate}%</div>
+            <p className="text-xs text-slate-500 mt-1">Returned vs Processed</p>
           </CardContent>
         </Card>
       </div>
@@ -135,7 +197,7 @@ export default async function AnalyticsPage() {
       <div className="grid gap-6 md:grid-cols-2">
         <Card className="glass-panel border-white/20">
           <CardHeader>
-            <CardTitle>Sales Channel Attribution</CardTitle>
+            <CardTitle>Sales Channel Attribution (Simulated)</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             {channelsData.map((c, i) => (
@@ -162,7 +224,14 @@ export default async function AnalyticsPage() {
                 <span className="text-sm font-medium text-slate-800 dark:text-slate-200">{r.region}</span>
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-bold text-slate-900 dark:text-white">{r.avgHours}</span>
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-500 font-medium">{r.status}</span>
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+                    r.status === 'Optimal' ? 'bg-emerald-500/10 text-emerald-500' :
+                    r.status === 'Good' ? 'bg-blue-500/10 text-blue-500' :
+                    r.status === 'Slow' ? 'bg-amber-500/10 text-amber-500' :
+                    'bg-slate-500/10 text-slate-500'
+                  }`}>
+                    {r.status}
+                  </span>
                 </div>
               </div>
             ))}
