@@ -1,9 +1,11 @@
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/server";
 import { CallCenterClient } from '@/components/call-center/call-center-client';
 
 export const dynamic = 'force-dynamic';
 
 export default async function CallCenterPage() {
+  const supabase = await createClient();
+
   const { data: pendingOrders, error } = await supabase
     .from("orders")
     .select(`

@@ -127,7 +127,7 @@ export function LogisticsTableClient({ initialPartners }: { initialPartners: any
                       disabled={isPending}
                     >
                       {STATUSES.map(s => (
-                        <option key={s} value={s} className="bg-white dark:bg-slate-800">{s}</option>
+                        <option key={s} value={s} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">{s}</option>
                       ))}
                     </select>
                     {isPending && <Loader2 className="inline h-3 w-3 ml-2 animate-spin text-muted-foreground" />}

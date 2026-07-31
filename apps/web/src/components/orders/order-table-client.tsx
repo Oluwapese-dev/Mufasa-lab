@@ -131,7 +131,7 @@ export function OrderTableClient({ initialOrders }: { initialOrders: any[] }) {
                       disabled={isPending}
                     >
                       {STATUSES.map(s => (
-                        <option key={s} value={s} className="bg-white dark:bg-slate-800">{s.replace('_', ' ')}</option>
+                        <option key={s} value={s} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">{s.replace('_', ' ')}</option>
                       ))}
                     </select>
                     {isPending && <Loader2 className="inline h-3 w-3 ml-2 animate-spin text-muted-foreground" />}

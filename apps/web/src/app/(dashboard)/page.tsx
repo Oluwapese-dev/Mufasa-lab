@@ -2,11 +2,13 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { OverviewChart } from '@/components/analytics/overview-chart';
 import { DollarSign, ShoppingBag, Users, Activity, TrendingUp, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
+  const supabase = await createClient();
+
   // Fetch real data for KPIs
   const { data: orders } = await supabase.from("orders").select("total_amount, created_at, status, customers(first_name, last_name, email)").order('created_at', { ascending: false });
   const { data: customers } = await supabase.from("customers").select("id", { count: 'exact' });

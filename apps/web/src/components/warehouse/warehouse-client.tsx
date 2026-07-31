@@ -329,9 +329,9 @@ export function WarehouseClient({
                   value={selectedProductId}
                   onChange={(e) => setSelectedProductId(e.target.value)}
                 >
-                  <option value="">Select a product...</option>
+                  <option value="" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Select a product...</option>
                   {initialProducts.map(p => (
-                    <option key={p.id} value={p.id}>
+                    <option key={p.id} value={p.id} className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">
                       {p.name} ({p.stock_quantity} available)
                     </option>
                   ))}
@@ -345,9 +345,9 @@ export function WarehouseClient({
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                 >
-                  <option value="">Select regional destination...</option>
+                  <option value="" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Select regional destination...</option>
                   {logisticsPartners.map(lp => (
-                    <option key={lp.id} value={`${lp.company_name} (${lp.region})`}>
+                    <option key={lp.id} value={`${lp.company_name} (${lp.region})`} className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">
                       {lp.company_name} — {lp.region} Region
                     </option>
                   ))}
@@ -398,12 +398,12 @@ export function WarehouseClient({
                 <div>
                   <label className="text-xs font-semibold block mb-1">Product</label>
                   <select 
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 rounded-lg p-2.5 text-sm"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 rounded-lg p-2.5 text-sm text-slate-900 dark:text-white"
                     value={selectedProductId}
                     onChange={(e) => setSelectedProductId(e.target.value)}
                   >
                     {initialProducts.map(p => (
-                      <option key={p.id} value={p.id}>{p.name} (Current Stock: {p.stock_quantity})</option>
+                      <option key={p.id} value={p.id} className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">{p.name} (Current Stock: {p.stock_quantity})</option>
                     ))}
                   </select>
                 </div>
@@ -412,14 +412,14 @@ export function WarehouseClient({
                   <div>
                     <label className="text-xs font-semibold block mb-1">Movement Type</label>
                     <select 
-                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 rounded-lg p-2.5 text-sm"
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 rounded-lg p-2.5 text-sm text-slate-900 dark:text-white"
                       value={movementType}
                       onChange={(e: any) => setMovementType(e.target.value)}
                     >
-                      <option value="INBOUND">Inbound (Restock)</option>
-                      <option value="OUTBOUND">Outbound (Dispatch)</option>
-                      <option value="ADJUSTMENT">Adjustment</option>
-                      <option value="TRANSFER">Regional Transfer</option>
+                      <option value="INBOUND" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Inbound (Restock)</option>
+                      <option value="OUTBOUND" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Outbound (Dispatch)</option>
+                      <option value="ADJUSTMENT" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Adjustment</option>
+                      <option value="TRANSFER" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Regional Transfer</option>
                     </select>
                   </div>
 

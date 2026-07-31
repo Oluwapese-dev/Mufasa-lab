@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/server";
 import { DriverClient } from "./driver-client";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +9,8 @@ export const metadata = {
 };
 
 export default async function DriverPage() {
+  const supabase = await createClient();
+
   const { data: orders, error } = await supabase
     .from('orders')
     .select('id, total_amount, status, shipping_address, customers(first_name, last_name, phone, whatsapp)')

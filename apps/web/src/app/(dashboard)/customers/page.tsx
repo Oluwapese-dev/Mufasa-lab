@@ -9,9 +9,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Search, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/server";
 
 export default async function CustomersPage() {
+  const supabase = await createClient();
+
   const { data: customers, error } = await supabase
     .from("customers")
     .select("*")

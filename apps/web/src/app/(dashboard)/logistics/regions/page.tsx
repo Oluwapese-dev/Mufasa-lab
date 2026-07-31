@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/server";
 import { RegionsClient } from "@/components/logistics/regions-client";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +9,8 @@ export const metadata = {
 };
 
 export default async function RegionsPage() {
+  const supabase = await createClient();
+
   const { data: partners, error } = await supabase
     .from("logistics_partners")
     .select("*")

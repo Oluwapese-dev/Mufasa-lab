@@ -1,11 +1,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Lock } from "lucide-react";
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/server";
 import { StaffTableClient } from '@/components/staff/staff-table-client';
 
 export const dynamic = 'force-dynamic';
 
 export default async function StaffPage() {
+  const supabase = await createClient();
+
   const { data: staffMembers, error } = await supabase
     .from("staff_profiles")
     .select("*")

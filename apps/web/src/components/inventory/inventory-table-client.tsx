@@ -144,23 +144,23 @@ export function InventoryTableClient({ products, movements }: { products: any[],
                 <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Product</label>
                 <select 
                   required 
-                  className="w-full bg-white/40 dark:bg-black/20 border border-white/20 rounded-md p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                  className="w-full bg-white/40 dark:bg-black/20 border border-white/20 rounded-md p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-white" 
                   value={formData.product_id} 
                   onChange={e => setFormData({...formData, product_id: e.target.value})} 
                 >
-                  {products.map(p => <option key={p.id} value={p.id}>{p.name} ({p.sku})</option>)}
+                  {products.map(p => <option key={p.id} value={p.id} className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">{p.name} ({p.sku})</option>)}
                 </select>
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Type</label>
                 <select 
-                  className="w-full bg-white/40 dark:bg-black/20 border border-white/20 rounded-md p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                  className="w-full bg-white/40 dark:bg-black/20 border border-white/20 rounded-md p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-white" 
                   value={formData.type} 
                   onChange={e => setFormData({...formData, type: e.target.value})} 
                 >
-                  <option value="INBOUND">Inbound</option>
-                  <option value="OUTBOUND">Outbound</option>
-                  <option value="ADJUSTMENT">Adjustment</option>
+                  <option value="INBOUND" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Inbound</option>
+                  <option value="OUTBOUND" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Outbound</option>
+                  <option value="ADJUSTMENT" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Adjustment</option>
                 </select>
               </div>
               <div className="space-y-2">

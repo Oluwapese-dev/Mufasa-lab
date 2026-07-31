@@ -1,11 +1,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BarChart3, TrendingUp, DollarSign, Users, Download, Calendar } from "lucide-react";
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = 'force-dynamic';
 
 export default async function AnalyticsPage() {
+  const supabase = await createClient();
+
   // Fetch real order data
   const { data: orders, error } = await supabase.from('orders').select('status, total_amount');
   

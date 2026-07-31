@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/server";
 import { WarehouseClient } from "@/components/warehouse/warehouse-client";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +9,8 @@ export const metadata = {
 };
 
 export default async function WarehousePage() {
+  const supabase = await createClient();
+
   // Fetch Products
   const { data: products, error: pError } = await supabase
     .from("products")
