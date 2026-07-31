@@ -13,9 +13,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Search, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { updateOrderStatus } from '@/app/(dashboard)/orders/actions';
+import { updateOrderStatus, deleteOrder } from '@/app/(dashboard)/orders/actions';
 import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { ConfirmModal } from '@/components/ui/confirm-modal';
+import { Trash2 } from 'lucide-react';
 
 const STATUSES = ['NEW', 'CONFIRMED', 'PACKED', 'ASSIGNED', 'IN_TRANSIT', 'DELIVERED', 'RETURNED', 'CANCELLED'];
 
@@ -35,6 +37,8 @@ export function OrderTableClient({ initialOrders }: { initialOrders: any[] }) {
   const [isPending, startTransition] = useTransition();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
+  const [orderToDelete, setOrderToDelete] = useState<any | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const filteredOrders = initialOrders.filter((order) => {
     const searchString = `${order.id} ${order.customers?.first_name} ${order.customers?.last_name}`.toLowerCase();
@@ -46,6 +50,21 @@ export function OrderTableClient({ initialOrders }: { initialOrders: any[] }) {
       await updateOrderStatus(orderId, newStatus);
       router.refresh();
     });
+  };
+
+  const handleDelete = async () => {
+    if (!orderToDelete) return;
+    setIsDeleting(true);
+    try {
+      await deleteOrder(orderToDelete.id);
+      setOrderToDelete(null);
+      setSelectedOrder(null);
+      router.refresh();
+    } catch (error) {
+      console.error('Failed to delete order', error);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const handleExportCSV = () => {
@@ -212,10 +231,29 @@ export function OrderTableClient({ initialOrders }: { initialOrders: any[] }) {
                 </div>
               </div>
 
+              <div className="flex justify-end pt-4 gap-3 border-t border-slate-200 dark:border-white/10 mt-4">
+                <Button variant="destructive" className="bg-red-500 hover:bg-red-600 shadow-md shadow-red-500/20" onClick={() => setOrderToDelete(selectedOrder)}>
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete Order
+                </Button>
+              </div>
+
             </div>
           )}
         </DialogContent>
       </Dialog>
+      
+      {orderToDelete && (
+        <ConfirmModal
+          isOpen={!!orderToDelete}
+          onCancel={() => setOrderToDelete(null)}
+          onConfirm={handleDelete}
+          title="Delete Order"
+          message={`Are you sure you want to delete order #${orderToDelete.id.split('-')[0]}? This action cannot be undone.`}
+          confirmText={isDeleting ? "Deleting..." : "Delete"}
+          isDestructive={true}
+        />
+      )}
     </div>
   );
 }

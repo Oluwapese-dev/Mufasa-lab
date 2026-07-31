@@ -102,6 +102,16 @@ CREATE TABLE orders (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- ORDER ITEMS
+CREATE TABLE order_items (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  order_id UUID REFERENCES orders(id) ON DELETE CASCADE,
+  product_name TEXT NOT NULL,
+  quantity INTEGER DEFAULT 1,
+  price DECIMAL(12, 2) DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- FOLLOW UP TASKS
 CREATE TABLE follow_up_tasks (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),

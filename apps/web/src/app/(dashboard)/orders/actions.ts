@@ -7,7 +7,7 @@ export async function updateOrderStatus(orderId: string, status: string) {
   // Fetch current order to handle stock deductions
   const { data: order } = await supabase
     .from("orders")
-    .select("status, items")
+    .select("status, order_items(product_name, quantity)")
     .eq("id", orderId)
     .single();
 
@@ -21,13 +21,13 @@ export async function updateOrderStatus(orderId: string, status: string) {
   }
 
   // Stock deduction/restocking logic
-  if (order && order.items && Array.isArray(order.items)) {
+  if (order && order.order_items && Array.isArray(order.order_items)) {
     const oldStatus = order.status;
     const isNewlyConfirmed = (status === 'CONFIRMED' || status === 'PACKED' || status === 'IN_TRANSIT' || status === 'DELIVERED') && (oldStatus === 'NEW');
     const isCancelledOrReturned = (status === 'CANCELLED' || status === 'RETURNED') && (oldStatus !== 'NEW' && oldStatus !== 'CANCELLED' && oldStatus !== 'RETURNED');
 
     if (isNewlyConfirmed || isCancelledOrReturned) {
-      for (const item of order.items) {
+      for (const item of order.order_items) {
         if (!item.product_name || !item.quantity) continue;
         
         const { data: product } = await supabase
@@ -123,12 +123,7 @@ export async function createOrder(formData: FormData) {
       customer_id: customerId,
       status: 'NEW',
       total_amount: total_amount,
-      shipping_address: 'TBD',
-      items: [{
-        product_name: rawData.product_name,
-        quantity: quantity,
-        price: price
-      }]
+      shipping_address: 'TBD'
     })
     .select("id")
     .single();
