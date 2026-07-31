@@ -219,7 +219,7 @@ export function CustomersClient({ initialCustomers }: { initialCustomers: any[] 
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => handleDelete(customer.id, \`\${customer.first_name} \${customer.last_name}\`)}
+                        onClick={() => handleDelete(customer.id, `${customer.first_name} ${customer.last_name}`)}
                         disabled={isPending}
                         className="text-rose-600 border-rose-200 hover:bg-rose-50 hover:text-rose-700"
                       >
@@ -296,7 +296,7 @@ export function CustomersClient({ initialCustomers }: { initialCustomers: any[] 
       {/* Confirm Modal */}
       <ConfirmModal 
         isOpen={confirmModalState.isOpen}
-        onClose={() => setConfirmModalState(prev => ({ ...prev, isOpen: false }))}
+        onCancel={() => setConfirmModalState(prev => ({ ...prev, isOpen: false }))}
         onConfirm={confirmModalState.onConfirm}
         title={confirmModalState.title}
         message={confirmModalState.message}

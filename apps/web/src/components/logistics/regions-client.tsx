@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { MapPin, Building2, Phone, Mail, Plus, Trash2, CheckCircle2, Clock, Search, ShieldCheck, Edit2, Map } from 'lucide-react';
+import { MapPin, Building2, Phone, Mail, Plus, Trash2, CheckCircle2, Clock, Search, ShieldCheck, Edit2, Map, AlertTriangle } from 'lucide-react';
 import { addLogisticsPartner, updateLogisticsPartnerStatus, deleteLogisticsPartner, editLogisticsPartner, addLocation, deleteLocation } from '@/app/(dashboard)/logistics/actions';
 import { useRouter } from 'next/navigation';
 import { ConfirmModal } from "@/components/ui/confirm-modal";

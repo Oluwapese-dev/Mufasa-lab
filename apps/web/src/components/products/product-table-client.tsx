@@ -58,7 +58,7 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
             setErrorMsg(uploadRes.error);
             return;
           }
-          imageUrl = uploadRes.imageUrl;
+          imageUrl = uploadRes.imageUrl || '';
         }
 
         if (editingProductId) {
