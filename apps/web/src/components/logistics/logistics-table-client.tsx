@@ -16,6 +16,7 @@ import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { addLogisticsPartner, updateLogisticsPartnerStatus, deleteLogisticsPartner } from '@/app/(dashboard)/logistics/actions';
 import { Badge } from "@/components/ui/badge";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 
 const STATUSES = ['ACTIVE', 'INACTIVE', 'SUSPENDED'];
 
@@ -26,6 +27,18 @@ export function LogisticsTableClient({ initialPartners }: { initialPartners: any
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [formData, setFormData] = useState({
     company_name: '', region: '', contact_name: '', contact_phone: '', contact_email: '', status: 'ACTIVE' as const
+  });
+
+  const [confirmModalState, setConfirmModalState] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
   });
 
   const filteredPartners = initialPartners.filter((p) => {
@@ -55,16 +68,31 @@ export function LogisticsTableClient({ initialPartners }: { initialPartners: any
   };
 
   const handleDelete = (id: string) => {
-    if (confirm("Are you sure you want to delete this logistics partner?")) {
-      startTransition(async () => {
-        await deleteLogisticsPartner(id);
-        router.refresh();
-      });
-    }
+    setConfirmModalState({
+      isOpen: true,
+      title: "Delete Logistics Partner",
+      message: "Are you sure you want to delete this logistics partner? This action cannot be undone.",
+      onConfirm: () => {
+        startTransition(async () => {
+          await deleteLogisticsPartner(id);
+          router.refresh();
+        });
+      }
+    });
   };
 
   return (
     <div className="space-y-6">
+      <ConfirmModal
+        isOpen={confirmModalState.isOpen}
+        title={confirmModalState.title}
+        message={confirmModalState.message}
+        onConfirm={() => {
+          confirmModalState.onConfirm();
+          setConfirmModalState(prev => ({ ...prev, isOpen: false }));
+        }}
+        onCancel={() => setConfirmModalState(prev => ({ ...prev, isOpen: false }))}
+      />
       <div className="flex items-center justify-between">
         <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white drop-shadow-sm">Logistics Partners</h2>
         <Button onClick={() => setIsAddOpen(true)} className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-500/20 backdrop-blur-md transition-all">

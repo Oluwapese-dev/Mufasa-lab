@@ -8,11 +8,24 @@ import { Input } from "@/components/ui/input";
 import { Phone, CheckCircle, XCircle, Clock, Loader2, MessageSquare, MapPin, Package, Search } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import { confirmOrder, markOrderCancelled } from '@/app/(dashboard)/call-center/actions';
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 
 export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [searchQuery, setSearchQuery] = useState('');
+
+  const [confirmModalState, setConfirmModalState] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
+  });
 
   const filteredOrders = pendingOrders.filter(order => {
     const customer = order.customers || {};
@@ -35,17 +48,22 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
   };
 
   const handleCancel = (id: string) => {
-    if (confirm("Are you sure you want to cancel this lead/order?")) {
-      startTransition(async () => {
-        try {
-          await markOrderCancelled(id, "Customer rejected or unreachable");
-          alert("Order cancelled.");
-          router.refresh();
-        } catch (err: any) {
-          alert(err.message || "Failed to cancel order.");
-        }
-      });
-    }
+    setConfirmModalState({
+      isOpen: true,
+      title: "Cancel Lead/Order",
+      message: "Are you sure you want to cancel this lead/order?",
+      onConfirm: () => {
+        startTransition(async () => {
+          try {
+            await markOrderCancelled(id, "Customer rejected or unreachable");
+            alert("Order cancelled.");
+            router.refresh();
+          } catch (err: any) {
+            alert(err.message || "Failed to cancel order.");
+          }
+        });
+      }
+    });
   };
 
   const openWhatsApp = (customerName: string, phoneNum: string, orderId: string) => {
@@ -58,6 +76,16 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
 
   return (
     <div className="space-y-6">
+      <ConfirmModal
+        isOpen={confirmModalState.isOpen}
+        title={confirmModalState.title}
+        message={confirmModalState.message}
+        onConfirm={() => {
+          confirmModalState.onConfirm();
+          setConfirmModalState(prev => ({ ...prev, isOpen: false }));
+        }}
+        onCancel={() => setConfirmModalState(prev => ({ ...prev, isOpen: false }))}
+      />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

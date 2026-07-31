@@ -23,6 +23,7 @@ import {
 import { addStaffMember, deleteStaffMember, updateStaffRole } from '@/app/(dashboard)/staff/actions';
 import { useRouter } from 'next/navigation';
 import { StaffProfile } from '@mufasa/shared';
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 
 const ROLES = [
   'SUPER_ADMIN',
@@ -43,6 +44,18 @@ export function StaffTableClient({ initialStaff }: { initialStaff: StaffProfile[
     role: 'CALL_CENTER_AGENT'
   });
 
+  const [confirmModalState, setConfirmModalState] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     startTransition(async () => {
@@ -59,20 +72,35 @@ export function StaffTableClient({ initialStaff }: { initialStaff: StaffProfile[
 
   const handleDelete = (id: string | undefined) => {
     if(!id) return;
-    if(confirm("Are you sure you want to remove this staff member?")) {
-      startTransition(async () => {
-        try {
-          await deleteStaffMember(id);
-          router.refresh();
-        } catch (err) {
-          console.error(err);
-        }
-      });
-    }
+    setConfirmModalState({
+      isOpen: true,
+      title: "Remove Staff Member",
+      message: "Are you sure you want to remove this staff member?",
+      onConfirm: () => {
+        startTransition(async () => {
+          try {
+            await deleteStaffMember(id);
+            router.refresh();
+          } catch (err) {
+            console.error(err);
+          }
+        });
+      }
+    });
   };
 
   return (
     <div className="space-y-4">
+      <ConfirmModal
+        isOpen={confirmModalState.isOpen}
+        title={confirmModalState.title}
+        message={confirmModalState.message}
+        onConfirm={() => {
+          confirmModalState.onConfirm();
+          setConfirmModalState(prev => ({ ...prev, isOpen: false }));
+        }}
+        onCancel={() => setConfirmModalState(prev => ({ ...prev, isOpen: false }))}
+      />
       <div className="flex justify-end">
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
           <DialogTrigger render={<Button className="bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg flex items-center gap-2" />}>

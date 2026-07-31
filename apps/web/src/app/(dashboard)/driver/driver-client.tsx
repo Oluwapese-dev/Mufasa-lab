@@ -7,10 +7,23 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { MapPin, Phone, MessageSquare, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 
 export function DriverClient({ initialOrders }: { initialOrders: any[] }) {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
+
+  const [confirmModalState, setConfirmModalState] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
+  });
 
   const handleDeliver = (id: string) => {
     startTransition(async () => {
@@ -25,20 +38,35 @@ export function DriverClient({ initialOrders }: { initialOrders: any[] }) {
 
   const handleIssue = (id: string) => {
     // In a real app, open a modal to ask for issue details
-    if (confirm("Are you sure you want to return this order to the warehouse?")) {
-      startTransition(async () => {
-        const result = await reportIssue(id, "Returned by driver");
-        if (result.error) {
-          alert(result.error);
-        } else {
-          alert("Order marked as returned.");
-        }
-      });
-    }
+    setConfirmModalState({
+      isOpen: true,
+      title: "Report Delivery Issue",
+      message: "Are you sure you want to return this order to the warehouse?",
+      onConfirm: () => {
+        startTransition(async () => {
+          const result = await reportIssue(id, "Returned by driver");
+          if (result.error) {
+            alert(result.error);
+          } else {
+            alert("Order marked as returned.");
+          }
+        });
+      }
+    });
   };
 
   return (
     <div className="flex flex-col h-full bg-slate-50 dark:bg-slate-950 pb-20">
+      <ConfirmModal
+        isOpen={confirmModalState.isOpen}
+        title={confirmModalState.title}
+        message={confirmModalState.message}
+        onConfirm={() => {
+          confirmModalState.onConfirm();
+          setConfirmModalState(prev => ({ ...prev, isOpen: false }));
+        }}
+        onCancel={() => setConfirmModalState(prev => ({ ...prev, isOpen: false }))}
+      />
       <div className="sticky top-0 z-20 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200 dark:border-white/10 px-4 py-4 flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">🚚 My Deliveries</h1>

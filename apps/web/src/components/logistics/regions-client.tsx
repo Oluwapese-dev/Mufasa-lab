@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { MapPin, Building2, Phone, Mail, Plus, Trash2, CheckCircle2, Clock, Search, ShieldCheck, Edit2, Map } from 'lucide-react';
 import { addLogisticsPartner, updateLogisticsPartnerStatus, deleteLogisticsPartner, editLogisticsPartner, addLocation, deleteLocation } from '@/app/(dashboard)/logistics/actions';
 import { useRouter } from 'next/navigation';
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 
 export function RegionsClient({ partners, locations = [] }: { partners: any[], locations?: any[] }) {
   const router = useRouter();
@@ -18,6 +19,18 @@ export function RegionsClient({ partners, locations = [] }: { partners: any[], l
   const [showEditModal, setShowEditModal] = useState(false);
   const [showLocationsModal, setShowLocationsModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+
+  const [confirmModalState, setConfirmModalState] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
+  });
 
   // Form State
   const [companyName, setCompanyName] = useState('');
@@ -127,12 +140,17 @@ export function RegionsClient({ partners, locations = [] }: { partners: any[], l
   };
 
   const handleDelete = (id: string, name: string) => {
-    if (confirm(`Are you sure you want to remove ${name}?`)) {
-      startTransition(async () => {
-        await deleteLogisticsPartner(id);
-        router.refresh();
-      });
-    }
+    setConfirmModalState({
+      isOpen: true,
+      title: "Remove Logistics Partner",
+      message: `Are you sure you want to remove ${name}? This action cannot be undone.`,
+      onConfirm: () => {
+        startTransition(async () => {
+          await deleteLogisticsPartner(id);
+          router.refresh();
+        });
+      }
+    });
   };
 
   // Locations Handlers
@@ -152,16 +170,31 @@ export function RegionsClient({ partners, locations = [] }: { partners: any[], l
   };
 
   const handleDeleteLocation = (name: string) => {
-    if (confirm(`Remove location ${name}?`)) {
-      startTransition(async () => {
-        await deleteLocation(name);
-        router.refresh();
-      });
-    }
+    setConfirmModalState({
+      isOpen: true,
+      title: "Remove Location",
+      message: `Are you sure you want to remove ${name}?`,
+      onConfirm: () => {
+        startTransition(async () => {
+          await deleteLocation(name);
+          router.refresh();
+        });
+      }
+    });
   };
 
   return (
     <div className="space-y-6">
+      <ConfirmModal
+        isOpen={confirmModalState.isOpen}
+        title={confirmModalState.title}
+        message={confirmModalState.message}
+        onConfirm={() => {
+          confirmModalState.onConfirm();
+          setConfirmModalState(prev => ({ ...prev, isOpen: false }));
+        }}
+        onCancel={() => setConfirmModalState(prev => ({ ...prev, isOpen: false }))}
+      />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
