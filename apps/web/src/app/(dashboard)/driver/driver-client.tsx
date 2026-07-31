@@ -204,16 +204,17 @@ export function DriverClient({ initialOrders }: { initialOrders: any[] }) {
         </div>
       </div>
 
-      <div className="p-4 space-y-4 max-w-lg mx-auto w-full flex-1 overflow-y-auto">
+      <div className="p-4 w-full max-w-7xl mx-auto flex-1 overflow-y-auto">
         {filteredOrders.length === 0 ? (
-          <div className="text-center py-16 text-slate-500">
+          <div className="text-center py-16 text-slate-500 max-w-lg mx-auto">
             <CheckCircle2 className="w-16 h-16 mx-auto text-slate-300 dark:text-slate-700 mb-4 opacity-50" />
             <p className="font-bold text-lg text-slate-600 dark:text-slate-400">No {activeTab === 'ACTIVE' ? 'active deliveries' : 'completed deliveries'}</p>
             <p className="text-sm mt-1">{activeTab === 'ACTIVE' ? "You're all caught up for now!" : "Check back later when you finish a trip."}</p>
           </div>
         ) : (
-          filteredOrders.map((order) => {
-            const customerName = order.customers ? `${order.customers.first_name} ${order.customers.last_name}` : 'Unknown Customer';
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredOrders.map((order) => {
+              const customerName = order.customers ? `${order.customers.first_name} ${order.customers.last_name}` : 'Unknown Customer';
             const phone = order.customers?.phone || order.customers?.whatsapp;
             const isCompleted = order.status === 'DELIVERED' || order.status === 'RETURNED';
 
@@ -308,7 +309,8 @@ export function DriverClient({ initialOrders }: { initialOrders: any[] }) {
                 </CardContent>
               </Card>
             );
-          })
+          })}
+          </div>
         )}
       </div>
     </div>
