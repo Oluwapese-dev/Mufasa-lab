@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { DispatchClient } from "./dispatch-client";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -10,10 +11,19 @@ export const metadata = {
 
 export default async function DispatchPage() {
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
 
-  // For demonstration, fetch the first available logistics partner hub
-  const { data: partner } = await supabase.from('logistics_partners').select('id').limit(1).single();
-  const hubId = partner?.id || "00000000-0000-0000-0000-000000000000";
+  if (!user) {
+    redirect("/login");
+  }
+
+  const { data: profile } = await supabase
+    .from('staff_profiles')
+    .select('hub_id')
+    .eq('id', user.id)
+    .single();
+    
+  const hubId = profile?.hub_id || "00000000-0000-0000-0000-000000000000";
 
   // Fetch orders assigned to this hub that are ready to be dispatched
   const { data: orders, error: ordersError } = await supabase

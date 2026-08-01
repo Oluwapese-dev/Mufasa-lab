@@ -10,9 +10,13 @@ export default async function HubDashboard() {
     redirect("/login");
   }
 
-  // For demonstration, fetch the first available logistics partner hub
-  const { data: partner } = await supabase.from('logistics_partners').select('id').limit(1).single();
-  const hubId = partner?.id || "00000000-0000-0000-0000-000000000000";
+  const { data: profile } = await supabase
+    .from('staff_profiles')
+    .select('hub_id')
+    .eq('id', user.id)
+    .single();
+    
+  const hubId = profile?.hub_id || "00000000-0000-0000-0000-000000000000";
 
   // Fetch orders assigned to this hub
   const { data: orders, error } = await supabase

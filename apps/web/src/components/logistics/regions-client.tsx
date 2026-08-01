@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { MapPin, Building2, Phone, Mail, Plus, Trash2, CheckCircle2, Clock, Search, ShieldCheck, Edit2, Map, AlertTriangle } from 'lucide-react';
-import { addLogisticsPartner, updateLogisticsPartnerStatus, deleteLogisticsPartner, editLogisticsPartner, addLocation, deleteLocation } from '@/app/(dashboard)/logistics/actions';
+import { addLogisticsPartner, updateLogisticsPartnerStatus, deleteLogisticsPartner, editLogisticsPartner, addLocation, deleteLocation, createHubAccount } from '@/app/(dashboard)/logistics/actions';
 import { useRouter } from 'next/navigation';
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 
@@ -43,7 +43,10 @@ export function RegionsClient({
   const [showEditModal, setShowEditModal] = useState(false);
   const [showLocationsModal, setShowLocationsModal] = useState(false);
   const [showInventoryModal, setShowInventoryModal] = useState<string | null>(null);
+  const [showAuthModal, setShowAuthModal] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
 
   const [confirmModalState, setConfirmModalState] = useState<{
     isOpen: boolean;
@@ -437,6 +440,19 @@ export function RegionsClient({
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
+                  <Button 
+                    size="sm" 
+                    variant="outline" 
+                    className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                    onClick={() => {
+                      setAuthEmail(partner.contact_email || '');
+                      setAuthPassword('');
+                      setShowAuthModal(partner.id);
+                    }}
+                    disabled={isPending}
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5 mr-1" /> Login
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -697,6 +713,85 @@ export function RegionsClient({
                   </div>
                 );
               })()}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Auth Modal */}
+      {showAuthModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <Card className="w-full max-w-sm glass-panel border-white/20 shadow-2xl flex flex-col">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 border-b border-slate-100 dark:border-white/5">
+              <CardTitle className="text-lg font-bold flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-blue-600" /> Create Hub Login
+              </CardTitle>
+              <button 
+                onClick={() => setShowAuthModal(null)} 
+                className="text-slate-400 hover:text-slate-600"
+              >
+                ✕
+              </button>
+            </CardHeader>
+            <CardContent className="pt-4">
+              <form 
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  startTransition(async () => {
+                    const formData = new FormData();
+                    formData.append('partnerId', showAuthModal);
+                    formData.append('email', authEmail);
+                    formData.append('password', authPassword);
+                    
+                    const result = await createHubAccount(formData);
+                    if (result?.error) {
+                      setAlertState({ isOpen: true, title: "Error", message: result.error, type: 'error' });
+                    } else {
+                      setShowAuthModal(null);
+                      setAlertState({ isOpen: true, title: "Success", message: "Hub manager account created successfully.", type: 'success' });
+                      router.refresh();
+                    }
+                  });
+                }} 
+                className="space-y-4"
+              >
+                <p className="text-sm text-slate-500 mb-4">
+                  Create secure login credentials for this partner hub. They can use these credentials to access the Hub Dashboard.
+                </p>
+                <div>
+                  <label className="text-xs font-semibold block mb-1">Email Address</label>
+                  <Input 
+                    type="email"
+                    placeholder="manager@hub.com"
+                    value={authEmail}
+                    onChange={(e) => setAuthEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold block mb-1">Temporary Password</label>
+                  <Input 
+                    type="password"
+                    placeholder="Enter a secure password"
+                    value={authPassword}
+                    onChange={(e) => setAuthPassword(e.target.value)}
+                    required
+                    minLength={6}
+                  />
+                </div>
+                <div className="flex justify-end gap-2 pt-4">
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={() => setShowAuthModal(null)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={isPending} className="bg-blue-600 hover:bg-blue-700 text-white">
+                    Create Login
+                  </Button>
+                </div>
+              </form>
             </CardContent>
           </Card>
         </div>

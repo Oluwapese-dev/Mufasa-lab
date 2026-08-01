@@ -183,3 +183,59 @@ export async function deleteLogisticsPartner(id: string) {
   revalidatePath("/logistics/regions");
   return { success: true };
 }
+
+export async function createHubAccount(formData: FormData) {
+  const partnerId = formData.get('partnerId') as string;
+  const email = formData.get('email') as string;
+  const password = formData.get('password') as string;
+
+  if (!partnerId || !email || !password) {
+    return { error: 'Partner ID, email, and password are required.' };
+  }
+
+  try {
+    const { supabaseAdmin } = await import('@/lib/supabase/admin');
+    
+    // 1. Create user in Supabase Auth
+    const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: { role: 'HUB_MANAGER' }
+    });
+
+    if (authError) {
+      console.error("Auth creation error:", authError);
+      return { error: authError.message };
+    }
+
+    if (!authData.user) {
+      return { error: "Failed to create user." };
+    }
+
+    // 2. Insert into staff_profiles
+    const supabase = await createClient();
+    const { error: profileError } = await supabase
+      .from('staff_profiles')
+      .insert({
+        id: authData.user.id,
+        email: email,
+        full_name: 'Hub Manager',
+        role: 'HUB_MANAGER',
+        hub_id: partnerId
+      });
+
+    if (profileError) {
+      console.error("Profile creation error:", profileError);
+      // Optional: Cleanup auth user if profile fails
+      await supabaseAdmin.auth.admin.deleteUser(authData.user.id);
+      return { error: profileError.message };
+    }
+
+    revalidatePath("/logistics/regions");
+    return { success: true };
+  } catch (err: any) {
+    console.error("Error in createHubAccount:", err);
+    return { error: err.message || 'An unexpected error occurred' };
+  }
+}

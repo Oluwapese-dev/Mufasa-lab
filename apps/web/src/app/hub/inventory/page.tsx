@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { InventoryClient } from "./inventory-client";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -10,10 +11,19 @@ export const metadata = {
 
 export default async function HubInventoryPage() {
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
 
-  // For demonstration, fetch the first available logistics partner hub
-  const { data: partner } = await supabase.from('logistics_partners').select('id').limit(1).single();
-  const hubId = partner?.id || "00000000-0000-0000-0000-000000000000";
+  if (!user) {
+    redirect("/login");
+  }
+
+  const { data: profile } = await supabase
+    .from('staff_profiles')
+    .select('hub_id')
+    .eq('id', user.id)
+    .single();
+    
+  const hubId = profile?.hub_id || "00000000-0000-0000-0000-000000000000";
 
   // Fetch inventory stock for this hub
   const { data: stockItems, error } = await supabase

@@ -23,13 +23,20 @@ export async function updateOrderStatus(orderId: string, status: string) {
       if (customerState) {
         const { data: partners } = await supabase
           .from("logistics_partners")
-          .select("id, region");
+          .select("id, region, covered_locations, status")
+          .eq("status", "ACTIVE");
           
-        if (partners) {
-          const matchingPartner = partners.find(p => p.region?.toLowerCase().includes(customerState.toLowerCase()));
-          if (matchingPartner) {
-            updatePayload.assigned_hub_id = matchingPartner.id;
-            updatePayload.assigned_partner_id = matchingPartner.id;
+        if (partners && partners.length > 0) {
+          const matchingPartners = partners.filter(p => {
+            if (!p.covered_locations || !Array.isArray(p.covered_locations)) return false;
+            return p.covered_locations.some((loc: string) => loc.toLowerCase() === customerState.toLowerCase());
+          });
+
+          if (matchingPartners.length > 0) {
+            const randomIndex = Math.floor(Math.random() * matchingPartners.length);
+            const selectedPartner = matchingPartners[randomIndex];
+            updatePayload.assigned_hub_id = selectedPartner.id;
+            updatePayload.assigned_partner_id = selectedPartner.id;
           }
         }
       }
