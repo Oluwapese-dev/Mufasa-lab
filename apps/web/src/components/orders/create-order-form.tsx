@@ -164,7 +164,7 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
                     id="mobile_number" 
                     name="mobile_number" 
                     required 
-                    placeholder="e.g. +234 800 000 0000" 
+                    placeholder="e.g. 080 0000 0000" 
                     className="bg-white/50 dark:bg-slate-900/50 pl-9"
                     value={mobileNumber}
                     onChange={(e) => {
@@ -207,7 +207,7 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
               </div>
               <div className="space-y-2">
                 <Label htmlFor="whatsapp_number">WhatsApp Number <span className="text-red-500">*</span></Label>
-                <Input id="whatsapp_number" name="whatsapp_number" required placeholder="e.g. +234 800 000 0000" value={whatsappNumber} onChange={e => setWhatsappNumber(e.target.value)} className="bg-white/50 dark:bg-slate-900/50" />
+                <Input id="whatsapp_number" name="whatsapp_number" required placeholder="e.g. 080 0000 0000" value={whatsappNumber} onChange={e => setWhatsappNumber(e.target.value)} className="bg-white/50 dark:bg-slate-900/50" />
               </div>
             </CardContent>
           </Card>
