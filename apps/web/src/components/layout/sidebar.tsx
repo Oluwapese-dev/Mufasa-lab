@@ -23,7 +23,8 @@ import {
   Home,
   Headphones,
   Compass,
-  CalendarClock
+  CalendarClock,
+  Globe
 } from "lucide-react";
 import { signOutAction } from "@/app/(auth)/login/actions";
 import { Badge } from "@/components/ui/badge";
