@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition, useEffect } from "react";
+import { useState, useTransition, useEffect, useRef, useCallback } from "react";
 import { CheckCircle2, Loader2, ShoppingBag } from "lucide-react";
 import { submitLead } from '@/app/(public)/funnel/actions';
 
@@ -45,6 +45,19 @@ export function EmbedFormClient({
     state: "Lagos",
     quantity: 1,
   });
+
+  const cartSessionIdRef = useRef<string>("");
+
+  useEffect(() => {
+    // Generate a unique session ID for this cart on mount if it doesn't exist
+    if (!cartSessionIdRef.current) {
+      cartSessionIdRef.current = crypto.randomUUID();
+    }
+  }, []);
+
+  const activeDiscountRateRef = useRef<number>(0);
+  const computedDiscountRef = useRef<number>(0);
+  const totalAmountRef = useRef<number>(0);
 
   // Dynamically post form height to parent window using a stable wrapper element height
   useEffect(() => {
@@ -112,6 +125,41 @@ export function EmbedFormClient({
 
   const totalAmount = Math.max(0, subtotal - computedDiscount);
 
+  activeDiscountRateRef.current = activeDiscountRate;
+  computedDiscountRef.current = computedDiscount;
+  totalAmountRef.current = totalAmount;
+
+  // Debounced save for abandoned carts
+  useEffect(() => {
+    if (!cartSessionIdRef.current || submitted) return;
+
+    const timer = setTimeout(() => {
+      // Only save if at least some basic contact info is entered
+      if (formData.firstName || formData.phone || formData.email) {
+        fetch('/api/abandoned-carts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            cartSessionId: cartSessionIdRef.current,
+            firstName: formData.firstName,
+            lastName: formData.lastName,
+            phone: formData.phone,
+            whatsapp: formData.whatsapp,
+            email: formData.email,
+            address: formData.address,
+            state: formData.state,
+            quantity: formData.quantity,
+            productId: productId,
+            customPrice: customPrice,
+            totalAmount: totalAmountRef.current,
+          })
+        }).catch(err => console.error("Failed to save abandoned cart", err));
+      }
+    }, 2000); // Debounce for 2 seconds
+
+    return () => clearTimeout(timer);
+  }, [formData, submitted, productId, customPrice]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
@@ -134,6 +182,13 @@ export function EmbedFormClient({
         if (!result.success) {
           setSubmitError(result.error || "Submission failed. Please try again.");
           return;
+        }
+
+        // Clean up the abandoned cart on successful submission
+        if (cartSessionIdRef.current) {
+          fetch(`/api/abandoned-carts?cartSessionId=${cartSessionIdRef.current}`, {
+            method: 'DELETE',
+          }).catch(err => console.error("Failed to clear abandoned cart", err));
         }
 
         if (redirectUrl) {

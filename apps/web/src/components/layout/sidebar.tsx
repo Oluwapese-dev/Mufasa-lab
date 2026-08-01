@@ -82,6 +82,7 @@ export function Sidebar({
       items: [
         { name: "WebRTC Dialer", href: "/call-center/dialer", icon: PhoneCall, badge: "DIALER", badgeColor: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20" },
         { name: "Call Center Queue", href: "/call-center", icon: PhoneCall },
+        { name: "Abandoned Carts", href: "/call-center/abandoned-carts", icon: ShoppingBag, badge: "RECOVER", badgeColor: "bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-500/20" },
         { name: "Customer Segments", href: "/customers/segments", icon: Users, badge: "RFM", badgeColor: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20" },
         { name: "Today's Scheduled", href: "/orders/today", icon: CalendarClock },
         { name: "Tomorrow's Scheduled", href: "/orders/tomorrow", icon: CalendarClock },
