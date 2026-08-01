@@ -2,6 +2,7 @@
 
 import { supabase } from "@/lib/supabase"
 import { revalidatePath } from "next/cache"
+import { isStateMatching } from "@/lib/utils"
 
 export async function confirmOrder(orderId: string) {
   // 1. Fetch order with customer state for hub matching
@@ -44,7 +45,7 @@ export async function confirmOrder(orderId: string) {
       const matchingPartners = partners.filter(p => {
         if (!p.covered_locations || !Array.isArray(p.covered_locations)) return false;
         return p.covered_locations.some(
-          (loc: string) => loc.toLowerCase() === customerState.toLowerCase()
+          (loc: string) => isStateMatching(loc, customerState)
         );
       });
 

@@ -2,6 +2,7 @@
 
 import { supabase } from "@/lib/supabase"
 import { revalidatePath } from "next/cache"
+import { isStateMatching } from "@/lib/utils"
 
 export async function updateOrderStatus(orderId: string, status: string) {
   // Fetch current order to handle stock deductions and partner assignment
@@ -29,7 +30,7 @@ export async function updateOrderStatus(orderId: string, status: string) {
         if (partners && partners.length > 0) {
           const matchingPartners = partners.filter(p => {
             if (!p.covered_locations || !Array.isArray(p.covered_locations)) return false;
-            return p.covered_locations.some((loc: string) => loc.toLowerCase() === customerState.toLowerCase());
+            return p.covered_locations.some((loc: string) => isStateMatching(loc, customerState));
           });
 
           if (matchingPartners.length > 0) {
