@@ -3,6 +3,7 @@
 import { supabaseAdmin } from "@/lib/supabase/admin"
 import { z } from "zod"
 import { isStateMatching } from "@/lib/utils"
+import { sendCustomerReceiptEmail, sendNewLeadAlertEmail } from "@/lib/email"
 
 const leadSubmissionSchema = z.object({
   fullName: z.string().min(2),
@@ -183,6 +184,51 @@ export async function submitLead(data: z.infer<typeof leadSubmissionSchema>): Pr
       console.error("[submitLead] Order item insert error:", itemError);
       return { success: false, error: `Order item error: ${itemError.message}` };
     }
+
+    // 6. Send Emails (Non-blocking)
+    const emailPromises: Promise<any>[] = [];
+
+    // Customer Receipt
+    if (parsed.email) {
+      emailPromises.push(
+        sendCustomerReceiptEmail(
+          parsed.email,
+          parsed.fullName,
+          order.id,
+          productName,
+          parsed.quantity,
+          parsed.totalAmount,
+          order.shipping_address
+        )
+      );
+    }
+
+    // Fetch call reps for alert
+    const { data: callReps } = await supabaseAdmin
+      .from("staff_profiles")
+      .select("email")
+      .eq("role", "CALL_CENTER_AGENT");
+    
+    if (callReps && callReps.length > 0) {
+      const repEmails = callReps.map(r => r.email).filter(Boolean);
+      if (repEmails.length > 0) {
+        emailPromises.push(
+          sendNewLeadAlertEmail(
+            repEmails,
+            parsed.fullName,
+            parsed.phone,
+            order.id,
+            productName,
+            parsed.quantity,
+            parsed.totalAmount,
+            order.shipping_address
+          )
+        );
+      }
+    }
+
+    // Fire and forget
+    Promise.allSettled(emailPromises).catch(console.error);
 
     return { success: true, orderId: order.id };
   } catch (err: unknown) {
