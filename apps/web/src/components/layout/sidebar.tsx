@@ -72,13 +72,16 @@ export function Sidebar({
       items: [
         { name: "Overview", href: "/", icon: LayoutDashboard },
         { name: "Analytics & Reports", href: "/analytics", icon: BarChart3 },
+        { name: "Ad ROAS & Funnels", href: "/analytics/funnels", icon: BarChart3, badge: "ROAS", badgeColor: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20" },
       ]
     },
     crm: {
       title: "CRM & SALES",
       subtitle: "Call Queue & Leads",
       items: [
-        { name: "Call Center Queue", href: "/call-center", icon: PhoneCall, badge: "NEW", badgeColor: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20" },
+        { name: "WebRTC Dialer", href: "/call-center/dialer", icon: PhoneCall, badge: "DIALER", badgeColor: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20" },
+        { name: "Call Center Queue", href: "/call-center", icon: PhoneCall },
+        { name: "Customer Segments", href: "/customers/segments", icon: Users, badge: "RFM", badgeColor: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20" },
         { name: "Today's Scheduled", href: "/orders/today", icon: CalendarClock },
         { name: "Tomorrow's Scheduled", href: "/orders/tomorrow", icon: CalendarClock },
         { name: "Order Management", href: "/orders", icon: Package },
@@ -89,6 +92,7 @@ export function Sidebar({
       title: "FULFILLMENT",
       subtitle: "Logistics & Stock",
       items: [
+        { name: "COD Remittances", href: "/logistics/remittances", icon: ShieldCheck, badge: "HQ", badgeColor: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20" },
         { name: "Driver Deliveries", href: "/driver", icon: MapPin, badge: "LIVE", badgeColor: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20" },
         { name: "Regional Locations", href: "/logistics", icon: Compass },
         { name: "Warehouse & Stock", href: "/warehouse", icon: Warehouse },
@@ -106,6 +110,7 @@ export function Sidebar({
       title: "ADMINISTRATION",
       subtitle: "Staff & Settings",
       items: [
+        { name: "Staff Commissions", href: "/staff/commissions", icon: Crown, badge: "BONUS", badgeColor: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20" },
         { name: "Staff & Role Access", href: "/staff", icon: ShieldCheck },
         { name: "System Settings", href: "/settings", icon: Settings },
       ]
