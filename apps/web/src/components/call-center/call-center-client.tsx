@@ -288,12 +288,8 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
                         Order #{order.id.slice(0, 8)}
                       </CardDescription>
                     </div>
-                    <Badge className={
-                      order.status === 'SCHEDULED' 
-                      ? "bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold uppercase"
-                      : "bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-[10px] font-bold uppercase"
-                    }>
-                      {order.status === 'SCHEDULED' ? 'SCHEDULED' : 'NEW LEAD'}
+                    <Badge className="bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-[10px] font-bold uppercase">
+                      NEW LEAD
                     </Badge>
                   </div>
                 </CardHeader>
@@ -359,23 +355,7 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
                       </span>
                     </div>
 
-                    {/* Schedule Info */}
-                    {order.status === 'SCHEDULED' && order.scheduled_date && (
-                      <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-950 border border-blue-100 dark:border-blue-900/30 text-xs">
-                        <div className="font-semibold text-blue-800 dark:text-blue-200 flex items-center gap-1.5 mb-1">
-                          <CalendarDays className="h-3.5 w-3.5" />
-                          <span>Scheduled For:</span>
-                        </div>
-                        <div className="text-blue-700 dark:text-blue-300 mb-1">
-                          {new Date(order.scheduled_date).toLocaleString()}
-                        </div>
-                        {order.follow_up_comment && (
-                          <div className="text-slate-600 dark:text-slate-400 mt-1.5 italic">
-                            "{order.follow_up_comment}"
-                          </div>
-                        )}
-                      </div>
-                    )}
+
                   </div>
 
                   <div className="space-y-2 pt-2">

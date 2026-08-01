@@ -30,7 +30,7 @@ export default async function CallCenterPage() {
       scheduled_date,
       follow_up_comment
     `)
-    .in("status", ["NEW", "SCHEDULED"])
+    .eq("status", "NEW")
     .order("created_at", { ascending: false });
 
   if (error) {
