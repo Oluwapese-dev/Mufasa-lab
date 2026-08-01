@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { assignDriverToOrder } from "./actions";
-import { Search, MapPin, Truck, Check, X, Clock, User, ArrowRight } from "lucide-react";
+import { Search, MapPin, Truck, Check, X, Clock, User, ArrowRight, Printer } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 type Order = {
   id: string;
@@ -51,16 +52,50 @@ export function DispatchClient({ orders, drivers }: { orders: Order[], drivers: 
     }
   };
 
+  const handlePrintManifest = () => {
+    window.print();
+  };
+
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <style>{`
+        @media print {
+          body * {
+            visibility: hidden;
+          }
+          #printable-manifest, #printable-manifest * {
+            visibility: visible;
+          }
+          #printable-manifest {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            padding: 20px;
+            background: white !important;
+            color: black !important;
+          }
+          .no-print {
+            display: none !important;
+          }
+        }
+      `}</style>
+
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 no-print">
         <div>
           <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
             <Truck className="h-8 w-8 text-blue-500" />
             Local Dispatch
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">Assign pending orders to delivery drivers.</p>
+          <p className="text-slate-500 dark:text-slate-400 mt-1">Assign orders to delivery drivers and manage run sheets.</p>
         </div>
+
+        <div className="flex items-center gap-3">
+          <Button onClick={handlePrintManifest} variant="outline" className="bg-white/60 dark:bg-slate-900/60 font-semibold border-slate-200 dark:border-white/10">
+            <Printer className="h-4 w-4 mr-2" /> Print Run Sheet / Manifest
+          </Button>
+        </div>
+      </div>
         
         <div className="relative w-full sm:w-auto">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
@@ -218,6 +253,42 @@ export function DispatchClient({ orders, drivers }: { orders: Order[], drivers: 
           </div>
         </div>
       )}
+
+      {/* Hidden Printable Dispatch Manifest / Run Sheet */}
+      <div id="printable-manifest" className="hidden">
+        <div style={{ borderBottom: '2px solid black', paddingBottom: '12px', marginBottom: '16px' }}>
+          <h2 style={{ fontSize: '20px', fontWeight: 'bold' }}>DAILY DRIVER DISPATCH MANIFEST / RUN SHEET</h2>
+          <p style={{ fontSize: '12px' }}>Date: {new Date().toLocaleDateString()} | Printed at: {new Date().toLocaleTimeString()}</p>
+        </div>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px' }}>
+          <thead>
+            <tr style={{ borderBottom: '1px solid black', textAlign: 'left' }}>
+              <th style={{ padding: '6px' }}>Order ID</th>
+              <th style={{ padding: '6px' }}>Customer Name</th>
+              <th style={{ padding: '6px' }}>Phone</th>
+              <th style={{ padding: '6px' }}>Delivery Address</th>
+              <th style={{ padding: '6px', textAlign: 'right' }}>COD Amount</th>
+              <th style={{ padding: '6px', textAlign: 'center' }}>Signature</th>
+            </tr>
+          </thead>
+          <tbody>
+            {orders.map((o) => (
+              <tr key={o.id} style={{ borderBottom: '1px solid #ccc' }}>
+                <td style={{ padding: '6px', fontFamily: 'monospace', fontWeight: 'bold' }}>#{o.id.slice(0, 8).toUpperCase()}</td>
+                <td style={{ padding: '6px' }}>{o.customers?.first_name} {o.customers?.last_name}</td>
+                <td style={{ padding: '6px' }}>{o.customers?.phone}</td>
+                <td style={{ padding: '6px' }}>{o.shipping_address}</td>
+                <td style={{ padding: '6px', textAlign: 'right', fontWeight: 'bold' }}>₦{(o.total_amount || 0).toLocaleString()}</td>
+                <td style={{ padding: '6px', textAlign: 'center' }}>___________________</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div style={{ marginTop: '24px', paddingTop: '12px', borderTop: '1px solid black', fontSize: '12px', display: 'flex', justifyContent: 'space-between' }}>
+          <span>Total Packages: <strong>{orders.length}</strong></span>
+          <span>Total COD to Collect: <strong>₦{orders.reduce((sum, o) => sum + (o.total_amount || 0), 0).toLocaleString()}</strong></span>
+        </div>
+      </div>
     </div>
   );
 }

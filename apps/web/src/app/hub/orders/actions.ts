@@ -11,7 +11,11 @@ import { revalidatePath } from "next/cache";
  *   IN_TRANSIT → DELIVERED
  *   CONFIRMED | PACKED | IN_TRANSIT → RETURNED
  */
-export async function updateHubOrderStatus(orderId: string, newStatus: string) {
+export async function updateHubOrderStatus(
+  orderId: string, 
+  newStatus: string,
+  extraData?: { podNotes?: string; ndrReason?: string }
+) {
   const supabase = await createClient();
 
   // Verify the order belongs to this hub manager's hub
@@ -26,10 +30,18 @@ export async function updateHubOrderStatus(orderId: string, newStatus: string) {
 
   if (!profile?.hub_id) return { success: false, error: "No hub assigned to your account." };
 
+  const updatePayload: any = { status: newStatus };
+  if (newStatus === 'DELIVERED') {
+    updatePayload.cod_collected = true;
+    if (extraData?.podNotes) updatePayload.pod_notes = extraData.podNotes;
+  } else if (newStatus === 'RETURNED') {
+    if (extraData?.ndrReason) updatePayload.ndr_reason = extraData.ndrReason;
+  }
+
   // Only update orders that belong to this hub
   const { error } = await supabase
     .from('orders')
-    .update({ status: newStatus })
+    .update(updatePayload)
     .eq('id', orderId)
     .eq('assigned_hub_id', profile.hub_id);
 
@@ -40,5 +52,6 @@ export async function updateHubOrderStatus(orderId: string, newStatus: string) {
 
   revalidatePath("/hub/orders");
   revalidatePath("/hub");
+  revalidatePath("/hub/finances");
   return { success: true };
 }

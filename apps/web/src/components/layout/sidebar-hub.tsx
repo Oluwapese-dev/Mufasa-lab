@@ -7,7 +7,9 @@ import {
   MapPin, 
   LogOut,
   Warehouse,
-  Boxes
+  Boxes,
+  DollarSign,
+  QrCode
 } from "lucide-react";
 import { signOutAction } from "@/app/(auth)/login/actions";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -27,7 +29,9 @@ export function SidebarHub({
     { name: "My Dashboard", href: "/hub", icon: Warehouse },
     { name: "Assigned Orders", href: "/hub/orders", icon: Package },
     { name: "Local Dispatch", href: "/hub/dispatch", icon: MapPin },
-    { name: "Inventory", href: "/hub/inventory", icon: Boxes },
+    { name: "Inventory & Transfers", href: "/hub/inventory", icon: Boxes },
+    { name: "COD Finances", href: "/hub/finances", icon: DollarSign },
+    { name: "Package Scanner", href: "/hub/scanner", icon: QrCode },
   ];
 
   return (

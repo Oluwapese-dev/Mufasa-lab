@@ -30,9 +30,11 @@ export default async function HubInventoryPage() {
     .from("inventory_stock")
     .select(`
       id,
+      product_id,
       quantity,
       reorder_point,
       products (
+        id,
         sku,
         name,
         category
