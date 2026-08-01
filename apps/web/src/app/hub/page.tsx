@@ -10,11 +10,9 @@ export default async function HubDashboard() {
     redirect("/login");
   }
 
-  // To implement this securely, we will normally fetch the hub_id from profiles:
-  // const { data: profile } = await supabase.from('profiles').select('hub_id').eq('id', user.id).single();
-  // const hubId = profile?.hub_id;
-  // For demonstration, we assume we have a hub_id (valid UUID):
-  const hubId = "00000000-0000-0000-0000-000000000101";
+  // For demonstration, fetch the first available logistics partner hub
+  const { data: partner } = await supabase.from('logistics_partners').select('id').limit(1).single();
+  const hubId = partner?.id || "00000000-0000-0000-0000-000000000000";
 
   // Fetch orders assigned to this hub
   const { data: orders, error } = await supabase

@@ -11,8 +11,9 @@ export const metadata = {
 export default async function DispatchPage() {
   const supabase = await createClient();
 
-  // For demonstration, we assume we have a hub_id (valid UUID) like in hub/page.tsx
-  const hubId = "00000000-0000-0000-0000-000000000101";
+  // For demonstration, fetch the first available logistics partner hub
+  const { data: partner } = await supabase.from('logistics_partners').select('id').limit(1).single();
+  const hubId = partner?.id || "00000000-0000-0000-0000-000000000000";
 
   // Fetch orders assigned to this hub that are ready to be dispatched
   const { data: orders, error: ordersError } = await supabase
