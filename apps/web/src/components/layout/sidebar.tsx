@@ -114,6 +114,7 @@ export function Sidebar({
         { name: "Staff Commissions", href: "/staff/commissions", icon: Crown, badge: "BONUS", badgeColor: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20" },
         { name: "Staff & Role Access", href: "/staff", icon: ShieldCheck },
         { name: "System Settings", href: "/settings", icon: Settings },
+        { name: "WordPress & Funnels", href: "/settings/integrations", icon: Globe, badge: "WP", badgeColor: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20" },
       ]
     }
   };
