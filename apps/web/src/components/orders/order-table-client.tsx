@@ -44,6 +44,7 @@ export function OrderTableClient({ initialOrders }: { initialOrders: any[] }) {
   const [dateTo, setDateTo] = useState("");
   const [minAmount, setMinAmount] = useState("");
   const [maxAmount, setMaxAmount] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const filteredOrders = initialOrders.filter((order) => {
     const searchString = `${order.id} ${order.customers?.first_name} ${order.customers?.last_name}`.toLowerCase();

@@ -46,8 +46,8 @@ export default async function DispatchPage() {
 
   return (
     <DispatchClient 
-      orders={orders || []} 
-      drivers={drivers || []} 
+      orders={(orders as any) || []} 
+      drivers={(drivers as any) || []} 
     />
   );
 }

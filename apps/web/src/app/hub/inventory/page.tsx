@@ -35,6 +35,6 @@ export default async function HubInventoryPage() {
   }
 
   return (
-    <InventoryClient items={stockItems || []} />
+    <InventoryClient items={(stockItems as any) || []} />
   );
 }

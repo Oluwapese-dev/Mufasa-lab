@@ -73,7 +73,7 @@ export default async function AnalyticsPage() {
 
 
   // Aggregate active regions from real logistics partners and computed fulfillment speeds
-  let regionData = [];
+  let regionData: { region: string, avgHours: string, status: string }[] = [];
   
   if (partners && partners.length > 0) {
     const regionAggregates: Record<string, { totalMs: number, count: number }> = {};

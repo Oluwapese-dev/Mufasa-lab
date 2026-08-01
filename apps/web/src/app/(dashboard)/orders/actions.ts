@@ -19,7 +19,7 @@ export async function updateOrderStatus(orderId: string, status: string) {
 
     if (isNewlyConfirmed) {
       // Find matching logistics partner based on customer state
-      const customerState = Array.isArray(order.customers) ? order.customers[0]?.state : order.customers?.state;
+      const customerState = Array.isArray(order.customers) ? (order.customers[0] as any)?.state : (order.customers as any)?.state;
       if (customerState) {
         const { data: partners } = await supabase
           .from("logistics_partners")

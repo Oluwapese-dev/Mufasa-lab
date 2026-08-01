@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { 
   Search, Filter, Package, MapPin, CheckCircle, 
-  Clock, CalendarDays, Loader2, ArrowRight
+  Clock, CalendarDays, Loader2, ArrowRight, Truck
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
