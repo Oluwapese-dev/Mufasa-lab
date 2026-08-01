@@ -12,19 +12,21 @@ export const metadata = {
 export default async function EmbedFormPage({
   searchParams
 }: {
-  searchParams: { 
+  searchParams: Promise<{ 
     product_id?: string; 
     price?: string; 
     discount?: string; 
     discount_type?: 'flat' | 'percent';
     redirect_url?: string;
-  };
+  }>;
 }) {
-  const productId = searchParams.product_id || "";
-  const customPriceStr = searchParams.price || "";
-  const customDiscountStr = searchParams.discount || "";
-  const discountType = searchParams.discount_type || "flat";
-  const redirectUrl = searchParams.redirect_url || "";
+  // Await searchParams as it is a Promise in Next.js 15+ / 16+
+  const resolvedParams = await searchParams;
+  const productId = resolvedParams.product_id || "";
+  const customPriceStr = resolvedParams.price || "";
+  const customDiscountStr = resolvedParams.discount || "";
+  const discountType = resolvedParams.discount_type || "flat";
+  const redirectUrl = resolvedParams.redirect_url || "";
 
   let productName = "Selected Product";
   let productPrice = 0;
