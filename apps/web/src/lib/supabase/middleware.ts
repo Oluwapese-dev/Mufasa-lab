@@ -40,15 +40,26 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
+  const role = request.cookies.get('mufasa_user_role')?.value || 'SUPER_ADMIN'
+  const pathname = request.nextUrl.pathname
+
+  // Restrict HUB_MANAGER from accessing non-hub routes
+  if (user && role === 'HUB_MANAGER' && !pathname.startsWith('/hub') && !isAuthPage) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/hub'
+    return NextResponse.redirect(url)
+  }
+
   // If there is a user and the route is /login, redirect to / (or their dashboard)
   if (user && isAuthPage) {
-    const role = request.cookies.get('mufasa_user_role')?.value || 'SUPER_ADMIN'
-    
     const url = request.nextUrl.clone()
     switch (role) {
       case 'CALL_CENTER_AGENT':
       case 'CALL_CENTER_SUPERVISOR':
         url.pathname = '/call-center'
+        break
+      case 'HUB_MANAGER':
+        url.pathname = '/hub'
         break
       case 'DELIVERY_DRIVER':
         url.pathname = '/driver'
