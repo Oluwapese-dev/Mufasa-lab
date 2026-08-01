@@ -92,7 +92,7 @@ export async function submitLead(data: z.infer<typeof leadSubmissionSchema>) {
       discount: parsed.customDiscount,
       shipping_address: `${parsed.address}${parsed.state ? ", " + parsed.state : ""}`,
       assigned_hub_id: assignedHubId,
-      assigned_partner_id: assignedHubId
+      logistics_partner_id: assignedHubId
     }])
     .select()
     .single();
