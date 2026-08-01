@@ -100,14 +100,18 @@ export async function submitLead(data: z.infer<typeof leadSubmissionSchema>) {
   if (orderError) throw new Error(orderError.message);
 
   // 5. Insert order item using admin client
-  await supabaseAdmin
+  const { error: itemError } = await supabaseAdmin
     .from("order_items")
     .insert({
       order_id: order.id,
       product_name: productName,
       quantity: parsed.quantity,
-      unit_price: unitPrice
+      unit_price: unitPrice,
+      total_price: unitPrice * parsed.quantity,
+      price: unitPrice
     });
+
+  if (itemError) throw new Error(itemError.message);
 
   return { success: true, orderId: order.id };
 }
