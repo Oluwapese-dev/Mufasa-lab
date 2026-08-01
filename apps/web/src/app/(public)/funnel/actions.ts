@@ -26,24 +26,81 @@ export async function submitLead(data: z.infer<typeof leadSubmissionSchema>): Pr
     const firstName = names[0];
     const lastName = names.slice(1).join(' ') || 'Unknown';
 
-    // 1. Create customer using admin client to bypass RLS
-    const { data: customer, error: customerError } = await supabaseAdmin
-      .from("customers")
-      .insert([{
-        first_name: firstName,
-        last_name: lastName,
-        email: parsed.email || null,
-        phone: parsed.phone,
-        whatsapp: parsed.whatsapp || null,
-        address: parsed.address,
-        state: parsed.state
-      }])
-      .select()
-      .single();
+    // 1. Find or create customer - handle unique email constraint
+    let customer;
 
-    if (customerError) {
-      console.error("[submitLead] Customer insert error:", customerError);
-      return { success: false, error: `Customer error: ${customerError.message}` };
+    if (parsed.email) {
+      // Try to find existing customer by email first
+      const { data: existingCustomer } = await supabaseAdmin
+        .from("customers")
+        .select("id")
+        .eq("email", parsed.email)
+        .single();
+
+      if (existingCustomer) {
+        // Update their details and reuse their record
+        const { data: updatedCustomer, error: updateError } = await supabaseAdmin
+          .from("customers")
+          .update({
+            first_name: firstName,
+            last_name: lastName,
+            phone: parsed.phone,
+            whatsapp: parsed.whatsapp || null,
+            address: parsed.address,
+            state: parsed.state
+          })
+          .eq("id", existingCustomer.id)
+          .select()
+          .single();
+
+        if (updateError) {
+          console.error("[submitLead] Customer update error:", updateError);
+          return { success: false, error: `Customer error: ${updateError.message}` };
+        }
+        customer = updatedCustomer;
+      } else {
+        // Email not found - insert new customer
+        const { data: newCustomer, error: insertError } = await supabaseAdmin
+          .from("customers")
+          .insert([{
+            first_name: firstName,
+            last_name: lastName,
+            email: parsed.email,
+            phone: parsed.phone,
+            whatsapp: parsed.whatsapp || null,
+            address: parsed.address,
+            state: parsed.state
+          }])
+          .select()
+          .single();
+
+        if (insertError) {
+          console.error("[submitLead] Customer insert error:", insertError);
+          return { success: false, error: `Customer error: ${insertError.message}` };
+        }
+        customer = newCustomer;
+      }
+    } else {
+      // No email provided - always insert fresh customer
+      const { data: newCustomer, error: insertError } = await supabaseAdmin
+        .from("customers")
+        .insert([{
+          first_name: firstName,
+          last_name: lastName,
+          email: null,
+          phone: parsed.phone,
+          whatsapp: parsed.whatsapp || null,
+          address: parsed.address,
+          state: parsed.state
+        }])
+        .select()
+        .single();
+
+      if (insertError) {
+        console.error("[submitLead] Customer insert error:", insertError);
+        return { success: false, error: `Customer error: ${insertError.message}` };
+      }
+      customer = newCustomer;
     }
 
     // 2. Fetch product details to log items and prices
