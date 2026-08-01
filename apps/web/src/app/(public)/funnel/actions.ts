@@ -8,19 +8,22 @@ const leadSubmissionSchema = z.object({
   phone: z.string().min(8),
   email: z.string().optional(),
   address: z.string().min(5),
+  state: z.string().optional().default(""),
   quantity: z.number().min(1),
-  productId: z.string(), // We'll hardcode or pass the product ID
+  productId: z.string(),
+  customPrice: z.number().optional().nullable(),
+  customDiscount: z.number().optional().default(0),
   totalAmount: z.number().min(0),
 });
 
 export async function submitLead(data: z.infer<typeof leadSubmissionSchema>) {
-  const parsed = leadSubmissionSchema.parse(data)
+  const parsed = leadSubmissionSchema.parse(data);
   
   const names = parsed.fullName.split(' ');
   const firstName = names[0];
   const lastName = names.slice(1).join(' ') || 'Unknown';
 
-  // 1. Create or find customer (simplified for lead capture - just create new for now)
+  // 1. Create or find customer
   const { data: customer, error: customerError } = await supabase
     .from("customers")
     .insert([{
@@ -28,28 +31,81 @@ export async function submitLead(data: z.infer<typeof leadSubmissionSchema>) {
       last_name: lastName,
       email: parsed.email || null,
       phone: parsed.phone,
-      address: parsed.address
+      address: parsed.address,
+      state: parsed.state
     }])
     .select()
-    .single()
+    .single();
 
-  if (customerError) throw new Error(customerError.message)
+  if (customerError) throw new Error(customerError.message);
 
-  // 2. Create Order in 'NEW' status
+  // 2. Fetch product details to log items and prices
+  let productName = "Unknown Product";
+  let unitPrice = parsed.customPrice || 0;
+
+  if (parsed.productId) {
+    const { data: product } = await supabase
+      .from("products")
+      .select("name, sale_price")
+      .eq("id", parsed.productId)
+      .single();
+
+    if (product) {
+      productName = product.name;
+      if (!parsed.customPrice) {
+        unitPrice = Number(product.sale_price) || 0;
+      }
+    }
+  }
+
+  // 3. Find matching active logistics partner for hub routing
+  let assignedHubId = null;
+  if (parsed.state) {
+    const { data: partners } = await supabase
+      .from("logistics_partners")
+      .select("id, region, covered_locations, status")
+      .eq("status", "ACTIVE");
+
+    if (partners && partners.length > 0) {
+      const { isStateMatching } = require("@/lib/utils");
+      const matchingPartners = partners.filter(p => {
+        if (!p.covered_locations || !Array.isArray(p.covered_locations)) return false;
+        return p.covered_locations.some((loc: string) => isStateMatching(loc, parsed.state));
+      });
+
+      if (matchingPartners.length > 0) {
+        const randomIndex = Math.floor(Math.random() * matchingPartners.length);
+        assignedHubId = matchingPartners[randomIndex].id;
+      }
+    }
+  }
+
+  // 4. Create Order in 'NEW' status
   const { data: order, error: orderError } = await supabase
     .from("orders")
     .insert([{
       customer_id: customer.id,
       status: 'NEW',
       total_amount: parsed.totalAmount,
-      shipping_address: parsed.address,
+      discount: parsed.customDiscount,
+      shipping_address: `${parsed.address}${parsed.state ? ", " + parsed.state : ""}`,
+      assigned_hub_id: assignedHubId,
+      assigned_partner_id: assignedHubId
     }])
     .select()
-    .single()
+    .single();
 
-  if (orderError) throw new Error(orderError.message)
+  if (orderError) throw new Error(orderError.message);
 
-  // Note: We'd typically also insert into an order_items table here.
+  // 5. Insert order item
+  await supabase
+    .from("order_items")
+    .insert({
+      order_id: order.id,
+      product_name: productName,
+      quantity: parsed.quantity,
+      price: unitPrice
+    });
 
-  return { success: true, orderId: order.id }
+  return { success: true, orderId: order.id };
 }

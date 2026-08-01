@@ -1,12 +1,44 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmbedFormClient } from "./embed-form-client";
+import { createClient } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Order Now | Mufasa Lab",
   description: "Place your order directly via our secure form.",
 };
 
-export default function EmbedFormPage() {
+export default async function EmbedFormPage({
+  searchParams
+}: {
+  searchParams: { product_id?: string; price?: string; discount?: string };
+}) {
+  const productId = searchParams.product_id || "";
+  const customPriceStr = searchParams.price || "";
+  const customDiscountStr = searchParams.discount || "";
+
+  let productName = "Selected Product";
+  let productPrice = 0;
+
+  const supabase = await createClient();
+
+  if (productId) {
+    const { data: product } = await supabase
+      .from("products")
+      .select("name, sale_price")
+      .eq("id", productId)
+      .single();
+
+    if (product) {
+      productName = product.name;
+      productPrice = Number(product.sale_price) || 0;
+    }
+  }
+
+  const customPrice = customPriceStr ? parseFloat(customPriceStr) : productPrice;
+  const customDiscount = customDiscountStr ? parseFloat(customDiscountStr) : 0;
+
   return (
     <div className="min-h-screen bg-transparent p-2 sm:p-4 flex items-center justify-center font-sans">
       <Card className="w-full max-w-md bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-slate-200 dark:border-white/10 shadow-2xl">
@@ -17,7 +49,12 @@ export default function EmbedFormPage() {
           </p>
         </CardHeader>
         <CardContent>
-          <EmbedFormClient />
+          <EmbedFormClient 
+            productId={productId} 
+            productName={productName}
+            customPrice={customPrice}
+            customDiscount={customDiscount}
+          />
         </CardContent>
       </Card>
     </div>
