@@ -6,6 +6,25 @@ export async function updateSession(request: NextRequest) {
     request,
   })
 
+  const pathname = request.nextUrl.pathname;
+  const isAuthPage = pathname.startsWith('/login');
+  const isPublicRoute = 
+    pathname.startsWith('/embed') || 
+    pathname.startsWith('/funnel') || 
+    pathname.startsWith('/api') || 
+    pathname.startsWith('/track');
+
+  // Fast path for public routes - completely bypass auth checks and cookies
+  if (isPublicRoute) {
+    if (pathname.startsWith('/embed')) {
+      try {
+        supabaseResponse.headers.delete('X-Frame-Options');
+        supabaseResponse.headers.set('Content-Security-Policy', "frame-ancestors *");
+      } catch (e) {}
+    }
+    return supabaseResponse;
+  }
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co',
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder',
@@ -31,22 +50,8 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const pathname = request.nextUrl.pathname;
-  const isAuthPage = pathname.startsWith('/login');
-  const isPublicRoute = 
-    pathname.startsWith('/embed') || 
-    pathname.startsWith('/funnel') || 
-    pathname.startsWith('/api') || 
-    pathname.startsWith('/track');
-
-  // Allow iframe embedding on public embed routes
-  if (pathname.startsWith('/embed')) {
-    supabaseResponse.headers.delete('X-Frame-Options');
-    supabaseResponse.headers.set('Content-Security-Policy', "frame-ancestors *");
-  }
-
   // If there is no user and the route is not /login, and is not public, redirect to /login
-  if (!user && !isAuthPage && !isPublicRoute) {
+  if (!user && !isAuthPage) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
     return NextResponse.redirect(url);
