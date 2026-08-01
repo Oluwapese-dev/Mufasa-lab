@@ -49,10 +49,10 @@ export function EmbedFormClient({
   useEffect(() => {
     const sendHeight = () => {
       if (typeof window !== "undefined" && window.parent) {
-        const wrapper = document.getElementById("mufasa-form-wrapper");
-        if (wrapper) {
-          // Measure the actual wrapper height (stable, does not expand with the iframe size)
-          const height = wrapper.offsetHeight || wrapper.scrollHeight;
+        const card = document.getElementById("mufasa-card-container");
+        if (card) {
+          // Measure the actual card container height (includes headers, padding, and form)
+          const height = card.offsetHeight || card.scrollHeight;
           window.parent.postMessage({ type: "mufasa-resize", height: height + 24 }, "*");
         }
       }
