@@ -80,7 +80,7 @@ export function WordPressClient({ products }: { products: Product[] }) {
     if (redirectUrl) queryParts.push(`redirect_url=${encodeURIComponent(redirectUrl)}`);
 
     const url = `${hostUrl}/embed/funnel-form?${queryParts.join("&")}`;
-    const iframeTag = `<iframe src="${url}" width="100%" height="580" style="border:none;background:transparent;border-radius:16px;" scrolling="no"></iframe>`;
+    const iframeTag = `<iframe src="${url}" width="100%" height="680" style="border:none;background:transparent;border-radius:16px;" scrolling="no"></iframe>`;
     
     setEmbedCode(iframeTag);
   }, [selectedProductId, customPrice, discountTiers, discountType, redirectUrl, hostUrl]);
