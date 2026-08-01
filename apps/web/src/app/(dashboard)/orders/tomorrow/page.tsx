@@ -29,7 +29,9 @@ export default async function TomorrowsOrdersPage() {
         first_name,
         last_name,
         email,
-        phone
+        phone,
+        whatsapp,
+        state
       ),
       order_items (
         product_name,
