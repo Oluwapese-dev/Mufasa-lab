@@ -45,6 +45,24 @@ export function EmbedFormClient({
     quantity: 1,
   });
 
+  // Dynamically post form height to parent window for auto-resizing iframe
+  useEffect(() => {
+    const sendHeight = () => {
+      if (typeof window !== "undefined" && window.parent) {
+        const height = document.documentElement.scrollHeight || document.body.scrollHeight;
+        window.parent.postMessage({ type: "mufasa-resize", height: height + 20 }, "*");
+      }
+    };
+    sendHeight();
+    window.addEventListener("resize", sendHeight);
+    const observer = new MutationObserver(sendHeight);
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+    return () => {
+      window.removeEventListener("resize", sendHeight);
+      observer.disconnect();
+    };
+  }, [formData, submitted]);
+
   // Sync WhatsApp with Phone if checkbox is checked
   useEffect(() => {
     if (sameAsPhone) {

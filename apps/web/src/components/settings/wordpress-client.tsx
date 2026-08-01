@@ -80,7 +80,18 @@ export function WordPressClient({ products }: { products: Product[] }) {
     if (redirectUrl) queryParts.push(`redirect_url=${encodeURIComponent(redirectUrl)}`);
 
     const url = `${hostUrl}/embed/funnel-form?${queryParts.join("&")}`;
-    const iframeTag = `<iframe src="${url}" width="100%" height="680" style="border:none;background:transparent;border-radius:16px;" scrolling="no"></iframe>`;
+    const iframeId = `mufasa-iframe-${Math.floor(Math.random() * 10000)}`;
+    const iframeTag = `<iframe id="${iframeId}" src="${url}" width="100%" height="680" style="border:none;background:transparent;border-radius:16px;transition:height 0.15s ease;" scrolling="auto"></iframe>
+<script>
+  window.addEventListener('message', function(e) {
+    if (e.data && e.data.type === 'mufasa-resize') {
+      const frame = document.getElementById('${iframeId}');
+      if (frame && e.data.height) {
+        frame.style.height = e.data.height + 'px';
+      }
+    }
+  });
+</script>`;
     
     setEmbedCode(iframeTag);
   }, [selectedProductId, customPrice, discountTiers, discountType, redirectUrl, hostUrl]);
