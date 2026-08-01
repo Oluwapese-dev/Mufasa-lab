@@ -1,0 +1,52 @@
+import { createClient } from "@/lib/supabase/server";
+import { DriverAppClient } from "@/components/driver/driver-app-client";
+import { redirect } from "next/navigation";
+
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Driver App | Mufasa Lab Logistics",
+  description: "Mobile driver view for today's delivery run sheet, OTP verification, and NDR reporting.",
+};
+
+export default async function DriverPage() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) redirect("/login");
+
+  const { data: profile } = await supabase
+    .from('staff_profiles')
+    .select('full_name, role, hub_id')
+    .eq('id', user.id)
+    .single();
+
+  // Fetch orders assigned to this driver or active in driver's hub
+  let query = supabase
+    .from("orders")
+    .select(`
+      *,
+      customers (
+        first_name,
+        last_name,
+        phone
+      )
+    `)
+    .in("status", ["ASSIGNED", "IN_TRANSIT"])
+    .order("created_at", { ascending: false });
+
+  if (profile?.hub_id) {
+    query = query.eq("assigned_hub_id", profile.hub_id);
+  }
+
+  const { data: orders } = await query;
+
+  return (
+    <div className="p-4 bg-slate-50 dark:bg-slate-950 min-h-screen">
+      <DriverAppClient 
+        orders={orders || []} 
+        driverName={profile?.full_name || 'Driver'} 
+      />
+    </div>
+  );
+}

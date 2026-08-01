@@ -9,7 +9,10 @@ import {
   Warehouse,
   Boxes,
   DollarSign,
-  QrCode
+  QrCode,
+  AlertTriangle,
+  BarChart3,
+  Smartphone
 } from "lucide-react";
 import { signOutAction } from "@/app/(auth)/login/actions";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -32,6 +35,9 @@ export function SidebarHub({
     { name: "Inventory & Transfers", href: "/hub/inventory", icon: Boxes },
     { name: "COD Finances", href: "/hub/finances", icon: DollarSign },
     { name: "Package Scanner", href: "/hub/scanner", icon: QrCode },
+    { name: "NDR Queue", href: "/hub/ndr", icon: AlertTriangle },
+    { name: "Hub Analytics", href: "/hub/analytics", icon: BarChart3 },
+    { name: "Driver Mobile App", href: "/driver", icon: Smartphone },
   ];
 
   return (
