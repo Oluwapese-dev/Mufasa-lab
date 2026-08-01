@@ -15,11 +15,18 @@ export default async function OrdersPage() {
       total_amount,
       created_at,
       shipping_address,
+      assigned_hub_id,
+      logistics_partners (
+        company_name,
+        region
+      ),
       customers (
         first_name,
         last_name,
         email,
-        phone
+        phone,
+        state,
+        address
       ),
       order_items (
         product_name,

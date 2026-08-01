@@ -207,6 +207,7 @@ export function OrderTableClient({ initialOrders }: { initialOrders: any[] }) {
             <TableRow className="border-b border-slate-200 dark:border-white/10 hover:bg-transparent">
               <TableHead className="w-[100px] text-slate-600 dark:text-slate-300">Order ID</TableHead>
               <TableHead className="text-slate-600 dark:text-slate-300">Customer</TableHead>
+              <TableHead className="text-slate-600 dark:text-slate-300">Assigned Hub</TableHead>
               <TableHead className="text-slate-600 dark:text-slate-300">Status</TableHead>
               <TableHead className="text-slate-600 dark:text-slate-300">Date</TableHead>
               <TableHead className="text-right text-slate-600 dark:text-slate-300">Total Amount</TableHead>
@@ -216,46 +217,62 @@ export function OrderTableClient({ initialOrders }: { initialOrders: any[] }) {
           <TableBody>
             {!filteredOrders || filteredOrders.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
                   No orders found matching your search.
                 </TableCell>
               </TableRow>
             ) : (
-              filteredOrders.map((order: any) => (
-                <TableRow 
-                  key={order.id} 
-                  className="group hover:bg-white/50 dark:hover:bg-slate-800/40 border-b border-slate-100 dark:border-white/5 transition-all cursor-pointer"
-                  onClick={() => setSelectedOrder(order)}
-                >
-                  <TableCell className="font-medium text-slate-700 dark:text-slate-300">
-                    {order.id.split('-')[0]}
-                  </TableCell>
-                  <TableCell className="text-slate-700 dark:text-slate-200 font-medium">
-                    {order.customers?.first_name} {order.customers?.last_name}
-                  </TableCell>
-                  <TableCell onClick={(e) => e.stopPropagation()}>
-                    <select className="bg-transparent text-sm p-1 rounded-md border border-transparent hover:border-slate-300 dark:hover:border-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500/50 cursor-pointer font-medium text-slate-700 dark:text-slate-200 text-slate-900 dark:text-white"
-                      value={order.status}
-                      onChange={(e) => handleStatusChange(order.id, e.target.value)}
-                      disabled={isPending}
-                    >
-                      {STATUSES.map(s => (
-                        <option key={s} value={s} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">{s.replace('_', ' ')}</option>
-                      ))}
-                    </select>
-                    {isPending && <Loader2 className="inline h-3 w-3 ml-2 animate-spin text-muted-foreground" />}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground text-sm">
-                    {new Date(order.created_at).toLocaleDateString()}
-                  </TableCell>
-                  <TableCell className="text-right font-medium text-slate-700 dark:text-slate-300">
-                    ₦{order.total_amount?.toLocaleString()}
-                  </TableCell>
-                  <TableCell className="text-right">
-                     <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 transition-opacity text-blue-600 dark:text-blue-400">View</Button>
-                  </TableCell>
-                </TableRow>
-              ))
+              filteredOrders.map((order: any) => {
+                const hubName = order.logistics_partners?.company_name;
+                const customerName = `${order.customers?.first_name || ''} ${order.customers?.last_name || ''}`.trim() || "Customer";
+                const customerState = order.customers?.state;
+
+                return (
+                  <TableRow 
+                    key={order.id} 
+                    className="group hover:bg-white/50 dark:hover:bg-slate-800/40 border-b border-slate-100 dark:border-white/5 transition-all cursor-pointer"
+                    onClick={() => setSelectedOrder(order)}
+                  >
+                    <TableCell className="font-medium text-slate-700 dark:text-slate-300 font-mono text-xs">
+                      #{order.id.split('-')[0]}
+                    </TableCell>
+                    <TableCell className="text-slate-700 dark:text-slate-200 font-medium">
+                      <div>{customerName}</div>
+                      {customerState && <div className="text-[11px] text-slate-400">{customerState}</div>}
+                    </TableCell>
+                    <TableCell className="text-xs font-semibold">
+                      {hubName ? (
+                        <span className="text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-1 rounded-md border border-blue-500/20">
+                          🏢 {hubName}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400 italic">Unassigned</span>
+                      )}
+                    </TableCell>
+                    <TableCell onClick={(e) => e.stopPropagation()}>
+                      <select className="bg-transparent text-sm p-1 rounded-md border border-transparent hover:border-slate-300 dark:hover:border-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500/50 cursor-pointer font-medium text-slate-700 dark:text-slate-200 text-slate-900 dark:text-white"
+                        value={order.status}
+                        onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                        disabled={isPending}
+                      >
+                        {STATUSES.map(s => (
+                          <option key={s} value={s} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">{s.replace('_', ' ')}</option>
+                        ))}
+                      </select>
+                      {isPending && <Loader2 className="inline h-3 w-3 ml-2 animate-spin text-muted-foreground" />}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground text-sm">
+                      {new Date(order.created_at).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell className="text-right font-medium text-slate-700 dark:text-slate-300">
+                      ₦{order.total_amount?.toLocaleString()}
+                    </TableCell>
+                    <TableCell className="text-right">
+                       <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 transition-opacity text-blue-600 dark:text-blue-400">View</Button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
             )}
           </TableBody>
         </Table>
@@ -278,15 +295,39 @@ export function OrderTableClient({ initialOrders }: { initialOrders: any[] }) {
                   <p className="font-semibold text-base text-slate-800 dark:text-slate-200">
                     {selectedOrder.customers?.first_name} {selectedOrder.customers?.last_name}
                   </p>
+                  {selectedOrder.customers?.phone && (
+                    <p className="text-xs text-slate-500 font-mono">📞 {selectedOrder.customers.phone}</p>
+                  )}
                 </div>
                 <div className="space-y-1">
                   <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Status</h4>
                   <div className="pt-1">{getStatusBadge(selectedOrder.status)}</div>
                 </div>
-                <div className="space-y-2 col-span-2 mt-2">
-                  <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Shipping Address</h4>
+
+                {/* Regional Logistics Hub */}
+                <div className="space-y-1 col-span-2 bg-blue-500/10 p-3 rounded-xl border border-blue-500/20">
+                  <h4 className="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Fulfillment Partner Hub</h4>
+                  {selectedOrder.logistics_partners?.company_name ? (
+                    <p className="font-bold text-sm text-slate-900 dark:text-white">
+                      🏢 {selectedOrder.logistics_partners.company_name} 
+                      {selectedOrder.logistics_partners.region && (
+                        <span className="ml-2 font-normal text-xs text-blue-500 dark:text-blue-300">({selectedOrder.logistics_partners.region} Region)</span>
+                      )}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-slate-400 italic">No partner hub assigned yet.</p>
+                  )}
+                </div>
+
+                <div className="space-y-2 col-span-2 mt-1">
+                  <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Shipping Address & State</h4>
                   <p className="text-sm text-slate-700 dark:text-slate-300 bg-white/40 dark:bg-black/20 p-4 rounded-xl border border-white/50 dark:border-white/10 shadow-inner">
                     {selectedOrder.shipping_address || "No shipping address provided."}
+                    {selectedOrder.customers?.state && (
+                      <span className="block mt-1 text-xs font-semibold text-purple-600 dark:text-purple-400">
+                        State: {selectedOrder.customers.state}
+                      </span>
+                    )}
                   </p>
                 </div>
               </div>
