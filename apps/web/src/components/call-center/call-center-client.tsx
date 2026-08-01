@@ -378,12 +378,11 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
                     )}
                   </div>
 
-                  {/* Actions */}
                   <div className="space-y-2 pt-2">
                     <Button 
                       variant="outline"
                       className="w-full text-emerald-600 border-emerald-200 hover:bg-emerald-50 dark:border-emerald-900/50 dark:text-emerald-400"
-                      onClick={() => openWhatsApp(order, name, phone)}
+                      onClick={() => openWhatsApp(order, name, rawPhone)}
                     >
                       <MessageSquare className="mr-2 h-4 w-4 text-emerald-500" /> Share Details via WhatsApp
                     </Button>
