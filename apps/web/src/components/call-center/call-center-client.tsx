@@ -103,16 +103,21 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
 
   const openWhatsApp = (order: any, customerName: string, phoneNum: string) => {
     const cleanPhone = (phoneNum || '').replace(/[^0-9]/g, '');
-    const itemsText = (order.order_items || []).map((item: any) => `- ${item.quantity}x ${item.product_name} (₦${(item.price || 0).toLocaleString()})`).join('\n');
+    const itemsText = (order.order_items || []).map((item: any) => `${item.product_name}-${item.quantity}`).join('\n');
     const totalAmount = `₦${(order.total_amount || 0).toLocaleString()}`;
     const address = order.shipping_address || 'Address not specified';
+    const state = order.customers?.state ? `+${order.customers.state}` : '';
+    const date = new Date().toLocaleDateString();
+    const whatsappNum = order.customers?.whatsapp || cleanPhone;
 
     const message = encodeURIComponent(
-      `Hello ${customerName}, this is Mufasa Lab following up on your recent order (#${order.id.slice(0, 8)}).\n\n` +
-      `*Order Details:*\n${itemsText}\n\n` +
-      `*Total Amount (Pay on Delivery):* ${totalAmount}\n` +
-      `*Delivery Address:* ${address}\n\n` +
-      `Could you please confirm if these details are correct so we can dispatch your order? Thank you!`
+      `${date}\n` +
+      `${customerName}\n` +
+      `${phoneNum}, ${whatsappNum}\n` +
+      `${address} ${state}\n` +
+      `${itemsText}\n` +
+      `${totalAmount}(Payment on Delivery)\n` +
+      `Special Message`
     );
     window.open(`https://wa.me/${cleanPhone}?text=${message}`, '_blank');
   };
