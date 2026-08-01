@@ -42,7 +42,7 @@ export function HubScannerClient({ orders }: { orders: any[] }) {
       const result = await updateHubOrderStatus(activeOrder.id, newStatus);
       if (result.success) {
         setMessage({ type: 'success', text: `Status updated to ${newStatus.replace(/_/g, ' ')}!` });
-        setActiveOrder(prev => ({ ...prev, status: newStatus }));
+        setActiveOrder((prev: any) => (prev ? { ...prev, status: newStatus } : null));
         router.refresh();
       } else {
         setMessage({ type: 'error', text: result.error || "Failed to update package status." });
