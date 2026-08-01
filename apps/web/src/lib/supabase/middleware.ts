@@ -40,13 +40,32 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
-  const role = request.cookies.get('mufasa_user_role')?.value || 'SUPER_ADMIN'
+  let userRole = request.cookies.get('mufasa_user_role')?.value
+
+  if (user && !userRole) {
+    const { data: profile } = await supabase
+      .from('staff_profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single()
+
+    userRole = profile?.role || (user.user_metadata?.role as string) || 'SUPER_ADMIN'
+  }
+
+  const role = userRole || 'SUPER_ADMIN'
   const pathname = request.nextUrl.pathname
 
-  // Restrict HUB_MANAGER from accessing non-hub routes
+  // Restrict HUB_MANAGER from accessing main app / non-hub routes
   if (user && role === 'HUB_MANAGER' && !pathname.startsWith('/hub') && !isAuthPage) {
     const url = request.nextUrl.clone()
     url.pathname = '/hub'
+    return NextResponse.redirect(url)
+  }
+
+  // Restrict NON-HUB users from accessing hub routes (optional security safeguard)
+  if (user && role !== 'HUB_MANAGER' && role !== 'SUPER_ADMIN' && pathname.startsWith('/hub')) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/'
     return NextResponse.redirect(url)
   }
 
