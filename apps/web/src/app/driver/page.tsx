@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { DriverAppClient } from "@/components/driver/driver-app-client";
 import { redirect } from "next/navigation";
+import { hasAccessToRoute, getDefaultRouteForRole } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,12 @@ export default async function DriverPage() {
     .select('full_name, role, hub_id')
     .eq('id', user.id)
     .single();
+
+  const role = profile?.role || "Staff";
+
+  if (!hasAccessToRoute(role, "/driver")) {
+    redirect(getDefaultRouteForRole(role));
+  }
 
   // Fetch orders assigned to this driver or active in driver's hub
   let query = supabase

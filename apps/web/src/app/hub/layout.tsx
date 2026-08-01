@@ -1,6 +1,9 @@
 import { ReactNode } from "react";
 import { SidebarHub } from "@/components/layout/sidebar-hub";
 import { createClient } from "@/lib/supabase/server";
+import { hasAccessToRoute, getDefaultRouteForRole } from "@/lib/rbac";
+import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 
 export default async function HubLayout({ children }: { children: ReactNode }) {
   const supabase = await createClient();
@@ -18,6 +21,19 @@ export default async function HubLayout({ children }: { children: ReactNode }) {
     if (profile) {
       profileName = profile.full_name || user.email || "Unknown User";
       designation = profile.role || "Hub Manager";
+    }
+  }
+
+  // Enforce Route-Level RBAC
+  const headersList = await headers();
+  // We use a prefix /hub/ to approximate the route if x-invoke-path is missing
+  const invokePath = headersList.get("x-invoke-path");
+  const pathname = invokePath && invokePath.startsWith("/hub") ? invokePath : "/hub/inventory"; // safe fallback for hub
+  
+  if (!hasAccessToRoute(designation, pathname)) {
+    const defaultRoute = getDefaultRouteForRole(designation);
+    if (pathname !== defaultRoute && !defaultRoute.startsWith("/hub")) {
+      redirect(defaultRoute);
     }
   }
 

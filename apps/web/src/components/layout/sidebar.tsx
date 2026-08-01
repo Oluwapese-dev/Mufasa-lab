@@ -30,6 +30,7 @@ import {
 import { signOutAction } from "@/app/(auth)/login/actions";
 import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { ROLE_ALLOWED_RAILS } from "@/lib/rbac";
 
 interface RouteItem {
   name: string;
@@ -57,14 +58,16 @@ export function Sidebar({
   const pathname = usePathname();
   const [activeCategory, setActiveCategory] = useState<'dashboard' | 'crm' | 'logistics' | 'products' | 'system'>('dashboard');
 
-  // Rail Categories
+  // Filter Rail Categories based on role
+  const allowedRails = ROLE_ALLOWED_RAILS[designation as string] || [];
+  
   const railCategories = [
     { id: 'dashboard', title: 'Dashboard & Reports', icon: Home },
     { id: 'crm', title: 'CRM & Call Center', icon: Headphones },
     { id: 'logistics', title: 'Fulfillment & Logistics', icon: Truck },
     { id: 'products', title: 'Commerce Catalog', icon: ShoppingBag },
     { id: 'system', title: 'System & Security', icon: ShieldCheck },
-  ];
+  ].filter(cat => allowedRails.includes(cat.id as any));
 
   // Secondary Sub-Menu Panel Groups
   const categorySubMenus: Record<string, CategoryGroup> = {
@@ -125,23 +128,41 @@ export function Sidebar({
   };
 
   useEffect(() => {
-    if (pathname === "/") {
+    if (pathname === "/" && allowedRails.includes("dashboard")) {
       setActiveCategory('dashboard');
       return;
     }
     
+    let matchedCategory = null;
     for (const [key, category] of Object.entries(categorySubMenus)) {
+      // Only check categories the user has access to
+      if (!allowedRails.includes(key as any)) continue;
+      
       const isMatch = category.items.some(item => 
         item.href !== "/" && pathname.startsWith(item.href)
       );
       if (isMatch) {
-        setActiveCategory(key as any);
+        matchedCategory = key as any;
         break;
       }
     }
-  }, [pathname]);
 
-  const currentGroup = categorySubMenus[activeCategory] || categorySubMenus.dashboard;
+    if (matchedCategory) {
+      setActiveCategory(matchedCategory);
+    } else if (allowedRails.length > 0) {
+      // Fallback to the first allowed category if no match
+      if (!allowedRails.includes(activeCategory as any)) {
+        setActiveCategory(allowedRails[0] as any);
+      }
+    }
+  }, [pathname, allowedRails, activeCategory]);
+
+  // If no allowed rails (e.g. DELIVERY_DRIVER), hide the sidebar
+  if (allowedRails.length === 0) {
+    return null;
+  }
+
+  const currentGroup = categorySubMenus[activeCategory] || categorySubMenus[allowedRails[0] as any];
 
   return (
     <div className="flex h-full font-sans transition-all duration-300">
