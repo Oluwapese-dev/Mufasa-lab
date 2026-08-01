@@ -106,7 +106,7 @@ export async function submitLead(data: z.infer<typeof leadSubmissionSchema>) {
       order_id: order.id,
       product_name: productName,
       quantity: parsed.quantity,
-      price: unitPrice
+      unit_price: unitPrice
     });
 
   return { success: true, orderId: order.id };
