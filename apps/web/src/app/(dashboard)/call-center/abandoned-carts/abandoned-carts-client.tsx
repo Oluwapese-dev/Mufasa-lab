@@ -6,38 +6,49 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { Phone, User, MapPin, Mail, RefreshCcw, Trash2 } from "lucide-react";
+import { Phone, User, MapPin, Mail, RefreshCcw, Trash2, AlertCircle } from "lucide-react";
 import { recoverAbandonedCart, deleteAbandonedCart } from "./actions";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 
 export function AbandonedCartsClient({ initialCarts }: { initialCarts: any[] }) {
   const [carts, setCarts] = useState(initialCarts);
   const [isPending, startTransition] = useTransition();
   const [processingId, setProcessingId] = useState<string | null>(null);
 
+  // Modals state
+  const [alertModal, setAlertModal] = useState<{ isOpen: boolean; message: string; isError: boolean }>({
+    isOpen: false,
+    message: "",
+    isError: false,
+  });
+  const [confirmDelete, setConfirmDelete] = useState<{ isOpen: boolean; id: string }>({ isOpen: false, id: "" });
+
   const handleRecover = (id: string) => {
     setProcessingId(id);
     startTransition(async () => {
       const result = await recoverAbandonedCart(id);
       if (result.success) {
-        alert("Cart recovered and converted to an order.");
+        setAlertModal({ isOpen: true, message: "Cart recovered and converted to an order.", isError: false });
         setCarts((prev) => prev.filter((cart) => cart.id !== id));
       } else {
-        alert(result.error || "Failed to recover cart.");
+        setAlertModal({ isOpen: true, message: result.error || "Failed to recover cart.", isError: true });
       }
       setProcessingId(null);
     });
   };
 
-  const handleDelete = (id: string) => {
-    if (!confirm("Are you sure you want to delete this abandoned cart?")) return;
-    
+  const confirmDeleteHandler = () => {
+    const id = confirmDelete.id;
+    if (!id) return;
+    setConfirmDelete({ isOpen: false, id: "" });
     setProcessingId(id);
+    
     startTransition(async () => {
       const result = await deleteAbandonedCart(id);
       if (result.success) {
         setCarts((prev) => prev.filter((cart) => cart.id !== id));
       } else {
-        alert(result.error || "Failed to delete cart.");
+        setAlertModal({ isOpen: true, message: result.error || "Failed to delete cart.", isError: true });
       }
       setProcessingId(null);
     });
@@ -119,24 +130,21 @@ export function AbandonedCartsClient({ initialCarts }: { initialCarts: any[] }) 
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
-                      <Button 
-                        size="sm" 
+                      <Button
                         variant="default"
-                        disabled={isPending && processingId === cart.id}
+                        size="sm"
+                        disabled={processingId === cart.id}
                         onClick={() => handleRecover(cart.id)}
+                        className="bg-emerald-500 hover:bg-emerald-600 text-white"
                       >
-                        {isPending && processingId === cart.id ? (
-                          <RefreshCcw className="h-4 w-4 animate-spin mr-2" />
-                        ) : (
-                          <RefreshCcw className="h-4 w-4 mr-2" />
-                        )}
-                        Recover
+                        {processingId === cart.id ? "Recovering..." : "Recover"}
                       </Button>
-                      <Button 
-                        size="sm" 
-                        variant="destructive"
-                        disabled={isPending && processingId === cart.id}
-                        onClick={() => handleDelete(cart.id)}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={processingId === cart.id}
+                        onClick={() => setConfirmDelete({ isOpen: true, id: cart.id })}
+                        className="text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/10"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -148,6 +156,35 @@ export function AbandonedCartsClient({ initialCarts }: { initialCarts: any[] }) 
           </Table>
         </div>
       </CardContent>
+
+      <ConfirmModal
+        isOpen={confirmDelete.isOpen}
+        title="Delete Abandoned Cart"
+        message="Are you sure you want to delete this abandoned cart? This action cannot be undone."
+        onConfirm={confirmDeleteHandler}
+        onCancel={() => setConfirmDelete({ isOpen: false, id: "" })}
+        confirmText="Delete Cart"
+        isDestructive={true}
+      />
+
+      {alertModal.isOpen && (
+        <div className="fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4">
+          <Card className="w-full max-w-sm glass-panel border-white/20 shadow-2xl">
+            <CardContent className="pt-6 pb-6 text-center flex flex-col items-center">
+              <div className={`w-12 h-12 rounded-full flex items-center justify-center mb-4 ${alertModal.isError ? "bg-rose-100 text-rose-600" : "bg-emerald-100 text-emerald-600"}`}>
+                <AlertCircle className="w-6 h-6" />
+              </div>
+              <h3 className="text-lg font-bold mb-2">{alertModal.isError ? "Error" : "Success"}</h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300 mb-6">
+                {alertModal.message}
+              </p>
+              <Button onClick={() => setAlertModal({ isOpen: false, message: "", isError: false })} className="w-full">
+                Okay
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </Card>
   );
 }

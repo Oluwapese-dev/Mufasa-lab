@@ -25,13 +25,13 @@ export async function recoverAbandonedCart(cartId: string) {
     // 2. Submit it using existing submitLead logic (which handles customers and order_items securely)
     const result = await submitLead({
       fullName: `${cart.first_name || ""} ${cart.last_name || ""}`.trim() || "Unknown Customer",
-      phone: cart.phone || "0000000000",
+      phone: cart.phone && cart.phone.length >= 8 ? cart.phone : "00000000",
       whatsapp: cart.whatsapp || cart.phone || "",
-      email: cart.email || "",
-      address: cart.address || "",
+      email: cart.email || undefined,
+      address: cart.address && cart.address.length >= 5 ? cart.address : "No Address Provided",
       state: cart.state || "Lagos",
       quantity: cart.quantity || 1,
-      productId: cart.product_id || "", // Assuming this might be empty and handled by submitLead if empty
+      productId: cart.product_id || "00000000-0000-0000-0000-000000000000",
       customPrice: cart.custom_price || 0,
       customDiscount: 0, // Not explicitly tracked in abandoned carts currently, could calculate
       totalAmount: cart.total_amount || 0,
