@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmbedFormClient } from "./embed-form-client";
-import { createClient } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -32,10 +32,9 @@ export default async function EmbedFormPage({
   let productName = "Selected Product";
   let productPrice = 0;
 
-  const supabase = await createClient();
-
   if (productId) {
-    const { data: product } = await supabase
+    // Fetch product details using admin client to bypass public RLS select constraints
+    const { data: product } = await supabaseAdmin
       .from("products")
       .select("name, sale_price")
       .eq("id", productId)
