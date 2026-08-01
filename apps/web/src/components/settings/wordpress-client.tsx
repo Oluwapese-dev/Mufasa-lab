@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Check, Copy, Code, Link, Globe, Info } from "lucide-react";
+import { Check, Copy, Code, Link, Globe, Info, Plus, Trash2 } from "lucide-react";
 
 interface Product {
   id: string;
@@ -12,12 +12,20 @@ interface Product {
   sale_price: number;
 }
 
+interface DiscountTier {
+  quantity: number;
+  discount: number;
+}
+
 export function WordPressClient({ products }: { products: Product[] }) {
   const [activeTab, setActiveTab] = useState<'iframe' | 'webhook'>('iframe');
   const [selectedProductId, setSelectedProductId] = useState(products[0]?.id || "");
   const [customPrice, setCustomPrice] = useState<string>("");
-  const [customDiscount, setCustomDiscount] = useState<string>("");
-  const [discountType, setDiscountType] = useState<'flat' | 'percent'>('flat');
+  const [discountType, setDiscountType] = useState<'flat' | 'percent'>('percent');
+  const [discountTiers, setDiscountTiers] = useState<DiscountTier[]>([
+    { quantity: 1, discount: 10 },
+    { quantity: 3, discount: 15 }
+  ]);
   const [redirectUrl, setRedirectUrl] = useState("");
   const [embedCode, setEmbedCode] = useState("");
   const [copiedEmbed, setCopiedEmbed] = useState(false);
@@ -31,7 +39,28 @@ export function WordPressClient({ products }: { products: Product[] }) {
   }, []);
 
   const selectedProduct = products.find(p => p.id === selectedProductId);
-  const activePrice = customPrice ? parseFloat(customPrice) : (selectedProduct?.sale_price || 0);
+
+  // Add a new tier
+  const handleAddTier = () => {
+    setDiscountTiers([...discountTiers, { quantity: 1, discount: 0 }]);
+  };
+
+  // Remove a tier
+  const handleRemoveTier = (index: number) => {
+    const updated = discountTiers.filter((_, i) => i !== index);
+    setDiscountTiers(updated);
+  };
+
+  // Update a tier
+  const handleUpdateTier = (index: number, field: keyof DiscountTier, value: number) => {
+    const updated = discountTiers.map((tier, i) => {
+      if (i === index) {
+        return { ...tier, [field]: value };
+      }
+      return tier;
+    });
+    setDiscountTiers(updated);
+  };
 
   // Generate Embed Code
   useEffect(() => {
@@ -39,17 +68,22 @@ export function WordPressClient({ products }: { products: Product[] }) {
 
     let queryParts = [`product_id=${selectedProductId}`];
     if (customPrice) queryParts.push(`price=${customPrice}`);
-    if (customDiscount) {
-      queryParts.push(`discount=${customDiscount}`);
+    
+    // Serialize discount tiers, e.g. 1:10,3:15
+    if (discountTiers.length > 0) {
+      const serializedTiers = discountTiers
+        .map(t => `${t.quantity}:${t.discount}`)
+        .join(",");
+      queryParts.push(`discount_tiers=${serializedTiers}`);
       queryParts.push(`discount_type=${discountType}`);
     }
     if (redirectUrl) queryParts.push(`redirect_url=${encodeURIComponent(redirectUrl)}`);
 
     const url = `${hostUrl}/embed/funnel-form?${queryParts.join("&")}`;
-    const iframeTag = `<iframe src="${url}" width="100%" height="545" style="border:none;background:transparent;border-radius:16px;" scrolling="no"></iframe>`;
+    const iframeTag = `<iframe src="${url}" width="100%" height="580" style="border:none;background:transparent;border-radius:16px;" scrolling="no"></iframe>`;
     
     setEmbedCode(iframeTag);
-  }, [selectedProductId, customPrice, customDiscount, discountType, redirectUrl, hostUrl]);
+  }, [selectedProductId, customPrice, discountTiers, discountType, redirectUrl, hostUrl]);
 
   const copyToClipboard = (text: string, type: 'embed' | 'webhook') => {
     navigator.clipboard.writeText(text);
@@ -65,7 +99,7 @@ export function WordPressClient({ products }: { products: Product[] }) {
   const webhookUrl = `${hostUrl}/api/orders`;
 
   return (
-    <div className="space-y-6 max-w-4xl font-sans">
+    <div className="space-y-6 max-w-4xl font-sans text-slate-900 dark:text-white">
       {/* Simple Custom Tab Bar */}
       <div className="flex border-b border-slate-200 dark:border-white/10 pb-px">
         <button
@@ -94,72 +128,105 @@ export function WordPressClient({ products }: { products: Product[] }) {
       {activeTab === 'iframe' && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Builder Controls */}
-          <Card className="glass-panel border-white/20 md:col-span-1 shadow-md">
+          <Card className="glass-panel border-white/20 md:col-span-1 shadow-md bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl">
             <CardHeader className="pb-3">
-              <CardTitle className="text-xs uppercase tracking-wider font-mono font-bold text-slate-400">Embed Config</CardTitle>
+              <CardTitle className="text-xs uppercase tracking-wider font-mono font-bold text-slate-500 dark:text-slate-400">Embed Config</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <label className="text-xs font-bold text-slate-500">Select Product</label>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Select Product</label>
                 <select
                   value={selectedProductId}
                   onChange={(e) => {
                     setSelectedProductId(e.target.value);
                     const prod = products.find(p => p.id === e.target.value);
                     setCustomPrice(prod ? prod.sale_price.toString() : "");
-                    setCustomDiscount("");
                   }}
-                  className="w-full mt-1.5 p-2 rounded-lg bg-white/40 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  className="w-full mt-1.5 p-2.5 rounded-lg bg-white/40 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
                 >
                   {products.map((p) => (
-                    <option key={p.id} value={p.id}>{p.name}</option>
+                    <option key={p.id} value={p.id} className="dark:bg-slate-900">{p.name}</option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-500">Custom Promo Price (₦)</label>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Custom Promo Price (₦)</label>
                 <input
                   type="number"
                   placeholder={selectedProduct?.sale_price.toString() || "0"}
                   value={customPrice}
                   onChange={(e) => setCustomPrice(e.target.value)}
-                  className="w-full mt-1.5 p-2 rounded-lg bg-white/40 dark:bg-slate-955/40 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  className="w-full mt-1.5 p-2.5 rounded-lg bg-white/40 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
-                <div className="col-span-2">
-                  <label className="text-xs font-bold text-slate-500">Discount Value</label>
-                  <input
-                    type="number"
-                    placeholder="0"
-                    value={customDiscount}
-                    onChange={(e) => setCustomDiscount(e.target.value)}
-                    className="w-full mt-1.5 p-2 rounded-lg bg-white/40 dark:bg-slate-955/40 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-bold text-slate-500">Type</label>
+              <div className="border-t border-slate-200 dark:border-white/10 pt-3">
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Discount Plan / Tiers</label>
                   <select
                     value={discountType}
                     onChange={(e) => setDiscountType(e.target.value as 'flat' | 'percent')}
-                    className="w-full mt-1.5 p-2 rounded-lg bg-white/40 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                    className="p-1 rounded bg-white/40 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 text-[10px] text-slate-900 dark:text-white font-bold"
                   >
+                    <option value="percent">% Percent</option>
                     <option value="flat">₦ Flat</option>
-                    <option value="percent">% Pct</option>
                   </select>
                 </div>
+
+                <div className="space-y-2">
+                  {discountTiers.map((tier, idx) => (
+                    <div key={idx} className="flex items-center gap-1.5 bg-slate-100/50 dark:bg-slate-950/20 p-2 rounded-lg border border-slate-200/50 dark:border-white/5">
+                      <div className="flex-1">
+                        <span className="text-[9px] text-slate-500 uppercase tracking-wider block font-bold">Min Qty</span>
+                        <input
+                          type="number"
+                          min="1"
+                          value={tier.quantity}
+                          onChange={(e) => handleUpdateTier(idx, 'quantity', parseInt(e.target.value) || 1)}
+                          className="w-full bg-transparent border-none text-xs focus:outline-none font-semibold text-slate-800 dark:text-white"
+                        />
+                      </div>
+                      <div className="flex-1 border-l border-slate-200 dark:border-white/10 pl-2">
+                        <span className="text-[9px] text-slate-500 uppercase tracking-wider block font-bold">
+                          {discountType === 'percent' ? 'Discount %' : 'Discount ₦'}
+                        </span>
+                        <input
+                          type="number"
+                          min="0"
+                          value={tier.discount}
+                          onChange={(e) => handleUpdateTier(idx, 'discount', parseFloat(e.target.value) || 0)}
+                          className="w-full bg-transparent border-none text-xs focus:outline-none font-semibold text-slate-800 dark:text-white"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveTier(idx)}
+                        className="p-1 text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleAddTier}
+                  className="mt-2.5 w-full flex items-center justify-center gap-1.5 py-1.5 text-[10px] font-bold uppercase tracking-wider bg-blue-500/10 hover:bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded-lg transition-colors cursor-pointer"
+                >
+                  <Plus className="h-3 w-3" /> Add Discount Tier
+                </button>
               </div>
 
-              <div>
-                <label className="text-xs font-bold text-slate-500">Thank You / Redirect URL</label>
+              <div className="border-t border-slate-200 dark:border-white/10 pt-3">
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Thank You / Redirect URL</label>
                 <input
                   type="url"
                   placeholder="https://mysite.com/thank-you"
                   value={redirectUrl}
                   onChange={(e) => setRedirectUrl(e.target.value)}
-                  className="w-full mt-1.5 p-2 rounded-lg bg-white/40 dark:bg-slate-955/40 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  className="w-full mt-1.5 p-2.5 rounded-lg bg-white/40 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
                 />
                 <p className="text-[10px] text-slate-400 mt-1">If blank, standard inline "Order Confirmed" screen is displayed.</p>
               </div>
@@ -168,7 +235,7 @@ export function WordPressClient({ products }: { products: Product[] }) {
 
           {/* Generated Code & Instructions */}
           <div className="md:col-span-2 space-y-6">
-            <Card className="glass-panel border-white/20 shadow-md">
+            <Card className="glass-panel border-white/20 shadow-md bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-bold flex items-center gap-2">
                   <Code className="h-4 w-4 text-blue-500" /> HTML Iframe Snippet
@@ -194,7 +261,7 @@ export function WordPressClient({ products }: { products: Product[] }) {
               </CardContent>
             </Card>
 
-            <Card className="glass-panel border-white/20 shadow-md">
+            <Card className="glass-panel border-white/20 shadow-md bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-bold flex items-center gap-2">
                   <Globe className="h-4 w-4 text-purple-500" /> WordPress Setup Guide
@@ -227,7 +294,7 @@ export function WordPressClient({ products }: { products: Product[] }) {
       {activeTab === 'webhook' && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Endpoint Details */}
-          <Card className="glass-panel border-white/20 md:col-span-1 shadow-md">
+          <Card className="glass-panel border-white/20 md:col-span-1 shadow-md bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl">
             <CardHeader className="pb-3">
               <CardTitle className="text-xs uppercase tracking-wider font-mono font-bold text-slate-400">API Endpoint</CardTitle>
             </CardHeader>
@@ -259,7 +326,7 @@ export function WordPressClient({ products }: { products: Product[] }) {
 
           {/* Mapping parameters & instructions */}
           <div className="md:col-span-2 space-y-6">
-            <Card className="glass-panel border-white/20 shadow-md">
+            <Card className="glass-panel border-white/20 shadow-md bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-bold flex items-center gap-2">
                   <Link className="h-4 w-4 text-emerald-500" /> Elementor Form Field Mapping
@@ -280,14 +347,24 @@ export function WordPressClient({ products }: { products: Product[] }) {
                     </thead>
                     <tbody>
                       <tr className="border-b border-slate-100 dark:border-white/5">
-                        <td className="p-3 font-mono font-bold text-blue-600 dark:text-blue-400">fullName</td>
+                        <td className="p-3 font-mono font-bold text-blue-600 dark:text-blue-400">firstName</td>
                         <td className="p-3 text-slate-400">String</td>
-                        <td className="p-3 text-slate-500">Customer's Full name. Will split automatically.</td>
+                        <td className="p-3 text-slate-500">Customer's First name. (Required)</td>
+                      </tr>
+                      <tr className="border-b border-slate-100 dark:border-white/5">
+                        <td className="p-3 font-mono font-bold text-blue-600 dark:text-blue-400">lastName</td>
+                        <td className="p-3 text-slate-400">String</td>
+                        <td className="p-3 text-slate-500">Customer's Last name. (Required)</td>
                       </tr>
                       <tr className="border-b border-slate-100 dark:border-white/5">
                         <td className="p-3 font-mono font-bold text-blue-600 dark:text-blue-400">phone</td>
                         <td className="p-3 text-slate-400">String</td>
-                        <td className="p-3 text-slate-500">WhatsApp / Mobile contact number. (Required)</td>
+                        <td className="p-3 text-slate-500">Mobile contact number. (Required)</td>
+                      </tr>
+                      <tr className="border-b border-slate-100 dark:border-white/5">
+                        <td className="p-3 font-mono font-bold text-blue-600 dark:text-blue-400">whatsapp</td>
+                        <td className="p-3 text-slate-400">String</td>
+                        <td className="p-3 text-slate-500">WhatsApp number. (Required)</td>
                       </tr>
                       <tr className="border-b border-slate-100 dark:border-white/5">
                         <td className="p-3 font-mono font-bold text-blue-600 dark:text-blue-400">address</td>
@@ -310,9 +387,9 @@ export function WordPressClient({ products }: { products: Product[] }) {
                         <td className="p-3 text-slate-500">Custom promo product price (overrides catalog price).</td>
                       </tr>
                       <tr className="border-b border-slate-100 dark:border-white/5">
-                        <td className="p-3 font-mono font-bold text-blue-600 dark:text-blue-400">discount</td>
-                        <td className="p-3 text-slate-400">Number</td>
-                        <td className="p-3 text-slate-500">Custom special discount (deducted from total order sum).</td>
+                        <td className="p-3 font-mono font-bold text-blue-600 dark:text-blue-400">discount_tiers</td>
+                        <td className="p-3 text-slate-400">String</td>
+                        <td className="p-3 text-slate-500">Serialized discount plan, e.g. 1:10,3:15</td>
                       </tr>
                       <tr>
                         <td className="p-3 font-mono font-bold text-blue-600 dark:text-blue-400">quantity</td>

@@ -16,6 +16,7 @@ export default async function EmbedFormPage({
     product_id?: string; 
     price?: string; 
     discount?: string; 
+    discount_tiers?: string; 
     discount_type?: 'flat' | 'percent';
     redirect_url?: string;
   }>;
@@ -24,8 +25,8 @@ export default async function EmbedFormPage({
   const resolvedParams = await searchParams;
   const productId = resolvedParams.product_id || "";
   const customPriceStr = resolvedParams.price || "";
-  const customDiscountStr = resolvedParams.discount || "";
-  const discountType = resolvedParams.discount_type || "flat";
+  const discountTiersStr = resolvedParams.discount_tiers || "";
+  const discountType = resolvedParams.discount_type || "percent";
   const redirectUrl = resolvedParams.redirect_url || "";
 
   let productName = "Selected Product";
@@ -47,7 +48,6 @@ export default async function EmbedFormPage({
   }
 
   const customPrice = customPriceStr ? parseFloat(customPriceStr) : productPrice;
-  const customDiscount = customDiscountStr ? parseFloat(customDiscountStr) : 0;
 
   return (
     <div className="min-h-screen bg-transparent p-2 sm:p-4 flex items-center justify-center font-sans">
@@ -63,7 +63,7 @@ export default async function EmbedFormPage({
             productId={productId} 
             productName={productName}
             customPrice={customPrice}
-            customDiscount={customDiscount}
+            discountTiersStr={discountTiersStr}
             discountType={discountType}
             redirectUrl={redirectUrl}
           />

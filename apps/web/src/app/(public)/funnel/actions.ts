@@ -6,6 +6,7 @@ import { z } from "zod"
 const leadSubmissionSchema = z.object({
   fullName: z.string().min(2),
   phone: z.string().min(8),
+  whatsapp: z.string().optional().default(""),
   email: z.string().optional(),
   address: z.string().min(5),
   state: z.string().optional().default(""),
@@ -31,6 +32,7 @@ export async function submitLead(data: z.infer<typeof leadSubmissionSchema>) {
       last_name: lastName,
       email: parsed.email || null,
       phone: parsed.phone,
+      whatsapp: parsed.whatsapp || null,
       address: parsed.address,
       state: parsed.state
     }])
