@@ -101,10 +101,18 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
     });
   };
 
-  const openWhatsApp = (customerName: string, phoneNum: string, orderId: string) => {
+  const openWhatsApp = (order: any, customerName: string, phoneNum: string) => {
     const cleanPhone = (phoneNum || '').replace(/[^0-9]/g, '');
+    const itemsText = (order.order_items || []).map((item: any) => `- ${item.quantity}x ${item.product_name} (₦${(item.price || 0).toLocaleString()})`).join('\n');
+    const totalAmount = `₦${(order.total_amount || 0).toLocaleString()}`;
+    const address = order.shipping_address || 'Address not specified';
+
     const message = encodeURIComponent(
-      `Hello ${customerName}, this is Mufasa Lab following up on your recent order (#${orderId.slice(0, 8)}). Could you please confirm your delivery address so we can dispatch your item? Thank you!`
+      `Hello ${customerName}, this is Mufasa Lab following up on your recent order (#${order.id.slice(0, 8)}).\n\n` +
+      `*Order Details:*\n${itemsText}\n\n` +
+      `*Total Amount (Pay on Delivery):* ${totalAmount}\n` +
+      `*Delivery Address:* ${address}\n\n` +
+      `Could you please confirm if these details are correct so we can dispatch your order? Thank you!`
     );
     window.open(`https://wa.me/${cleanPhone}?text=${message}`, '_blank');
   };
@@ -338,9 +346,9 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
                     <Button 
                       variant="outline"
                       className="w-full text-emerald-600 border-emerald-200 hover:bg-emerald-50 dark:border-emerald-900/50 dark:text-emerald-400"
-                      onClick={() => openWhatsApp(name, phone, order.id)}
+                      onClick={() => openWhatsApp(order, name, phone)}
                     >
-                      <MessageSquare className="mr-2 h-4 w-4 text-emerald-500" /> WhatsApp Customer
+                      <MessageSquare className="mr-2 h-4 w-4 text-emerald-500" /> Share Details via WhatsApp
                     </Button>
 
                     <div className="grid grid-cols-3 gap-2">
