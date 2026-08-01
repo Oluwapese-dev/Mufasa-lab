@@ -12,6 +12,7 @@ export default function SalesFunnelPage() {
   const [formData, setFormData] = useState({
     fullName: "",
     phone: "",
+    whatsapp: "",
     email: "",
     address: "",
     quantity: 1,
@@ -117,13 +118,25 @@ export default function SalesFunnelPage() {
                   </div>
 
                   <div>
-                    <label className="text-xs font-semibold text-slate-300">Phone Number (WhatsApp Ready) *</label>
+                    <label className="text-xs font-semibold text-slate-300">Mobile Number *</label>
                     <input
                       required
                       type="tel"
                       placeholder="e.g. +234 801 234 5678"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="w-full mt-1 p-3 rounded-xl bg-white/5 border border-white/10 focus:border-purple-500 outline-none text-sm text-white"
+                      disabled={isPending}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-300">WhatsApp Number</label>
+                    <input
+                      type="tel"
+                      placeholder="Optional if same as mobile"
+                      value={formData.whatsapp}
+                      onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
                       className="w-full mt-1 p-3 rounded-xl bg-white/5 border border-white/10 focus:border-purple-500 outline-none text-sm text-white"
                       disabled={isPending}
                     />
