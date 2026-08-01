@@ -11,6 +11,16 @@ import { confirmOrder, markOrderCancelled, scheduleOrder } from '@/app/(dashboar
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { Textarea } from "@/components/ui/textarea";
 
+const formatPhoneWithCountryCode = (phone: string) => {
+  let clean = (phone || '').replace(/[^0-9]/g, '');
+  if (clean.startsWith('0')) {
+    clean = '234' + clean.slice(1);
+  } else if (clean.length === 10 && !clean.startsWith('234')) {
+    clean = '234' + clean;
+  }
+  return `+${clean}`;
+};
+
 export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -102,24 +112,29 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
   };
 
   const openWhatsApp = (order: any, customerName: string, phoneNum: string) => {
-    const cleanPhone = (phoneNum || '').replace(/[^0-9]/g, '');
+    const formattedPhone = formatPhoneWithCountryCode(phoneNum);
+    const formattedWhatsapp = order.customers?.whatsapp 
+      ? formatPhoneWithCountryCode(order.customers.whatsapp) 
+      : formattedPhone;
+    
+    const cleanWhatsApp = formattedWhatsapp.replace('+', '');
+    
     const itemsText = (order.order_items || []).map((item: any) => `${item.product_name}-${item.quantity}`).join('\n');
     const totalAmount = `₦${(order.total_amount || 0).toLocaleString()}`;
     const address = order.shipping_address || 'Address not specified';
     const state = order.customers?.state ? `+${order.customers.state}` : '';
     const date = new Date().toLocaleDateString();
-    const whatsappNum = order.customers?.whatsapp || cleanPhone;
 
     const message = encodeURIComponent(
       `${date}\n` +
       `${customerName}\n` +
-      `${phoneNum}, ${whatsappNum}\n` +
+      `${formattedPhone}, ${formattedWhatsapp}\n` +
       `${address} ${state}\n` +
       `${itemsText}\n` +
       `${totalAmount}(Payment on Delivery)\n` +
       `Special Message`
     );
-    window.open(`https://wa.me/${cleanPhone}?text=${message}`, '_blank');
+    window.open(`https://wa.me/${cleanWhatsApp}?text=${message}`, '_blank');
   };
 
   return (
@@ -258,7 +273,9 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
           {filteredOrders.map((order) => {
             const customer = order.customers || {};
             const name = `${customer.first_name || ''} ${customer.last_name || ''}`.trim() || 'Valued Customer';
-            const phone = customer.phone || customer.whatsapp || 'No phone provided';
+            const rawPhone = customer.phone || customer.whatsapp || 'No phone provided';
+            const formattedPhone = rawPhone !== 'No phone provided' ? formatPhoneWithCountryCode(rawPhone) : rawPhone;
+            const formattedWhatsapp = customer.whatsapp ? formatPhoneWithCountryCode(customer.whatsapp) : formattedPhone;
             const items = order.order_items || [];
 
             return (
@@ -286,9 +303,9 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
                   <div className="space-y-2">
                     <div className="flex flex-col gap-2">
                       <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
-                        <span className="font-semibold text-base">{phone}</span>
+                        <span className="font-semibold text-base">{formattedPhone}</span>
                         <a 
-                          href={`tel:${phone}`}
+                          href={`tel:${formattedPhone}`}
                           className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 bg-blue-50 dark:bg-blue-950/50 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-800/50 hover:bg-blue-100 transition-colors"
                         >
                           <Phone className="h-3.5 w-3.5" /> Call Now
@@ -296,10 +313,10 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
                       </div>
                       <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
                         <span className="font-semibold text-base text-emerald-600 dark:text-emerald-400">
-                          {customer.whatsapp || phone} <span className="text-xs text-slate-400 font-normal">(WhatsApp)</span>
+                          {formattedWhatsapp} <span className="text-xs text-slate-400 font-normal">(WhatsApp)</span>
                         </span>
                         <a 
-                          href={`https://wa.me/${(customer.whatsapp || phone).replace(/[^0-9]/g, '')}`}
+                          href={`https://wa.me/${formattedWhatsapp.replace(/[^0-9]/g, '')}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-1 rounded-md border border-emerald-200 dark:border-emerald-800/50 hover:bg-emerald-100 transition-colors"
