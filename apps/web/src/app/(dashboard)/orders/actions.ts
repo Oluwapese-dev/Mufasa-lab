@@ -4,16 +4,41 @@ import { supabase } from "@/lib/supabase"
 import { revalidatePath } from "next/cache"
 
 export async function updateOrderStatus(orderId: string, status: string) {
-  // Fetch current order to handle stock deductions
+  // Fetch current order to handle stock deductions and partner assignment
   const { data: order } = await supabase
     .from("orders")
-    .select("status, order_items(product_name, quantity)")
+    .select("status, customer_id, order_items(product_name, quantity), customers(state)")
     .eq("id", orderId)
     .single();
 
+  let updatePayload: any = { status };
+
+  if (order) {
+    const oldStatus = order.status;
+    const isNewlyConfirmed = (status === 'CONFIRMED' || status === 'PACKED' || status === 'IN_TRANSIT' || status === 'DELIVERED') && (oldStatus === 'NEW');
+
+    if (isNewlyConfirmed) {
+      // Find matching logistics partner based on customer state
+      const customerState = Array.isArray(order.customers) ? order.customers[0]?.state : order.customers?.state;
+      if (customerState) {
+        const { data: partners } = await supabase
+          .from("logistics_partners")
+          .select("id, region");
+          
+        if (partners) {
+          const matchingPartner = partners.find(p => p.region?.toLowerCase().includes(customerState.toLowerCase()));
+          if (matchingPartner) {
+            updatePayload.assigned_hub_id = matchingPartner.id;
+            updatePayload.assigned_partner_id = matchingPartner.id;
+          }
+        }
+      }
+    }
+  }
+
   const { error } = await supabase
     .from("orders")
-    .update({ status })
+    .update(updatePayload)
     .eq("id", orderId)
 
   if (error) {
