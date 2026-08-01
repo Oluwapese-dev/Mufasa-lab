@@ -94,6 +94,7 @@ export function Sidebar({
       items: [
         { name: "COD Remittances", href: "/logistics/remittances", icon: ShieldCheck, badge: "HQ", badgeColor: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20" },
         { name: "Driver Deliveries", href: "/driver", icon: MapPin, badge: "LIVE", badgeColor: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20" },
+        { name: "Overdue Deliveries", href: "/logistics/overdue", icon: CalendarClock, badge: "STUCK", badgeColor: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20" },
         { name: "Regional Locations", href: "/logistics", icon: Compass },
         { name: "Warehouse & Stock", href: "/warehouse", icon: Warehouse },
         { name: "Inventory Audit Trail", href: "/inventory", icon: Boxes },
