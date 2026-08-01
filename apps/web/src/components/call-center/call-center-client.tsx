@@ -134,7 +134,7 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
       `${totalAmount}(Payment on Delivery)\n` +
       `Special Message`
     );
-    window.open(`https://wa.me/${cleanWhatsApp}?text=${message}`, '_blank');
+    window.open(`https://wa.me/?text=${message}`, '_blank');
   };
 
   return (
