@@ -33,6 +33,7 @@ export function EmbedFormClient({
 }) {
   const [submitted, setSubmitted] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [sameAsPhone, setSameAsPhone] = useState(true);
   const [formData, setFormData] = useState({
     firstName: "",
@@ -113,9 +114,10 @@ export function EmbedFormClient({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     startTransition(async () => {
       try {
-        await submitLead({
+        const result = await submitLead({
           fullName: `${formData.firstName} ${formData.lastName}`.trim(),
           phone: formData.phone,
           whatsapp: formData.whatsapp,
@@ -129,6 +131,11 @@ export function EmbedFormClient({
           totalAmount: totalAmount
         });
 
+        if (!result.success) {
+          setSubmitError(result.error || "Submission failed. Please try again.");
+          return;
+        }
+
         if (redirectUrl) {
           try {
             if (window.top) {
@@ -136,7 +143,7 @@ export function EmbedFormClient({
             } else {
               window.location.href = redirectUrl;
             }
-          } catch (redirectErr) {
+          } catch {
             window.location.href = redirectUrl;
           }
         } else {
@@ -144,6 +151,7 @@ export function EmbedFormClient({
         }
       } catch (err) {
         console.error("Failed to submit lead", err);
+        setSubmitError("Network error. Please check your connection and try again.");
       }
     });
   };
@@ -359,13 +367,19 @@ export function EmbedFormClient({
           </div>
         </div>
 
+        {submitError && (
+          <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-500/30 rounded-xl text-xs text-red-700 dark:text-red-400 font-semibold">
+            ⚠️ {submitError}
+          </div>
+        )}
+
         <button 
           type="submit" 
           disabled={isPending} 
           className="w-full py-4 text-base font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:opacity-95 text-white shadow-lg shadow-blue-500/25 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed mt-2 active:scale-[0.99] border-none outline-none font-sans"
         >
           {isPending && <Loader2 className="h-5 w-5 animate-spin" />}
-          Confirm Order (Pay on Delivery)
+          {isPending ? "Submitting..." : "Confirm Order (Pay on Delivery)"}
         </button>
       </form>
     </div>
