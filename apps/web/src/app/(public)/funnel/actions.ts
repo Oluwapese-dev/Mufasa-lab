@@ -2,6 +2,7 @@
 
 import { supabaseAdmin } from "@/lib/supabase/admin"
 import { z } from "zod"
+import { isStateMatching } from "@/lib/utils"
 
 const leadSubmissionSchema = z.object({
   fullName: z.string().min(2),
@@ -69,7 +70,6 @@ export async function submitLead(data: z.infer<typeof leadSubmissionSchema>) {
       .eq("status", "ACTIVE");
 
     if (partners && partners.length > 0) {
-      const { isStateMatching } = require("@/lib/utils");
       const matchingPartners = partners.filter(p => {
         if (!p.covered_locations || !Array.isArray(p.covered_locations)) return false;
         return p.covered_locations.some((loc: string) => isStateMatching(loc, parsed.state));
