@@ -157,7 +157,7 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2 relative" ref={customerDropdownRef}>
-                <Label htmlFor="mobile_number">Mobile Number or Name Search <span className="text-red-500">*</span></Label>
+                <Label htmlFor="mobile_number">Phone Number <span className="text-red-500">*</span></Label>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                   <Input 
@@ -206,8 +206,8 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
                 <Input id="email" name="email" type="email" placeholder="e.g. john@example.com" value={email} onChange={e => setEmail(e.target.value)} className="bg-white/50 dark:bg-slate-900/50" />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="whatsapp_number">WhatsApp Number</Label>
-                <Input id="whatsapp_number" name="whatsapp_number" placeholder="Optional if same as mobile" value={whatsappNumber} onChange={e => setWhatsappNumber(e.target.value)} className="bg-white/50 dark:bg-slate-900/50" />
+                <Label htmlFor="whatsapp_number">WhatsApp Number <span className="text-red-500">*</span></Label>
+                <Input id="whatsapp_number" name="whatsapp_number" required placeholder="e.g. +234 800 000 0000" value={whatsappNumber} onChange={e => setWhatsappNumber(e.target.value)} className="bg-white/50 dark:bg-slate-900/50" />
               </div>
             </CardContent>
           </Card>
