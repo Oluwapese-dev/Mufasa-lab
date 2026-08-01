@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Phone, User, MapPin, Mail, RefreshCcw, Trash2 } from "lucide-react";
 import { recoverAbandonedCart, deleteAbandonedCart } from "./actions";
-import { toast } from "sonner";
 
 export function AbandonedCartsClient({ initialCarts }: { initialCarts: any[] }) {
   const [carts, setCarts] = useState(initialCarts);
@@ -20,10 +19,10 @@ export function AbandonedCartsClient({ initialCarts }: { initialCarts: any[] }) 
     startTransition(async () => {
       const result = await recoverAbandonedCart(id);
       if (result.success) {
-        toast.success("Cart recovered and converted to an order.");
+        alert("Cart recovered and converted to an order.");
         setCarts((prev) => prev.filter((cart) => cart.id !== id));
       } else {
-        toast.error(result.error || "Failed to recover cart.");
+        alert(result.error || "Failed to recover cart.");
       }
       setProcessingId(null);
     });
@@ -36,10 +35,9 @@ export function AbandonedCartsClient({ initialCarts }: { initialCarts: any[] }) 
     startTransition(async () => {
       const result = await deleteAbandonedCart(id);
       if (result.success) {
-        toast.success("Cart deleted.");
         setCarts((prev) => prev.filter((cart) => cart.id !== id));
       } else {
-        toast.error(result.error || "Failed to delete cart.");
+        alert(result.error || "Failed to delete cart.");
       }
       setProcessingId(null);
     });
