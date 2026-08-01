@@ -185,25 +185,6 @@ export function EmbedFormClient({
             ₦{customPrice.toLocaleString()}
           </span>
         </div>
-
-        {/* Discount Tiers Display */}
-        {parsedTiers.length > 0 && (
-          <div className="px-3.5 py-2.5 bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-500/10 rounded-2xl text-[11px] text-indigo-900 dark:text-indigo-300 font-semibold mb-2 space-y-1">
-            <div className="uppercase tracking-wider text-[9px] text-indigo-500 dark:text-indigo-400 font-black">Volume Discount Plans:</div>
-            <div className="flex flex-wrap gap-x-3 gap-y-1">
-              {parsedTiers.map((t, idx) => (
-                <span key={idx} className="flex items-center gap-1">
-                  <span className="bg-indigo-100 dark:bg-indigo-500/20 px-1.5 py-0.5 rounded text-[10px] font-bold text-indigo-800 dark:text-indigo-300">{t.quantity}+ Qty</span>
-                  <span>&rarr;</span>
-                  <span className="text-emerald-700 dark:text-emerald-400 font-extrabold">
-                    {discountType === 'percent' ? `${t.discount}% off` : `₦${t.discount.toLocaleString()} off`}
-                  </span>
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
         {/* Name Fields */}
         <div className="grid grid-cols-2 gap-4">
           <div>
@@ -214,7 +195,7 @@ export function EmbedFormClient({
               placeholder="John"
               value={formData.firstName}
               onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-              className="w-full mt-1.5 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-white/10 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 outline-none text-sm text-slate-900 dark:text-white transition-all font-semibold placeholder:text-slate-500 dark:placeholder:text-slate-400"
+              className="w-full mt-1.5 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-955 border border-slate-300 dark:border-white/10 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 outline-none text-sm text-slate-900 dark:text-white transition-all font-semibold placeholder:text-slate-500 dark:placeholder:text-slate-400"
               disabled={isPending}
             />
           </div>
@@ -227,7 +208,7 @@ export function EmbedFormClient({
               placeholder="Doe"
               value={formData.lastName}
               onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-              className="w-full mt-1.5 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-white/10 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 outline-none text-sm text-slate-900 dark:text-white transition-all font-semibold placeholder:text-slate-500 dark:placeholder:text-slate-400"
+              className="w-full mt-1.5 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-955 border border-slate-300 dark:border-white/10 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 outline-none text-sm text-slate-900 dark:text-white transition-all font-semibold placeholder:text-slate-500 dark:placeholder:text-slate-400"
               disabled={isPending}
             />
           </div>
@@ -244,7 +225,7 @@ export function EmbedFormClient({
                 placeholder="080XXXXXXXX"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                className="w-full mt-1.5 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-white/10 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 outline-none text-sm text-slate-900 dark:text-white transition-all font-semibold placeholder:text-slate-500 dark:placeholder:text-slate-400"
+                className="w-full mt-1.5 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-955 border border-slate-300 dark:border-white/10 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 outline-none text-sm text-slate-900 dark:text-white transition-all font-semibold placeholder:text-slate-500 dark:placeholder:text-slate-400"
                 disabled={isPending}
               />
             </div>
@@ -257,7 +238,7 @@ export function EmbedFormClient({
                 placeholder="080XXXXXXXX"
                 value={formData.whatsapp}
                 onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                className="w-full mt-1.5 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-white/10 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 outline-none text-sm text-slate-900 dark:text-white transition-all font-semibold placeholder:text-slate-500 dark:placeholder:text-slate-400 disabled:opacity-60"
+                className="w-full mt-1.5 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-955 border border-slate-300 dark:border-white/10 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 outline-none text-sm text-slate-900 dark:text-white transition-all font-semibold placeholder:text-slate-500 dark:placeholder:text-slate-400 disabled:opacity-60"
                 disabled={isPending || sameAsPhone}
               />
             </div>
@@ -282,7 +263,7 @@ export function EmbedFormClient({
             placeholder="your@email.com (optional)"
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            className="w-full mt-1.5 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-white/10 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 outline-none text-sm text-slate-900 dark:text-white transition-all font-semibold placeholder:text-slate-500 dark:placeholder:text-slate-400"
+            className="w-full mt-1.5 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-955 border border-slate-300 dark:border-white/10 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 outline-none text-sm text-slate-900 dark:text-white transition-all font-semibold placeholder:text-slate-500 dark:placeholder:text-slate-400"
             disabled={isPending}
           />
         </div>
@@ -297,7 +278,7 @@ export function EmbedFormClient({
               placeholder="Street address and area..."
               value={formData.address}
               onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-              className="w-full mt-1.5 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-white/10 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 outline-none text-sm text-slate-900 dark:text-white transition-all font-semibold placeholder:text-slate-500 dark:placeholder:text-slate-400"
+              className="w-full mt-1.5 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-955 border border-slate-300 dark:border-white/10 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 outline-none text-sm text-slate-900 dark:text-white transition-all font-semibold placeholder:text-slate-500 dark:placeholder:text-slate-400"
               disabled={isPending}
             />
           </div>
@@ -317,8 +298,26 @@ export function EmbedFormClient({
           </div>
         </div>
 
+        {/* Discount Tiers Display */}
+        {parsedTiers.length > 0 && (
+          <div className="px-3.5 py-2.5 bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-500/10 rounded-2xl text-[11px] text-indigo-900 dark:text-indigo-300 font-semibold mb-2 space-y-1">
+            <div className="uppercase tracking-wider text-[9px] text-indigo-500 dark:text-indigo-400 font-black">Volume Discount Plans:</div>
+            <div className="flex flex-wrap gap-x-3 gap-y-1">
+              {parsedTiers.map((t, idx) => (
+                <span key={idx} className="flex items-center gap-1">
+                  <span className="bg-indigo-100 dark:bg-indigo-500/20 px-1.5 py-0.5 rounded text-[10px] font-bold text-indigo-800 dark:text-indigo-300">Buy {t.quantity}+ Qty</span>
+                  <span>&rarr;</span>
+                  <span className="text-emerald-700 dark:text-emerald-400 font-extrabold">
+                    {discountType === 'percent' ? `Get ${t.discount}% off` : `Get ₦${t.discount.toLocaleString()} off`}
+                  </span>
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Quantity & Summary */}
-        <div className="grid grid-cols-2 gap-4 items-center bg-slate-100/50 dark:bg-slate-950/40 p-4 rounded-2xl border border-slate-300 dark:border-white/10">
+        <div className="grid grid-cols-2 gap-4 items-center bg-slate-100/50 dark:bg-slate-955/40 p-4 rounded-2xl border border-slate-300 dark:border-white/10">
           <div>
             <label className="text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block">Order Quantity</label>
             <div className="flex items-center gap-2 mt-1.5">
