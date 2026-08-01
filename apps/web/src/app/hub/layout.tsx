@@ -1,7 +1,26 @@
 import { ReactNode } from "react";
 import { SidebarHub } from "@/components/layout/sidebar-hub";
+import { createClient } from "@/lib/supabase/server";
 
-export default function HubLayout({ children }: { children: ReactNode }) {
+export default async function HubLayout({ children }: { children: ReactNode }) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  let profileName = "Unknown User";
+  let designation = "Hub Manager";
+
+  if (user) {
+    const { data: profile } = await supabase
+      .from('staff_profiles')
+      .select('full_name, role')
+      .eq('id', user.id)
+      .single();
+    
+    if (profile) {
+      profileName = profile.full_name || user.email || "Unknown User";
+      designation = profile.role || "Hub Manager";
+    }
+  }
+
   return (
     <div className="flex h-screen bg-slate-50 dark:bg-slate-950 overflow-hidden selection:bg-purple-500/30">
       {/* Background Orbs (same as main layout) */}
@@ -9,7 +28,7 @@ export default function HubLayout({ children }: { children: ReactNode }) {
       <div className="fixed bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-blue-500/20 blur-[120px] pointer-events-none" />
       
       {/* Sidebar for Hub */}
-      <SidebarHub />
+      <SidebarHub profileName={profileName} designation={designation} />
 
       {/* Main Content Area */}
       <main className="flex-1 overflow-y-auto relative z-10 p-4 md:p-8">

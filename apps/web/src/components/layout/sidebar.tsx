@@ -43,7 +43,15 @@ interface CategoryGroup {
   items: RouteItem[];
 }
 
-export function Sidebar({ onClose }: { onClose?: () => void }) {
+export function Sidebar({ 
+  onClose,
+  profileName = "Unknown User",
+  designation = "Staff"
+}: { 
+  onClose?: () => void;
+  profileName?: string;
+  designation?: string;
+}) {
   const pathname = usePathname();
   const [activeCategory, setActiveCategory] = useState<'dashboard' | 'crm' | 'logistics' | 'products' | 'system'>('dashboard');
 
@@ -229,14 +237,16 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
         {/* Panel Footer Profile Card */}
         <div className="p-3 border-t border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-slate-950/60 flex items-center gap-2.5">
           <div className="relative shrink-0">
-            <div className="h-8 w-8 rounded-xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-blue-600 flex items-center justify-center text-white font-bold text-xs shadow-md border border-white/20">
-              M
+            <div className="h-8 w-8 rounded-xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-blue-600 flex items-center justify-center text-white font-bold text-xs shadow-md border border-white/20 uppercase">
+              {profileName.charAt(0)}
             </div>
             <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 bg-emerald-500 dark:bg-emerald-400 border-2 border-white dark:border-slate-950 rounded-full animate-pulse" />
           </div>
           <div className="text-xs truncate">
-            <p className="font-bold text-slate-900 dark:text-white truncate">Vera Admin</p>
-            <p className="text-purple-600 dark:text-purple-400 text-[10px] font-mono font-semibold">Super Admin</p>
+            <p className="font-bold text-slate-900 dark:text-white truncate">{profileName}</p>
+            <p className="text-purple-600 dark:text-purple-400 text-[10px] font-mono font-semibold truncate">
+              {designation.replace(/_/g, ' ')}
+            </p>
           </div>
         </div>
       </div>

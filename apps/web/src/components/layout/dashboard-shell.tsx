@@ -7,7 +7,17 @@ import { Menu, X, Search, Bell, Sparkles, Crown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 
-export function DashboardShell({ children }: { children: React.ReactNode }) {
+interface DashboardShellProps {
+  children: React.ReactNode;
+  profileName?: string;
+  designation?: string;
+}
+
+export function DashboardShell({ 
+  children,
+  profileName = "Unknown User",
+  designation = "Staff"
+}: DashboardShellProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
@@ -44,7 +54,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         fixed inset-y-0 left-0 z-50 transform transition-transform duration-300 ease-in-out md:relative md:translate-x-0
         ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}
       `}>
-        <Sidebar onClose={() => setIsMobileMenuOpen(false)} />
+        <Sidebar 
+          onClose={() => setIsMobileMenuOpen(false)} 
+          profileName={profileName}
+          designation={designation}
+        />
       </div>
 
       {/* Main Content Area */}
@@ -79,14 +93,16 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <div className="h-6 w-px bg-slate-200 dark:bg-white/10" />
 
             <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-purple-600 via-blue-600 to-pink-500 flex items-center justify-center text-white font-bold text-sm shadow-md shadow-purple-500/20 border border-white/20">
-                M
+              <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-purple-600 via-blue-600 to-pink-500 flex items-center justify-center text-white font-bold text-sm shadow-md shadow-purple-500/20 border border-white/20 uppercase">
+                {profileName.charAt(0)}
               </div>
               <div className="text-xs">
                 <p className="font-bold text-slate-900 dark:text-white flex items-center gap-1">
-                  Mufasa Admin <Sparkles className="h-3 w-3 text-purple-400" />
+                  {profileName} <Sparkles className="h-3 w-3 text-purple-400" />
                 </p>
-                <p className="text-purple-600 dark:text-purple-400 font-mono text-[10px]">Vera Super Admin</p>
+                <p className="text-purple-600 dark:text-purple-400 font-mono text-[10px]">
+                  {designation.replace(/_/g, ' ')}
+                </p>
               </div>
             </div>
           </div>

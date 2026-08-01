@@ -12,7 +12,15 @@ import {
 import { signOutAction } from "@/app/(auth)/login/actions";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 
-export function SidebarHub({ onClose }: { onClose?: () => void }) {
+export function SidebarHub({ 
+  onClose,
+  profileName = "Unknown User",
+  designation = "Staff"
+}: { 
+  onClose?: () => void;
+  profileName?: string;
+  designation?: string;
+}) {
   const pathname = usePathname();
 
   const routes = [
@@ -86,14 +94,16 @@ export function SidebarHub({ onClose }: { onClose?: () => void }) {
 
         <div className="p-4 border-t border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-slate-950/60 flex items-center gap-3">
           <div className="relative shrink-0">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-slate-600 to-slate-800 flex items-center justify-center text-white font-bold text-xs shadow-md border border-white/20">
-              HM
+            <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-slate-600 to-slate-800 flex items-center justify-center text-white font-bold text-xs shadow-md border border-white/20 uppercase">
+              {profileName.charAt(0)}
             </div>
             <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 bg-emerald-500 dark:bg-emerald-400 border-2 border-white dark:border-slate-950 rounded-full" />
           </div>
           <div className="text-sm truncate">
-            <p className="font-bold text-slate-900 dark:text-white truncate">Hub Manager</p>
-            <p className="text-blue-600 dark:text-blue-400 text-[10px] font-mono font-semibold">Abuja Region</p>
+            <p className="font-bold text-slate-900 dark:text-white truncate">{profileName}</p>
+            <p className="text-blue-600 dark:text-blue-400 text-[10px] font-mono font-semibold truncate">
+              {designation.replace(/_/g, ' ')}
+            </p>
           </div>
         </div>
       </div>
