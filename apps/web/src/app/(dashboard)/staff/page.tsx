@@ -1,12 +1,30 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Lock } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 import { StaffTableClient } from '@/components/staff/staff-table-client';
 
 export const dynamic = 'force-dynamic';
 
 export default async function StaffPage() {
   const supabase = await createClient();
+
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  // Check if user is an admin
+  const { data: currentUserProfile } = await supabase
+    .from("staff_profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  if (!currentUserProfile || (currentUserProfile.role !== "SUPER_ADMIN" && currentUserProfile.role !== "ADMIN")) {
+    redirect("/orders/today"); // Redirect non-admins away
+  }
 
   const { data: staffMembers, error } = await supabase
     .from("staff_profiles")
