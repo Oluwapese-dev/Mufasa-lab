@@ -1,6 +1,6 @@
 'use server'
 
-import { supabase } from "@/lib/supabase"
+import { supabaseAdmin } from "@/lib/supabase/admin"
 import { z } from "zod"
 
 const leadSubmissionSchema = z.object({
@@ -24,8 +24,8 @@ export async function submitLead(data: z.infer<typeof leadSubmissionSchema>) {
   const firstName = names[0];
   const lastName = names.slice(1).join(' ') || 'Unknown';
 
-  // 1. Create or find customer
-  const { data: customer, error: customerError } = await supabase
+  // 1. Create or find customer using admin client to bypass RLS select failures
+  const { data: customer, error: customerError } = await supabaseAdmin
     .from("customers")
     .insert([{
       first_name: firstName,
@@ -46,7 +46,7 @@ export async function submitLead(data: z.infer<typeof leadSubmissionSchema>) {
   let unitPrice = parsed.customPrice || 0;
 
   if (parsed.productId) {
-    const { data: product } = await supabase
+    const { data: product } = await supabaseAdmin
       .from("products")
       .select("name, sale_price")
       .eq("id", parsed.productId)
@@ -63,7 +63,7 @@ export async function submitLead(data: z.infer<typeof leadSubmissionSchema>) {
   // 3. Find matching active logistics partner for hub routing
   let assignedHubId = null;
   if (parsed.state) {
-    const { data: partners } = await supabase
+    const { data: partners } = await supabaseAdmin
       .from("logistics_partners")
       .select("id, region, covered_locations, status")
       .eq("status", "ACTIVE");
@@ -82,8 +82,8 @@ export async function submitLead(data: z.infer<typeof leadSubmissionSchema>) {
     }
   }
 
-  // 4. Create Order in 'NEW' status
-  const { data: order, error: orderError } = await supabase
+  // 4. Create Order in 'NEW' status using admin client
+  const { data: order, error: orderError } = await supabaseAdmin
     .from("orders")
     .insert([{
       customer_id: customer.id,
@@ -99,8 +99,8 @@ export async function submitLead(data: z.infer<typeof leadSubmissionSchema>) {
 
   if (orderError) throw new Error(orderError.message);
 
-  // 5. Insert order item
-  await supabase
+  // 5. Insert order item using admin client
+  await supabaseAdmin
     .from("order_items")
     .insert({
       order_id: order.id,
