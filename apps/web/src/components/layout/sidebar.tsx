@@ -24,7 +24,8 @@ import {
   Headphones,
   Compass,
   CalendarClock,
-  Globe
+  Globe,
+  UserCircle
 } from "lucide-react";
 import { signOutAction } from "@/app/(auth)/login/actions";
 import { Badge } from "@/components/ui/badge";
@@ -114,6 +115,7 @@ export function Sidebar({
       title: "ADMINISTRATION",
       subtitle: "Staff & Settings",
       items: [
+        { name: "My Profile", href: "/settings/profile", icon: UserCircle },
         { name: "Staff Commissions", href: "/staff/commissions", icon: Crown, badge: "BONUS", badgeColor: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20" },
         { name: "Staff & Role Access", href: "/staff", icon: ShieldCheck },
         { name: "System Settings", href: "/settings", icon: Settings },
