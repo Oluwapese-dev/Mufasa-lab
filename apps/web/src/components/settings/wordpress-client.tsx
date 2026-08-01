@@ -17,6 +17,8 @@ export function WordPressClient({ products }: { products: Product[] }) {
   const [selectedProductId, setSelectedProductId] = useState(products[0]?.id || "");
   const [customPrice, setCustomPrice] = useState<string>("");
   const [customDiscount, setCustomDiscount] = useState<string>("");
+  const [discountType, setDiscountType] = useState<'flat' | 'percent'>('flat');
+  const [redirectUrl, setRedirectUrl] = useState("");
   const [embedCode, setEmbedCode] = useState("");
   const [copiedEmbed, setCopiedEmbed] = useState(false);
   const [copiedWebhook, setCopiedWebhook] = useState(false);
@@ -37,13 +39,17 @@ export function WordPressClient({ products }: { products: Product[] }) {
 
     let queryParts = [`product_id=${selectedProductId}`];
     if (customPrice) queryParts.push(`price=${customPrice}`);
-    if (customDiscount) queryParts.push(`discount=${customDiscount}`);
+    if (customDiscount) {
+      queryParts.push(`discount=${customDiscount}`);
+      queryParts.push(`discount_type=${discountType}`);
+    }
+    if (redirectUrl) queryParts.push(`redirect_url=${encodeURIComponent(redirectUrl)}`);
 
     const url = `${hostUrl}/embed/funnel-form?${queryParts.join("&")}`;
-    const iframeTag = `<iframe src="${url}" width="100%" height="540" style="border:none;background:transparent;border-radius:16px;" scrolling="no"></iframe>`;
+    const iframeTag = `<iframe src="${url}" width="100%" height="545" style="border:none;background:transparent;border-radius:16px;" scrolling="no"></iframe>`;
     
     setEmbedCode(iframeTag);
-  }, [selectedProductId, customPrice, customDiscount, hostUrl]);
+  }, [selectedProductId, customPrice, customDiscount, discountType, redirectUrl, hostUrl]);
 
   const copyToClipboard = (text: string, type: 'embed' | 'webhook') => {
     navigator.clipboard.writeText(text);
@@ -122,15 +128,40 @@ export function WordPressClient({ products }: { products: Product[] }) {
                 />
               </div>
 
+              <div className="grid grid-cols-3 gap-2">
+                <div className="col-span-2">
+                  <label className="text-xs font-bold text-slate-500">Discount Value</label>
+                  <input
+                    type="number"
+                    placeholder="0"
+                    value={customDiscount}
+                    onChange={(e) => setCustomDiscount(e.target.value)}
+                    className="w-full mt-1.5 p-2 rounded-lg bg-white/40 dark:bg-slate-955/40 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-500">Type</label>
+                  <select
+                    value={discountType}
+                    onChange={(e) => setDiscountType(e.target.value as 'flat' | 'percent')}
+                    className="w-full mt-1.5 p-2 rounded-lg bg-white/40 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  >
+                    <option value="flat">₦ Flat</option>
+                    <option value="percent">% Pct</option>
+                  </select>
+                </div>
+              </div>
+
               <div>
-                <label className="text-xs font-bold text-slate-500">Custom Discount (₦)</label>
+                <label className="text-xs font-bold text-slate-500">Thank You / Redirect URL</label>
                 <input
-                  type="number"
-                  placeholder="0"
-                  value={customDiscount}
-                  onChange={(e) => setCustomDiscount(e.target.value)}
+                  type="url"
+                  placeholder="https://mysite.com/thank-you"
+                  value={redirectUrl}
+                  onChange={(e) => setRedirectUrl(e.target.value)}
                   className="w-full mt-1.5 p-2 rounded-lg bg-white/40 dark:bg-slate-955/40 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
                 />
+                <p className="text-[10px] text-slate-400 mt-1">If blank, standard inline "Order Confirmed" screen is displayed.</p>
               </div>
             </CardContent>
           </Card>

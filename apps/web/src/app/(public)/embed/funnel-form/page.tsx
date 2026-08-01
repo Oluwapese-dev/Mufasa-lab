@@ -12,11 +12,19 @@ export const metadata = {
 export default async function EmbedFormPage({
   searchParams
 }: {
-  searchParams: { product_id?: string; price?: string; discount?: string };
+  searchParams: { 
+    product_id?: string; 
+    price?: string; 
+    discount?: string; 
+    discount_type?: 'flat' | 'percent';
+    redirect_url?: string;
+  };
 }) {
   const productId = searchParams.product_id || "";
   const customPriceStr = searchParams.price || "";
   const customDiscountStr = searchParams.discount || "";
+  const discountType = searchParams.discount_type || "flat";
+  const redirectUrl = searchParams.redirect_url || "";
 
   let productName = "Selected Product";
   let productPrice = 0;
@@ -54,6 +62,8 @@ export default async function EmbedFormPage({
             productName={productName}
             customPrice={customPrice}
             customDiscount={customDiscount}
+            discountType={discountType}
+            redirectUrl={redirectUrl}
           />
         </CardContent>
       </Card>

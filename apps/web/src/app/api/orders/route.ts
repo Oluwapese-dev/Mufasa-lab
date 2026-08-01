@@ -51,6 +51,7 @@ export async function POST(request: Request) {
     // Custom price & discount requested by the user
     const customPrice = parseFloat(rawBody.price || rawBody.unit_price || "0") || null;
     const customDiscount = parseFloat(rawBody.discount || "0") || 0;
+    const discountType = rawBody.discount_type || rawBody.discountType || "flat";
 
     let productId = rawBody.product_id || rawBody.productId || null;
     let productName = rawBody.product_name || rawBody.productName || "Unknown Product";
@@ -80,7 +81,12 @@ export async function POST(request: Request) {
       }
     }
 
-    const totalAmount = Math.max(0, (quantity * finalPrice) - customDiscount);
+    const subtotal = quantity * finalPrice;
+    const finalDiscount = discountType === 'percent' 
+      ? (subtotal * (customDiscount / 100)) 
+      : customDiscount;
+
+    const totalAmount = Math.max(0, subtotal - finalDiscount);
 
     // 2. Resolve Customer
     let customerId = "";
@@ -139,7 +145,7 @@ export async function POST(request: Request) {
         customer_id: customerId,
         status: "NEW",
         total_amount: totalAmount,
-        discount: customDiscount,
+        discount: finalDiscount,
         shipping_address: `${address}${state ? ", " + state : ""}`,
         assigned_hub_id: assignedHubId,
         assigned_partner_id: assignedHubId

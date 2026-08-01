@@ -2,10 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Loader2, DollarSign, ShoppingBag, MapPin } from "lucide-react";
+import { CheckCircle2, Loader2, ShoppingBag } from "lucide-react";
 import { submitLead } from '@/app/(public)/funnel/actions';
 
-// State listings for routing
 const NIGERIAN_STATES = [
   "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno", 
   "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu", "FCT - Abuja", "Gombe", "Imo", 
@@ -17,12 +16,16 @@ export function EmbedFormClient({
   productId,
   productName,
   customPrice,
-  customDiscount
+  customDiscount,
+  discountType,
+  redirectUrl
 }: {
   productId: string;
   productName: string;
   customPrice: number;
   customDiscount: number;
+  discountType: 'flat' | 'percent';
+  redirectUrl?: string;
 }) {
   const [submitted, setSubmitted] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -31,11 +34,17 @@ export function EmbedFormClient({
     phone: "",
     email: "",
     address: "",
-    state: "FCT - Abuja",
+    state: "Lagos",
     quantity: 1,
   });
 
-  const totalAmount = Math.max(0, (formData.quantity * customPrice) - customDiscount);
+  // Calculate discount and total amount
+  const subtotal = formData.quantity * customPrice;
+  const computedDiscount = discountType === 'percent' 
+    ? (subtotal * (customDiscount / 100)) 
+    : customDiscount;
+
+  const totalAmount = Math.max(0, subtotal - computedDiscount);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,10 +59,25 @@ export function EmbedFormClient({
           quantity: formData.quantity,
           productId: productId,
           customPrice: customPrice,
-          customDiscount: customDiscount,
+          customDiscount: computedDiscount, // Save computed flat value to orders table
           totalAmount: totalAmount
         });
-        setSubmitted(true);
+
+        if (redirectUrl) {
+          try {
+            // Attempt to redirect the top-level parent window
+            if (window.top) {
+              window.top.location.href = redirectUrl;
+            } else {
+              window.location.href = redirectUrl;
+            }
+          } catch (redirectErr) {
+            // Fallback if blocked by cross-origin iframe security
+            window.location.href = redirectUrl;
+          }
+        } else {
+          setSubmitted(true);
+        }
       } catch (err) {
         console.error("Failed to submit lead", err);
       }
@@ -62,7 +86,7 @@ export function EmbedFormClient({
 
   if (submitted) {
     return (
-      <div className="py-8 text-center space-y-4">
+      <div className="py-8 text-center space-y-4 font-sans">
         <CheckCircle2 className="h-12 w-12 text-emerald-500 mx-auto animate-bounce" />
         <h3 className="text-xl font-bold text-slate-800 dark:text-white">Order Received!</h3>
         <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -82,7 +106,7 @@ export function EmbedFormClient({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4 font-sans">
       {/* Product Highlight */}
       <div className="p-3.5 bg-blue-500/5 border border-blue-500/10 rounded-2xl flex items-center justify-between text-xs text-blue-700 dark:text-blue-400 font-medium mb-1">
         <span className="flex items-center gap-1.5 truncate">
@@ -194,7 +218,7 @@ export function EmbedFormClient({
           </span>
           {customDiscount > 0 && (
             <span className="text-[9px] text-slate-400 line-through">
-              ₦{((formData.quantity * customPrice)).toLocaleString()}
+              ₦{subtotal.toLocaleString()}
             </span>
           )}
         </div>

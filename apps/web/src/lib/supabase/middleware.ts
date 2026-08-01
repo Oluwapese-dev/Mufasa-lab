@@ -31,13 +31,25 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const isAuthPage = request.nextUrl.pathname.startsWith('/login')
+  const pathname = request.nextUrl.pathname;
+  const isAuthPage = pathname.startsWith('/login');
+  const isPublicRoute = 
+    pathname.startsWith('/embed') || 
+    pathname.startsWith('/funnel') || 
+    pathname.startsWith('/api') || 
+    pathname.startsWith('/track');
 
-  // If there is no user and the route is not /login, redirect to /login
-  if (!user && !isAuthPage) {
-    const url = request.nextUrl.clone()
-    url.pathname = '/login'
-    return NextResponse.redirect(url)
+  // Allow iframe embedding on public embed routes
+  if (pathname.startsWith('/embed')) {
+    supabaseResponse.headers.delete('X-Frame-Options');
+    supabaseResponse.headers.set('Content-Security-Policy', "frame-ancestors *");
+  }
+
+  // If there is no user and the route is not /login, and is not public, redirect to /login
+  if (!user && !isAuthPage && !isPublicRoute) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/login';
+    return NextResponse.redirect(url);
   }
 
   let userRole = request.cookies.get('mufasa_user_role')?.value
@@ -53,7 +65,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   const role = userRole || 'SUPER_ADMIN'
-  const pathname = request.nextUrl.pathname
+
 
   // Restrict HUB_MANAGER from accessing main app / non-hub routes
   if (user && role === 'HUB_MANAGER' && !pathname.startsWith('/hub') && !isAuthPage) {
