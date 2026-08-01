@@ -214,8 +214,7 @@ export async function createHubAccount(formData: FormData) {
     }
 
     // 2. Insert into staff_profiles
-    const supabase = await createClient();
-    const { error: profileError } = await supabase
+    const { error: profileError } = await supabaseAdmin
       .from('staff_profiles')
       .insert({
         id: authData.user.id,
