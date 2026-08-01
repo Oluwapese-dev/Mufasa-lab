@@ -284,14 +284,29 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
                 <CardContent className="pt-4 space-y-4 flex-1">
                   {/* Contact Info */}
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
-                      <span className="font-semibold text-base">{phone}</span>
-                      <a 
-                        href={`tel:${phone}`}
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 bg-blue-50 dark:bg-blue-950/50 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-800/50 hover:bg-blue-100 transition-colors"
-                      >
-                        <Phone className="h-3.5 w-3.5" /> Call Now
-                      </a>
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
+                        <span className="font-semibold text-base">{phone}</span>
+                        <a 
+                          href={`tel:${phone}`}
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 bg-blue-50 dark:bg-blue-950/50 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-800/50 hover:bg-blue-100 transition-colors"
+                        >
+                          <Phone className="h-3.5 w-3.5" /> Call Now
+                        </a>
+                      </div>
+                      <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
+                        <span className="font-semibold text-base text-emerald-600 dark:text-emerald-400">
+                          {customer.whatsapp || phone} <span className="text-xs text-slate-400 font-normal">(WhatsApp)</span>
+                        </span>
+                        <a 
+                          href={`https://wa.me/${(customer.whatsapp || phone).replace(/[^0-9]/g, '')}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-1 rounded-md border border-emerald-200 dark:border-emerald-800/50 hover:bg-emerald-100 transition-colors"
+                        >
+                          <Phone className="h-3.5 w-3.5" /> WA Call
+                        </a>
+                      </div>
                     </div>
 
                     {/* Delivery Address */}
