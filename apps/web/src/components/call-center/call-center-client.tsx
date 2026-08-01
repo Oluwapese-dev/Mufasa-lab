@@ -52,8 +52,18 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
   const handleConfirm = (id: string) => {
     startTransition(async () => {
       try {
-        await confirmOrder(id);
-        setAlertState({ isOpen: true, title: "Success", message: "Order successfully confirmed and moved to dispatch!", type: 'success' });
+        const result = await confirmOrder(id);
+        const hubMsg = result.hubAssigned && result.hubName
+          ? `Assigned to: ${result.hubName}${result.customerState ? ` (${result.customerState})` : ''}.`
+          : result.hubAssigned === false
+            ? "⚠️ No hub found for this delivery state. Please check Logistics Partners."
+            : "";
+        setAlertState({ 
+          isOpen: true, 
+          title: "Order Confirmed!", 
+          message: `Order confirmed and moved to dispatch. ${hubMsg}`, 
+          type: result.hubAssigned ? 'success' : 'error' 
+        });
         router.refresh();
       } catch (err: any) {
         setAlertState({ isOpen: true, title: "Error", message: err.message || "Failed to confirm order.", type: 'error' });

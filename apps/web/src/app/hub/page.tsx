@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { Package, Truck, CheckCircle, AlertTriangle } from "lucide-react";
+import { Package, Truck, CheckCircle, AlertTriangle, MapPin, Building2 } from "lucide-react";
 import { redirect } from "next/navigation";
 
 export default async function HubDashboard() {
@@ -12,14 +12,21 @@ export default async function HubDashboard() {
 
   const { data: profile } = await supabase
     .from('staff_profiles')
-    .select('hub_id')
+    .select('hub_id, full_name')
     .eq('id', user.id)
     .single();
     
   const hubId = profile?.hub_id || "00000000-0000-0000-0000-000000000000";
 
+  // Fetch the hub's own details
+  const { data: hubDetails } = await supabase
+    .from('logistics_partners')
+    .select('company_name, region, covered_locations')
+    .eq('id', hubId)
+    .single();
+
   // Fetch orders assigned to this hub
-  const { data: orders, error } = await supabase
+  const { data: orders } = await supabase
     .from("orders")
     .select("status")
     .eq("assigned_hub_id", hubId);
@@ -30,9 +37,28 @@ export default async function HubDashboard() {
   
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Hub Dashboard</h1>
-        <p className="text-slate-500 mt-1">Manage orders and dispatch for your region.</p>
+      {/* Hub Identity Banner */}
+      <div className="bg-gradient-to-r from-blue-600/90 via-indigo-600/90 to-blue-700/90 backdrop-blur-md p-6 rounded-3xl border border-blue-400/20 shadow-xl shadow-blue-500/10">
+        <div className="flex items-center gap-4">
+          <div className="h-14 w-14 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-2xl shadow-inner">
+            🏭
+          </div>
+          <div>
+            <p className="text-blue-200 text-xs font-mono font-semibold uppercase tracking-widest mb-1">Regional Fulfillment Hub</p>
+            <h1 className="text-2xl font-black text-white">{hubDetails?.company_name || "Your Hub"}</h1>
+            <div className="flex items-center gap-4 mt-1.5">
+              <span className="flex items-center gap-1 text-blue-100 text-xs font-semibold">
+                <MapPin className="h-3.5 w-3.5" /> {hubDetails?.region || "Region not set"}
+              </span>
+              {hubDetails?.covered_locations && hubDetails.covered_locations.length > 0 && (
+                <span className="flex items-center gap-1 text-blue-100 text-xs">
+                  <Building2 className="h-3.5 w-3.5" />
+                  Covers: {hubDetails.covered_locations.join(', ')}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

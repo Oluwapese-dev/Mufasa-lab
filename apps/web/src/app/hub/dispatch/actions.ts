@@ -10,7 +10,7 @@ export async function assignDriverToOrder(orderId: string, driverId: string) {
     .from("orders")
     .update({ 
       driver_id: driverId,
-      status: "IN_TRANSIT"
+      status: "ASSIGNED"  // Hub packs & assigns. Driver then moves it to IN_TRANSIT.
     })
     .eq("id", orderId);
 
