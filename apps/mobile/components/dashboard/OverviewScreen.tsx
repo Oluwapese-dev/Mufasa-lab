@@ -51,7 +51,8 @@ export function OverviewScreen({ theme, callRep }: Props) {
           status, 
           total_amount, 
           created_at, 
-          customers (first_name, last_name, phone)
+          customers (first_name, last_name, phone),
+          call_reps (name)
         `);
       
       // If not super admin, restrict to their own orders
@@ -140,10 +141,16 @@ export function OverviewScreen({ theme, callRep }: Props) {
                   filteredOrders.map((o, idx) => {
                     const custName = o.customers ? `${o.customers.first_name || ''} ${o.customers.last_name || ''}`.trim() : 'Unknown';
                     const custPhone = o.customers?.phone || 'No Phone';
+                    const repName = o.call_reps?.name || 'Unassigned';
+                    const shortId = (o.id || '').slice(0, 8).toUpperCase();
+                    
                     return (
                       <View key={o.id || idx} style={[styles.orderItem, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder }]}>
                         <View style={styles.orderHeader}>
-                          <Text style={[styles.orderCust, { color: theme.text }]}>{custName}</Text>
+                          <View style={{ flex: 1, paddingRight: 8 }}>
+                            <Text style={[styles.orderCust, { color: theme.text }]}>{custName}</Text>
+                            <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 4 }}>ID: {shortId} • Rep: {repName}</Text>
+                          </View>
                           <Text style={[styles.orderStatus, { color: theme.primary }]}>{o.status}</Text>
                         </View>
                         <View style={styles.orderFooter}>
