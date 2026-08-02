@@ -52,18 +52,24 @@ export default function App() {
   };
 
   useEffect(() => {
-    // Load persisted theme on mount
-    const loadTheme = async () => {
+    // Load persisted theme and navigation on mount
+    const loadPersistedData = async () => {
       try {
         const savedTheme = await AsyncStorage.getItem('app_theme');
         if (savedTheme === 'dark' || savedTheme === 'light') {
           setThemeMode(savedTheme);
         }
+
+        const savedItemId = await AsyncStorage.getItem('active_item_id');
+        const savedCategoryId = await AsyncStorage.getItem('active_category_id');
+        if (savedItemId && savedCategoryId) {
+          handleSelectSidebarItem(savedItemId, savedCategoryId, true);
+        }
       } catch (err) {
-        console.warn('Failed to load theme:', err);
+        console.warn('Failed to load persisted data:', err);
       }
     };
-    loadTheme();
+    loadPersistedData();
   }, []);
 
   useEffect(() => {
@@ -109,9 +115,14 @@ export default function App() {
     }
   };
 
-  const handleSelectSidebarItem = (itemId: string, categoryId: string) => {
+  const handleSelectSidebarItem = (itemId: string, categoryId: string, skipSave = false) => {
     setActiveItemId(itemId);
     setActiveCategoryId(categoryId);
+
+    if (!skipSave) {
+      AsyncStorage.setItem('active_item_id', itemId).catch(console.warn);
+      AsyncStorage.setItem('active_category_id', categoryId).catch(console.warn);
+    }
 
     // Map CRM items directly to Call Center categories
     if (itemId === 'call_queue') {
