@@ -31,6 +31,9 @@ export function OverviewScreen({ theme, callRep }: Props) {
   const [cancelledOrdersCount, setCancelledOrdersCount] = useState(0);
   const [todayFollowupsCount, setTodayFollowupsCount] = useState(0);
   const [successRate, setSuccessRate] = useState(0);
+  const [pipelineValue, setPipelineValue] = useState(0);
+  const [aov, setAov] = useState(0);
+  const [cancelRate, setCancelRate] = useState(0);
   const [timeFilter, setTimeFilter] = useState<'TODAY' | 'WEEK' | 'MONTH' | 'ALL'>('ALL');
 
   const [allOrders, setAllOrders] = useState<any[]>([]);
@@ -89,6 +92,7 @@ export function OverviewScreen({ theme, callRep }: Props) {
     let revenue = 0;
     let delivered = 0;
     let pending = 0;
+    let pendingRev = 0;
     let cancelled = 0;
     let followups = 0;
     let handled = 0; // for success rate (delivered + cancelled today)
@@ -126,6 +130,7 @@ export function OverviewScreen({ theme, callRep }: Props) {
       } else if (['NEW', 'SCHEDULED', 'CONFIRMED'].includes(status)) {
         if (inTimeFrame) {
           pending += 1;
+          pendingRev += (o.total_amount || 0);
         }
         
         if (status === 'SCHEDULED' && o.scheduled_date) {
@@ -144,6 +149,9 @@ export function OverviewScreen({ theme, callRep }: Props) {
     setCancelledOrdersCount(cancelled);
     setTodayFollowupsCount(followups);
     setSuccessRate(handled > 0 ? Math.round((delivered / handled) * 100) : 0);
+    setPipelineValue(pendingRev);
+    setAov(delivered > 0 ? revenue / delivered : 0);
+    setCancelRate(handled > 0 ? Math.round((cancelled / handled) * 100) : 0);
     
     if (!callRep?.isSuperAdmin) {
       setMyEarnings(revenue * commissionRate);
@@ -329,22 +337,56 @@ export function OverviewScreen({ theme, callRep }: Props) {
                   </TouchableOpacity>
                   <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('DELIVERED')}>
                     <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                      <Text style={[styles.kpiVal, { color: theme.primary }]}>
+                        ₦{aov.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                      </Text>
+                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Avg. Order Value (AOV)</Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+
+                <View style={[styles.kpiGrid, { marginTop: 8 }]}>
+                  <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('DELIVERED')}>
+                    <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
                       <Text style={[styles.kpiVal, { color: theme.primary }]}>{myDeliveries}</Text>
                       <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Total Successful Deliveries</Text>
                     </View>
                   </TouchableOpacity>
+                  <TouchableOpacity style={styles.kpiBoxWrapper}>
+                    <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                      <Text style={[styles.kpiVal, { color: '#10b981' }]}>{successRate}%</Text>
+                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Success Rate</Text>
+                    </View>
+                  </TouchableOpacity>
                 </View>
-                
+
                 <View style={[styles.kpiGrid, { marginTop: 8 }]}>
+                  <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('PENDING')}>
+                    <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                      <Text style={[styles.kpiVal, { color: '#fbbf24' }]}>
+                        ₦{pipelineValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                      </Text>
+                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Pipeline Value (Pending)</Text>
+                    </View>
+                  </TouchableOpacity>
                   <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('PENDING')}>
                     <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
                       <Text style={[styles.kpiVal, { color: '#fbbf24' }]}>{pendingOrdersCount}</Text>
                       <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Active / Pending Orders</Text>
                     </View>
                   </TouchableOpacity>
+                </View>
+
+                <View style={[styles.kpiGrid, { marginTop: 8 }]}>
+                  <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('FOLLOWUPS')}>
+                    <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                      <Text style={[styles.kpiVal, { color: '#3b82f6' }]}>{todayFollowupsCount}</Text>
+                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Today's Follow-ups</Text>
+                    </View>
+                  </TouchableOpacity>
                   <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('CANCELLED')}>
                     <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
-                      <Text style={[styles.kpiVal, { color: '#ef4444' }]}>{cancelledOrdersCount}</Text>
+                      <Text style={[styles.kpiVal, { color: '#ef4444' }]}>{cancelledOrdersCount} <Text style={{fontSize: 14}}>({cancelRate}%)</Text></Text>
                       <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Cancelled / Returned</Text>
                     </View>
                   </TouchableOpacity>
@@ -397,16 +439,33 @@ export function OverviewScreen({ theme, callRep }: Props) {
                 <View style={styles.kpiGrid}>
                   <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('DELIVERED')}>
                     <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
-                      <Text style={[styles.kpiVal, { color: theme.text }]}>{myDeliveries}</Text>
-                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Delivered Orders</Text>
+                      <Text style={[styles.kpiVal, { color: theme.text }]}>
+                        ₦{totalRevenue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                      </Text>
+                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Generated Revenue</Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('DELIVERED')}>
                     <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
                       <Text style={[styles.kpiVal, { color: theme.text }]}>
-                        ₦{totalRevenue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                        ₦{aov.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                       </Text>
-                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Generated Revenue</Text>
+                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Avg. Order Value</Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+
+                <View style={[styles.kpiGrid, { marginTop: 8 }]}>
+                  <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('DELIVERED')}>
+                    <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                      <Text style={[styles.kpiVal, { color: theme.text }]}>{myDeliveries}</Text>
+                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Delivered Orders</Text>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.kpiBoxWrapper}>
+                    <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                      <Text style={[styles.kpiVal, { color: '#10b981' }]}>{successRate}%</Text>
+                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Success Rate</Text>
                     </View>
                   </TouchableOpacity>
                 </View>
@@ -414,13 +473,30 @@ export function OverviewScreen({ theme, callRep }: Props) {
                 <View style={[styles.kpiGrid, { marginTop: 8 }]}>
                   <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('PENDING')}>
                     <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                      <Text style={[styles.kpiVal, { color: '#fbbf24' }]}>
+                        ₦{pipelineValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                      </Text>
+                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Pipeline Value</Text>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('PENDING')}>
+                    <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
                       <Text style={[styles.kpiVal, { color: '#fbbf24' }]}>{pendingOrdersCount}</Text>
                       <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Pending Tasks</Text>
                     </View>
                   </TouchableOpacity>
+                </View>
+
+                <View style={[styles.kpiGrid, { marginTop: 8 }]}>
+                  <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('FOLLOWUPS')}>
+                    <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                      <Text style={[styles.kpiVal, { color: '#3b82f6' }]}>{todayFollowupsCount}</Text>
+                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Today's Follow-ups</Text>
+                    </View>
+                  </TouchableOpacity>
                   <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('CANCELLED')}>
                     <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
-                      <Text style={[styles.kpiVal, { color: '#ef4444' }]}>{cancelledOrdersCount}</Text>
+                      <Text style={[styles.kpiVal, { color: '#ef4444' }]}>{cancelledOrdersCount} <Text style={{fontSize: 14}}>({cancelRate}%)</Text></Text>
                       <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Lost / Cancelled</Text>
                     </View>
                   </TouchableOpacity>
