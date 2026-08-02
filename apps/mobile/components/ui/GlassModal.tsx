@@ -79,13 +79,7 @@ export function GlassModal({ visible, onClose, title, theme, children }: GlassMo
                   </Text>
                   <TouchableOpacity
                     onPress={onClose}
-                    style={[
-                      styles.closeBtn,
-                      {
-                        backgroundColor: theme?.buttonBackground || (isDark ? 'rgba(199, 210, 254, 0.14)' : 'rgba(224, 231, 255, 0.85)'),
-                        borderColor: theme?.buttonBorder || (isDark ? 'rgba(199, 210, 254, 0.22)' : 'rgba(199, 210, 254, 0.80)'),
-                      },
-                    ]}
+                    style={styles.closeBtn}
                     activeOpacity={0.7}
                   >
                     <Text
@@ -156,12 +150,10 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    justifyContent: 'center',
+    width: 28,
+    height: 28,
     alignItems: 'center',
-    borderWidth: 1,
+    justifyContent: 'center',
   },
   closeBtnText: {
     fontSize: 14,

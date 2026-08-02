@@ -8,7 +8,9 @@ import {
   ScrollView,
   RefreshControl,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import {
   CallLeadOrder,
   AbandonedCart,
@@ -71,7 +73,9 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
 
   // Schedule Modal
   const [scheduleModalVisible, setScheduleModalVisible] = useState(false);
-  const [scheduleDate, setScheduleDate] = useState('');
+  const [scheduleDate, setScheduleDate] = useState<Date>(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [pickerMode, setPickerMode] = useState<'date' | 'time'>('date');
   const [scheduleComment, setScheduleComment] = useState('');
   const [scheduling, setScheduling] = useState(false);
 
@@ -188,7 +192,8 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
     setSelectedOrder(order);
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
-    setScheduleDate(tomorrow.toISOString().split('T')[0]);
+    tomorrow.setHours(10, 0, 0, 0); // Default to 10 AM
+    setScheduleDate(tomorrow);
     setScheduleComment('');
     setScheduleModalVisible(true);
   };
@@ -223,9 +228,10 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
     if (!selectedOrder || !scheduleDate) return;
     setScheduling(true);
     try {
-      await scheduleOrderMobile(selectedOrder.id, scheduleDate, scheduleComment);
+      const formattedDate = scheduleDate.toISOString().replace('T', ' ').substring(0, 16);
+      await scheduleOrderMobile(selectedOrder.id, formattedDate, scheduleComment);
       setScheduleModalVisible(false);
-      showNotification(`Callback scheduled for ${scheduleDate}!`);
+      showNotification(`Callback scheduled for ${formattedDate}!`);
       loadData();
     } catch (err: any) {
       showNotification(err.message || 'Failed to schedule', 'error');
@@ -260,6 +266,27 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
     } finally {
       setRecoveringCartId(null);
     }
+  };
+
+  const onDateChange = (event: any, selectedDate?: Date) => {
+    if (Platform.OS === 'android') {
+      setShowDatePicker(false);
+    }
+    if (selectedDate) {
+      setScheduleDate(selectedDate);
+      if (Platform.OS === 'android' && pickerMode === 'date') {
+        setPickerMode('time');
+        setShowDatePicker(true);
+      }
+    }
+  };
+
+  const openDatePicker = () => {
+    setPickerMode('date');
+    if (Platform.OS === 'ios') {
+      setPickerMode('datetime' as any);
+    }
+    setShowDatePicker(true);
   };
 
   // Filter Logic
@@ -421,24 +448,45 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
         {selectedOrder && (
           <View style={styles.modalContent}>
             <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>
-              Callback Date (YYYY-MM-DD)
+              Callback Date & Time
             </Text>
-            <TextInput
+            <TouchableOpacity
+              onPress={openDatePicker}
               style={[
                 styles.modalInput,
                 {
                   backgroundColor: theme.inputBackground,
                   borderColor: theme.inputBorder,
-                  color: theme.text,
+                  justifyContent: 'center',
                 },
               ]}
-              value={scheduleDate}
-              onChangeText={setScheduleDate}
-              placeholder="e.g. 2026-08-05"
-              placeholderTextColor={theme.textMuted}
-            />
+              activeOpacity={0.8}
+            >
+              <Text style={{ color: theme.text }}>
+                {scheduleDate.toLocaleString('en-US', {
+                  weekday: 'short',
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                  hour: 'numeric',
+                  minute: '2-digit',
+                  hour12: true,
+                })}
+              </Text>
+            </TouchableOpacity>
 
-            <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>
+            {showDatePicker && (
+              <DateTimePicker
+                value={scheduleDate}
+                mode={pickerMode as any}
+                is24Hour={false}
+                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                onChange={onDateChange}
+                textColor={theme.text}
+              />
+            )}
+
+            <Text style={[styles.inputLabel, { color: theme.textSecondary, marginTop: 12 }]}>
               Follow-up Note / Reason
             </Text>
             <TextInput
