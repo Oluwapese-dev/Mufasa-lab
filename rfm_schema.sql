@@ -1,7 +1,8 @@
 -- Add RFM tracking columns to customers table if they do not exist
 ALTER TABLE public.customers
 ADD COLUMN IF NOT EXISTS last_order_date TIMESTAMPTZ,
-ADD COLUMN IF NOT EXISTS total_orders INTEGER DEFAULT 0;
+ADD COLUMN IF NOT EXISTS total_orders INTEGER DEFAULT 0,
+ADD COLUMN IF NOT EXISTS ltv NUMERIC DEFAULT 0;
 
 -- Create or replace the trigger function to update customer RFM metrics
 CREATE OR REPLACE FUNCTION public.update_customer_rfm_metrics()
