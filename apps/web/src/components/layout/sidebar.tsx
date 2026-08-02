@@ -164,7 +164,7 @@ export function Sidebar({
   return (
     <div className="flex h-full font-sans transition-all duration-300">
       {/* 1. PRIMARY NARROW ICON RAIL (w-16) */}
-      <div className="w-16 flex flex-col items-center py-4 bg-slate-100/90 dark:bg-slate-950/90 backdrop-blur-3xl border-r border-slate-200 dark:border-white/10 shrink-0 z-20 shadow-xl">
+      <div className="w-16 flex flex-col items-center py-4 bg-card backdrop-blur-3xl border-r border-border shrink-0 z-20 shadow-xl">
         {/* Brand Logo */}
         <div className="h-10 w-10 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-pink-500 flex items-center justify-center text-lg text-white shadow-lg shadow-purple-500/25 border border-white/20 mb-6 shrink-0">
           🦁
@@ -183,7 +183,7 @@ export function Sidebar({
                   h-10 w-10 rounded-2xl transition-all duration-200 relative group flex items-center justify-center
                   ${isActive 
                     ? 'bg-gradient-to-tr from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-500/30 border border-purple-400/40 scale-105' 
-                    : 'text-slate-500 dark:text-slate-400 hover:bg-slate-200/80 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                   }
                 `}
               >
@@ -213,16 +213,16 @@ export function Sidebar({
       </div>
 
       {/* 2. SECONDARY ADJACENT SUB-MENU GLASS PANEL (w-56) */}
-      <div className="w-56 flex flex-col h-full bg-white/85 dark:bg-slate-900/80 backdrop-blur-3xl border-r border-slate-200 dark:border-white/10 shrink-0 shadow-2xl">
+      <div className="w-56 flex flex-col h-full bg-card backdrop-blur-3xl border-r border-border shrink-0 shadow-2xl">
         {/* Panel Header */}
-        <div className="p-4 border-b border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-950/40">
+        <div className="p-4 border-b border-border bg-card/50">
           <div className="flex items-center gap-1">
-            <h3 className="text-[10px] font-mono font-bold tracking-widest uppercase text-slate-400 dark:text-slate-500">
+            <h3 className="text-[10px] font-mono font-bold tracking-widest uppercase text-muted-foreground">
               {currentGroup.title}
             </h3>
             <Crown className="h-3 w-3 text-amber-500 ml-auto" />
           </div>
-          <p className="text-xs font-bold text-slate-900 dark:text-white mt-0.5">
+          <p className="text-xs font-bold text-foreground mt-0.5">
             {currentGroup.subtitle}
           </p>
         </div>
@@ -242,11 +242,11 @@ export function Sidebar({
                   flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-200 group
                   ${isActive 
                     ? 'bg-purple-500/15 dark:bg-purple-600/30 text-purple-700 dark:text-white font-bold border-l-4 border-purple-600 dark:border-purple-400 shadow-sm' 
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                   }
                 `}
               >
-                <route.icon className={`h-4 w-4 shrink-0 transition-colors ${isActive ? 'text-purple-600 dark:text-purple-400' : 'text-slate-400 dark:text-slate-500 group-hover:text-slate-700 dark:group-hover:text-slate-300'}`} />
+                <route.icon className={`h-4 w-4 shrink-0 transition-colors ${isActive ? 'text-purple-600 dark:text-purple-400' : 'text-muted-foreground group-hover:text-foreground'}`} />
                 <span className="truncate">{route.name}</span>
 
                 {route.badge && (
@@ -266,7 +266,7 @@ export function Sidebar({
 
         {/* Panel Footer Profile Card */}
         <Link href="/settings/profile" onClick={onClose} className="block group">
-          <div className="p-3 border-t border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-slate-950/60 flex items-center gap-2.5 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors cursor-pointer">
+          <div className="p-3 border-t border-border bg-card/80 flex items-center gap-2.5 hover:bg-muted transition-colors cursor-pointer">
             <div className="relative shrink-0">
               <div className="h-8 w-8 rounded-xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-blue-600 flex items-center justify-center text-white font-bold text-xs shadow-md border border-white/20 uppercase group-hover:shadow-lg transition-all">
                 {profileName.charAt(0)}
@@ -274,8 +274,8 @@ export function Sidebar({
               <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 bg-emerald-500 dark:bg-emerald-400 border-2 border-white dark:border-slate-950 rounded-full animate-pulse" />
             </div>
             <div className="text-xs truncate">
-              <p className="font-bold text-slate-900 dark:text-white truncate group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">{profileName}</p>
-              <p className="text-slate-500 dark:text-slate-400 text-[10px] font-mono font-semibold truncate">
+              <p className="font-bold text-foreground truncate group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">{profileName}</p>
+              <p className="text-muted-foreground text-[10px] font-mono font-semibold truncate">
                 {designation.replace(/_/g, ' ')}
               </p>
             </div>
