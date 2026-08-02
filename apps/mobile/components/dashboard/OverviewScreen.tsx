@@ -190,14 +190,18 @@ export function OverviewScreen({ theme, callRep }: Props) {
 
                         <View style={{ marginBottom: 12 }}>
                           <Text style={{ color: theme.textMuted, fontSize: 12 }}>📍 {address.replace(/(^[,\s]+)|([,\s]+$)/g, '') || 'No Address'}</Text>
-                          {o.logistics_partners?.company_name && (
-                            <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 4 }}>🏢 Hub: {o.logistics_partners.company_name}</Text>
-                          )}
                         </View>
 
                         <View style={styles.orderFooter}>
                           <Text style={{ color: theme.textMuted, fontSize: 12 }}>📞 {custPhone}</Text>
-                          <Text style={{ color: '#10b981', fontWeight: 'bold' }}>₦{(o.total_amount || 0).toLocaleString()}</Text>
+                          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                            <Text style={{ color: '#10b981', fontWeight: 'bold', marginRight: o.logistics_partners?.company_name ? 8 : 0 }}>
+                              ₦{(o.total_amount || 0).toLocaleString()}
+                            </Text>
+                            {o.logistics_partners?.company_name && (
+                              <Text style={{ color: theme.textMuted, fontSize: 11 }}>🏢 {o.logistics_partners.company_name}</Text>
+                            )}
+                          </View>
                         </View>
                       </View>
                     );
