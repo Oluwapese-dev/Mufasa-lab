@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, StyleSheet, Modal, TouchableOpacity, ScrollView, Platform } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { View, Text, StyleSheet, Modal, TouchableOpacity, ScrollView, Platform, Animated } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { ThemeColors } from '../../lib/theme';
 
@@ -16,10 +16,34 @@ interface NotificationsModalProps {
   alerts: AlertMessage[];
   theme: ThemeColors;
   onAlertClick?: (alert: AlertMessage) => void;
+  onClearAll?: () => void;
 }
 
-export function NotificationsModal({ visible, onClose, alerts, theme, onAlertClick }: NotificationsModalProps) {
+export function NotificationsModal({ visible, onClose, alerts, theme, onAlertClick, onClearAll }: NotificationsModalProps) {
   const isDark = theme.mode === 'dark';
+  
+  const fadeAnim = useRef(new Animated.Value(1)).current;
+  const slideAnim = useRef(new Animated.Value(0)).current;
+
+  const handleClearAll = () => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 0,
+        duration: 300,
+        useNativeDriver: true,
+      }),
+      Animated.timing(slideAnim, {
+        toValue: 50,
+        duration: 300,
+        useNativeDriver: true,
+      })
+    ]).start(() => {
+      if (onClearAll) onClearAll();
+      // reset animations for next time
+      fadeAnim.setValue(1);
+      slideAnim.setValue(0);
+    });
+  };
 
   return (
     <Modal visible={visible} transparent animationType="fade">
@@ -42,9 +66,16 @@ export function NotificationsModal({ visible, onClose, alerts, theme, onAlertCli
         >
           <View style={styles.header}>
             <Text style={[styles.title, { color: theme.text }]}>🔔 Notifications</Text>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Text style={{ color: theme.textSecondary, fontSize: 16 }}>✕</Text>
-            </TouchableOpacity>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              {alerts.length > 0 && (
+                <TouchableOpacity onPress={handleClearAll} activeOpacity={0.7}>
+                  <Text style={{ color: '#EF4444', fontSize: 12, fontWeight: 'bold' }}>Clear All</Text>
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+                <Text style={{ color: theme.textSecondary, fontSize: 16 }}>✕</Text>
+              </TouchableOpacity>
+            </View>
           </View>
 
           <ScrollView style={styles.scrollArea} showsVerticalScrollIndicator={false}>
@@ -53,8 +84,9 @@ export function NotificationsModal({ visible, onClose, alerts, theme, onAlertCli
                 <Text style={{ color: theme.textMuted, fontSize: 14 }}>No new notifications.</Text>
               </View>
             ) : (
-              alerts.map((alert) => (
-                <TouchableOpacity
+              <Animated.View style={{ opacity: fadeAnim, transform: [{ translateX: slideAnim }] }}>
+                {alerts.map((alert) => (
+                  <TouchableOpacity
                   key={alert.id}
                   onPress={() => onAlertClick && onAlertClick(alert)}
                   style={[
@@ -74,7 +106,8 @@ export function NotificationsModal({ visible, onClose, alerts, theme, onAlertCli
                     {alert.time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </Text>
                 </TouchableOpacity>
-              ))
+                ))}
+              </Animated.View>
             )}
           </ScrollView>
         </View>

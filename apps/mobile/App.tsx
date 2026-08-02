@@ -202,6 +202,7 @@ export default function App() {
           setIsAlertsModalVisible(false);
           handleSelectSidebarItem('call_queue', 'crm');
         }}
+        onClearAll={() => setAlerts([])}
       />
 
       {/* Sidebar Drawer Component */}
