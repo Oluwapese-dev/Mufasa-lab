@@ -106,6 +106,8 @@ interface MobileSidebarProps {
   profileName?: string;
   designation?: string;
   theme?: ThemeColors;
+  onLock?: () => void;
+  onLogout?: () => void;
 }
 
 export function MobileSidebar({
@@ -116,6 +118,8 @@ export function MobileSidebar({
   profileName = 'Super Admin',
   designation = 'SUPER_ADMIN',
   theme: propTheme,
+  onLock,
+  onLogout,
 }: MobileSidebarProps) {
   const theme = propTheme || darkTheme;
   const isDark = theme.mode !== 'light';
@@ -281,21 +285,19 @@ export function MobileSidebar({
                 })}
               </ScrollView>
 
-              {/* Footer User Profile Card */}
+              {/* Bottom Profile Area */}
               <View
                 style={[
-                  styles.profileCard,
+                  styles.profileSection,
                   {
                     borderTopColor: theme.sidebarBorder,
-                    backgroundColor: theme.innerBoxBg,
                   },
                 ]}
               >
-                <View style={[styles.profileAvatar, { backgroundColor: theme.primary }]}>
-                  <Text style={styles.profileAvatarText}>{profileName.charAt(0).toUpperCase()}</Text>
-                  <View style={[styles.onlineDot, { borderColor: isDark ? '#1e1b4b' : '#ffffff', backgroundColor: theme.success }]} />
+                <View style={styles.profileAvatar}>
+                  <Text style={{ fontSize: 16 }}>👱‍♂️</Text>
                 </View>
-                <View style={{ flex: 1 }}>
+                <View style={styles.profileMeta}>
                   <Text
                     style={[
                       styles.profileName,
@@ -315,6 +317,17 @@ export function MobileSidebar({
                     {designation.replace(/_/g, ' ')}
                   </Text>
                 </View>
+
+                {onLock && (
+                  <TouchableOpacity style={styles.authBtn} onPress={onLock}>
+                    <Text style={{ fontSize: 18 }}>🔒</Text>
+                  </TouchableOpacity>
+                )}
+                {onLogout && (
+                  <TouchableOpacity style={styles.authBtn} onPress={onLogout}>
+                    <Text style={{ fontSize: 18 }}>🚪</Text>
+                  </TouchableOpacity>
+                )}
               </View>
             </View>
           </View>
@@ -422,8 +435,8 @@ const styles = StyleSheet.create({
   },
   panelSubtitle: {
     fontSize: 13,
-    fontWeight: '700',
-    marginTop: 4,
+    fontWeight: '500',
+    marginTop: 2,
   },
   itemsList: {
     flex: 1,
@@ -513,4 +526,20 @@ const styles = StyleSheet.create({
     fontSize: 10,
     marginTop: 1,
   },
+  profileSection: {
+    padding: 16,
+    borderTopWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  profileMeta: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  authBtn: {
+    padding: 8,
+    marginLeft: 4,
+    borderRadius: 8,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+  }
 });

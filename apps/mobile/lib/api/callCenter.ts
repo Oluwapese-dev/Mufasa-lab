@@ -100,7 +100,7 @@ export function formatPhoneWithCountryCode(phone?: string): string {
   return `+${clean}`;
 }
 
-export async function fetchCallCenterCategoryData(category: CallMenuCategory) {
+export async function fetchCallCenterCategoryData(category: CallMenuCategory, activeRepId?: string) {
   const getLocalDateStr = (d: Date) => {
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -115,14 +115,19 @@ export async function fetchCallCenterCategoryData(category: CallMenuCategory) {
   const thresholdDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
   if (category === 'ABANDONED_CARTS') {
-    const { data, error } = await supabase
+    let q = supabase
       .from('abandoned_carts')
       .select(`
         *,
         products:product_id (name)
       `)
-      .eq('recovered', false)
-      .order('last_active_at', { ascending: false });
+      .eq('recovered', false);
+      
+    if (activeRepId) {
+      q = q.eq('assigned_call_rep_id', activeRepId);
+    }
+    
+    const { data, error } = await q.order('last_active_at', { ascending: false });
 
     if (error) throw error;
     return { type: 'CARTS' as const, items: data || [] };
@@ -189,44 +194,65 @@ export async function fetchCallCenterCategoryData(category: CallMenuCategory) {
       break;
   }
 
+  if (activeRepId) {
+    query = query.eq('assigned_call_rep_id', activeRepId);
+  }
+
   const { data, error } = await query;
   if (error) throw error;
   return { type: 'ORDERS' as const, items: data || [] };
 }
 
-export async function fetchCallCenterMenuCounts() {
+export async function fetchCallCenterMenuCounts(activeRepId?: string) {
   const getLocalDateStr = (d: Date) => {
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+    const dStr = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${dStr}`;
   };
 
   const todayStr = getLocalDateStr(new Date());
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
   const tomorrowStr = getLocalDateStr(tomorrow);
-  const thresholdDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-
+  
   const dayAfter = new Date();
   dayAfter.setDate(dayAfter.getDate() + 2);
   const dayAfterStr = getLocalDateStr(dayAfter);
 
+  const thresholdDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+  let qNew = supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'NEW').gte('created_at', thresholdDate);
+  let qToday = supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'SCHEDULED').gte('scheduled_date', todayStr).lt('scheduled_date', tomorrowStr);
+  let qTomorrow = supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'SCHEDULED').gte('scheduled_date', tomorrowStr).lt('scheduled_date', dayAfterStr);
+  let qAbOrders = supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'NEW').lt('created_at', thresholdDate);
+  let qAbCarts = supabase.from('abandoned_carts').select('id', { count: 'exact', head: true }).eq('recovered', false);
+
+  if (activeRepId) {
+    qNew = qNew.eq('assigned_call_rep_id', activeRepId);
+    qToday = qToday.eq('assigned_call_rep_id', activeRepId);
+    qTomorrow = qTomorrow.eq('assigned_call_rep_id', activeRepId);
+    qAbOrders = qAbOrders.eq('assigned_call_rep_id', activeRepId);
+    qAbCarts = qAbCarts.eq('assigned_call_rep_id', activeRepId);
+  }
+
   try {
-    const [newRes, todayRes, tomorrowRes, abOrdersRes, abCartsRes] = await Promise.all([
-      supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'NEW').gte('created_at', thresholdDate),
-      supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'SCHEDULED').gte('scheduled_date', todayStr).lt('scheduled_date', tomorrowStr),
-      supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'SCHEDULED').gte('scheduled_date', tomorrowStr).lt('scheduled_date', dayAfterStr),
-      supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'NEW').lt('created_at', thresholdDate),
-      supabase.from('abandoned_carts').select('id', { count: 'exact', head: true }).eq('recovered', false),
+    const [
+      { count: newCount },
+      { count: todayCount },
+      { count: tomorrowCount },
+      { count: abOrdersCount },
+      { count: abCartsCount }
+    ] = await Promise.all([
+      qNew, qToday, qTomorrow, qAbOrders, qAbCarts
     ]);
 
     return {
-      newQueue: newRes.count || 0,
-      todaySchedule: todayRes.count || 0,
-      tomorrowSchedule: tomorrowRes.count || 0,
-      abandonedOrders: abOrdersRes.count || 0,
-      abandonedCarts: abCartsRes.count || 0,
+      newQueue: newCount || 0,
+      todaySchedule: todayCount || 0,
+      tomorrowSchedule: tomorrowCount || 0,
+      abandonedOrders: abOrdersCount || 0,
+      abandonedCarts: abCartsCount || 0,
     };
   } catch (err) {
     console.log('Error fetching menu counts:', err);

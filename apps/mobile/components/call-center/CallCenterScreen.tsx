@@ -29,6 +29,7 @@ import { AbandonedCartCard } from './AbandonedCartCard';
 import { GlassModal } from '../ui/GlassModal';
 import { ScriptsModal } from './ScriptsModal';
 import { ThemeColors, lightTheme, darkTheme } from '../../lib/theme';
+import { useAuth } from '../../lib/AuthContext';
 
 interface CallCenterScreenProps {
   category?: CallMenuCategory;
@@ -39,6 +40,8 @@ interface CallCenterScreenProps {
 export function CallCenterScreen({ category, onCategoryChange, theme: propTheme }: CallCenterScreenProps) {
   const theme = propTheme || darkTheme;
   const isDark = theme.mode !== 'light';
+  const { callRep } = useAuth();
+  const activeRepId = callRep?.id;
   const [activeCategory, setActiveCategory] = useState<CallMenuCategory>(category || 'NEW_QUEUE');
 
   useEffect(() => {
@@ -100,8 +103,8 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
   const loadData = useCallback(async () => {
     try {
       const [catData, counts] = await Promise.all([
-        fetchCallCenterCategoryData(activeCategory),
-        fetchCallCenterMenuCounts(),
+        fetchCallCenterCategoryData(activeCategory, activeRepId),
+        fetchCallCenterMenuCounts(activeRepId),
       ]);
 
       if (catData.type === 'CARTS') {

@@ -66,7 +66,7 @@ export function VeraBackground({ theme, children }: VeraBackgroundProps) {
               ? ['rgba(46, 40, 90, 0.45)', 'transparent']
               : ['rgba(199, 210, 254, 0.35)', 'transparent']
           }
-          style={[styles.gradientOrb, styles.bottomRightOrb, { position: 'absolute', bottom: -100, right: -50, width: width * 1.2, height: width * 1.2, borderRadius: width }]}
+          style={[styles.gradientOrb, { position: 'absolute', bottom: -100, right: -50, width: width * 1.2, height: width * 1.2, borderRadius: width }]}
           start={{ x: 1, y: 1 }}
           end={{ x: 0, y: 0 }}
         />
@@ -78,7 +78,7 @@ export function VeraBackground({ theme, children }: VeraBackgroundProps) {
               ? ['rgba(23, 21, 58, 0.6)', 'transparent']
               : ['rgba(238, 242, 255, 0.85)', 'transparent']
           }
-          style={[styles.gradientOrb, styles.bottomLeftOrb, { position: 'absolute', bottom: -100, left: -50, width: width * 1.2, height: width * 1.2, borderRadius: width }]}
+          style={[styles.gradientOrb, { position: 'absolute', bottom: -100, left: -50, width: width * 1.2, height: width * 1.2, borderRadius: width }]}
           start={{ x: 0, y: 1 }}
           end={{ x: 1, y: 0 }}
         />
@@ -122,6 +122,5 @@ const styles = StyleSheet.create({
   bottomCenterOrb: {
     width: width,
     height: height * 0.4,
-    height: height * 0.35,
   },
 });

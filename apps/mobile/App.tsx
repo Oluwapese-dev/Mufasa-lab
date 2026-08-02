@@ -23,8 +23,11 @@ import { ThemeMode, darkTheme, lightTheme } from './lib/theme';
 import { NotificationManager } from './components/notifications/NotificationManager';
 import { NotificationsModal, AlertMessage } from './components/notifications/NotificationsModal';
 import { Audio } from 'expo-av';
+import { AuthProvider, useAuth } from './lib/AuthContext';
+import { AuthScreen } from './components/auth/AuthScreen';
+import { PinScreen } from './components/auth/PinScreen';
 
-export default function App() {
+function MainApp() {
   const [themeMode, setThemeMode] = useState<ThemeMode>('dark');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeItemId, setActiveItemId] = useState<string>('call_queue');
@@ -37,6 +40,8 @@ export default function App() {
   const [alerts, setAlerts] = useState<AlertMessage[]>([]);
   const [isAlertsModalVisible, setIsAlertsModalVisible] = useState(false);
   const [unreadAlerts, setUnreadAlerts] = useState(0);
+
+  const { isAuthenticated, isPinLocked, callRep, lockSession, logout } = useAuth();
 
   const theme = themeMode === 'dark' ? darkTheme : lightTheme;
   const isDark = themeMode === 'dark';
@@ -180,6 +185,15 @@ export default function App() {
     'orders',
   ].includes(activeItemId);
 
+  // Authentication Routing
+  if (!isAuthenticated) {
+    return <AuthScreen themeMode={themeMode} />;
+  }
+
+  if (isPinLocked) {
+    return <PinScreen themeMode={themeMode} />;
+  }
+
   return (
     <VeraBackground theme={theme}>
       <SafeAreaView style={styles.container}>
@@ -234,9 +248,11 @@ export default function App() {
         onClose={() => setSidebarOpen(false)}
         activeItemId={activeItemId}
         onSelectItem={handleSelectSidebarItem}
-        profileName="Super Admin"
-        designation="SUPER_ADMIN"
         theme={theme}
+        profileName={callRep?.name || 'Call Rep'}
+        designation="CALL_REP"
+        onLock={callRep?.quick_pin ? lockSession : undefined}
+        onLogout={logout}
       />
 
       {/* Main Workspace Content */}
@@ -556,3 +572,11 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
 });
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <MainApp />
+    </AuthProvider>
+  );
+}
