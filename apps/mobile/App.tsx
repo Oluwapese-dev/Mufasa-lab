@@ -29,6 +29,7 @@ import { PinScreen } from './components/auth/PinScreen';
 import { CustomerSegmentsScreen } from './components/call-center/CustomerSegmentsScreen';
 import { CustomerDatabaseScreen } from './components/call-center/CustomerDatabaseScreen';
 import { StaffCommissionsScreen } from './components/admin/StaffCommissionsScreen';
+import { OverviewScreen } from './components/dashboard/OverviewScreen';
 
 function MainApp() {
   const [themeMode, setThemeMode] = useState<ThemeMode>('dark');
@@ -396,40 +397,7 @@ function MainApp() {
 
         {/* OVERVIEW / ANALYTICS VIEW */}
         {(activeItemId === 'overview' || activeItemId === 'analytics' || activeItemId === 'funnels') && (
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <GlassCard theme={theme} style={styles.cardContainer}>
-              <Text style={[styles.cardTitle, { color: theme.text }]}>📊 Executive Performance Overview</Text>
-              <Text style={[styles.cardDesc, { color: theme.textMuted }]}>Live telemetry from ad funnels and fulfillment</Text>
-              <View style={styles.kpiGrid}>
-                <View
-                  style={[
-                    styles.kpiBox,
-                    {
-                      backgroundColor: theme.innerBoxBg,
-                      borderColor: theme.innerBoxBorder,
-                      borderWidth: 1,
-                    },
-                  ]}
-                >
-                  <Text style={[styles.kpiVal, { color: theme.primary }]}>₦14.2M</Text>
-                  <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Monthly Revenue</Text>
-                </View>
-                <View
-                  style={[
-                    styles.kpiBox,
-                    {
-                      backgroundColor: theme.innerBoxBg,
-                      borderColor: theme.innerBoxBorder,
-                      borderWidth: 1,
-                    },
-                  ]}
-                >
-                  <Text style={[styles.kpiVal, { color: theme.primary }]}>97.8%</Text>
-                  <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Delivery SLA</Text>
-                </View>
-              </View>
-            </GlassCard>
-          </ScrollView>
+          <OverviewScreen theme={theme} callRep={callRep} />
         )}
 
         {/* PRODUCTS CATALOG VIEW */}
