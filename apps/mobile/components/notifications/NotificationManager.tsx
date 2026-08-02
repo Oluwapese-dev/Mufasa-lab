@@ -14,7 +14,11 @@ Notifications.setNotificationHandler({
   }),
 });
 
-export function NotificationManager() {
+interface NotificationManagerProps {
+  onNewAlert?: (title: string, message: string) => void;
+}
+
+export function NotificationManager({ onNewAlert }: NotificationManagerProps) {
   const soundRef = useRef<Audio.Sound | null>(null);
 
   const playDingDong = async () => {
@@ -42,6 +46,11 @@ export function NotificationManager() {
   };
 
   const notify = async (title: string, body: string) => {
+    // Pass alert to App state
+    if (onNewAlert) {
+      onNewAlert(title, body);
+    }
+
     // 1. Play the loud bypassing sound
     await playDingDong();
 

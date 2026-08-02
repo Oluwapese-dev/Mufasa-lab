@@ -21,6 +21,7 @@ import { GlassCard } from './components/ui/GlassCard';
 import { CallMenuCategory } from './lib/api/callCenter';
 import { ThemeMode, darkTheme, lightTheme } from './lib/theme';
 import { NotificationManager } from './components/notifications/NotificationManager';
+import { NotificationsModal, AlertMessage } from './components/notifications/NotificationsModal';
 
 export default function App() {
   const [themeMode, setThemeMode] = useState<ThemeMode>('dark');
@@ -31,6 +32,10 @@ export default function App() {
 
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  
+  const [alerts, setAlerts] = useState<AlertMessage[]>([]);
+  const [isAlertsModalVisible, setIsAlertsModalVisible] = useState(false);
+  const [unreadAlerts, setUnreadAlerts] = useState(0);
 
   const theme = themeMode === 'dark' ? darkTheme : lightTheme;
   const isDark = themeMode === 'dark';
@@ -166,7 +171,13 @@ export default function App() {
   return (
     <VeraBackground theme={theme}>
       <SafeAreaView style={styles.container}>
-        <NotificationManager />
+        <NotificationManager 
+          onNewAlert={(title, message) => {
+            const newAlert = { id: Math.random().toString(), title, message, time: new Date() };
+            setAlerts(prev => [newAlert, ...prev]);
+            setUnreadAlerts(prev => prev + 1);
+          }}
+        />
         <StatusBar style={isDark ? 'light' : 'dark'} />
 
       {/* Web-aligned Mobile Header */}
@@ -175,7 +186,18 @@ export default function App() {
         isSidebarOpen={sidebarOpen}
         theme={theme}
         onToggleTheme={toggleTheme}
-        onNotificationPress={() => handleSelectSidebarItem('call_queue', 'crm')}
+        onNotificationPress={() => {
+          setIsAlertsModalVisible(true);
+          setUnreadAlerts(0);
+        }}
+        unreadCount={unreadAlerts}
+      />
+
+      <NotificationsModal
+        visible={isAlertsModalVisible}
+        onClose={() => setIsAlertsModalVisible(false)}
+        alerts={alerts}
+        theme={theme}
       />
 
       {/* Sidebar Drawer Component */}

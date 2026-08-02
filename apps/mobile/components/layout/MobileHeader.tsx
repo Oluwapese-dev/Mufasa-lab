@@ -8,6 +8,7 @@ interface MobileHeaderProps {
   theme: ThemeColors;
   onToggleTheme: () => void;
   onNotificationPress?: () => void;
+  unreadCount?: number;
 }
 
 export function MobileHeader({
@@ -16,6 +17,7 @@ export function MobileHeader({
   theme,
   onToggleTheme,
   onNotificationPress,
+  unreadCount = 0,
 }: MobileHeaderProps) {
   const isDark = theme.mode === 'dark';
 
@@ -61,7 +63,13 @@ export function MobileHeader({
           activeOpacity={0.7}
         >
           <Text style={styles.actionIcon}>🔔</Text>
-          <View style={styles.notificationBadge} />
+          {unreadCount > 0 && (
+            <View style={styles.notificationBadge}>
+              <Text style={{ color: '#fff', fontSize: 9, fontWeight: 'bold' }}>
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </Text>
+            </View>
+          )}
         </TouchableOpacity>
 
         {/* Menu Toggle Button */}
@@ -115,22 +123,25 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   actionBtn: {
-    width: 38,
-    height: 38,
-    alignItems: 'center',
-    justifyContent: 'center',
+    padding: 8,
+    position: 'relative',
   },
   actionIcon: {
-    fontSize: 15,
+    fontSize: 20,
   },
   notificationBadge: {
     position: 'absolute',
-    top: 6,
-    right: 8,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#a855f7', // purple-500
+    top: 4,
+    right: 4,
+    backgroundColor: '#EF4444',
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#ffffff',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 2,
   },
   menuToggleIcon: {
     fontSize: 18,
