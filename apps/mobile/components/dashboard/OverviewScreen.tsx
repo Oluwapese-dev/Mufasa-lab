@@ -51,8 +51,10 @@ export function OverviewScreen({ theme, callRep }: Props) {
           status, 
           total_amount, 
           created_at, 
-          customers (first_name, last_name, phone),
-          call_reps (name)
+          shipping_address,
+          customers (first_name, last_name, phone, address, state),
+          call_reps (name),
+          order_items (product_name, quantity)
         `);
       
       // If not super admin, restrict to their own orders
@@ -143,18 +145,34 @@ export function OverviewScreen({ theme, callRep }: Props) {
                     const custPhone = o.customers?.phone || 'No Phone';
                     const repName = o.call_reps?.name || 'Unassigned';
                     const shortId = (o.id || '').slice(0, 8).toUpperCase();
+                    const orderDate = o.created_at ? new Date(o.created_at).toLocaleDateString() : '';
+                    const address = o.shipping_address || (o.customers ? `${o.customers.address || ''}, ${o.customers.state || ''}`.trim() : '') || 'No Address';
+                    const items = (o.order_items || []).map((item: any) => `${item.quantity}x ${item.product_name}`).join(', ');
                     
                     return (
                       <View key={o.id || idx} style={[styles.orderItem, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder }]}>
                         <View style={styles.orderHeader}>
                           <View style={{ flex: 1, paddingRight: 8 }}>
                             <Text style={[styles.orderCust, { color: theme.text }]}>{custName}</Text>
-                            <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 4 }}>ID: {shortId} • Rep: {repName}</Text>
+                            <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 4 }}>
+                              ID: {shortId} • Rep: {repName} • {orderDate}
+                            </Text>
                           </View>
                           <Text style={[styles.orderStatus, { color: theme.primary }]}>{o.status}</Text>
                         </View>
+                        
+                        {(items.length > 0) && (
+                          <View style={{ marginBottom: 8, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' }}>
+                            <Text style={{ color: theme.text, fontSize: 13, marginBottom: 2 }}>🛒 {items}</Text>
+                          </View>
+                        )}
+                        
+                        <View style={{ marginBottom: 12 }}>
+                          <Text style={{ color: theme.textMuted, fontSize: 12 }}>📍 {address.replace(/(^[,\s]+)|([,\s]+$)/g, '') || 'No Address'}</Text>
+                        </View>
+
                         <View style={styles.orderFooter}>
-                          <Text style={{ color: theme.textMuted, fontSize: 12 }}>{custPhone}</Text>
+                          <Text style={{ color: theme.textMuted, fontSize: 12 }}>📞 {custPhone}</Text>
                           <Text style={{ color: '#10b981', fontWeight: 'bold' }}>₦{(o.total_amount || 0).toLocaleString()}</Text>
                         </View>
                       </View>
