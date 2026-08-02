@@ -36,6 +36,8 @@ export interface CallLeadOrder {
   follow_up_comment?: string;
   created_at?: string;
   assigned_hub_id?: string;
+  assigned_call_rep_id?: string;
+  call_reps?: { name: string };
   notes?: string;
 }
 
@@ -147,6 +149,10 @@ export async function fetchCallCenterCategoryData(category: CallMenuCategory, ac
       scheduled_date,
       follow_up_comment,
       assigned_hub_id,
+      assigned_call_rep_id,
+      call_reps (
+        name
+      ),
       customers (
         id,
         first_name,
