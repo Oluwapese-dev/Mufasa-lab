@@ -163,10 +163,22 @@ export async function fetchCallCenterCategoryData(category: CallMenuCategory) {
       query = query.eq('status', 'NEW').gte('created_at', thresholdDate).order('created_at', { ascending: false });
       break;
     case 'TODAY_SCHEDULE':
-      query = query.eq('status', 'SCHEDULED').eq('scheduled_date', todayStr).order('created_at', { ascending: false });
+      query = query
+        .eq('status', 'SCHEDULED')
+        .gte('scheduled_date', todayStr)
+        .lt('scheduled_date', tomorrowStr)
+        .order('created_at', { ascending: false });
       break;
     case 'TOMORROW_SCHEDULE':
-      query = query.eq('status', 'SCHEDULED').eq('scheduled_date', tomorrowStr).order('created_at', { ascending: false });
+      const dayAfter = new Date();
+      dayAfter.setDate(dayAfter.getDate() + 2);
+      const dayAfterStr = getLocalDateStr(dayAfter);
+      
+      query = query
+        .eq('status', 'SCHEDULED')
+        .gte('scheduled_date', tomorrowStr)
+        .lt('scheduled_date', dayAfterStr)
+        .order('created_at', { ascending: false });
       break;
     case 'ABANDONED_ORDERS':
       query = query.eq('status', 'NEW').lt('created_at', thresholdDate).order('created_at', { ascending: false });
@@ -196,11 +208,15 @@ export async function fetchCallCenterMenuCounts() {
   const tomorrowStr = getLocalDateStr(tomorrow);
   const thresholdDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
+  const dayAfter = new Date();
+  dayAfter.setDate(dayAfter.getDate() + 2);
+  const dayAfterStr = getLocalDateStr(dayAfter);
+
   try {
     const [newRes, todayRes, tomorrowRes, abOrdersRes, abCartsRes] = await Promise.all([
       supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'NEW').gte('created_at', thresholdDate),
-      supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'SCHEDULED').eq('scheduled_date', todayStr),
-      supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'SCHEDULED').eq('scheduled_date', tomorrowStr),
+      supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'SCHEDULED').gte('scheduled_date', todayStr).lt('scheduled_date', tomorrowStr),
+      supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'SCHEDULED').gte('scheduled_date', tomorrowStr).lt('scheduled_date', dayAfterStr),
       supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'NEW').lt('created_at', thresholdDate),
       supabase.from('abandoned_carts').select('id', { count: 'exact', head: true }).eq('recovered', false),
     ]);
