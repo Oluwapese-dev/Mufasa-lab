@@ -13,15 +13,15 @@ interface VeraBackgroundProps {
 export function VeraBackground({ theme, children }: VeraBackgroundProps) {
   const isDark = theme.mode === 'dark';
 
-  // On Web, apply the exact fixed CSS radial-gradient mesh from globals.css
+  // On Web, apply the exact fixed CSS radial-gradient mesh from vera.ng
   if (Platform.OS === 'web') {
     const webStyle: any = {
       flex: 1,
       minHeight: '100vh',
-      backgroundColor: isDark ? '#030712' : '#f8fafc',
+      backgroundColor: isDark ? '#1e1b4b' : '#f8f9ff',
       backgroundImage: isDark
-        ? 'radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.18) 0px, transparent 50%), radial-gradient(at 50% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.15) 0px, transparent 50%), radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.10) 0px, transparent 50%)'
-        : 'radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.08) 0px, transparent 50%), radial-gradient(at 50% 0%, rgba(59, 130, 246, 0.06) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.08) 0px, transparent 50%)',
+        ? 'radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.25) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(5, 150, 105, 0.18) 0px, transparent 50%), radial-gradient(at 50% 100%, rgba(217, 119, 6, 0.12) 0px, transparent 50%), radial-gradient(at 50% 30%, rgba(129, 140, 248, 0.15) 0px, transparent 50%)'
+        : 'radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(5, 150, 105, 0.10) 0px, transparent 50%), radial-gradient(at 50% 100%, rgba(217, 119, 6, 0.07) 0px, transparent 50%), radial-gradient(at 50% 30%, rgba(199, 210, 254, 0.20) 0px, transparent 50%)',
       backgroundAttachment: 'fixed',
       backgroundRepeat: 'no-repeat',
       backgroundSize: 'cover',
@@ -32,51 +32,51 @@ export function VeraBackground({ theme, children }: VeraBackgroundProps) {
 
   // On Native (iOS/Android), render composite layered ambient mesh gradients
   return (
-    <View style={[styles.container, { backgroundColor: isDark ? '#030712' : '#f8fafc' }]}>
+    <View style={[styles.container, { backgroundColor: isDark ? '#1e1b4b' : '#f8f9ff' }]}>
       {/* Background Ambient Mesh Orbs */}
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        {/* Top Left - Purple Orb */}
+        {/* Top Left - Vera Indigo Orb */}
         <LinearGradient
           colors={
             isDark
-              ? ['rgba(124, 58, 237, 0.22)', 'transparent']
-              : ['rgba(124, 58, 237, 0.08)', 'transparent']
+              ? ['rgba(99, 102, 241, 0.28)', 'transparent']
+              : ['rgba(99, 102, 241, 0.12)', 'transparent']
           }
           style={[styles.gradientOrb, styles.topLeftOrb]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
         />
 
-        {/* Top Right - Pink Orb */}
+        {/* Top Right - Vera Emerald Trust Orb */}
         <LinearGradient
           colors={
             isDark
-              ? ['rgba(236, 72, 153, 0.18)', 'transparent']
-              : ['rgba(236, 72, 153, 0.08)', 'transparent']
+              ? ['rgba(5, 150, 105, 0.20)', 'transparent']
+              : ['rgba(5, 150, 105, 0.10)', 'transparent']
           }
           style={[styles.gradientOrb, styles.topRightOrb]}
           start={{ x: 1, y: 0 }}
           end={{ x: 0, y: 1 }}
         />
 
-        {/* Center - Blue Orb */}
+        {/* Center - Vera Indigo Highlight Orb */}
         <LinearGradient
           colors={
             isDark
-              ? ['rgba(59, 130, 246, 0.15)', 'transparent']
-              : ['rgba(59, 130, 246, 0.06)', 'transparent']
+              ? ['rgba(129, 140, 248, 0.18)', 'transparent']
+              : ['rgba(199, 210, 254, 0.25)', 'transparent']
           }
           style={[styles.gradientOrb, styles.centerOrb]}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
         />
 
-        {/* Bottom - Emerald / Indigo Orb */}
+        {/* Bottom - Vera Amber Escrow Orb */}
         <LinearGradient
           colors={
             isDark
-              ? ['rgba(16, 185, 129, 0.12)', 'transparent']
-              : ['rgba(99, 102, 241, 0.04)', 'transparent']
+              ? ['rgba(217, 119, 6, 0.15)', 'transparent']
+              : ['rgba(217, 119, 6, 0.08)', 'transparent']
           }
           style={[styles.gradientOrb, styles.bottomOrb]}
           start={{ x: 0.5, y: 1 }}

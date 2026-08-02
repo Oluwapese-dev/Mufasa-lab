@@ -36,7 +36,7 @@ export function GlassModal({ visible, onClose, title, theme, children }: GlassMo
         <View
           style={[
             styles.backdrop,
-            { backgroundColor: isDark ? 'rgba(3, 7, 18, 0.82)' : 'rgba(15, 23, 42, 0.45)' },
+            { backgroundColor: theme?.modalBackdrop || (isDark ? 'rgba(10, 5, 20, 0.82)' : 'rgba(11, 28, 48, 0.50)') },
           ]}
         >
           <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
@@ -48,9 +48,9 @@ export function GlassModal({ visible, onClose, title, theme, children }: GlassMo
                 style={[
                   styles.glassPanel,
                   {
-                    backgroundColor: isDark ? 'rgba(15, 23, 42, 0.94)' : 'rgba(255, 255, 255, 0.95)',
-                    borderColor: isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(226, 232, 240, 0.95)',
-                    shadowColor: isDark ? '#a855f7' : '#6366f1',
+                    backgroundColor: theme?.modalPanelBg || (isDark ? 'rgba(35, 31, 80, 0.96)' : 'rgba(255, 255, 255, 0.96)'),
+                    borderColor: theme?.modalPanelBorder || (isDark ? 'rgba(199, 210, 254, 0.24)' : 'rgba(199, 210, 254, 0.80)'),
+                    shadowColor: isDark ? '#1e1b4b' : '#312e81',
                   },
                 ]}
               >
@@ -59,14 +59,14 @@ export function GlassModal({ visible, onClose, title, theme, children }: GlassMo
                   style={[
                     styles.header,
                     {
-                      borderBottomColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(226, 232, 240, 0.9)',
+                      borderBottomColor: theme?.innerBoxBorder || (isDark ? 'rgba(199, 210, 254, 0.14)' : 'rgba(199, 210, 254, 0.60)'),
                     },
                   ]}
                 >
                   <Text
                     style={[
                       styles.title,
-                      { color: isDark ? '#f8fafc' : '#0f172a' },
+                      { color: theme?.text || (isDark ? '#f8f9ff' : '#0b1c30') },
                     ]}
                   >
                     {title || ''}
@@ -76,8 +76,8 @@ export function GlassModal({ visible, onClose, title, theme, children }: GlassMo
                     style={[
                       styles.closeBtn,
                       {
-                        backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)',
-                        borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(203, 213, 225, 0.8)',
+                        backgroundColor: theme?.buttonBackground || (isDark ? 'rgba(199, 210, 254, 0.14)' : 'rgba(224, 231, 255, 0.85)'),
+                        borderColor: theme?.buttonBorder || (isDark ? 'rgba(199, 210, 254, 0.22)' : 'rgba(199, 210, 254, 0.80)'),
                       },
                     ]}
                     activeOpacity={0.7}
@@ -85,7 +85,7 @@ export function GlassModal({ visible, onClose, title, theme, children }: GlassMo
                     <Text
                       style={[
                         styles.closeBtnText,
-                        { color: isDark ? '#94a3b8' : '#64748b' },
+                        { color: theme?.textSecondary || (isDark ? '#c7d2fe' : '#312e81') },
                       ]}
                     >
                       ✕

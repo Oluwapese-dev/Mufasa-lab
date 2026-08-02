@@ -252,7 +252,7 @@ export function MobileSidebar({
                       <Text
                         style={[
                           styles.navItemText,
-                          { color: isDark ? (isActive ? '#ffffff' : '#94a3b8') : (isActive ? '#6d28d9' : '#64748b') },
+                          { color: isDark ? (isActive ? '#ffffff' : theme.sidebarText) : (isActive ? theme.primary : theme.sidebarText) },
                           isActive && { fontWeight: '800' },
                         ]}
                         numberOfLines={1}
@@ -264,16 +264,18 @@ export function MobileSidebar({
                         <View
                           style={[
                             styles.badgePill,
-                            { backgroundColor: item.badgeBg || (isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)') },
+                            { backgroundColor: item.badgeBg || (isDark ? 'rgba(255,255,255,0.1)' : 'rgba(49,46,129,0.06)') },
                           ]}
                         >
-                          <Text style={[styles.badgePillText, { color: item.badgeColor || (isDark ? '#fff' : '#0f172a') }]}>
+                          <Text style={[styles.badgePillText, { color: item.badgeColor || (isDark ? '#fff' : theme.primary) }]}>
                             {item.badge}
                           </Text>
                         </View>
                       )}
 
-                      {isActive && !item.badge && <View style={styles.activeDot} />}
+                      {isActive && !item.badge && (
+                        <View style={[styles.activeDot, { backgroundColor: isDark ? theme.primary : theme.primary }]} />
+                      )}
                     </TouchableOpacity>
                   );
                 })}
@@ -289,9 +291,9 @@ export function MobileSidebar({
                   },
                 ]}
               >
-                <View style={styles.profileAvatar}>
+                <View style={[styles.profileAvatar, { backgroundColor: theme.primary }]}>
                   <Text style={styles.profileAvatarText}>{profileName.charAt(0).toUpperCase()}</Text>
-                  <View style={[styles.onlineDot, { borderColor: isDark ? '#0f172a' : '#ffffff' }]} />
+                  <View style={[styles.onlineDot, { borderColor: isDark ? '#1e1b4b' : '#ffffff', backgroundColor: theme.success }]} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text
@@ -325,7 +327,7 @@ export function MobileSidebar({
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    backgroundColor: 'rgba(11, 28, 48, 0.70)',
     flexDirection: 'row',
   },
   backdropTouch: {
@@ -339,10 +341,10 @@ const styles = StyleSheet.create({
     width: Math.min(width * 0.88, 340),
     height: '100%',
     borderRightWidth: 1,
-    shadowColor: '#000',
+    shadowColor: '#312e81',
     shadowOffset: { width: 4, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 10,
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
     elevation: 20,
   },
   sidebarContent: {
@@ -360,12 +362,12 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 14,
-    backgroundColor: '#6366f1',
+    backgroundColor: '#312e81',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
+    borderColor: 'rgba(199, 210, 254, 0.40)',
   },
   railCategories: {
     gap: 12,
@@ -379,10 +381,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   railIconBtnActive: {
-    backgroundColor: '#7c3aed',
+    backgroundColor: '#312e81',
     borderWidth: 1,
-    borderColor: '#c084fc',
-    shadowColor: '#7c3aed',
+    borderColor: '#818cf8',
+    shadowColor: '#312e81',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.4,
     shadowRadius: 6,
@@ -437,14 +439,14 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   navItemBtnActiveDark: {
-    backgroundColor: 'rgba(124, 58, 237, 0.22)',
+    backgroundColor: 'rgba(129, 140, 248, 0.22)',
     borderLeftWidth: 3.5,
-    borderLeftColor: '#a855f7',
+    borderLeftColor: '#818cf8',
   },
   navItemBtnActiveLight: {
-    backgroundColor: 'rgba(99, 102, 241, 0.12)',
+    backgroundColor: 'rgba(49, 46, 129, 0.10)',
     borderLeftWidth: 3.5,
-    borderLeftColor: '#6366f1',
+    borderLeftColor: '#312e81',
   },
   navItemIcon: {
     fontSize: 15,
@@ -459,7 +461,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 6,
     borderWidth: 0.5,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: 'rgba(199, 210, 254, 0.30)',
   },
   badgePillText: {
     fontSize: 9,
@@ -469,7 +471,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#a855f7',
+    backgroundColor: '#818cf8',
   },
   profileCard: {
     flexDirection: 'row',
@@ -482,7 +484,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 10,
-    backgroundColor: '#6366f1',
+    backgroundColor: '#312e81',
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
@@ -499,9 +501,9 @@ const styles = StyleSheet.create({
     width: 9,
     height: 9,
     borderRadius: 4.5,
-    backgroundColor: '#10b981',
+    backgroundColor: '#059669',
     borderWidth: 1.5,
-    borderColor: '#0f172a',
+    borderColor: '#1e1b4b',
   },
   profileName: {
     fontSize: 12,

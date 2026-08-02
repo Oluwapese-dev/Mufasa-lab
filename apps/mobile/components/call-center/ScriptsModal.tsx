@@ -75,26 +75,33 @@ export function ScriptsModal({ visible, onClose, selectedOrder, theme }: Scripts
         style={[
           styles.tabContainer,
           {
-            backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)',
+            backgroundColor: theme?.innerBoxBg || (isDark ? 'rgba(23, 21, 58, 0.70)' : 'rgba(238, 242, 255, 0.80)'),
+            borderColor: theme?.innerBoxBorder || (isDark ? 'rgba(199, 210, 254, 0.14)' : 'rgba(199, 210, 254, 0.60)'),
           },
         ]}
       >
-        {(['pitch', 'objections', 'closing'] as const).map((tab) => (
-          <TouchableOpacity
-            key={tab}
-            style={[styles.tabBtn, activeTab === tab && styles.tabBtnActive]}
-            onPress={() => setActiveTab(tab)}
-          >
-            <Text
+        {(['pitch', 'objections', 'closing'] as const).map((tab) => {
+          const isActive = activeTab === tab;
+          return (
+            <TouchableOpacity
+              key={tab}
               style={[
-                styles.tabText,
-                { color: activeTab === tab ? '#ffffff' : isDark ? '#94a3b8' : '#64748b' },
+                styles.tabBtn,
+                isActive && { backgroundColor: theme?.primary || (isDark ? '#818cf8' : '#312e81') },
               ]}
+              onPress={() => setActiveTab(tab)}
             >
-              {tab.toUpperCase()}
-            </Text>
-          </TouchableOpacity>
-        ))}
+              <Text
+                style={[
+                  styles.tabText,
+                  { color: isActive ? '#ffffff' : theme?.textSecondary || (isDark ? '#c7d2fe' : '#312e81') },
+                ]}
+              >
+                {tab.toUpperCase()}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
       <View style={styles.scriptsList}>
@@ -104,15 +111,15 @@ export function ScriptsModal({ visible, onClose, selectedOrder, theme }: Scripts
             style={[
               styles.scriptCard,
               {
-                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(241, 245, 249, 0.75)',
-                borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(226, 232, 240, 0.9)',
+                backgroundColor: theme?.innerBoxBg || (isDark ? 'rgba(23, 21, 58, 0.70)' : 'rgba(238, 242, 255, 0.80)'),
+                borderColor: theme?.innerBoxBorder || (isDark ? 'rgba(199, 210, 254, 0.14)' : 'rgba(199, 210, 254, 0.60)'),
               },
             ]}
           >
             <Text
               style={[
                 styles.scriptTitle,
-                { color: isDark ? '#38bdf8' : '#0284c7' },
+                { color: isDark ? '#a5b4fc' : '#312e81' },
               ]}
             >
               {item.title}
@@ -120,14 +127,14 @@ export function ScriptsModal({ visible, onClose, selectedOrder, theme }: Scripts
             <Text
               style={[
                 styles.scriptContent,
-                { color: isDark ? '#e2e8f0' : '#334155' },
+                { color: theme?.text || (isDark ? '#f8f9ff' : '#0b1c30') },
               ]}
             >
               {item.content}
             </Text>
             {selectedOrder && (
               <TouchableOpacity
-                style={styles.sendWhatsAppBtn}
+                style={[styles.sendWhatsAppBtn, { backgroundColor: theme?.secondary || '#059669' }]}
                 onPress={() => handleSendViaWhatsApp(item.content)}
               >
                 <Text style={styles.sendWhatsAppText}>💬 Send via WhatsApp</Text>
@@ -146,15 +153,13 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 4,
     marginBottom: 16,
+    borderWidth: 1,
   },
   tabBtn: {
     flex: 1,
     paddingVertical: 8,
     alignItems: 'center',
     borderRadius: 8,
-  },
-  tabBtnActive: {
-    backgroundColor: '#7c3aed',
   },
   tabText: {
     fontSize: 11,
@@ -180,7 +185,6 @@ const styles = StyleSheet.create({
   },
   sendWhatsAppBtn: {
     marginTop: 10,
-    backgroundColor: '#059669',
     borderRadius: 8,
     paddingVertical: 8,
     alignItems: 'center',
