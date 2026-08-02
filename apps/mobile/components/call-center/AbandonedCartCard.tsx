@@ -7,11 +7,13 @@ import { GlassCard } from '../ui/GlassCard';
 interface AbandonedCartCardProps {
   cart: AbandonedCart;
   onRecover: (cart: AbandonedCart) => void;
-  recovering: boolean;
+  onDiscard?: (cart: AbandonedCart) => void;
+  onOpenScripts?: (cart: AbandonedCart) => void;
+  recovering?: boolean;
   theme?: ThemeColors;
 }
 
-export function AbandonedCartCard({ cart, onRecover, recovering, theme }: AbandonedCartCardProps) {
+export function AbandonedCartCard({ cart, onRecover, onDiscard, onOpenScripts, recovering, theme }: AbandonedCartCardProps) {
   const isDark = theme?.mode !== 'light';
   const customerName = `${cart.first_name || ''} ${cart.last_name || ''}`.trim() || 'Prospect';
   const phone = cart.phone || '';
@@ -140,8 +142,20 @@ export function AbandonedCartCard({ cart, onRecover, recovering, theme }: Abando
       {/* Call Disposition / Outcome Decision Bar */}
       <View style={{ flexDirection: 'row', gap: 8, paddingTop: 12 }}>
         <TouchableOpacity style={[styles.decisionBtn, styles.recoverBtn]} onPress={() => onRecover(cart)} disabled={recovering} activeOpacity={0.8}>
-          <Text style={styles.decisionBtnText}>🔄 Convert to Order</Text>
+          <Text style={styles.decisionBtnText}>🔄 Convert</Text>
         </TouchableOpacity>
+
+        {onOpenScripts && (
+          <TouchableOpacity style={[styles.decisionBtn, { backgroundColor: '#3b82f6', borderColor: '#3b82f6' }]} onPress={() => onOpenScripts(cart)} activeOpacity={0.8}>
+            <Text style={styles.decisionBtnText}>📜 Script</Text>
+          </TouchableOpacity>
+        )}
+
+        {onDiscard && (
+          <TouchableOpacity style={[styles.decisionBtn, { backgroundColor: '#ef4444', borderColor: '#ef4444' }]} onPress={() => onDiscard(cart)} activeOpacity={0.8}>
+            <Text style={styles.decisionBtnText}>✕ Discard</Text>
+          </TouchableOpacity>
+        )}
       </View>
     </GlassCard>
   );

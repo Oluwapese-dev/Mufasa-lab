@@ -22,10 +22,12 @@ import {
   scheduleOrderMobile,
   markOrderCancelledMobile,
   recoverAbandonedCartMobile,
+  discardAbandonedCartMobile,
 } from '../../lib/api/callCenter';
 import { OrderLeadCard } from './OrderLeadCard';
 import { AbandonedCartCard } from './AbandonedCartCard';
 import { GlassModal } from '../ui/GlassModal';
+import { ScriptsModal } from './ScriptsModal';
 import { ThemeColors, lightTheme, darkTheme } from '../../lib/theme';
 
 interface CallCenterScreenProps {
@@ -71,6 +73,10 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
   // Confirm Modal
   const [confirmModalVisible, setConfirmModalVisible] = useState(false);
   const [confirming, setConfirming] = useState(false);
+
+  // Scripts Modal
+  const [scriptsModalVisible, setScriptsModalVisible] = useState(false);
+  const [selectedCart, setSelectedCart] = useState<AbandonedCart | null>(null);
 
   // Schedule Modal
   const [scheduleModalVisible, setScheduleModalVisible] = useState(false);
@@ -229,6 +235,13 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
 
   const handleOpenScripts = (order: CallLeadOrder) => {
     setSelectedOrder(order);
+    setSelectedCart(null);
+    setScriptsModalVisible(true);
+  };
+
+  const handleOpenScriptsForCart = (cart: AbandonedCart) => {
+    setSelectedCart(cart);
+    setSelectedOrder(null);
     setScriptsModalVisible(true);
   };
 
@@ -295,6 +308,16 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
       showNotification(err.message || 'Failed to recover cart', 'error');
     } finally {
       setRecoveringCartId(null);
+    }
+  };
+
+  const handleDiscardCart = async (cart: AbandonedCart) => {
+    try {
+      await discardAbandonedCartMobile(cart.id);
+      showNotification('Abandoned cart dismissed.');
+      loadData();
+    } catch (err: any) {
+      showNotification(err.message || 'Failed to dismiss cart', 'error');
     }
   };
 
@@ -387,6 +410,8 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
                 key={cart.id}
                 cart={cart}
                 onRecover={handleRecoverCart}
+                onDiscard={handleDiscardCart}
+                onOpenScripts={handleOpenScriptsForCart}
                 recovering={recoveringCartId === cart.id}
                 theme={theme}
               />
@@ -630,6 +655,16 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
         )}
       </GlassModal>
 
+      {/* Script Modal */}
+      {scriptsModalVisible && (
+        <ScriptsModal
+          visible={scriptsModalVisible}
+          onClose={() => setScriptsModalVisible(false)}
+          selectedOrder={selectedOrder}
+          selectedCart={selectedCart}
+          theme={theme}
+        />
+      )}
 
     </View>
   );

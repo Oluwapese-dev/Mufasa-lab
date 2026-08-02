@@ -431,3 +431,20 @@ export async function recoverAbandonedCartMobile(cart: AbandonedCart) {
     throw err;
   }
 }
+
+export async function discardAbandonedCartMobile(cartId: string) {
+  try {
+    // We mark it as recovered to remove it from the active queue
+    // (In a fuller schema we might have a 'status' like 'DISMISSED')
+    const { error } = await supabase
+      .from('abandoned_carts')
+      .update({ recovered: true })
+      .eq('id', cartId);
+
+    if (error) throw error;
+    return { success: true };
+  } catch (err: any) {
+    console.error('Error discarding cart:', err);
+    throw err;
+  }
+}

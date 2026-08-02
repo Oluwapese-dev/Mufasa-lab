@@ -1,31 +1,33 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Linking, Alert } from 'react-native';
 import { GlassModal } from '../ui/GlassModal';
-import { CallLeadOrder, formatPhoneWithCountryCode } from '../../lib/api/callCenter';
+import { CallLeadOrder, AbandonedCart, formatPhoneWithCountryCode } from '../../lib/api/callCenter';
 import { ThemeColors } from '../../lib/theme';
 
 interface ScriptsModalProps {
   visible: boolean;
   onClose: () => void;
   selectedOrder?: CallLeadOrder | null;
+  selectedCart?: AbandonedCart | null;
   theme?: ThemeColors;
 }
 
-export function ScriptsModal({ visible, onClose, selectedOrder, theme }: ScriptsModalProps) {
+export function ScriptsModal({ visible, onClose, selectedOrder, selectedCart, theme }: ScriptsModalProps) {
   const isDark = theme?.mode !== 'light';
   const [activeTab, setActiveTab] = useState<'pitch' | 'objections' | 'closing'>('pitch');
 
-  const customerName = selectedOrder?.customers?.first_name || 'Customer';
-  const productName = selectedOrder?.order_items?.[0]?.product_name || 'your ordered item';
-  const address = selectedOrder?.shipping_address || 'your delivery address';
-  const totalAmount = (selectedOrder?.total_amount || 0).toLocaleString();
+  const customerName = selectedOrder?.customers?.first_name || selectedCart?.first_name || 'Customer';
+  const productName = selectedOrder?.order_items?.[0]?.product_name || selectedCart?.products?.name || 'your ordered item';
+  const address = selectedOrder?.shipping_address || selectedCart?.address || 'your delivery address';
+  const totalAmount = (selectedOrder?.total_amount || selectedCart?.total_amount || 0).toLocaleString();
 
   const handleSendViaWhatsApp = (message: string) => {
-    if (!selectedOrder?.customers?.phone) {
+    const phone = selectedOrder?.customers?.phone || selectedCart?.phone;
+    if (!phone) {
       Alert.alert('No Phone', 'No customer phone number available.');
       return;
     }
-    const cleanPhone = formatPhoneWithCountryCode(selectedOrder.customers.phone);
+    const cleanPhone = formatPhoneWithCountryCode(phone);
     const url = `https://wa.me/${cleanPhone.replace('+', '')}?text=${encodeURIComponent(message)}`;
     Linking.openURL(url).catch(() => {
       Alert.alert('Error', 'Could not open WhatsApp.');
