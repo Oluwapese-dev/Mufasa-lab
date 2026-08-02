@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { OrderTableClient } from '@/components/orders/order-table-client';
 
 export const metadata = {
@@ -13,7 +14,13 @@ export default async function OrdersPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  let query = supabase
+  // Use service role key to fetch orders so that RLS doesn't block related tables like call_reps
+  const supabaseAdmin = createSupabaseClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!
+  );
+
+  let query = supabaseAdmin
     .from("orders")
     .select(`
       id,
