@@ -26,6 +26,7 @@ import { Audio } from 'expo-av';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import { AuthScreen } from './components/auth/AuthScreen';
 import { PinScreen } from './components/auth/PinScreen';
+import { CustomerSegmentsScreen } from './components/call-center/CustomerSegmentsScreen';
 
 function MainApp() {
   const [themeMode, setThemeMode] = useState<ThemeMode>('dark');
@@ -273,6 +274,11 @@ function MainApp() {
               if (newCat === 'ALL_HISTORY') setActiveItemId('orders');
             }}
           />
+        )}
+
+        {/* CUSTOMER SEGMENTS VIEW */}
+        {activeItemId === 'segments' && (
+          <CustomerSegmentsScreen theme={theme} />
         )}
 
         {/* DRIVER / DELIVERIES VIEW */}
