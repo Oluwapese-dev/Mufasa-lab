@@ -11,8 +11,9 @@ export const revalidate = 0;
 
 export default async function OrdersPage() {
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
 
-  const { data: orders, error } = await supabase
+  let query = supabase
     .from("orders")
     .select(`
       id,
@@ -21,9 +22,20 @@ export default async function OrdersPage() {
       created_at,
       shipping_address,
       assigned_hub_id,
+      driver_id,
+      assigned_call_rep_id,
+      cancel_reason,
+      scheduled_date,
+      follow_up_comment,
       logistics_partners (
         company_name,
         region
+      ),
+      call_reps (
+        name
+      ),
+      driver:staff_profiles!driver_id (
+        full_name
       ),
       customers (
         first_name,
@@ -38,8 +50,36 @@ export default async function OrdersPage() {
         quantity,
         price
       )
-    `)
-    .order('created_at', { ascending: false });
+    `);
+
+  if (user) {
+    const { data: profile } = await supabase.from('staff_profiles').select('role, hub_id').eq('id', user.id).single();
+    if (profile) {
+      const role = profile.role || 'CALL_CENTER_AGENT';
+      const allAccessRoles = ['SUPER_ADMIN', 'SALES_MANAGER', 'CALL_CENTER_SUPERVISOR', 'LOGISTICS_COORDINATOR'];
+      
+      if (!allAccessRoles.includes(role)) {
+        if (role === 'CALL_CENTER_AGENT') {
+          const { data: callRep } = await supabase.from('call_reps').select('id').eq('auth_user_id', user.id).single();
+          if (callRep) {
+            query = query.eq('assigned_call_rep_id', callRep.id);
+          } else {
+            // If agent doesn't have a call rep profile, return no orders
+            query = query.eq('id', '00000000-0000-0000-0000-000000000000'); 
+          }
+        } else if (role === 'DRIVER') {
+          query = query.eq('driver_id', user.id);
+        } else if (role === 'PARTNER_USER' && profile.hub_id) {
+          query = query.eq('assigned_hub_id', profile.hub_id);
+        } else {
+          // Unknown restricted role gets nothing
+          query = query.eq('id', '00000000-0000-0000-0000-000000000000');
+        }
+      }
+    }
+  }
+
+  const { data: orders, error } = await query.order('created_at', { ascending: false });
 
   if (error) {
     console.error("Error fetching orders:", error);

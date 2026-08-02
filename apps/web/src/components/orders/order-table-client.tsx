@@ -330,6 +330,48 @@ export function OrderTableClient({ initialOrders }: { initialOrders: any[] }) {
                     )}
                   </p>
                 </div>
+
+                {/* Additional Details: Staff & Scheduling */}
+                <div className="space-y-2 col-span-2 mt-2">
+                  <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Additional Details</h4>
+                  <div className="grid grid-cols-2 gap-3 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200 dark:border-white/10">
+                    <div>
+                      <span className="block text-xs text-slate-500 dark:text-slate-400">Assigned Call Rep</span>
+                      <span className="font-semibold text-sm text-slate-800 dark:text-slate-200">
+                        {selectedOrder.call_reps?.name ? `👤 ${selectedOrder.call_reps.name}` : <span className="text-slate-400 italic">Unassigned</span>}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block text-xs text-slate-500 dark:text-slate-400">Assigned Driver</span>
+                      <span className="font-semibold text-sm text-slate-800 dark:text-slate-200">
+                        {selectedOrder.driver?.full_name ? `🚚 ${selectedOrder.driver.full_name}` : <span className="text-slate-400 italic">Unassigned</span>}
+                      </span>
+                    </div>
+                    
+                    {selectedOrder.scheduled_date && (
+                      <div className="col-span-2 mt-2">
+                        <span className="block text-xs text-slate-500 dark:text-slate-400">Scheduled Date</span>
+                        <span className="font-semibold text-sm text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-1 rounded-md">
+                          🗓️ {selectedOrder.scheduled_date}
+                        </span>
+                      </div>
+                    )}
+
+                    {selectedOrder.follow_up_comment && (
+                      <div className="col-span-2 mt-2">
+                        <span className="block text-xs text-slate-500 dark:text-slate-400">Follow-up / Notes</span>
+                        <p className="text-sm text-slate-700 dark:text-slate-300 italic">"{selectedOrder.follow_up_comment}"</p>
+                      </div>
+                    )}
+                    
+                    {selectedOrder.cancel_reason && selectedOrder.status === 'CANCELLED' && (
+                      <div className="col-span-2 mt-2 p-3 bg-red-500/10 border border-red-500/20 rounded-md">
+                        <span className="block text-xs text-red-500 dark:text-red-400 font-bold mb-1">Cancellation Reason</span>
+                        <p className="text-sm text-red-700 dark:text-red-300">{selectedOrder.cancel_reason}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
               <div className="border-t border-slate-200 dark:border-white/10 pt-4 mt-2">
                 <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Order Items</h4>
