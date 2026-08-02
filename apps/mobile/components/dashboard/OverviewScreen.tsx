@@ -29,9 +29,12 @@ export function OverviewScreen({ theme, callRep }: Props) {
   
   const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
   const [cancelledOrdersCount, setCancelledOrdersCount] = useState(0);
+  const [todayFollowupsCount, setTodayFollowupsCount] = useState(0);
+  const [successRate, setSuccessRate] = useState(0);
+  const [timeFilter, setTimeFilter] = useState<'TODAY' | 'WEEK' | 'MONTH' | 'ALL'>('ALL');
 
   const [allOrders, setAllOrders] = useState<any[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<'DELIVERED' | 'PENDING' | 'CANCELLED' | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<'DELIVERED' | 'PENDING' | 'CANCELLED' | 'FOLLOWUPS' | null>(null);
 
   const commissionRate = 0.05; // 5% default
 
@@ -105,10 +108,28 @@ export function OverviewScreen({ theme, callRep }: Props) {
 
   const getFilteredOrders = () => {
     if (!selectedCategory) return [];
+    const now = new Date();
+    
     return allOrders.filter(o => {
+      const orderDate = new Date(o.created_at);
+      if (timeFilter === 'TODAY' && orderDate.toDateString() !== now.toDateString()) return false;
+      if (timeFilter === 'WEEK') {
+        const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        if (orderDate < weekAgo) return false;
+      }
+      if (timeFilter === 'MONTH') {
+        const monthAgo = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
+        if (orderDate < monthAgo) return false;
+      }
+
       if (selectedCategory === 'DELIVERED') return o.status === 'DELIVERED';
       if (selectedCategory === 'PENDING') return ['NEW', 'SCHEDULED', 'CONFIRMED'].includes(o.status);
       if (selectedCategory === 'CANCELLED') return ['CANCELLED', 'RETURNED'].includes(o.status);
+      if (selectedCategory === 'FOLLOWUPS') {
+         if (o.status !== 'SCHEDULED' || !o.scheduled_date) return false;
+         const schedDate = new Date(o.scheduled_date);
+         return schedDate.toDateString() === now.toDateString() || schedDate < now;
+      }
       return false;
     });
   };
@@ -122,6 +143,7 @@ export function OverviewScreen({ theme, callRep }: Props) {
     if (selectedCategory === 'DELIVERED') title = 'Delivered Orders';
     if (selectedCategory === 'PENDING') title = 'Pending Tasks';
     if (selectedCategory === 'CANCELLED') title = 'Lost / Cancelled';
+    if (selectedCategory === 'FOLLOWUPS') title = 'Today\'s Follow-ups';
 
     return (
       <Modal transparent visible={!!selectedCategory} animationType="slide" onRequestClose={() => setSelectedCategory(null)}>
@@ -222,6 +244,29 @@ export function OverviewScreen({ theme, callRep }: Props) {
           <GlassCard theme={theme} style={styles.cardContainer}>
             <Text style={[styles.cardTitle, { color: theme.text }]}>📊 Executive Performance Overview</Text>
             <Text style={[styles.cardDesc, { color: theme.textMuted }]}>Live telemetry from ad funnels and fulfillment</Text>
+
+          {/* Time Filter Bar */}
+          <View style={{ flexDirection: 'row', justifyContent: 'center', marginBottom: 12, gap: 8 }}>
+            {['TODAY', 'WEEK', 'MONTH', 'ALL'].map((f) => (
+              <TouchableOpacity
+                key={f}
+                onPress={() => setTimeFilter(f as any)}
+                style={{
+                  paddingHorizontal: 12,
+                  paddingVertical: 6,
+                  borderRadius: 20,
+                  backgroundColor: timeFilter === f ? theme.primary : 'rgba(255,255,255,0.05)',
+                  borderWidth: 1,
+                  borderColor: timeFilter === f ? theme.primary : theme.border
+                }}
+              >
+                <Text style={{ fontSize: 11, color: timeFilter === f ? '#fff' : theme.textMuted, fontWeight: 'bold' }}>
+                  {f === 'TODAY' ? 'Today' : f === 'WEEK' ? 'This Week' : f === 'MONTH' ? 'This Month' : 'All Time'}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
             {loading ? (
               <ActivityIndicator size="small" color={theme.primary} style={{ marginVertical: 20 }} />
             ) : (
@@ -266,6 +311,29 @@ export function OverviewScreen({ theme, callRep }: Props) {
             <Text style={[styles.cardDesc, { color: theme.textMuted }]}>
               Your calculated commissions and overall task performance. Tap any metric to view the orders.
             </Text>
+
+          {/* Time Filter Bar */}
+          <View style={{ flexDirection: 'row', justifyContent: 'center', marginBottom: 12, gap: 8 }}>
+            {['TODAY', 'WEEK', 'MONTH', 'ALL'].map((f) => (
+              <TouchableOpacity
+                key={f}
+                onPress={() => setTimeFilter(f as any)}
+                style={{
+                  paddingHorizontal: 12,
+                  paddingVertical: 6,
+                  borderRadius: 20,
+                  backgroundColor: timeFilter === f ? theme.primary : 'rgba(255,255,255,0.05)',
+                  borderWidth: 1,
+                  borderColor: timeFilter === f ? theme.primary : theme.border
+                }}
+              >
+                <Text style={{ fontSize: 11, color: timeFilter === f ? '#fff' : theme.textMuted, fontWeight: 'bold' }}>
+                  {f === 'TODAY' ? 'Today' : f === 'WEEK' ? 'This Week' : f === 'MONTH' ? 'This Month' : 'All Time'}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
             {loading ? (
               <ActivityIndicator size="small" color={theme.primary} style={{ marginVertical: 20 }} />
             ) : (
