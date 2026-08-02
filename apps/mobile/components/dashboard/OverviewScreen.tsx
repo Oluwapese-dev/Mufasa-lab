@@ -57,7 +57,7 @@ export function OverviewScreen({ theme, callRep }: Props) {
           follow_up_comment,
           customers (first_name, last_name, phone, address, state),
           call_reps (name),
-          inventory_locations (name),
+          logistics_partners!assigned_hub_id (company_name),
           order_items (product_name, quantity)
         `);
       
@@ -190,8 +190,8 @@ export function OverviewScreen({ theme, callRep }: Props) {
 
                         <View style={{ marginBottom: 12 }}>
                           <Text style={{ color: theme.textMuted, fontSize: 12 }}>📍 {address.replace(/(^[,\s]+)|([,\s]+$)/g, '') || 'No Address'}</Text>
-                          {o.inventory_locations?.name && (
-                            <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 4 }}>🏢 Hub: {o.inventory_locations.name}</Text>
+                          {o.logistics_partners?.company_name && (
+                            <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 4 }}>🏢 Hub: {o.logistics_partners.company_name}</Text>
                           )}
                         </View>
 
