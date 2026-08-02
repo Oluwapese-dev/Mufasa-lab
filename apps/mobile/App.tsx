@@ -13,21 +13,25 @@ import {
 } from 'react-native';
 import { supabase } from './lib/supabase';
 import { CallCenterScreen } from './components/call-center/CallCenterScreen';
-
-type Role = 'agent' | 'driver' | 'warehouse' | 'manager';
+import { MobileSidebar } from './components/layout/MobileSidebar';
+import { CallMenuCategory } from './lib/api/callCenter';
 
 export default function App() {
-  const [activeRole, setActiveRole] = useState<Role>('agent');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeItemId, setActiveItemId] = useState<string>('call_queue');
+  const [activeCategoryId, setActiveCategoryId] = useState<string>('crm');
+  const [callCenterCategory, setCallCenterCategory] = useState<CallMenuCategory>('NEW_QUEUE');
+
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (activeRole === 'driver') {
-      fetchOrders();
+    if (activeItemId === 'driver') {
+      fetchDriverOrders();
     }
-  }, [activeRole]);
+  }, [activeItemId]);
 
-  const fetchOrders = async () => {
+  const fetchDriverOrders = async () => {
     setLoading(true);
     try {
       const { data, error } = await supabase
@@ -39,7 +43,7 @@ export default function App() {
       if (error) throw error;
       setOrders(data || []);
     } catch (err: any) {
-      console.log('Error fetching driver orders (using fallback):', err.message);
+      console.log('Error fetching driver orders:', err.message);
       setOrders([
         { id: 'DEL-901', customers: { first_name: 'John', last_name: 'Doe' }, shipping_address: '14 Ikeja Way, Lagos', total_amount: 299000, status: 'IN_TRANSIT' },
         { id: 'DEL-902', customers: { first_name: 'Amina', last_name: 'Ali' }, shipping_address: '8 Wuse Zone 4, Abuja', total_amount: 89000, status: 'ASSIGNED' },
@@ -58,62 +62,146 @@ export default function App() {
 
       if (error) throw error;
       Alert.alert('Success', 'Order marked as delivered!');
-      fetchOrders();
+      fetchDriverOrders();
     } catch (err: any) {
       Alert.alert('Error', err.message);
     }
   };
 
+  const handleSelectSidebarItem = (itemId: string, categoryId: string) => {
+    setActiveItemId(itemId);
+    setActiveCategoryId(categoryId);
+
+    // Map CRM items directly to Call Center categories
+    if (itemId === 'call_queue') {
+      setCallCenterCategory('NEW_QUEUE');
+    } else if (itemId === 'today_schedule') {
+      setCallCenterCategory('TODAY_SCHEDULE');
+    } else if (itemId === 'tomorrow_schedule') {
+      setCallCenterCategory('TOMORROW_SCHEDULE');
+    } else if (itemId === 'abandoned_orders') {
+      setCallCenterCategory('ABANDONED_ORDERS');
+    } else if (itemId === 'abandoned_carts') {
+      setCallCenterCategory('ABANDONED_CARTS');
+    } else if (itemId === 'orders') {
+      setCallCenterCategory('ALL_HISTORY');
+    }
+  };
+
+  // Determine current display title
+  const getHeaderTitle = () => {
+    switch (activeItemId) {
+      case 'call_queue': return 'Call Center Queue';
+      case 'today_schedule': return "Today's Scheduled";
+      case 'tomorrow_schedule': return "Tomorrow's Scheduled";
+      case 'abandoned_orders': return 'Abandoned Orders';
+      case 'abandoned_carts': return 'Abandoned Carts';
+      case 'segments': return 'Customer Segments (RFM)';
+      case 'orders': return 'Order Management';
+      case 'customers': return 'Customer Database';
+      case 'driver': return 'Driver Deliveries';
+      case 'remittances': return 'COD Remittances';
+      case 'overdue': return 'Overdue Deliveries';
+      case 'locations': return 'Regional Locations';
+      case 'hub': return 'Regional Hub (Ops)';
+      case 'warehouse': return 'Warehouse & Stock';
+      case 'inventory': return 'Inventory Audit Trail';
+      case 'products_catalog': return 'Products Catalog';
+      case 'overview': return 'Executive Overview';
+      case 'analytics': return 'Analytics & Reports';
+      case 'funnels': return 'Ad ROAS & Funnels';
+      case 'profile': return 'My Profile';
+      case 'commissions': return 'Staff Commissions';
+      case 'staff': return 'Staff & Role Access';
+      case 'settings': return 'System Settings';
+      case 'integrations': return 'WordPress & Funnels';
+      default: return 'Mufasa Suite';
+    }
+  };
+
+  const isCallCenterView = [
+    'call_queue',
+    'today_schedule',
+    'tomorrow_schedule',
+    'abandoned_orders',
+    'abandoned_carts',
+    'orders',
+  ].includes(activeItemId);
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="light" />
 
-      {/* Brand Header */}
+      {/* Header with Hamburger Menu and Brand */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.brandTitle}>🦁 Mufasa Mobile</Text>
-          <Text style={styles.subTitle}>Operational Staff Suite</Text>
+        <TouchableOpacity
+          style={styles.menuToggleBtn}
+          onPress={() => setSidebarOpen(true)}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.menuToggleIcon}>☰</Text>
+          <View style={styles.menuNotificationDot} />
+        </TouchableOpacity>
+
+        <View style={styles.headerTitleCenter}>
+          <Text style={styles.headerMainTitle} numberOfLines={1}>
+            {getHeaderTitle()}
+          </Text>
+          <Text style={styles.headerCategorySubtitle}>
+            {activeCategoryId.toUpperCase()} • MUFASA LAB
+          </Text>
         </View>
-        <View style={styles.liveIndicator}>
-          <View style={styles.liveDot} />
-          <Text style={styles.liveText}>LIVE</Text>
-        </View>
+
+        <TouchableOpacity
+          style={styles.avatarButton}
+          onPress={() => setSidebarOpen(true)}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.avatarText}>🦁</Text>
+        </TouchableOpacity>
       </View>
 
-      {/* Role Switcher Tabs */}
-      <View style={styles.roleBar}>
-        {(['agent', 'driver', 'warehouse', 'manager'] as Role[]).map((role) => (
-          <TouchableOpacity
-            key={role}
-            style={[styles.roleTab, activeRole === role && styles.roleTabActive]}
-            onPress={() => setActiveRole(role)}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.roleTabText, activeRole === role && styles.roleTabTextActive]}>
-              {role === 'agent' ? '📞 CALL REP' : role === 'driver' ? '🚚 DRIVER' : role === 'warehouse' ? '📦 WAREHOUSE' : '📊 OPS'}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+      {/* Sidebar Drawer Component */}
+      <MobileSidebar
+        visible={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        activeItemId={activeItemId}
+        onSelectItem={handleSelectSidebarItem}
+        profileName="Super Admin"
+        designation="SUPER_ADMIN"
+      />
 
-      {/* Main Content Area */}
+      {/* Main Workspace Content */}
       <View style={styles.content}>
-        {/* CALL CENTER AGENT / CALL REP WORKSPACE */}
-        {activeRole === 'agent' && <CallCenterScreen />}
+        {/* CALL CENTER & SALES VIEWS */}
+        {isCallCenterView && (
+          <CallCenterScreen
+            category={callCenterCategory}
+            onCategoryChange={(newCat) => {
+              setCallCenterCategory(newCat);
+              if (newCat === 'NEW_QUEUE') setActiveItemId('call_queue');
+              if (newCat === 'TODAY_SCHEDULE') setActiveItemId('today_schedule');
+              if (newCat === 'TOMORROW_SCHEDULE') setActiveItemId('tomorrow_schedule');
+              if (newCat === 'ABANDONED_ORDERS') setActiveItemId('abandoned_orders');
+              if (newCat === 'ABANDONED_CARTS') setActiveItemId('abandoned_carts');
+              if (newCat === 'ALL_HISTORY') setActiveItemId('orders');
+            }}
+          />
+        )}
 
-        {/* DRIVER ROLE VIEW */}
-        {activeRole === 'driver' && (
+        {/* DRIVER / DELIVERIES VIEW */}
+        {activeItemId === 'driver' && (
           <ScrollView showsVerticalScrollIndicator={false}>
             <View style={styles.card}>
               <View style={styles.rowBetween}>
-                <Text style={styles.cardTitle}>🚚 Delivery Dashboard</Text>
-                <TouchableOpacity onPress={fetchOrders}>
+                <Text style={styles.cardTitle}>🚚 Driver Deliveries</Text>
+                <TouchableOpacity onPress={fetchDriverOrders}>
                   <View style={[styles.statusBadge, { backgroundColor: '#059669' }]}>
                     <Text style={{ color: '#fff', fontSize: 10, fontWeight: 'bold' }}>● REFRESH</Text>
                   </View>
                 </TouchableOpacity>
               </View>
-              <Text style={styles.cardDesc}>Deliveries assigned to you. Updates will sync automatically.</Text>
+              <Text style={styles.cardDesc}>Deliveries assigned to you. Real-time sync with fulfillment hub.</Text>
 
               {loading ? (
                 <ActivityIndicator size="large" color="#3b82f6" style={{ marginVertical: 20 }} />
@@ -140,10 +228,6 @@ export default function App() {
                         <Text style={styles.btnText}>Report Issue</Text>
                       </TouchableOpacity>
                     </View>
-
-                    <TouchableOpacity style={styles.btnPrimary}>
-                      <Text style={styles.btnPrimaryText}>📸 Capture Proof of Delivery</Text>
-                    </TouchableOpacity>
                   </View>
                 ))
               )}
@@ -151,11 +235,11 @@ export default function App() {
           </ScrollView>
         )}
 
-        {/* WAREHOUSE STAFF VIEW */}
-        {activeRole === 'warehouse' && (
+        {/* WAREHOUSE VIEW */}
+        {activeItemId === 'warehouse' && (
           <ScrollView showsVerticalScrollIndicator={false}>
             <View style={styles.card}>
-              <Text style={styles.cardTitle}>📦 Warehouse Stock Management</Text>
+              <Text style={styles.cardTitle}>🏬 Warehouse & Stock Management</Text>
               <Text style={styles.cardDesc}>Quick Stock Count & Transfer Receiving</Text>
 
               <View style={styles.itemBox}>
@@ -170,20 +254,50 @@ export default function App() {
           </ScrollView>
         )}
 
-        {/* MANAGER VIEW */}
-        {activeRole === 'manager' && (
+        {/* OVERVIEW / ANALYTICS VIEW */}
+        {(activeItemId === 'overview' || activeItemId === 'analytics' || activeItemId === 'funnels') && (
           <ScrollView showsVerticalScrollIndicator={false}>
             <View style={styles.card}>
-              <Text style={styles.cardTitle}>📊 Executive KPI Summary</Text>
+              <Text style={styles.cardTitle}>📊 Executive Performance Overview</Text>
+              <Text style={styles.cardDesc}>Live telemetry from ad funnels and fulfillment</Text>
               <View style={styles.kpiGrid}>
                 <View style={styles.kpiBox}>
-                  <Text style={styles.kpiVal}>₦12.4M</Text>
+                  <Text style={styles.kpiVal}>₦14.2M</Text>
                   <Text style={styles.kpiLbl}>Monthly Revenue</Text>
                 </View>
                 <View style={styles.kpiBox}>
-                  <Text style={styles.kpiVal}>96.4%</Text>
+                  <Text style={styles.kpiVal}>97.8%</Text>
                   <Text style={styles.kpiLbl}>Delivery SLA</Text>
                 </View>
+              </View>
+            </View>
+          </ScrollView>
+        )}
+
+        {/* PRODUCTS CATALOG VIEW */}
+        {activeItemId === 'products_catalog' && (
+          <ScrollView showsVerticalScrollIndicator={false}>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>🛍️ Products Catalog</Text>
+              <Text style={styles.cardDesc}>Manage active commercial catalog items and prices</Text>
+              <View style={styles.itemBox}>
+                <Text style={styles.itemTitle}>Luxury Chrono Watch</Text>
+                <Text style={styles.itemSub}>SKU: WATCH-001 • In Stock: 42 units</Text>
+                <Text style={styles.itemPrice}>₦35,000</Text>
+              </View>
+            </View>
+          </ScrollView>
+        )}
+
+        {/* SYSTEM / STAFF VIEW */}
+        {(activeItemId === 'staff' || activeItemId === 'settings' || activeItemId === 'profile' || activeItemId === 'commissions' || activeItemId === 'integrations') && (
+          <ScrollView showsVerticalScrollIndicator={false}>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>🛡️ System & Access Administration</Text>
+              <Text style={styles.cardDesc}>Role-based permissions and staff commission tracking</Text>
+              <View style={styles.itemBox}>
+                <Text style={styles.itemTitle}>Super Admin Access</Text>
+                <Text style={styles.itemSub}>Full system privilege over all regional hubs and call queues.</Text>
               </View>
             </View>
           </ScrollView>
@@ -200,77 +314,74 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
     paddingTop: 45,
     paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#090d16',
   },
-  brandTitle: {
-    fontSize: 22,
+  menuToggleBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  menuToggleIcon: {
+    color: '#ffffff',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  menuNotificationDot: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: '#a855f7',
+  },
+  headerTitleCenter: {
+    flex: 1,
+    paddingHorizontal: 12,
+  },
+  headerMainTitle: {
+    fontSize: 16,
     fontWeight: '800',
     color: '#ffffff',
-    letterSpacing: 0.5,
   },
-  subTitle: {
-    fontSize: 12,
-    color: '#94a3b8',
-    marginTop: 1,
-  },
-  liveIndicator: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.4)',
-    borderRadius: 20,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    gap: 6,
-  },
-  liveDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#10b981',
-  },
-  liveText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#34d399',
-    letterSpacing: 0.5,
-  },
-  roleBar: {
-    flexDirection: 'row',
-    paddingHorizontal: 16,
-    marginBottom: 12,
-  },
-  roleTab: {
-    flex: 1,
-    paddingVertical: 8,
-    alignItems: 'center',
-    borderRadius: 10,
-    backgroundColor: 'rgba(30, 41, 59, 0.8)',
-    marginHorizontal: 3,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
-  },
-  roleTabActive: {
-    backgroundColor: '#7c3aed',
-    borderColor: '#a855f7',
-  },
-  roleTabText: {
+  headerCategorySubtitle: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#94a3b8',
+    color: '#a855f7',
+    letterSpacing: 0.8,
+    marginTop: 1,
   },
-  roleTabTextActive: {
-    color: '#ffffff',
+  avatarButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: '#6366f1',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  avatarText: {
+    fontSize: 18,
   },
   content: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingBottom: 16,
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    paddingBottom: 14,
   },
   card: {
     backgroundColor: 'rgba(19, 28, 46, 0.8)',
@@ -280,7 +391,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.1)',
   },
   cardTitle: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: 'bold',
     color: '#ffffff',
   },

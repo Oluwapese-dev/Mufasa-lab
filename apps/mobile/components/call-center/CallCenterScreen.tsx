@@ -25,8 +25,26 @@ import { AbandonedCartCard } from './AbandonedCartCard';
 import { ScriptsModal } from './ScriptsModal';
 import { GlassModal } from '../ui/GlassModal';
 
-export function CallCenterScreen() {
-  const [activeCategory, setActiveCategory] = useState<CallMenuCategory>('NEW_QUEUE');
+interface CallCenterScreenProps {
+  category?: CallMenuCategory;
+  onCategoryChange?: (category: CallMenuCategory) => void;
+}
+
+export function CallCenterScreen({ category, onCategoryChange }: CallCenterScreenProps) {
+  const [activeCategory, setActiveCategory] = useState<CallMenuCategory>(category || 'NEW_QUEUE');
+
+  useEffect(() => {
+    if (category && category !== activeCategory) {
+      setActiveCategory(category);
+    }
+  }, [category]);
+
+  const handleSelectCategory = (cat: CallMenuCategory) => {
+    setActiveCategory(cat);
+    if (onCategoryChange) {
+      onCategoryChange(cat);
+    }
+  };
   const [orders, setOrders] = useState<CallLeadOrder[]>([]);
   const [carts, setCarts] = useState<AbandonedCart[]>([]);
   const [loading, setLoading] = useState(true);
@@ -244,9 +262,9 @@ export function CallCenterScreen() {
   });
 
   const menuButtons = [
-    { key: 'NEW_QUEUE' as const, label: '📥 New Queue', count: menuCounts.newQueue, color: '#60a5fa' },
-    { key: 'TODAY_SCHEDULE' as const, label: '📅 Today', count: menuCounts.todaySchedule, color: '#38bdf8' },
-    { key: 'TOMORROW_SCHEDULE' as const, label: '🗓️ Tomorrow', count: menuCounts.tomorrowSchedule, color: '#facc15' },
+    { key: 'NEW_QUEUE' as const, label: '📞 Call Queue', count: menuCounts.newQueue, color: '#60a5fa' },
+    { key: 'TODAY_SCHEDULE' as const, label: "📅 Today's Scheduled", count: menuCounts.todaySchedule, color: '#38bdf8' },
+    { key: 'TOMORROW_SCHEDULE' as const, label: "🗓️ Tomorrow's Scheduled", count: menuCounts.tomorrowSchedule, color: '#facc15' },
     { key: 'ABANDONED_ORDERS' as const, label: '⚠️ Abandoned Orders', count: menuCounts.abandonedOrders, color: '#f87171' },
     { key: 'ABANDONED_CARTS' as const, label: '🛒 Abandoned Carts', count: menuCounts.abandonedCarts, color: '#fb923c' },
     { key: 'ALL_HISTORY' as const, label: '📜 All Leads', count: null, color: '#c084fc' },
@@ -280,7 +298,7 @@ export function CallCenterScreen() {
                   isActive && styles.menuPillActive,
                   isActive && { borderColor: btn.color },
                 ]}
-                onPress={() => setActiveCategory(btn.key)}
+                onPress={() => handleSelectCategory(btn.key)}
                 activeOpacity={0.8}
               >
                 <Text
