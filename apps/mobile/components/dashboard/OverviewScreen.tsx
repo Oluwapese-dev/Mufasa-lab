@@ -124,8 +124,9 @@ export function OverviewScreen({ theme, callRep }: Props) {
           handled += 1;
         }
       } else if (['NEW', 'SCHEDULED', 'CONFIRMED'].includes(status)) {
-        // Pending is a current backlog state, so it shouldn't be time filtered
-        pending += 1;
+        if (inTimeFrame) {
+          pending += 1;
+        }
         
         if (status === 'SCHEDULED' && o.scheduled_date) {
            const schedDate = new Date(o.scheduled_date);
@@ -169,8 +170,8 @@ export function OverviewScreen({ theme, callRep }: Props) {
 
       if (selectedCategory === 'DELIVERED') return o.status === 'DELIVERED' && inTimeFrame;
       if (selectedCategory === 'CANCELLED') return ['CANCELLED', 'RETURNED'].includes(o.status) && inTimeFrame;
+      if (selectedCategory === 'PENDING') return ['NEW', 'SCHEDULED', 'CONFIRMED'].includes(o.status) && inTimeFrame;
       
-      if (selectedCategory === 'PENDING') return ['NEW', 'SCHEDULED', 'CONFIRMED'].includes(o.status);
       if (selectedCategory === 'FOLLOWUPS') {
          if (o.status !== 'SCHEDULED' || !o.scheduled_date) return false;
          const schedDate = new Date(o.scheduled_date);
