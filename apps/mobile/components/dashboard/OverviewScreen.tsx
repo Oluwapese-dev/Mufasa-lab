@@ -18,9 +18,14 @@ interface Props {
 
 export function OverviewScreen({ theme, callRep }: Props) {
   const [loading, setLoading] = useState(true);
+  
   const [myEarnings, setMyEarnings] = useState(0);
   const [myDeliveries, setMyDeliveries] = useState(0);
   const [totalRevenue, setTotalRevenue] = useState(0);
+  
+  // Additional performance metrics
+  const [pendingOrders, setPendingOrders] = useState(0);
+  const [cancelledOrders, setCancelledOrders] = useState(0);
 
   const commissionRate = 0.05; // 5% default
 
@@ -33,29 +38,39 @@ export function OverviewScreen({ theme, callRep }: Props) {
   const fetchMyStats = async () => {
     setLoading(true);
     try {
-      if (callRep?.isSuperAdmin) {
-        // Super admin sees global stats
-        const { data } = await supabase
-          .from('orders')
-          .select('total_amount')
-          .eq('status', 'DELIVERED');
-          
-        let revenue = 0;
-        (data || []).forEach((o: any) => revenue += (o.total_amount || 0));
-        setTotalRevenue(revenue);
-        setMyDeliveries((data || []).length);
-      } else {
-        // Call rep sees their own stats
-        const { data } = await supabase
-          .from('orders')
-          .select('total_amount')
-          .eq('status', 'DELIVERED')
-          .eq('assigned_call_rep_id', callRep?.id);
+      let query = supabase.from('orders').select('status, total_amount');
+      
+      // If not super admin, restrict to their own orders
+      if (!callRep?.isSuperAdmin) {
+        query = query.eq('assigned_call_rep_id', callRep?.id);
+      }
 
-        let revenue = 0;
-        (data || []).forEach((o: any) => revenue += (o.total_amount || 0));
-        setTotalRevenue(revenue);
-        setMyDeliveries((data || []).length);
+      const { data, error } = await query;
+      if (error) throw error;
+
+      let revenue = 0;
+      let delivered = 0;
+      let pending = 0;
+      let cancelled = 0;
+
+      (data || []).forEach((o: any) => {
+        const status = o.status;
+        if (status === 'DELIVERED') {
+          delivered += 1;
+          revenue += (o.total_amount || 0);
+        } else if (['NEW', 'SCHEDULED', 'CONFIRMED'].includes(status)) {
+          pending += 1;
+        } else if (['CANCELLED', 'RETURNED'].includes(status)) {
+          cancelled += 1;
+        }
+      });
+
+      setTotalRevenue(revenue);
+      setMyDeliveries(delivered);
+      setPendingOrders(pending);
+      setCancelledOrders(cancelled);
+      
+      if (!callRep?.isSuperAdmin) {
         setMyEarnings(revenue * commissionRate);
       }
     } catch (err) {
@@ -74,25 +89,38 @@ export function OverviewScreen({ theme, callRep }: Props) {
           {loading ? (
             <ActivityIndicator size="small" color={theme.primary} style={{ marginVertical: 20 }} />
           ) : (
-            <View style={styles.kpiGrid}>
-              <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
-                <Text style={[styles.kpiVal, { color: theme.primary }]}>
-                  ₦{totalRevenue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                </Text>
-                <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Total Delivered Revenue</Text>
+            <>
+              <View style={styles.kpiGrid}>
+                <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                  <Text style={[styles.kpiVal, { color: theme.primary }]}>
+                    ₦{totalRevenue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                  </Text>
+                  <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Total Delivered Revenue</Text>
+                </View>
+                <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                  <Text style={[styles.kpiVal, { color: theme.primary }]}>{myDeliveries}</Text>
+                  <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Total Successful Deliveries</Text>
+                </View>
               </View>
-              <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
-                <Text style={[styles.kpiVal, { color: theme.primary }]}>{myDeliveries}</Text>
-                <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Total Successful Deliveries</Text>
+              
+              <View style={[styles.kpiGrid, { marginTop: 8 }]}>
+                <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                  <Text style={[styles.kpiVal, { color: '#fbbf24' }]}>{pendingOrders}</Text>
+                  <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Active / Pending Orders</Text>
+                </View>
+                <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                  <Text style={[styles.kpiVal, { color: '#ef4444' }]}>{cancelledOrders}</Text>
+                  <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Cancelled / Returned</Text>
+                </View>
               </View>
-            </View>
+            </>
           )}
         </GlassCard>
       ) : (
         <GlassCard theme={theme} style={styles.cardContainer}>
-          <Text style={[styles.cardTitle, { color: theme.text }]}>💰 My Earnings Overview</Text>
+          <Text style={[styles.cardTitle, { color: theme.text }]}>💰 My Performance Overview</Text>
           <Text style={[styles.cardDesc, { color: theme.textMuted }]}>
-            Your calculated commissions from successfully delivered orders.
+            Your calculated commissions and overall task performance.
           </Text>
           {loading ? (
             <ActivityIndicator size="small" color={theme.primary} style={{ marginVertical: 20 }} />
@@ -115,6 +143,17 @@ export function OverviewScreen({ theme, callRep }: Props) {
                     ₦{totalRevenue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                   </Text>
                   <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Generated Revenue</Text>
+                </View>
+              </View>
+              
+              <View style={[styles.kpiGrid, { marginTop: 8 }]}>
+                <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                  <Text style={[styles.kpiVal, { color: '#fbbf24' }]}>{pendingOrders}</Text>
+                  <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Pending Tasks</Text>
+                </View>
+                <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                  <Text style={[styles.kpiVal, { color: '#ef4444' }]}>{cancelledOrders}</Text>
+                  <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Lost / Cancelled</Text>
                 </View>
               </View>
             </>
