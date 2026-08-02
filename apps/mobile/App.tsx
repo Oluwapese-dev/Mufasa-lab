@@ -15,6 +15,7 @@ import { supabase } from './lib/supabase';
 import { CallCenterScreen } from './components/call-center/CallCenterScreen';
 import { MobileHeader } from './components/layout/MobileHeader';
 import { MobileSidebar } from './components/layout/MobileSidebar';
+import { VeraBackground } from './components/layout/VeraBackground';
 import { CallMenuCategory } from './lib/api/callCenter';
 import { ThemeMode, darkTheme, lightTheme } from './lib/theme';
 
@@ -139,8 +140,9 @@ export default function App() {
   ].includes(activeItemId);
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
+    <VeraBackground theme={theme}>
+      <SafeAreaView style={styles.container}>
+        <StatusBar style={isDark ? 'light' : 'dark'} />
 
       {/* Web-aligned Mobile Header */}
       <MobileHeader
@@ -406,6 +408,7 @@ export default function App() {
         )}
       </View>
     </SafeAreaView>
+    </VeraBackground>
   );
 }
 
