@@ -30,7 +30,6 @@ export interface CallLeadOrder {
   order_items?: OrderItem[];
   cancel_reason?: string;
   scheduled_date?: string;
-  scheduled_time_slot?: string;
   follow_up_comment?: string;
   created_at?: string;
   assigned_hub_id?: string;
@@ -366,8 +365,7 @@ export async function scheduleOrderMobile(orderId: string, scheduledDate: string
     .update({
       status: 'SCHEDULED',
       scheduled_date: scheduledDate,
-      scheduled_time_slot: timeSlot,
-      follow_up_comment: comment,
+      follow_up_comment: timeSlot ? `[${timeSlot}] ${comment}` : comment,
     })
     .eq('id', orderId);
 

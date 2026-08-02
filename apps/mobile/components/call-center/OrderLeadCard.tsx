@@ -195,7 +195,7 @@ export function OrderLeadCard({
       {order.scheduled_date ? (
         <View style={[styles.scheduledBanner, { backgroundColor: isDark ? 'rgba(234, 179, 8, 0.12)' : 'rgba(234, 179, 8, 0.10)', borderColor: isDark ? 'rgba(234, 179, 8, 0.30)' : 'rgba(234, 179, 8, 0.25)' }]}>
           <Text style={[styles.scheduledText, { color: isDark ? '#facc15' : '#b45309' }]}>
-            🗓️ Scheduled for: {order.scheduled_date} {order.scheduled_time_slot ? `(${order.scheduled_time_slot})` : ''}
+            🗓️ Scheduled for: {order.scheduled_date}
           </Text>
           {order.follow_up_comment ? (
             <Text style={[styles.scheduledNote, { color: isDark ? '#fef08a' : '#78350f' }]}>
