@@ -5,6 +5,9 @@ import {
   StyleSheet,
   ScrollView,
   ActivityIndicator,
+  TouchableOpacity,
+  Modal,
+  SafeAreaView
 } from 'react-native';
 import { supabase } from '../../lib/supabase';
 import { ThemeColors } from '../../lib/theme';
@@ -23,9 +26,11 @@ export function OverviewScreen({ theme, callRep }: Props) {
   const [myDeliveries, setMyDeliveries] = useState(0);
   const [totalRevenue, setTotalRevenue] = useState(0);
   
-  // Additional performance metrics
-  const [pendingOrders, setPendingOrders] = useState(0);
-  const [cancelledOrders, setCancelledOrders] = useState(0);
+  const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
+  const [cancelledOrdersCount, setCancelledOrdersCount] = useState(0);
+
+  const [allOrders, setAllOrders] = useState<any[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<'DELIVERED' | 'PENDING' | 'CANCELLED' | null>(null);
 
   const commissionRate = 0.05; // 5% default
 
@@ -38,7 +43,15 @@ export function OverviewScreen({ theme, callRep }: Props) {
   const fetchMyStats = async () => {
     setLoading(true);
     try {
-      let query = supabase.from('orders').select('status, total_amount');
+      let query = supabase
+        .from('orders')
+        .select(`
+          id, 
+          status, 
+          total_amount, 
+          created_at, 
+          customers (first_name, last_name, phone)
+        `);
       
       // If not super admin, restrict to their own orders
       if (!callRep?.isSuperAdmin) {
@@ -47,6 +60,8 @@ export function OverviewScreen({ theme, callRep }: Props) {
 
       const { data, error } = await query;
       if (error) throw error;
+
+      setAllOrders(data || []);
 
       let revenue = 0;
       let delivered = 0;
@@ -67,8 +82,8 @@ export function OverviewScreen({ theme, callRep }: Props) {
 
       setTotalRevenue(revenue);
       setMyDeliveries(delivered);
-      setPendingOrders(pending);
-      setCancelledOrders(cancelled);
+      setPendingOrdersCount(pending);
+      setCancelledOrdersCount(cancelled);
       
       if (!callRep?.isSuperAdmin) {
         setMyEarnings(revenue * commissionRate);
@@ -80,87 +95,170 @@ export function OverviewScreen({ theme, callRep }: Props) {
     }
   };
 
-  return (
-    <ScrollView showsVerticalScrollIndicator={false}>
-      {callRep?.isSuperAdmin ? (
-        <GlassCard theme={theme} style={styles.cardContainer}>
-          <Text style={[styles.cardTitle, { color: theme.text }]}>📊 Executive Performance Overview</Text>
-          <Text style={[styles.cardDesc, { color: theme.textMuted }]}>Live telemetry from ad funnels and fulfillment</Text>
-          {loading ? (
-            <ActivityIndicator size="small" color={theme.primary} style={{ marginVertical: 20 }} />
-          ) : (
-            <>
-              <View style={styles.kpiGrid}>
-                <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
-                  <Text style={[styles.kpiVal, { color: theme.primary }]}>
-                    ₦{totalRevenue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                  </Text>
-                  <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Total Delivered Revenue</Text>
-                </View>
-                <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
-                  <Text style={[styles.kpiVal, { color: theme.primary }]}>{myDeliveries}</Text>
-                  <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Total Successful Deliveries</Text>
-                </View>
-              </View>
-              
-              <View style={[styles.kpiGrid, { marginTop: 8 }]}>
-                <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
-                  <Text style={[styles.kpiVal, { color: '#fbbf24' }]}>{pendingOrders}</Text>
-                  <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Active / Pending Orders</Text>
-                </View>
-                <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
-                  <Text style={[styles.kpiVal, { color: '#ef4444' }]}>{cancelledOrders}</Text>
-                  <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Cancelled / Returned</Text>
-                </View>
-              </View>
-            </>
-          )}
-        </GlassCard>
-      ) : (
-        <GlassCard theme={theme} style={styles.cardContainer}>
-          <Text style={[styles.cardTitle, { color: theme.text }]}>💰 My Performance Overview</Text>
-          <Text style={[styles.cardDesc, { color: theme.textMuted }]}>
-            Your calculated commissions and overall task performance.
-          </Text>
-          {loading ? (
-            <ActivityIndicator size="small" color={theme.primary} style={{ marginVertical: 20 }} />
-          ) : (
-            <>
-              <View style={[styles.mainKpi, { backgroundColor: 'rgba(16, 185, 129, 0.1)', borderColor: 'rgba(16, 185, 129, 0.3)', borderWidth: 1 }]}>
-                <Text style={[styles.kpiVal, { color: '#10b981', fontSize: 28 }]}>
-                  ₦{myEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </Text>
-                <Text style={[styles.kpiLbl, { color: '#10b981' }]}>Total Earned Commissions</Text>
-              </View>
+  const getFilteredOrders = () => {
+    if (!selectedCategory) return [];
+    return allOrders.filter(o => {
+      if (selectedCategory === 'DELIVERED') return o.status === 'DELIVERED';
+      if (selectedCategory === 'PENDING') return ['NEW', 'SCHEDULED', 'CONFIRMED'].includes(o.status);
+      if (selectedCategory === 'CANCELLED') return ['CANCELLED', 'RETURNED'].includes(o.status);
+      return false;
+    });
+  };
 
-              <View style={styles.kpiGrid}>
-                <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
-                  <Text style={[styles.kpiVal, { color: theme.text }]}>{myDeliveries}</Text>
-                  <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Delivered Orders</Text>
-                </View>
-                <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
-                  <Text style={[styles.kpiVal, { color: theme.text }]}>
-                    ₦{totalRevenue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                  </Text>
-                  <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Generated Revenue</Text>
-                </View>
+  const filteredOrders = getFilteredOrders();
+
+  const renderModal = () => {
+    if (!selectedCategory) return null;
+
+    let title = '';
+    if (selectedCategory === 'DELIVERED') title = 'Delivered Orders';
+    if (selectedCategory === 'PENDING') title = 'Pending Tasks';
+    if (selectedCategory === 'CANCELLED') title = 'Lost / Cancelled';
+
+    return (
+      <Modal transparent visible={!!selectedCategory} animationType="slide" onRequestClose={() => setSelectedCategory(null)}>
+        <View style={styles.modalOverlay}>
+          <SafeAreaView style={{ flex: 1 }}>
+            <View style={[styles.modalContent, { backgroundColor: theme.cardBg, borderColor: theme.border }]}>
+              <View style={styles.modalHeader}>
+                <Text style={[styles.modalTitle, { color: theme.text }]}>{title}</Text>
+                <TouchableOpacity onPress={() => setSelectedCategory(null)} style={styles.closeBtn}>
+                  <Text style={{ color: theme.text, fontSize: 16 }}>✕</Text>
+                </TouchableOpacity>
               </View>
               
-              <View style={[styles.kpiGrid, { marginTop: 8 }]}>
-                <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
-                  <Text style={[styles.kpiVal, { color: '#fbbf24' }]}>{pendingOrders}</Text>
-                  <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Pending Tasks</Text>
+              <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16 }}>
+                {filteredOrders.length === 0 ? (
+                  <Text style={{ color: theme.textMuted, textAlign: 'center', marginTop: 20 }}>No orders found.</Text>
+                ) : (
+                  filteredOrders.map((o, idx) => {
+                    const custName = o.customers ? `${o.customers.first_name || ''} ${o.customers.last_name || ''}`.trim() : 'Unknown';
+                    const custPhone = o.customers?.phone || 'No Phone';
+                    return (
+                      <View key={o.id || idx} style={[styles.orderItem, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder }]}>
+                        <View style={styles.orderHeader}>
+                          <Text style={[styles.orderCust, { color: theme.text }]}>{custName}</Text>
+                          <Text style={[styles.orderStatus, { color: theme.primary }]}>{o.status}</Text>
+                        </View>
+                        <View style={styles.orderFooter}>
+                          <Text style={{ color: theme.textMuted, fontSize: 12 }}>{custPhone}</Text>
+                          <Text style={{ color: '#10b981', fontWeight: 'bold' }}>₦{(o.total_amount || 0).toLocaleString()}</Text>
+                        </View>
+                      </View>
+                    );
+                  })
+                )}
+              </ScrollView>
+            </View>
+          </SafeAreaView>
+        </View>
+      </Modal>
+    );
+  };
+
+  return (
+    <>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {callRep?.isSuperAdmin ? (
+          <GlassCard theme={theme} style={styles.cardContainer}>
+            <Text style={[styles.cardTitle, { color: theme.text }]}>📊 Executive Performance Overview</Text>
+            <Text style={[styles.cardDesc, { color: theme.textMuted }]}>Live telemetry from ad funnels and fulfillment</Text>
+            {loading ? (
+              <ActivityIndicator size="small" color={theme.primary} style={{ marginVertical: 20 }} />
+            ) : (
+              <>
+                <View style={styles.kpiGrid}>
+                  <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('DELIVERED')}>
+                    <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                      <Text style={[styles.kpiVal, { color: theme.primary }]}>
+                        ₦{totalRevenue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                      </Text>
+                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Total Delivered Revenue</Text>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('DELIVERED')}>
+                    <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                      <Text style={[styles.kpiVal, { color: theme.primary }]}>{myDeliveries}</Text>
+                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Total Successful Deliveries</Text>
+                    </View>
+                  </TouchableOpacity>
                 </View>
-                <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
-                  <Text style={[styles.kpiVal, { color: '#ef4444' }]}>{cancelledOrders}</Text>
-                  <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Lost / Cancelled</Text>
+                
+                <View style={[styles.kpiGrid, { marginTop: 8 }]}>
+                  <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('PENDING')}>
+                    <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                      <Text style={[styles.kpiVal, { color: '#fbbf24' }]}>{pendingOrdersCount}</Text>
+                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Active / Pending Orders</Text>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('CANCELLED')}>
+                    <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                      <Text style={[styles.kpiVal, { color: '#ef4444' }]}>{cancelledOrdersCount}</Text>
+                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Cancelled / Returned</Text>
+                    </View>
+                  </TouchableOpacity>
                 </View>
-              </View>
-            </>
-          )}
-        </GlassCard>
-      )}
-    </ScrollView>
+              </>
+            )}
+          </GlassCard>
+        ) : (
+          <GlassCard theme={theme} style={styles.cardContainer}>
+            <Text style={[styles.cardTitle, { color: theme.text }]}>💰 My Performance Overview</Text>
+            <Text style={[styles.cardDesc, { color: theme.textMuted }]}>
+              Your calculated commissions and overall task performance. Tap any metric to view the orders.
+            </Text>
+            {loading ? (
+              <ActivityIndicator size="small" color={theme.primary} style={{ marginVertical: 20 }} />
+            ) : (
+              <>
+                <TouchableOpacity onPress={() => setSelectedCategory('DELIVERED')} activeOpacity={0.8}>
+                  <View style={[styles.mainKpi, { backgroundColor: 'rgba(16, 185, 129, 0.1)', borderColor: 'rgba(16, 185, 129, 0.3)', borderWidth: 1 }]}>
+                    <Text style={[styles.kpiVal, { color: '#10b981', fontSize: 28 }]}>
+                      ₦{myEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </Text>
+                    <Text style={[styles.kpiLbl, { color: '#10b981' }]}>Total Earned Commissions</Text>
+                  </View>
+                </TouchableOpacity>
+
+                <View style={styles.kpiGrid}>
+                  <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('DELIVERED')}>
+                    <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                      <Text style={[styles.kpiVal, { color: theme.text }]}>{myDeliveries}</Text>
+                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Delivered Orders</Text>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('DELIVERED')}>
+                    <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                      <Text style={[styles.kpiVal, { color: theme.text }]}>
+                        ₦{totalRevenue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                      </Text>
+                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Generated Revenue</Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+                
+                <View style={[styles.kpiGrid, { marginTop: 8 }]}>
+                  <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('PENDING')}>
+                    <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                      <Text style={[styles.kpiVal, { color: '#fbbf24' }]}>{pendingOrdersCount}</Text>
+                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Pending Tasks</Text>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('CANCELLED')}>
+                    <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
+                      <Text style={[styles.kpiVal, { color: '#ef4444' }]}>{cancelledOrdersCount}</Text>
+                      <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Lost / Cancelled</Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+              </>
+            )}
+          </GlassCard>
+        )}
+      </ScrollView>
+
+      {renderModal()}
+    </>
   );
 }
 
@@ -188,6 +286,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
+  kpiBoxWrapper: {
+    flex: 1,
+  },
   kpiBox: {
     flex: 1,
     padding: 16,
@@ -201,5 +302,63 @@ const styles = StyleSheet.create({
   kpiLbl: {
     fontSize: 10,
     marginTop: 4,
+    textAlign: 'center'
   },
+  
+  // Modal Styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    flex: 1,
+    marginTop: 60,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderWidth: 1,
+    borderBottomWidth: 0,
+    overflow: 'hidden',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.1)',
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  closeBtn: {
+    padding: 8,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderRadius: 20,
+  },
+  orderItem: {
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    marginBottom: 12,
+  },
+  orderHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  orderCust: {
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+  orderStatus: {
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  orderFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  }
 });
