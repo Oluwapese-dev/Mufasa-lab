@@ -31,7 +31,6 @@ export interface CallLeadOrder {
   cancel_reason?: string;
   scheduled_date?: string;
   scheduled_time_slot?: string;
-  scheduled_note?: string;
   follow_up_comment?: string;
   created_at?: string;
   assigned_hub_id?: string;
@@ -368,7 +367,6 @@ export async function scheduleOrderMobile(orderId: string, scheduledDate: string
       status: 'SCHEDULED',
       scheduled_date: scheduledDate,
       scheduled_time_slot: timeSlot,
-      scheduled_note: comment,
       follow_up_comment: comment,
     })
     .eq('id', orderId);

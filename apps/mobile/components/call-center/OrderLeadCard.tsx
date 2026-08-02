@@ -197,9 +197,9 @@ export function OrderLeadCard({
           <Text style={[styles.scheduledText, { color: isDark ? '#facc15' : '#b45309' }]}>
             🗓️ Scheduled for: {order.scheduled_date} {order.scheduled_time_slot ? `(${order.scheduled_time_slot})` : ''}
           </Text>
-          {order.scheduled_note ? (
+          {order.follow_up_comment ? (
             <Text style={[styles.scheduledNote, { color: isDark ? '#fef08a' : '#78350f' }]}>
-              Note: {order.scheduled_note}
+              Note: {order.follow_up_comment}
             </Text>
           ) : null}
         </View>
