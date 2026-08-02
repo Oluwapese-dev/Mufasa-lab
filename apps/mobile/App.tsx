@@ -198,6 +198,10 @@ export default function App() {
         onClose={() => setIsAlertsModalVisible(false)}
         alerts={alerts}
         theme={theme}
+        onAlertClick={(alert) => {
+          setIsAlertsModalVisible(false);
+          handleSelectSidebarItem('call_queue', 'crm');
+        }}
       />
 
       {/* Sidebar Drawer Component */}

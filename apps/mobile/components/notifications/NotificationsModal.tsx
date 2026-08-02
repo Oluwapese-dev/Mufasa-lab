@@ -15,9 +15,10 @@ interface NotificationsModalProps {
   onClose: () => void;
   alerts: AlertMessage[];
   theme: ThemeColors;
+  onAlertClick?: (alert: AlertMessage) => void;
 }
 
-export function NotificationsModal({ visible, onClose, alerts, theme }: NotificationsModalProps) {
+export function NotificationsModal({ visible, onClose, alerts, theme, onAlertClick }: NotificationsModalProps) {
   const isDark = theme.mode === 'dark';
 
   return (
@@ -53,8 +54,9 @@ export function NotificationsModal({ visible, onClose, alerts, theme }: Notifica
               </View>
             ) : (
               alerts.map((alert) => (
-                <View
+                <TouchableOpacity
                   key={alert.id}
+                  onPress={() => onAlertClick && onAlertClick(alert)}
                   style={[
                     styles.alertItem,
                     {
@@ -62,6 +64,7 @@ export function NotificationsModal({ visible, onClose, alerts, theme }: Notifica
                       borderColor: theme.innerBoxBorder,
                     },
                   ]}
+                  activeOpacity={0.7}
                 >
                   <Text style={[styles.alertTitle, { color: theme.text }]}>{alert.title}</Text>
                   <Text style={[styles.alertMessage, { color: theme.textSecondary }]}>
@@ -70,7 +73,7 @@ export function NotificationsModal({ visible, onClose, alerts, theme }: Notifica
                   <Text style={[styles.alertTime, { color: theme.textMuted }]}>
                     {alert.time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </Text>
-                </View>
+                </TouchableOpacity>
               ))
             )}
           </ScrollView>
@@ -83,17 +86,23 @@ export function NotificationsModal({ visible, onClose, alerts, theme }: Notifica
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.3)',
+    backgroundColor: 'transparent', // No dark background for dropdown style
   },
   modalContainer: {
-    width: '85%',
-    maxHeight: '70%',
-    borderRadius: 20,
+    position: 'absolute',
+    top: 60, // Just below the header
+    right: 16, // Align with the right edge
+    width: 300, // Fixed width for dropdown
+    maxHeight: '60%',
+    borderRadius: 16,
     borderWidth: 1,
-    padding: 20,
+    padding: 16,
     overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.25,
+    shadowRadius: 10,
+    elevation: 10,
   },
   header: {
     flexDirection: 'row',
