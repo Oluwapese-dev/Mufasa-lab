@@ -281,57 +281,6 @@ export function CallCenterScreen({ category, onCategoryChange }: CallCenterScree
 
   return (
     <View style={styles.container}>
-      {/* Category Menu Tabs (Horizontal Scroll) */}
-      <View style={styles.menuScrollWrapper}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.menuScrollContainer}
-        >
-          {menuButtons.map((btn) => {
-            const isActive = activeCategory === btn.key;
-            return (
-              <TouchableOpacity
-                key={btn.key}
-                style={[
-                  styles.menuPill,
-                  isActive && styles.menuPillActive,
-                  isActive && { borderColor: btn.color },
-                ]}
-                onPress={() => handleSelectCategory(btn.key)}
-                activeOpacity={0.8}
-              >
-                <Text
-                  style={[
-                    styles.menuPillText,
-                    isActive && { color: '#ffffff', fontWeight: '800' },
-                  ]}
-                >
-                  {btn.label}
-                </Text>
-                {btn.count !== null && (
-                  <View
-                    style={[
-                      styles.countBadge,
-                      { backgroundColor: isActive ? btn.color : 'rgba(255, 255, 255, 0.12)' },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.countBadgeText,
-                        { color: isActive ? '#090d16' : btn.color },
-                      ]}
-                    >
-                      {btn.count}
-                    </Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </View>
-
       {/* Feedback Banner */}
       {feedback && (
         <View
