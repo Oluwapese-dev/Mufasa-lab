@@ -33,6 +33,34 @@ export interface CallLeadOrder {
   assigned_hub_id?: string;
 }
 
+export interface AbandonedCart {
+  id: string;
+  first_name?: string;
+  last_name?: string;
+  phone?: string;
+  whatsapp?: string;
+  email?: string;
+  address?: string;
+  state?: string;
+  product_id?: string;
+  quantity?: number;
+  total_amount?: number;
+  custom_price?: number;
+  last_active_at?: string;
+  recovered?: boolean;
+  products?: {
+    name?: string;
+  };
+}
+
+export type CallMenuCategory = 
+  | 'NEW_QUEUE'
+  | 'TODAY_SCHEDULE' 
+  | 'TOMORROW_SCHEDULE' 
+  | 'ABANDONED_ORDERS' 
+  | 'ABANDONED_CARTS'
+  | 'ALL_HISTORY';
+
 export function isStateMatching(stateA?: string, stateB?: string): boolean {
   if (!stateA || !stateB) return false;
   
@@ -41,13 +69,11 @@ export function isStateMatching(stateA?: string, stateB?: string): boolean {
 
   if (normA === normB) return true;
 
-  // Handle FCT / Abuja aliases seamlessly
   const fctAliases = ['fct', 'abuja', 'fct, abuja', 'fct,abuja', 'fct - abuja', 'federal capital territory'];
   const isA_FCT = fctAliases.some(alias => normA.includes(alias));
   const isB_FCT = fctAliases.some(alias => normB.includes(alias));
   if (isA_FCT && isB_FCT) return true;
 
-  // General substring / partial inclusion check (e.g. "Lagos State" vs "Lagos")
   const cleanA = normA.replace(/state|region|area|,|-/g, '').trim();
   const cleanB = normB.replace(/state|region|area|,|-/g, '').trim();
 
@@ -69,7 +95,27 @@ export function formatPhoneWithCountryCode(phone?: string): string {
   return `+${clean}`;
 }
 
-export async function fetchPendingOrders(filterStatus: string = 'NEW'): Promise<CallLeadOrder[]> {
+export async function fetchCallCenterCategoryData(category: CallMenuCategory) {
+  const todayStr = new Date().toISOString().split('T')[0];
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const tomorrowStr = tomorrow.toISOString().split('T')[0];
+  const thresholdDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+  if (category === 'ABANDONED_CARTS') {
+    const { data, error } = await supabase
+      .from('abandoned_carts')
+      .select(`
+        *,
+        products:product_id (name)
+      `)
+      .eq('recovered', false)
+      .order('last_active_at', { ascending: false });
+
+    if (error) throw error;
+    return { type: 'CARTS' as const, items: data || [] };
+  }
+
   let query = supabase
     .from('orders')
     .select(`
@@ -98,49 +144,64 @@ export async function fetchPendingOrders(filterStatus: string = 'NEW'): Promise<
         quantity,
         price
       )
-    `)
-    .order('created_at', { ascending: false });
+    `);
 
-  if (filterStatus === 'ALL') {
-    query = query.in('status', ['NEW', 'SCHEDULED', 'CONFIRMED']);
-  } else {
-    query = query.eq('status', filterStatus);
+  switch (category) {
+    case 'NEW_QUEUE':
+      query = query.eq('status', 'NEW').gte('created_at', thresholdDate).order('created_at', { ascending: false });
+      break;
+    case 'TODAY_SCHEDULE':
+      query = query.eq('status', 'SCHEDULED').eq('scheduled_date', todayStr).order('created_at', { ascending: false });
+      break;
+    case 'TOMORROW_SCHEDULE':
+      query = query.eq('status', 'SCHEDULED').eq('scheduled_date', tomorrowStr).order('created_at', { ascending: false });
+      break;
+    case 'ABANDONED_ORDERS':
+      query = query.eq('status', 'NEW').lt('created_at', thresholdDate).order('created_at', { ascending: false });
+      break;
+    case 'ALL_HISTORY':
+    default:
+      query = query.order('created_at', { ascending: false }).limit(50);
+      break;
   }
 
   const { data, error } = await query;
-  if (error) {
-    console.error('Error fetching call center orders:', error);
-    throw error;
-  }
-
-  return (data as any) || [];
+  if (error) throw error;
+  return { type: 'ORDERS' as const, items: data || [] };
 }
 
-export async function fetchCallCenterStats() {
+export async function fetchCallCenterMenuCounts() {
+  const todayStr = new Date().toISOString().split('T')[0];
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const tomorrowStr = tomorrow.toISOString().split('T')[0];
+  const thresholdDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
   try {
-    const { data: newOrders } = await supabase
-      .from('orders')
-      .select('id', { count: 'exact', head: true })
-      .eq('status', 'NEW');
-
-    const { data: scheduledOrders } = await supabase
-      .from('orders')
-      .select('id', { count: 'exact', head: true })
-      .eq('status', 'SCHEDULED');
-
-    const { data: confirmedOrders } = await supabase
-      .from('orders')
-      .select('id', { count: 'exact', head: true })
-      .eq('status', 'CONFIRMED');
+    const [newRes, todayRes, tomorrowRes, abOrdersRes, abCartsRes] = await Promise.all([
+      supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'NEW').gte('created_at', thresholdDate),
+      supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'SCHEDULED').eq('scheduled_date', todayStr),
+      supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'SCHEDULED').eq('scheduled_date', tomorrowStr),
+      supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'NEW').lt('created_at', thresholdDate),
+      supabase.from('abandoned_carts').select('id', { count: 'exact', head: true }).eq('recovered', false),
+    ]);
 
     return {
-      newCount: newOrders?.length || 0,
-      scheduledCount: scheduledOrders?.length || 0,
-      confirmedCount: confirmedOrders?.length || 0,
+      newQueue: newRes.count || 0,
+      todaySchedule: todayRes.count || 0,
+      tomorrowSchedule: tomorrowRes.count || 0,
+      abandonedOrders: abOrdersRes.count || 0,
+      abandonedCarts: abCartsRes.count || 0,
     };
   } catch (err) {
-    console.log('Error fetching stats:', err);
-    return { newCount: 0, scheduledCount: 0, confirmedCount: 0 };
+    console.log('Error fetching menu counts:', err);
+    return {
+      newQueue: 0,
+      todaySchedule: 0,
+      tomorrowSchedule: 0,
+      abandonedOrders: 0,
+      abandonedCarts: 0,
+    };
   }
 }
 
@@ -149,7 +210,6 @@ export async function confirmOrderMobile(orderId: string): Promise<{
   hubAssigned: boolean;
   hubName: string | null;
 }> {
-  // 1. Fetch order customer details to determine state
   const { data: order, error: orderFetchError } = await supabase
     .from('orders')
     .select(`
@@ -171,7 +231,6 @@ export async function confirmOrderMobile(orderId: string): Promise<{
     throw new Error(orderFetchError?.message || 'Could not find order.');
   }
 
-  // 2. Fetch active logistics partner hubs
   const { data: partners } = await supabase
     .from('logistics_partners')
     .select('id, company_name, covered_locations, status')
@@ -181,7 +240,6 @@ export async function confirmOrderMobile(orderId: string): Promise<{
   let assignedHubName: string | null = null;
 
   if (partners && partners.length > 0) {
-    // Check shipping address or state against covered locations
     const addressStr = order.shipping_address || '';
     const matchingPartners = partners.filter(p => {
       if (!p.covered_locations || !Array.isArray(p.covered_locations)) return false;
@@ -193,13 +251,11 @@ export async function confirmOrderMobile(orderId: string): Promise<{
       assignedHubId = selected.id;
       assignedHubName = selected.company_name;
     } else {
-      // Default to first active hub if specific location not matched
       assignedHubId = partners[0].id;
       assignedHubName = partners[0].company_name;
     }
   }
 
-  // 3. Update Order status
   const updateData: any = { status: 'CONFIRMED' };
   if (assignedHubId) {
     updateData.assigned_hub_id = assignedHubId;
@@ -213,7 +269,6 @@ export async function confirmOrderMobile(orderId: string): Promise<{
 
   if (updateError) throw updateError;
 
-  // 4. Update Stock
   const orderItems = order.order_items as any[];
   if (orderItems && Array.isArray(orderItems)) {
     for (const item of orderItems) {
@@ -270,4 +325,72 @@ export async function markOrderCancelledMobile(orderId: string, reason: string) 
 
   if (error) throw error;
   return { success: true };
+}
+
+export async function recoverAbandonedCartMobile(cart: AbandonedCart) {
+  try {
+    // 1. Create or match customer
+    let customerId: string | null = null;
+    const phone = cart.phone || '00000000';
+    const { data: existingCustomer } = await supabase
+      .from('customers')
+      .select('id')
+      .eq('phone', phone)
+      .maybeSingle();
+
+    if (existingCustomer) {
+      customerId = existingCustomer.id;
+    } else {
+      const { data: newCustomer, error: custError } = await supabase
+        .from('customers')
+        .insert({
+          first_name: cart.first_name || 'Customer',
+          last_name: cart.last_name || '',
+          phone: cart.phone,
+          whatsapp: cart.whatsapp || cart.phone,
+          email: cart.email,
+          address: cart.address || 'No Address Provided',
+        })
+        .select('id')
+        .single();
+      
+      if (custError) throw custError;
+      customerId = newCustomer?.id;
+    }
+
+    // 2. Create Order
+    const { data: newOrder, error: orderError } = await supabase
+      .from('orders')
+      .insert({
+        customer_id: customerId,
+        status: 'NEW',
+        total_amount: cart.total_amount || 0,
+        shipping_address: cart.address || `${cart.state || 'Lagos'}`,
+      })
+      .select('id')
+      .single();
+
+    if (orderError) throw orderError;
+
+    // 3. Create Order Item if product exists
+    if (cart.products?.name && newOrder?.id) {
+      await supabase.from('order_items').insert({
+        order_id: newOrder.id,
+        product_name: cart.products.name,
+        quantity: cart.quantity || 1,
+        price: cart.custom_price || 0,
+      });
+    }
+
+    // 4. Mark cart as recovered
+    await supabase
+      .from('abandoned_carts')
+      .update({ recovered: true })
+      .eq('id', cart.id);
+
+    return { success: true, orderId: newOrder?.id };
+  } catch (err: any) {
+    console.error('Error recovering abandoned cart:', err);
+    throw err;
+  }
 }

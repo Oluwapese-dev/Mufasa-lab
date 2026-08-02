@@ -11,27 +11,34 @@ import {
 } from 'react-native';
 import {
   CallLeadOrder,
-  fetchPendingOrders,
-  fetchCallCenterStats,
+  AbandonedCart,
+  CallMenuCategory,
+  fetchCallCenterCategoryData,
+  fetchCallCenterMenuCounts,
   confirmOrderMobile,
   scheduleOrderMobile,
   markOrderCancelledMobile,
+  recoverAbandonedCartMobile,
 } from '../../lib/api/callCenter';
 import { OrderLeadCard } from './OrderLeadCard';
+import { AbandonedCartCard } from './AbandonedCartCard';
 import { ScriptsModal } from './ScriptsModal';
 import { GlassModal } from '../ui/GlassModal';
 
 export function CallCenterScreen() {
+  const [activeCategory, setActiveCategory] = useState<CallMenuCategory>('NEW_QUEUE');
   const [orders, setOrders] = useState<CallLeadOrder[]>([]);
+  const [carts, setCarts] = useState<AbandonedCart[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeFilter, setActiveFilter] = useState<'NEW' | 'SCHEDULED' | 'CONFIRMED' | 'ALL'>('NEW');
 
-  const [stats, setStats] = useState({
-    newCount: 0,
-    scheduledCount: 0,
-    confirmedCount: 0,
+  const [menuCounts, setMenuCounts] = useState({
+    newQueue: 0,
+    todaySchedule: 0,
+    tomorrowSchedule: 0,
+    abandonedOrders: 0,
+    abandonedCarts: 0,
   });
 
   // Modal States
@@ -53,21 +60,45 @@ export function CallCenterScreen() {
   const [cancelReason, setCancelReason] = useState('Customer changed mind');
   const [cancelling, setCancelling] = useState(false);
 
+  // Cart recovery state
+  const [recoveringCartId, setRecoveringCartId] = useState<string | null>(null);
+
   // Feedback Notification Banner
   const [feedback, setFeedback] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   const loadData = useCallback(async () => {
     try {
-      const [orderList, statData] = await Promise.all([
-        fetchPendingOrders(activeFilter),
-        fetchCallCenterStats(),
+      const [catData, counts] = await Promise.all([
+        fetchCallCenterCategoryData(activeCategory),
+        fetchCallCenterMenuCounts(),
       ]);
-      setOrders(orderList);
-      setStats(statData);
+
+      if (catData.type === 'CARTS') {
+        setCarts(catData.items as AbandonedCart[]);
+        setOrders([]);
+      } else {
+        setOrders(catData.items as CallLeadOrder[]);
+        setCarts([]);
+      }
+      setMenuCounts(counts);
     } catch (err: any) {
       console.log('Error loading call center data:', err.message);
-      // Fallback sample data if network or table is empty
-      if (orders.length === 0) {
+      // Fallback preview data
+      if (activeCategory === 'ABANDONED_CARTS') {
+        setCarts([
+          {
+            id: 'cart-1',
+            first_name: 'Grace',
+            last_name: 'Okafor',
+            phone: '08123456789',
+            state: 'Enugu',
+            address: '12 Ogui Road, Enugu',
+            quantity: 1,
+            total_amount: 28000,
+            products: { name: 'Smart Wireless Earbuds Pro' },
+          },
+        ]);
+      } else if (orders.length === 0) {
         setOrders([
           {
             id: 'ORD-881',
@@ -91,7 +122,7 @@ export function CallCenterScreen() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [activeFilter]);
+  }, [activeCategory]);
 
   useEffect(() => {
     setLoading(true);
@@ -177,20 +208,49 @@ export function CallCenterScreen() {
     }
   };
 
+  const handleRecoverCart = async (cart: AbandonedCart) => {
+    setRecoveringCartId(cart.id);
+    try {
+      await recoverAbandonedCartMobile(cart);
+      showNotification('Cart converted into a live order!', 'success');
+      loadData();
+    } catch (err: any) {
+      showNotification(err.message || 'Failed to recover cart', 'error');
+    } finally {
+      setRecoveringCartId(null);
+    }
+  };
+
   const handleOpenScripts = (order: CallLeadOrder) => {
     setSelectedOrder(order);
     setScriptsModalVisible(true);
   };
 
-  // Filtered orders list
+  // Filtered lists based on search
+  const q = searchQuery.toLowerCase();
   const filteredOrders = orders.filter((o) => {
     const cust = o.customers || {};
     const name = `${cust.first_name || ''} ${cust.last_name || ''}`.toLowerCase();
     const phone = (cust.phone || '').toLowerCase();
     const id = o.id.toLowerCase();
-    const q = searchQuery.toLowerCase();
     return name.includes(q) || phone.includes(q) || id.includes(q);
   });
+
+  const filteredCarts = carts.filter((c) => {
+    const name = `${c.first_name || ''} ${c.last_name || ''}`.toLowerCase();
+    const phone = (c.phone || '').toLowerCase();
+    const item = (c.products?.name || '').toLowerCase();
+    return name.includes(q) || phone.includes(q) || item.includes(q);
+  });
+
+  const menuButtons = [
+    { key: 'NEW_QUEUE' as const, label: '📥 New Queue', count: menuCounts.newQueue, color: '#60a5fa' },
+    { key: 'TODAY_SCHEDULE' as const, label: '📅 Today', count: menuCounts.todaySchedule, color: '#38bdf8' },
+    { key: 'TOMORROW_SCHEDULE' as const, label: '🗓️ Tomorrow', count: menuCounts.tomorrowSchedule, color: '#facc15' },
+    { key: 'ABANDONED_ORDERS' as const, label: '⚠️ Abandoned Orders', count: menuCounts.abandonedOrders, color: '#f87171' },
+    { key: 'ABANDONED_CARTS' as const, label: '🛒 Abandoned Carts', count: menuCounts.abandonedCarts, color: '#fb923c' },
+    { key: 'ALL_HISTORY' as const, label: '📜 All Leads', count: null, color: '#c084fc' },
+  ];
 
   const cancelReasonOptions = [
     'Customer changed mind',
@@ -203,39 +263,55 @@ export function CallCenterScreen() {
 
   return (
     <View style={styles.container}>
-      {/* KPI Stats Bar */}
-      <View style={styles.kpiContainer}>
-        <TouchableOpacity
-          style={[styles.kpiPill, activeFilter === 'NEW' && styles.kpiPillActive]}
-          onPress={() => setActiveFilter('NEW')}
+      {/* Category Menu Tabs (Horizontal Scroll) */}
+      <View style={styles.menuScrollWrapper}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.menuScrollContainer}
         >
-          <Text style={[styles.kpiValue, { color: '#60a5fa' }]}>{stats.newCount}</Text>
-          <Text style={styles.kpiLabel}>New Queue</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.kpiPill, activeFilter === 'SCHEDULED' && styles.kpiPillActive]}
-          onPress={() => setActiveFilter('SCHEDULED')}
-        >
-          <Text style={[styles.kpiValue, { color: '#facc15' }]}>{stats.scheduledCount}</Text>
-          <Text style={styles.kpiLabel}>Callbacks</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.kpiPill, activeFilter === 'CONFIRMED' && styles.kpiPillActive]}
-          onPress={() => setActiveFilter('CONFIRMED')}
-        >
-          <Text style={[styles.kpiValue, { color: '#34d399' }]}>{stats.confirmedCount}</Text>
-          <Text style={styles.kpiLabel}>Confirmed</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.kpiPill, activeFilter === 'ALL' && styles.kpiPillActive]}
-          onPress={() => setActiveFilter('ALL')}
-        >
-          <Text style={[styles.kpiValue, { color: '#c084fc' }]}>All</Text>
-          <Text style={styles.kpiLabel}>History</Text>
-        </TouchableOpacity>
+          {menuButtons.map((btn) => {
+            const isActive = activeCategory === btn.key;
+            return (
+              <TouchableOpacity
+                key={btn.key}
+                style={[
+                  styles.menuPill,
+                  isActive && styles.menuPillActive,
+                  isActive && { borderColor: btn.color },
+                ]}
+                onPress={() => setActiveCategory(btn.key)}
+                activeOpacity={0.8}
+              >
+                <Text
+                  style={[
+                    styles.menuPillText,
+                    isActive && { color: '#ffffff', fontWeight: '800' },
+                  ]}
+                >
+                  {btn.label}
+                </Text>
+                {btn.count !== null && (
+                  <View
+                    style={[
+                      styles.countBadge,
+                      { backgroundColor: isActive ? btn.color : 'rgba(255, 255, 255, 0.12)' },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.countBadgeText,
+                        { color: isActive ? '#090d16' : btn.color },
+                      ]}
+                    >
+                      {btn.count}
+                    </Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
       </View>
 
       {/* Feedback Banner */}
@@ -268,7 +344,7 @@ export function CallCenterScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Orders Scroll List */}
+      {/* Main Content List */}
       <ScrollView
         style={styles.listContainer}
         showsVerticalScrollIndicator={false}
@@ -278,11 +354,28 @@ export function CallCenterScreen() {
       >
         {loading && !refreshing ? (
           <ActivityIndicator size="large" color="#a855f7" style={{ marginTop: 40 }} />
+        ) : activeCategory === 'ABANDONED_CARTS' ? (
+          filteredCarts.length === 0 ? (
+            <View style={styles.emptyContainer}>
+              <Text style={styles.emptyIcon}>🛒✨</Text>
+              <Text style={styles.emptyTitle}>No Abandoned Carts</Text>
+              <Text style={styles.emptySub}>All prospective customer carts have been recovered.</Text>
+            </View>
+          ) : (
+            filteredCarts.map((cart) => (
+              <AbandonedCartCard
+                key={cart.id}
+                cart={cart}
+                onRecover={handleRecoverCart}
+                recovering={recoveringCartId === cart.id}
+              />
+            ))
+          )
         ) : filteredOrders.length === 0 ? (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyIcon}>🎉</Text>
-            <Text style={styles.emptyTitle}>Queue is Clear!</Text>
-            <Text style={styles.emptySub}>No leads pending confirmation in this category.</Text>
+            <Text style={styles.emptyTitle}>No Orders In This Menu</Text>
+            <Text style={styles.emptySub}>No leads pending for this category.</Text>
           </View>
         ) : (
           filteredOrders.map((order) => (
@@ -307,7 +400,7 @@ export function CallCenterScreen() {
         {selectedOrder && (
           <View style={styles.modalContent}>
             <Text style={styles.modalSub}>
-              Confirming this order will automatically match the customer's state with an active regional partner hub and deduct inventory stock.
+              Confirming will automatically match the customer's state with an active regional partner hub and deduct inventory stock.
             </Text>
             <View style={styles.modalDetailBox}>
               <Text style={styles.modalDetailText}>
@@ -442,33 +535,42 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  kpiContainer: {
-    flexDirection: 'row',
-    gap: 8,
+  menuScrollWrapper: {
     marginBottom: 12,
   },
-  kpiPill: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.7)',
-    borderRadius: 14,
+  menuScrollContainer: {
+    flexDirection: 'row',
+    gap: 8,
+    paddingVertical: 4,
+  },
+  menuPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(15, 23, 42, 0.75)',
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.1)',
-    paddingVertical: 10,
-    alignItems: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    gap: 8,
   },
-  kpiPillActive: {
-    backgroundColor: 'rgba(124, 58, 237, 0.3)',
-    borderColor: '#a855f7',
+  menuPillActive: {
+    backgroundColor: 'rgba(124, 58, 237, 0.25)',
+    borderWidth: 1.5,
   },
-  kpiValue: {
-    fontSize: 16,
-    fontWeight: '800',
-  },
-  kpiLabel: {
-    fontSize: 10,
+  menuPillText: {
+    fontSize: 12,
     fontWeight: '600',
     color: '#94a3b8',
-    marginTop: 2,
+  },
+  countBadge: {
+    borderRadius: 10,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
+  countBadgeText: {
+    fontSize: 10,
+    fontWeight: '800',
   },
   feedbackBanner: {
     borderRadius: 10,
