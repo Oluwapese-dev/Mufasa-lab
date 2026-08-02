@@ -1,6 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
 import { AbandonedCartsClient } from "./abandoned-carts-client";
 
+export const metadata = {
+  title: 'Abandoned Carts | Call Center | Mufasa CRM'
+};
+
+
 export const dynamic = 'force-dynamic';
 
 export default async function AbandonedCartsPage() {

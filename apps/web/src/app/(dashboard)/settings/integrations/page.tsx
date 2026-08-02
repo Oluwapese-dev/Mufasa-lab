@@ -3,6 +3,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { WordPressClient } from "@/components/settings/wordpress-client";
 import { redirect } from "next/navigation";
 
+export const metadata = {
+  title: 'Integrations | Settings | Mufasa CRM'
+};
+
+
 export const dynamic = "force-dynamic";
 
 export default async function WordPressIntegrationPage() {

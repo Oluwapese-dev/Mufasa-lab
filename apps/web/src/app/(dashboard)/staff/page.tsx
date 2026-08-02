@@ -4,6 +4,11 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { StaffTableClient } from '@/components/staff/staff-table-client';
 
+export const metadata = {
+  title: 'Staff | Mufasa CRM'
+};
+
+
 export const dynamic = 'force-dynamic';
 
 export default async function StaffPage() {

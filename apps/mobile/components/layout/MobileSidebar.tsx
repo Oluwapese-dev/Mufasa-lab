@@ -8,6 +8,7 @@ import {
   Modal,
   SafeAreaView,
   Dimensions,
+  Image,
 } from 'react-native';
 import { ThemeColors, lightTheme, darkTheme } from '../../lib/theme';
 
@@ -160,7 +161,11 @@ export function MobileSidebar({
             >
               {/* Brand Logo */}
               <View style={styles.logoBox}>
-                <Text style={{ fontSize: 20 }}>🦁</Text>
+                <Image 
+                  source={isDark ? require('../../assets/logo-white.png') : require('../../assets/logo-green.png')} 
+                  style={{ width: 24, height: 24 }} 
+                  resizeMode="contain" 
+                />
               </View>
 
               {/* Category Icons */}
@@ -374,13 +379,9 @@ const styles = StyleSheet.create({
   logoBox: {
     width: 42,
     height: 42,
-    borderRadius: 14,
-    backgroundColor: '#312e81',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(199, 210, 254, 0.40)',
   },
   railCategories: {
     gap: 12,

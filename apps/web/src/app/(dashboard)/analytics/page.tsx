@@ -3,6 +3,11 @@ import { Button } from "@/components/ui/button";
 import { BarChart3, TrendingUp, DollarSign, Users, Download, Calendar } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
+export const metadata = {
+  title: 'Analytics | Mufasa CRM'
+};
+
+
 export const dynamic = 'force-dynamic';
 
 export default async function AnalyticsPage() {

@@ -1,6 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
 import { CallCenterClient } from '@/components/call-center/call-center-client';
 
+export const metadata = {
+  title: 'Call Center | Mufasa CRM'
+};
+
+
 export const dynamic = 'force-dynamic';
 
 export default async function CallCenterPage() {

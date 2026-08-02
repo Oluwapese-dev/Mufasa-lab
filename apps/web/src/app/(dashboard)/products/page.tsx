@@ -1,6 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
 import { ProductTableClient } from '@/components/products/product-table-client';
 
+export const metadata = {
+  title: 'Products | Mufasa CRM'
+};
+
+
 export default async function ProductsPage() {
   try {
     const supabase = await createClient();

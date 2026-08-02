@@ -1,6 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
 import { InventoryTableClient } from '@/components/inventory/inventory-table-client';
 
+export const metadata = {
+  title: 'Inventory | Mufasa CRM'
+};
+
+
 export default async function InventoryPage() {
   const supabase = await createClient();
 

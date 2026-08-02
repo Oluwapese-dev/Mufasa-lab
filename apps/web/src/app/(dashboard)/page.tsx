@@ -4,6 +4,11 @@ import { DollarSign, ShoppingBag, Users, Activity, TrendingUp, ArrowUpRight, Che
 import { Badge } from "@/components/ui/badge";
 import { createClient } from "@/lib/supabase/server";
 
+export const metadata = {
+  title: 'Dashboard | Mufasa CRM'
+};
+
+
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {

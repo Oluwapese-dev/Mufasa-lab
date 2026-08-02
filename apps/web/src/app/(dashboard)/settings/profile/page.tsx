@@ -2,6 +2,11 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { ProfileClient } from "@/components/settings/profile-client";
 
+export const metadata = {
+  title: 'Profile | Settings | Mufasa CRM'
+};
+
+
 export const dynamic = 'force-dynamic';
 
 export default async function ProfilePage() {

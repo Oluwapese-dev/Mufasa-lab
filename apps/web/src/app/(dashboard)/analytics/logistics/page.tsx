@@ -1,3 +1,8 @@
+
+export const metadata = {
+  title: 'Logistics | Analytics | Mufasa CRM'
+};
+
 export default function Page() {
   return (
     <div className="p-6">

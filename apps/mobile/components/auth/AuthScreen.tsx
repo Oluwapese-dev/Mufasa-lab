@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator, Alert, SafeAreaView, KeyboardAvoidingView, Platform, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator, SafeAreaView, KeyboardAvoidingView, Platform, Dimensions, Image } from 'react-native';
 import { useAuth } from '../../lib/AuthContext';
 import { GlassCard } from '../ui/GlassCard';
 import { ThemeColors, darkTheme, lightTheme } from '../../lib/theme';
@@ -8,11 +8,12 @@ import { Lock, Mail, Shield } from 'lucide-react-native';
 
 interface AuthScreenProps {
   themeMode: 'light' | 'dark';
+  onToggleTheme?: () => void;
 }
 
 const { width } = Dimensions.get('window');
 
-export function AuthScreen({ themeMode }: AuthScreenProps) {
+export function AuthScreen({ themeMode, onToggleTheme }: AuthScreenProps) {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -44,14 +45,13 @@ export function AuthScreen({ themeMode }: AuthScreenProps) {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardView}>
         <View style={styles.content}>
           <View style={styles.header}>
-            <LinearGradient
-              colors={['#9333ea', '#3b82f6']}
-              start={{ x: 1, y: 0 }}
-              end={{ x: 0, y: 1 }}
-              style={styles.logoBox}
-            >
-              <Text style={styles.logoEmoji}>🦁</Text>
-            </LinearGradient>
+            <View style={styles.logoBox}>
+              <Image 
+                source={isDark ? require('../../assets/logo-white.png') : require('../../assets/logo-green.png')} 
+                style={styles.logoImage} 
+                resizeMode="contain" 
+              />
+            </View>
             <Text style={[styles.title, { color: theme.text }]}>Mufasa Lab</Text>
             <Text style={[styles.subtitle, { color: theme.textMuted }]}>
               Sign in to your intelligent workspace
@@ -59,6 +59,15 @@ export function AuthScreen({ themeMode }: AuthScreenProps) {
           </View>
 
           <GlassCard theme={theme} style={styles.card}>
+            <View style={styles.cardHeader}>
+              <TouchableOpacity
+                style={styles.themeToggleBtn}
+                onPress={onToggleTheme}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.themeToggleIcon}>{isDark ? '☀️' : '🌙'}</Text>
+              </TouchableOpacity>
+            </View>
             <View style={styles.form}>
               {errorMsg ? (
                 <View style={styles.errorBox}>
@@ -161,17 +170,21 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   logoBox: {
-    width: 64,
-    height: 64,
+    width: 144,
+    height: 144,
     borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 16,
     shadowColor: '#a855f7',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.3,
     shadowRadius: 20,
     elevation: 10,
+  },
+  logoImage: {
+    width: 120,
+    height: 120,
   },
   logoEmoji: {
     fontSize: 32,
@@ -187,9 +200,25 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   card: {
-    width: '100%',
     padding: 24,
     borderRadius: 24,
+    width: '100%',
+  },
+  cardHeader: {
+    alignItems: 'flex-end',
+    marginBottom: -16,
+    zIndex: 10,
+  },
+  themeToggleBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(128, 128, 128, 0.1)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  themeToggleIcon: {
+    fontSize: 20,
   },
   form: {
     width: '100%',

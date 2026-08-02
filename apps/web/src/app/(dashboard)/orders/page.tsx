@@ -1,6 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
 import { OrderTableClient } from '@/components/orders/order-table-client';
 
+export const metadata = {
+  title: 'Orders | Mufasa CRM'
+};
+
+
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 

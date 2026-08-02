@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { ThemeColors } from '../../lib/theme';
 
 interface MobileHeaderProps {
@@ -9,6 +9,7 @@ interface MobileHeaderProps {
   onToggleTheme: () => void;
   onNotificationPress?: () => void;
   unreadCount?: number;
+  pageTitle?: string;
 }
 
 export function MobileHeader({
@@ -18,6 +19,7 @@ export function MobileHeader({
   onToggleTheme,
   onNotificationPress,
   unreadCount = 0,
+  pageTitle,
 }: MobileHeaderProps) {
   const isDark = theme.mode === 'dark';
 
@@ -31,18 +33,23 @@ export function MobileHeader({
         },
       ]}
     >
-      {/* Left: Brand Logo & Title with Crown */}
+      {/* Left: Brand Logo & Title */}
       <View style={styles.brandLeft}>
-        <Text style={styles.logoEmoji}>🦁</Text>
+        <Image 
+          source={isDark ? require('../../assets/logo-white.png') : require('../../assets/logo-green.png')} 
+          style={styles.logoImage} 
+          resizeMode="contain" 
+        />
         <Text
           style={[
             styles.brandTitle,
             { color: theme.text },
           ]}
+          numberOfLines={1}
+          ellipsizeMode="tail"
         >
-          Mufasa Lab
+          {pageTitle ? pageTitle : 'Mufasa Lab'}
         </Text>
-        <Text style={styles.crownEmoji}>👑</Text>
       </View>
 
       {/* Right: Theme Toggle & Mobile Menu Trigger Button */}
@@ -104,18 +111,17 @@ const styles = StyleSheet.create({
   brandLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
+    flex: 1,
   },
-  logoEmoji: {
-    fontSize: 20,
+  logoImage: {
+    width: 24,
+    height: 24,
   },
   brandTitle: {
     fontSize: 18,
-    fontWeight: '700',
-    letterSpacing: -0.3,
-  },
-  crownEmoji: {
-    fontSize: 14,
+    fontWeight: '800',
+    letterSpacing: -0.5,
   },
   actionsRight: {
     flexDirection: 'row',

@@ -2,6 +2,11 @@ import { createClient } from "@/lib/supabase/server";
 import { CreateOrderForm } from "@/components/orders/create-order-form";
 import { cookies } from "next/headers";
 
+export const metadata = {
+  title: 'New | Orders | Mufasa CRM'
+};
+
+
 export default async function NewOrderPage() {
   const supabase = await createClient();
 

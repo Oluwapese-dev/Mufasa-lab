@@ -17,6 +17,7 @@ interface AuthContextType {
   unlockWithPin: (pin: string) => Promise<boolean>;
   setPin: (pin: string) => Promise<void>;
   lockSession: () => void;
+  isLoading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -34,6 +35,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { data: { session } } = await supabase.auth.getSession();
         if (session?.user) {
           await fetchCallRep(session.user.id);
+        } else {
+          setIsAuthenticated(false);
+          setCallRep(null);
         }
       } catch (err) {
         console.warn('Session load error:', err);
@@ -42,7 +46,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
     loadSession();
-  }, []);
+
+    // Listen for auth state changes for strict session enforcement
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_OUT' || !session) {
+        setCallRep(null);
+        setIsAuthenticated(false);
+        setIsPinLocked(false);
+      } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        if (!isAuthenticated && session?.user) {
+          await fetchCallRep(session.user.id);
+        }
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [isAuthenticated]);
 
   const fetchCallRep = async (authUserId: string) => {
     try {
@@ -118,7 +139,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   if (loading) return null;
 
   return (
-    <AuthContext.Provider value={{ callRep, isAuthenticated, isPinLocked, login, logout, unlockWithPin, setPin, lockSession }}>
+    <AuthContext.Provider value={{
+      callRep,
+      isAuthenticated,
+      isPinLocked,
+      login,
+      logout,
+      unlockWithPin,
+      setPin,
+      lockSession,
+      isLoading: loading,
+    }}>
       {children}
     </AuthContext.Provider>
   );

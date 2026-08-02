@@ -187,7 +187,7 @@ function MainApp() {
 
   // Authentication Routing
   if (!isAuthenticated) {
-    return <AuthScreen themeMode={themeMode} />;
+    return <AuthScreen themeMode={themeMode} onToggleTheme={toggleTheme} />;
   }
 
   if (isPinLocked) {
@@ -217,6 +217,7 @@ function MainApp() {
           setUnreadAlerts(0);
         }}
         unreadCount={unreadAlerts}
+        pageTitle={getHeaderTitle()}
       />
 
       <NotificationsModal
