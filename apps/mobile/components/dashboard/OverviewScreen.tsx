@@ -53,6 +53,8 @@ export function OverviewScreen({ theme, callRep }: Props) {
           created_at, 
           shipping_address,
           cancel_reason,
+          scheduled_date,
+          follow_up_comment,
           customers (first_name, last_name, phone, address, state),
           call_reps (name),
           order_items (product_name, quantity)
@@ -171,6 +173,17 @@ export function OverviewScreen({ theme, callRep }: Props) {
                         {(o.status === 'CANCELLED' && o.cancel_reason) && (
                           <View style={{ marginBottom: 8, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' }}>
                             <Text style={{ color: '#ef4444', fontSize: 13, fontStyle: 'italic' }}>Reason: {o.cancel_reason}</Text>
+                          </View>
+                        )}
+                        
+                        {(o.status === 'SCHEDULED') && (
+                          <View style={{ marginBottom: 8, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' }}>
+                            {o.scheduled_date && (
+                              <Text style={{ color: '#3b82f6', fontSize: 13, marginBottom: 2 }}>📅 Scheduled For: {new Date(o.scheduled_date).toLocaleString()}</Text>
+                            )}
+                            {o.follow_up_comment && (
+                              <Text style={{ color: theme.textMuted, fontSize: 13, fontStyle: 'italic' }}>Note: {o.follow_up_comment}</Text>
+                            )}
                           </View>
                         )}
 
