@@ -462,20 +462,41 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
               ]}
               activeOpacity={0.8}
             >
-              <Text style={{ color: theme.text }}>
-                {scheduleDate.toLocaleString('en-US', {
-                  weekday: 'short',
-                  month: 'short',
-                  day: 'numeric',
-                  year: 'numeric',
-                  hour: 'numeric',
-                  minute: '2-digit',
-                  hour12: true,
-                })}
-              </Text>
+              {Platform.OS === 'web' ? (
+                React.createElement('input', {
+                  type: 'datetime-local',
+                  value: new Date(scheduleDate.getTime() - scheduleDate.getTimezoneOffset() * 60000).toISOString().slice(0, 16),
+                  onChange: (e: any) => {
+                    if (e.target.value) {
+                      setScheduleDate(new Date(e.target.value));
+                    }
+                  },
+                  style: {
+                    backgroundColor: 'transparent',
+                    border: 'none',
+                    color: theme.text,
+                    width: '100%',
+                    outline: 'none',
+                    fontFamily: 'inherit',
+                    fontSize: 14,
+                  }
+                })
+              ) : (
+                <Text style={{ color: theme.text }}>
+                  {scheduleDate.toLocaleString('en-US', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    hour12: true,
+                  })}
+                </Text>
+              )}
             </TouchableOpacity>
 
-            {showDatePicker && (
+            {showDatePicker && Platform.OS !== 'web' && (
               <DateTimePicker
                 value={scheduleDate}
                 mode={pickerMode as any}
