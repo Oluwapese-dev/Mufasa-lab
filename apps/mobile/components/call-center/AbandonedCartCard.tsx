@@ -43,110 +43,80 @@ export function AbandonedCartCard({ cart, onRecover, recovering, theme }: Abando
 
   return (
     <GlassCard theme={theme} style={styles.cardContainer}>
-      <View style={styles.headerRow}>
+      {/* Customer Name & Status Header */}
+      <View style={[styles.headerRow, { borderBottomColor: theme?.innerBoxBorder || 'rgba(255,255,255,0.1)', borderBottomWidth: 1, paddingBottom: 12, marginBottom: 12 }]}>
         <View style={{ flex: 1, paddingRight: 8 }}>
-          <Text
-            style={[
-              styles.customerName,
-              { color: theme?.text || (isDark ? '#f8fafc' : '#0f172a') },
-            ]}
-            numberOfLines={1}
-          >
+          <Text style={[styles.customerName, { color: theme?.text || (isDark ? '#f8fafc' : '#0f172a') }]} numberOfLines={1}>
             {customerName}
           </Text>
-          <Text
-            style={[
-              styles.phoneText,
-              { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b') },
-            ]}
-          >
-            {phone || 'No phone number'}
+          <Text style={[styles.cartIdText, { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b') }]}>
+            Cart #{cart.id.slice(0, 8)}
           </Text>
         </View>
-        <View
-          style={[
-            styles.badge,
-            {
-              backgroundColor: isDark ? 'rgba(234, 179, 8, 0.18)' : 'rgba(234, 179, 8, 0.12)',
-              borderColor: '#eab308',
-            },
-          ]}
-        >
-          <Text style={[styles.badgeText, { color: isDark ? '#fde047' : '#b45309' }]}>🛒 ABANDONED CART</Text>
+        <View style={[styles.badge, { backgroundColor: isDark ? 'rgba(234, 179, 8, 0.18)' : 'rgba(234, 179, 8, 0.12)', borderColor: '#eab308' }]}>
+          <Text style={[styles.badgeText, { color: isDark ? '#fde047' : '#b45309' }]}>🛒 ABANDONED</Text>
         </View>
       </View>
 
-      <View style={styles.infoRow}>
-        <Text style={[styles.infoLabel, { color: theme?.textMuted || (isDark ? '#64748b' : '#94a3b8') }]}>📍 State / Address:</Text>
-        <Text
-          style={[
-            styles.infoValue,
-            { color: theme?.textSecondary || (isDark ? '#cbd5e1' : '#334155') },
-          ]}
-          numberOfLines={2}
-        >
+      {/* Contact Info Rows */}
+      <View style={{ marginBottom: 16, gap: 12 }}>
+        {/* Phone Call Row */}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={{ fontSize: 15, fontWeight: '600', color: theme?.text || (isDark ? '#f8fafc' : '#334155') }}>
+            {cleanPhone || 'No phone'}
+          </Text>
+          <TouchableOpacity style={styles.actionPillBlue} onPress={handlePhoneCall} activeOpacity={0.7}>
+            <Text style={styles.actionPillBlueText}>📞 Call Now</Text>
+          </TouchableOpacity>
+        </View>
+        
+        {/* WhatsApp Call Row */}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={{ fontSize: 15, fontWeight: '600', color: isDark ? '#4ade80' : '#059669' }}>
+            {cleanPhone || 'No phone'} <Text style={{ fontSize: 12, fontWeight: '400', color: theme?.textMuted || '#94a3b8' }}>(WhatsApp)</Text>
+          </Text>
+          <TouchableOpacity style={styles.actionPillEmerald} onPress={handleWhatsApp} activeOpacity={0.7}>
+            <Text style={styles.actionPillEmeraldText}>💬 WA Call</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Address & City */}
+      <View style={[styles.infoBox, { backgroundColor: theme?.innerBoxBg || (isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc'), borderColor: theme?.innerBoxBorder || (isDark ? 'rgba(255, 255, 255, 0.06)' : '#e2e8f0') }]}>
+        <Text style={[styles.infoLabel, { color: theme?.text || (isDark ? '#f8fafc' : '#1e293b') }]}>📍 Delivery Address:</Text>
+        <Text style={[styles.infoValue, { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b') }]} numberOfLines={2}>
           {cart.address ? `${cart.address} (${cart.state || ''})` : (cart.state || 'Unspecified location')}
         </Text>
       </View>
 
-      <View
-        style={[
-          styles.itemsBox,
-          {
-            backgroundColor: theme?.innerBoxBg || (isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(248, 250, 252, 0.90)'),
-            borderColor: theme?.innerBoxBorder || (isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(226, 232, 240, 0.80)'),
-          },
-        ]}
-      >
-        <View style={{ flex: 1, paddingRight: 8 }}>
-          <Text style={[styles.itemsLabel, { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b') }]}>Cart Item:</Text>
-          <Text
-            style={[
-              styles.itemsText,
-              { color: isDark ? '#fef08a' : '#78350f' },
-            ]}
-            numberOfLines={1}
-          >
-            • {cart.quantity || 1}x {productName}
+      {/* Cart Item */}
+      <View style={[styles.infoBox, { backgroundColor: theme?.innerBoxBg || (isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc'), borderColor: theme?.innerBoxBorder || (isDark ? 'rgba(255, 255, 255, 0.06)' : '#e2e8f0') }]}>
+        <Text style={[styles.infoLabel, { color: theme?.text || (isDark ? '#f8fafc' : '#1e293b') }]}>📦 Cart Details:</Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+          <Text style={[styles.itemsText, { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b'), flex: 1 }]} numberOfLines={1}>
+            {cart.quantity || 1}x {productName}
           </Text>
-        </View>
-        <View style={styles.priceContainer}>
-          <Text style={[styles.priceLabel, { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b') }]}>Estimated Total</Text>
-          <Text style={[styles.priceValue, { color: isDark ? '#4ade80' : '#059669' }]}>₦{totalAmount}</Text>
+          <Text style={{ fontSize: 13, fontWeight: '700', color: theme?.text || (isDark ? '#f8fafc' : '#1e293b') }}>
+            ₦{(cart.total_amount || 0).toLocaleString()}
+          </Text>
         </View>
       </View>
 
-      <View
-        style={[
-          styles.actionsRow,
-          {
-            borderTopColor: theme?.cardBorder || (isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(226, 232, 240, 0.80)'),
-          },
-        ]}
-      >
-        <TouchableOpacity
-          style={[styles.actionBtn, styles.callBtn]}
-          onPress={handlePhoneCall}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.btnText}>📞 Call</Text>
-        </TouchableOpacity>
+      {/* Total Amount Box */}
+      <View style={styles.totalCodBox}>
+        <Text style={styles.totalCodLabel}>Estimated Total:</Text>
+        <Text style={styles.totalCodValue}>₦{totalAmount}</Text>
+      </View>
 
-        <TouchableOpacity
-          style={[styles.actionBtn, styles.whatsappBtn]}
-          onPress={handleWhatsApp}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.btnText}>💬 WhatsApp</Text>
-        </TouchableOpacity>
+      {/* Share Details via WhatsApp Button */}
+      <TouchableOpacity style={styles.shareBtn} onPress={handleWhatsApp} activeOpacity={0.8}>
+        <Text style={styles.shareBtnText}>💬 Follow up on WhatsApp</Text>
+      </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[styles.actionBtn, styles.recoverBtn]}
-          onPress={() => onRecover(cart)}
-          disabled={recovering}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.btnText}>🔄 Convert to Order</Text>
+      {/* Call Disposition / Outcome Decision Bar */}
+      <View style={{ flexDirection: 'row', gap: 8, paddingTop: 12 }}>
+        <TouchableOpacity style={[styles.decisionBtn, styles.recoverBtn]} onPress={() => onRecover(cart)} disabled={recovering} activeOpacity={0.8}>
+          <Text style={styles.decisionBtnText}>🔄 Convert to Order</Text>
         </TouchableOpacity>
       </View>
     </GlassCard>
@@ -167,87 +137,117 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
   },
-  phoneText: {
-    fontSize: 13,
+  cartIdText: {
+    fontSize: 12,
     marginTop: 2,
+    fontFamily: 'monospace',
   },
   badge: {
-    borderWidth: 1,
     paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    borderWidth: 1,
   },
   badgeText: {
     fontSize: 10,
     fontWeight: '800',
+    letterSpacing: 0.5,
   },
-  infoRow: {
-    marginBottom: 10,
-  },
-  infoLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    marginBottom: 2,
-  },
-  infoValue: {
-    fontSize: 13,
-  },
-  itemsBox: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderRadius: 12,
-    padding: 10,
-    marginBottom: 12,
+  actionPillBlue: {
+    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    borderColor: 'rgba(59, 130, 246, 0.2)',
     borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 6,
   },
-  itemsLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  itemsText: {
+  actionPillBlueText: {
+    color: '#2563eb',
     fontSize: 12,
     fontWeight: '600',
   },
-  priceContainer: {
-    alignItems: 'flex-end',
-    paddingLeft: 8,
+  actionPillEmerald: {
+    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+    borderColor: 'rgba(16, 185, 129, 0.2)',
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 6,
   },
-  priceLabel: {
-    fontSize: 10,
+  actionPillEmeraldText: {
+    color: '#059669',
+    fontSize: 12,
     fontWeight: '600',
   },
-  priceValue: {
+  infoBox: {
+    padding: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    marginBottom: 12,
+  },
+  infoLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    marginBottom: 4,
+  },
+  infoValue: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  itemsText: {
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  totalCodBox: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+    borderColor: 'rgba(16, 185, 129, 0.2)',
+    borderWidth: 1,
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 12,
+  },
+  totalCodLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#059669',
+  },
+  totalCodValue: {
     fontSize: 16,
     fontWeight: '800',
+    color: '#059669',
   },
-  actionsRow: {
-    flexDirection: 'row',
-    gap: 6,
-    paddingTop: 10,
-    borderTopWidth: 1,
-  },
-  actionBtn: {
-    flex: 1,
+  shareBtn: {
+    width: '100%',
+    borderColor: 'rgba(16, 185, 129, 0.3)',
+    borderWidth: 1,
+    borderRadius: 8,
     paddingVertical: 10,
-    borderRadius: 10,
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  shareBtnText: {
+    color: '#059669',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  decisionBtn: {
+    flex: 1,
+    paddingVertical: 8,
+    borderRadius: 6,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  callBtn: {
-    backgroundColor: '#2563eb',
-  },
-  whatsappBtn: {
-    backgroundColor: '#16a34a',
+    borderWidth: 1,
   },
   recoverBtn: {
     backgroundColor: '#9333ea',
-    flex: 1.4,
+    borderColor: '#9333ea',
   },
-  btnText: {
+  decisionBtnText: {
     color: '#ffffff',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
 });

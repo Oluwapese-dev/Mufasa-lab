@@ -99,24 +99,13 @@ export function OrderLeadCard({
   return (
     <GlassCard theme={theme} style={styles.cardContainer}>
       {/* Customer Name & Status Header */}
-      <View style={styles.headerRow}>
+      <View style={[styles.headerRow, { borderBottomColor: theme?.innerBoxBorder || 'rgba(255,255,255,0.1)', borderBottomWidth: 1, paddingBottom: 12, marginBottom: 12 }]}>
         <View style={{ flex: 1, paddingRight: 8 }}>
-          <Text
-            style={[
-              styles.customerName,
-              { color: theme?.text || (isDark ? '#f8fafc' : '#0f172a') },
-            ]}
-            numberOfLines={1}
-          >
+          <Text style={[styles.customerName, { color: theme?.text || (isDark ? '#f8fafc' : '#0f172a') }]} numberOfLines={1}>
             {customerName}
           </Text>
-          <Text
-            style={[
-              styles.phoneText,
-              { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b') },
-            ]}
-          >
-            {phone || 'No phone provided'}
+          <Text style={[styles.orderIdText, { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b') }]}>
+            Order #{order.id.slice(0, 8)}
           </Text>
         </View>
         <View style={[styles.statusBadge, { backgroundColor: statusStyle.bg, borderColor: statusStyle.border }]}>
@@ -124,67 +113,64 @@ export function OrderLeadCard({
         </View>
       </View>
 
+      {/* Contact Info Rows */}
+      <View style={{ marginBottom: 16, gap: 12 }}>
+        {/* Phone Call Row */}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={{ fontSize: 15, fontWeight: '600', color: theme?.text || (isDark ? '#f8fafc' : '#334155') }}>
+            {cleanPhone || 'No phone'}
+          </Text>
+          <TouchableOpacity style={styles.actionPillBlue} onPress={handlePhoneCall} activeOpacity={0.7}>
+            <Text style={styles.actionPillBlueText}>📞 Call Now</Text>
+          </TouchableOpacity>
+        </View>
+        
+        {/* WhatsApp Call Row */}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={{ fontSize: 15, fontWeight: '600', color: isDark ? '#4ade80' : '#059669' }}>
+            {cleanPhone || 'No phone'} <Text style={{ fontSize: 12, fontWeight: '400', color: theme?.textMuted || '#94a3b8' }}>(WhatsApp)</Text>
+          </Text>
+          <TouchableOpacity style={styles.actionPillEmerald} onPress={handleWhatsApp} activeOpacity={0.7}>
+            <Text style={styles.actionPillEmeraldText}>💬 WA Call</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
       {/* Address & City */}
-      <View style={styles.infoRow}>
-        <Text style={[styles.infoLabel, { color: theme?.textMuted || (isDark ? '#64748b' : '#94a3b8') }]}>📍 Delivery Address:</Text>
-        <Text
-          style={[
-            styles.infoValue,
-            { color: theme?.textSecondary || (isDark ? '#cbd5e1' : '#334155') },
-          ]}
-          numberOfLines={2}
-        >
+      <View style={[styles.infoBox, { backgroundColor: theme?.innerBoxBg || (isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc'), borderColor: theme?.innerBoxBorder || (isDark ? 'rgba(255, 255, 255, 0.06)' : '#e2e8f0') }]}>
+        <Text style={[styles.infoLabel, { color: theme?.text || (isDark ? '#f8fafc' : '#1e293b') }]}>📍 Delivery Address:</Text>
+        <Text style={[styles.infoValue, { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b') }]} numberOfLines={2}>
           {order.shipping_address || 'No address specified'}
           {order.shipping_city ? ` (${order.shipping_city})` : ''}
         </Text>
       </View>
 
-      {/* Order Items & Price Pill Box */}
-      <View
-        style={[
-          styles.itemsBox,
-          {
-            backgroundColor: theme?.innerBoxBg || (isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(248, 250, 252, 0.90)'),
-            borderColor: theme?.innerBoxBorder || (isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(226, 232, 240, 0.80)'),
-          },
-        ]}
-      >
-        <View style={{ flex: 1, paddingRight: 8 }}>
-          <Text style={[styles.itemsLabel, { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b') }]}>Items Ordered:</Text>
-          {items.length === 0 ? (
-            <Text style={[styles.itemsText, { color: theme?.text || (isDark ? '#e2e8f0' : '#1e293b') }]}>1x Standard Package</Text>
-          ) : (
-            items.map((item, idx) => (
-              <Text
-                key={item.id || idx}
-                style={[
-                  styles.itemsText,
-                  { color: theme?.text || (isDark ? '#e2e8f0' : '#1e293b') },
-                ]}
-                numberOfLines={1}
-              >
-                • {item.quantity}x {item.product_name}
+      {/* Order Items */}
+      {items.length > 0 && (
+        <View style={[styles.infoBox, { backgroundColor: theme?.innerBoxBg || (isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc'), borderColor: theme?.innerBoxBorder || (isDark ? 'rgba(255, 255, 255, 0.06)' : '#e2e8f0') }]}>
+          <Text style={[styles.infoLabel, { color: theme?.text || (isDark ? '#f8fafc' : '#1e293b') }]}>📦 Product Details:</Text>
+          {items.map((item, idx) => (
+            <View key={item.id || idx} style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+              <Text style={[styles.itemsText, { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b'), flex: 1 }]} numberOfLines={1}>
+                {item.quantity}x {item.product_name}
               </Text>
-            ))
-          )}
+              <Text style={{ fontSize: 13, fontWeight: '700', color: theme?.text || (isDark ? '#f8fafc' : '#1e293b') }}>
+                ₦{(item.price || 0).toLocaleString()}
+              </Text>
+            </View>
+          ))}
         </View>
-        <View style={styles.priceContainer}>
-          <Text style={[styles.priceLabel, { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b') }]}>Total (COD)</Text>
-          <Text style={[styles.priceValue, { color: isDark ? '#4ade80' : '#059669' }]}>₦{totalAmount}</Text>
-        </View>
+      )}
+
+      {/* Total COD Amount Box */}
+      <View style={styles.totalCodBox}>
+        <Text style={styles.totalCodLabel}>Total COD Amount:</Text>
+        <Text style={styles.totalCodValue}>₦{totalAmount}</Text>
       </View>
 
       {/* Scheduled Info (if scheduled) */}
       {order.scheduled_date ? (
-        <View
-          style={[
-            styles.scheduledBanner,
-            {
-              backgroundColor: isDark ? 'rgba(234, 179, 8, 0.12)' : 'rgba(234, 179, 8, 0.10)',
-              borderColor: isDark ? 'rgba(234, 179, 8, 0.30)' : 'rgba(234, 179, 8, 0.25)',
-            },
-          ]}
-        >
+        <View style={[styles.scheduledBanner, { backgroundColor: isDark ? 'rgba(234, 179, 8, 0.12)' : 'rgba(234, 179, 8, 0.10)', borderColor: isDark ? 'rgba(234, 179, 8, 0.30)' : 'rgba(234, 179, 8, 0.25)' }]}>
           <Text style={[styles.scheduledText, { color: isDark ? '#facc15' : '#b45309' }]}>
             🗓️ Scheduled for: {order.scheduled_date} {order.scheduled_time_slot ? `(${order.scheduled_time_slot})` : ''}
           </Text>
@@ -196,65 +182,24 @@ export function OrderLeadCard({
         </View>
       ) : null}
 
-      {/* Fast Contact Actions */}
-      <View style={styles.quickActionsRow}>
-        <TouchableOpacity
-          style={[styles.quickBtn, styles.callBtn]}
-          onPress={handlePhoneCall}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.quickBtnText}>📞 Call Customer</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.quickBtn, styles.whatsappBtn]}
-          onPress={handleWhatsApp}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.quickBtnText}>💬 WhatsApp</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.quickBtn, styles.scriptBtn]}
-          onPress={() => onOpenScripts(order)}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.quickBtnText}>📜 Scripts</Text>
-        </TouchableOpacity>
-      </View>
+      {/* Share Details via WhatsApp Button */}
+      <TouchableOpacity style={styles.shareBtn} onPress={handleWhatsApp} activeOpacity={0.8}>
+        <Text style={styles.shareBtnText}>💬 Share Details via WhatsApp</Text>
+      </TouchableOpacity>
 
       {/* Call Disposition / Outcome Decision Bar */}
       {order.status !== 'CONFIRMED' && order.status !== 'CANCELLED' ? (
-        <View
-          style={[
-            styles.decisionRow,
-            {
-              borderTopColor: theme?.cardBorder || (isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(226, 232, 240, 0.80)'),
-            },
-          ]}
-        >
-          <TouchableOpacity
-            style={[styles.decisionBtn, styles.confirmBtn]}
-            onPress={() => onConfirm(order)}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.decisionBtnText}>✓ Confirm Order</Text>
+        <View style={{ flexDirection: 'row', gap: 8, paddingTop: 12 }}>
+          <TouchableOpacity style={[styles.decisionBtn, styles.cancelBtn]} onPress={() => onCancel(order)} activeOpacity={0.8}>
+            <Text style={styles.cancelBtnText}>✕ Cancel</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[styles.decisionBtn, styles.scheduleBtn]}
-            onPress={() => onSchedule(order)}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.decisionBtnText}>🗓️ Schedule</Text>
+          <TouchableOpacity style={[styles.decisionBtn, styles.scheduleBtn]} onPress={() => onSchedule(order)} activeOpacity={0.8}>
+            <Text style={styles.scheduleBtnText}>🗓️ Schedule</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[styles.decisionBtn, styles.cancelBtn]}
-            onPress={() => onCancel(order)}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.decisionBtnText}>✕ Cancel</Text>
+          <TouchableOpacity style={[styles.decisionBtn, styles.confirmBtn]} onPress={() => onConfirm(order)} activeOpacity={0.8}>
+            <Text style={styles.decisionBtnText}>✓ Confirm</Text>
           </TouchableOpacity>
         </View>
       ) : null}
@@ -270,71 +215,109 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 10,
   },
   customerName: {
     fontSize: 16,
     fontWeight: '700',
   },
-  phoneText: {
-    fontSize: 13,
+  orderIdText: {
+    fontSize: 12,
     marginTop: 2,
+    fontFamily: 'monospace',
   },
   statusBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
     borderWidth: 1,
   },
   statusText: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 10,
+    fontWeight: '800',
     letterSpacing: 0.5,
   },
-  infoRow: {
-    marginBottom: 10,
+  actionPillBlue: {
+    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    borderColor: 'rgba(59, 130, 246, 0.2)',
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  actionPillBlueText: {
+    color: '#2563eb',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  actionPillEmerald: {
+    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+    borderColor: 'rgba(16, 185, 129, 0.2)',
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  actionPillEmeraldText: {
+    color: '#059669',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  infoBox: {
+    padding: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    marginBottom: 12,
   },
   infoLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    marginBottom: 2,
+    fontSize: 12,
+    fontWeight: '700',
+    marginBottom: 4,
   },
   infoValue: {
     fontSize: 13,
     lineHeight: 18,
   },
-  itemsBox: {
+  itemsText: {
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  totalCodBox: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderRadius: 12,
-    padding: 10,
-    marginBottom: 12,
+    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+    borderColor: 'rgba(16, 185, 129, 0.2)',
     borderWidth: 1,
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 12,
   },
-  itemsLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  itemsText: {
+  totalCodLabel: {
     fontSize: 12,
-    fontWeight: '500',
-  },
-  priceContainer: {
-    alignItems: 'flex-end',
-    paddingLeft: 8,
-  },
-  priceLabel: {
-    fontSize: 10,
     fontWeight: '600',
+    color: '#059669',
   },
-  priceValue: {
+  totalCodValue: {
     fontSize: 16,
     fontWeight: '800',
+    color: '#059669',
+  },
+  shareBtn: {
+    width: '100%',
+    borderColor: 'rgba(16, 185, 129, 0.3)',
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingVertical: 10,
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  shareBtnText: {
+    color: '#059669',
+    fontSize: 13,
+    fontWeight: '600',
   },
   scheduledBanner: {
-    borderRadius: 10,
+    borderRadius: 8,
     padding: 10,
     marginBottom: 12,
     borderWidth: 1,
@@ -347,58 +330,39 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginTop: 2,
   },
-  quickActionsRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 10,
-  },
-  quickBtn: {
-    flex: 1,
-    paddingVertical: 9,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  callBtn: {
-    backgroundColor: '#2563eb',
-  },
-  whatsappBtn: {
-    backgroundColor: '#16a34a',
-  },
-  scriptBtn: {
-    backgroundColor: '#9333ea',
-  },
-  quickBtnText: {
-    color: '#ffffff',
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  decisionRow: {
-    flexDirection: 'row',
-    gap: 6,
-    paddingTop: 10,
-    borderTopWidth: 1,
-  },
   decisionBtn: {
     flex: 1,
-    paddingVertical: 9,
-    borderRadius: 10,
+    paddingVertical: 8,
+    borderRadius: 6,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+  },
+  cancelBtn: {
+    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+    borderColor: 'rgba(239, 68, 68, 0.2)',
+  },
+  scheduleBtn: {
+    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    borderColor: 'rgba(59, 130, 246, 0.2)',
   },
   confirmBtn: {
     backgroundColor: '#059669',
-    flex: 1.5,
-  },
-  scheduleBtn: {
-    backgroundColor: '#d97706',
-  },
-  cancelBtn: {
-    backgroundColor: '#dc2626',
+    borderColor: '#059669',
   },
   decisionBtnText: {
     color: '#ffffff',
-    fontSize: 11,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  cancelBtnText: {
+    color: '#ef4444',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  scheduleBtnText: {
+    color: '#3b82f6',
+    fontSize: 12,
     fontWeight: '700',
   },
 });
