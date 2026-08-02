@@ -168,7 +168,7 @@ function MainApp() {
       case 'warehouse': return 'Warehouse & Stock';
       case 'inventory': return 'Inventory Audit Trail';
       case 'products_catalog': return 'Products Catalog';
-      case 'overview': return 'Executive Overview';
+      case 'overview': return callRep?.isSuperAdmin ? 'Executive Overview' : 'Performance Overview';
       case 'analytics': return 'Analytics & Reports';
       case 'funnels': return 'Ad ROAS & Funnels';
       case 'profile': return 'My Profile';
