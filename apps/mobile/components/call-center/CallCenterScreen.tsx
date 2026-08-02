@@ -22,7 +22,6 @@ import {
 } from '../../lib/api/callCenter';
 import { OrderLeadCard } from './OrderLeadCard';
 import { AbandonedCartCard } from './AbandonedCartCard';
-import { ScriptsModal } from './ScriptsModal';
 import { GlassModal } from '../ui/GlassModal';
 import { ThemeColors, lightTheme, darkTheme } from '../../lib/theme';
 
@@ -65,7 +64,6 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
 
   // Modal States
   const [selectedOrder, setSelectedOrder] = useState<CallLeadOrder | null>(null);
-  const [scriptsModalVisible, setScriptsModalVisible] = useState(false);
 
   // Confirm Modal
   const [confirmModalVisible, setConfirmModalVisible] = useState(false);
@@ -304,16 +302,6 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
         </View>
       )}
 
-      {/* Script button */}
-      <View style={[styles.searchRow, { justifyContent: 'flex-end' }]}>
-        <TouchableOpacity
-          style={[styles.openScriptsBtn, { backgroundColor: theme.primary }]}
-          onPress={() => setScriptsModalVisible(true)}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.openScriptsText}>📚 Scripts</Text>
-        </TouchableOpacity>
-      </View>
 
       {/* Main Content List */}
       <ScrollView
@@ -543,13 +531,7 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
         )}
       </GlassModal>
 
-      {/* SCRIPTS MODAL */}
-      <ScriptsModal
-        visible={scriptsModalVisible}
-        onClose={() => setScriptsModalVisible(false)}
-        selectedOrder={selectedOrder}
-        theme={theme}
-      />
+
     </View>
   );
 }
@@ -592,18 +574,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     fontSize: 13,
   },
-  openScriptsBtn: {
-    backgroundColor: '#7c3aed',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  openScriptsText: {
-    color: '#ffffff',
-    fontSize: 12,
-    fontWeight: '700',
-  },
+
   listContainer: {
     flex: 1,
   },
