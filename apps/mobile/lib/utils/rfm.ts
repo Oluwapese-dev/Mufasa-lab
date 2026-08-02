@@ -24,27 +24,27 @@ export function calculateRFMSegment(
 
   // Simple RFM rules
   if (daysSinceLastOrder <= 30 && f >= 3 && m >= 500) {
-    return { segment: 'Champions', color: '#8b5cf6', icon: '??' }; // Purple
+    return { segment: 'Champions', color: '#8b5cf6', icon: '👑' }; // Purple
   }
   
   if (daysSinceLastOrder <= 60 && f >= 2) {
-    return { segment: 'Loyal Customers', color: '#10b981', icon: '??' }; // Green
+    return { segment: 'Loyal Customers', color: '#10b981', icon: '💎' }; // Green
   }
   
   if (daysSinceLastOrder > 60 && daysSinceLastOrder <= 90 && f >= 2) {
-    return { segment: 'Needs Attention', color: '#f59e0b', icon: '??' }; // Yellow
+    return { segment: 'Needs Attention', color: '#f59e0b', icon: '⚠️' }; // Yellow
   }
 
   if (daysSinceLastOrder > 90 && f >= 2) {
-    return { segment: 'At Risk', color: '#f97316', icon: '??' }; // Orange
+    return { segment: 'At Risk', color: '#f97316', icon: '🚨' }; // Orange
   }
 
   if (daysSinceLastOrder > 90 && f === 1) {
-    return { segment: 'Hibernating', color: '#64748b', icon: '??' }; // Slate
+    return { segment: 'Hibernating', color: '#64748b', icon: '💤' }; // Slate
   }
 
   if (daysSinceLastOrder <= 30 && f === 1) {
-    return { segment: 'New Customers', color: '#3b82f6', icon: '??' }; // Blue
+    return { segment: 'New Customers', color: '#3b82f6', icon: '🌟' }; // Blue
   }
 
   return { segment: 'Unsegmented', color: '#94a3b8', icon: '?' };
