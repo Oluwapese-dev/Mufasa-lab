@@ -2,6 +2,16 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { z } from "zod";
 
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+};
+
+export async function OPTIONS() {
+  return NextResponse.json({}, { headers: corsHeaders });
+}
+
 const abandonedCartSchema = z.object({
   cartSessionId: z.string().uuid(),
   firstName: z.string().optional(),
@@ -23,7 +33,7 @@ export async function POST(req: Request) {
     const parsed = abandonedCartSchema.safeParse(body);
 
     if (!parsed.success) {
-      return NextResponse.json({ error: "Invalid data", details: parsed.error }, { status: 400 });
+      return NextResponse.json({ error: "Invalid data", details: parsed.error }, { status: 400, headers: corsHeaders });
     }
 
     const data = parsed.data;
@@ -57,7 +67,7 @@ export async function POST(req: Request) {
 
       if (error) {
         console.error("Failed to update abandoned cart:", error);
-        return NextResponse.json({ error: "Failed to update abandoned cart" }, { status: 500 });
+        return NextResponse.json({ error: "Failed to update abandoned cart" }, { status: 500, headers: corsHeaders });
       }
     } else {
       // Insert new cart
@@ -81,14 +91,14 @@ export async function POST(req: Request) {
 
       if (error) {
         console.error("Failed to create abandoned cart:", error);
-        return NextResponse.json({ error: "Failed to create abandoned cart" }, { status: 500 });
+        return NextResponse.json({ error: "Failed to create abandoned cart" }, { status: 500, headers: corsHeaders });
       }
     }
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true }, { headers: corsHeaders });
   } catch (err) {
     console.error("Error processing abandoned cart:", err);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500, headers: corsHeaders });
   }
 }
 
@@ -98,7 +108,7 @@ export async function DELETE(req: Request) {
     const cartSessionId = searchParams.get('cartSessionId');
 
     if (!cartSessionId) {
-       return NextResponse.json({ error: "Missing cartSessionId" }, { status: 400 });
+      return NextResponse.json({ error: "Missing cartSessionId" }, { status: 400, headers: corsHeaders });
     }
 
     const { error } = await supabaseAdmin
@@ -108,13 +118,13 @@ export async function DELETE(req: Request) {
 
     if (error) {
       console.error("Failed to delete abandoned cart:", error);
-      return NextResponse.json({ error: "Failed to delete abandoned cart" }, { status: 500 });
+      return NextResponse.json({ error: "Failed to delete abandoned cart" }, { status: 500, headers: corsHeaders });
     }
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true }, { headers: corsHeaders });
 
   } catch (err) {
     console.error("Error deleting abandoned cart:", err);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500, headers: corsHeaders });
   }
 }

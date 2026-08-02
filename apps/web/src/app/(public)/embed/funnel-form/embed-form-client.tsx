@@ -2,7 +2,6 @@
 
 import { useState, useTransition, useEffect, useRef, useCallback } from "react";
 import { CheckCircle2, Loader2, ShoppingBag } from "lucide-react";
-import { submitLead } from '@/app/(public)/funnel/actions';
 
 const NIGERIAN_STATES = [
   "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno", 
@@ -165,21 +164,29 @@ export function EmbedFormClient({
     setSubmitError(null);
     startTransition(async () => {
       try {
-        const result = await submitLead({
-          fullName: `${formData.firstName} ${formData.lastName}`.trim(),
-          phone: formData.phone,
-          whatsapp: formData.whatsapp,
-          email: formData.email,
-          address: formData.address,
-          state: formData.state,
-          quantity: formData.quantity,
-          productId: productId,
-          customPrice: customPrice,
-          customDiscount: computedDiscount,
-          totalAmount: totalAmount
+        const response = await fetch('/api/submit-lead', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            fullName: `${formData.firstName} ${formData.lastName}`.trim(),
+            phone: formData.phone,
+            whatsapp: formData.whatsapp,
+            email: formData.email,
+            address: formData.address,
+            state: formData.state,
+            quantity: formData.quantity,
+            productId: productId,
+            customPrice: customPrice,
+            customDiscount: computedDiscount,
+            totalAmount: totalAmount
+          }),
         });
 
-        if (!result.success) {
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
           setSubmitError(result.error || "Submission failed. Please try again.");
           return;
         }
