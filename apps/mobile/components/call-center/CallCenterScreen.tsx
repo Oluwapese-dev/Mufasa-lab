@@ -251,10 +251,12 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
     if (!selectedOrder || !scheduleDate) return;
     setScheduling(true);
     try {
-      const formattedDate = scheduleDate.toISOString().replace('T', ' ').substring(0, 16);
-      await scheduleOrderMobile(selectedOrder.id, formattedDate, scheduleComment);
+      const dateStr = scheduleDate.toISOString().split('T')[0];
+      const timeStr = scheduleDate.toTimeString().substring(0, 5); // HH:mm
+      
+      await scheduleOrderMobile(selectedOrder.id, dateStr, timeStr, scheduleComment);
       setScheduleModalVisible(false);
-      showNotification(`Callback scheduled for ${formattedDate}!`);
+      showNotification(`Callback scheduled for ${dateStr} at ${timeStr}!`);
       loadData();
     } catch (err: any) {
       showNotification(err.message || 'Failed to schedule', 'error');

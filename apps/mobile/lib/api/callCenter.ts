@@ -305,12 +305,14 @@ export async function confirmOrderMobile(orderId: string): Promise<{
   };
 }
 
-export async function scheduleOrderMobile(orderId: string, scheduledDate: string, comment: string) {
+export async function scheduleOrderMobile(orderId: string, scheduledDate: string, timeSlot: string, comment: string) {
   const { error } = await supabase
     .from('orders')
     .update({
       status: 'SCHEDULED',
       scheduled_date: scheduledDate,
+      scheduled_time_slot: timeSlot,
+      scheduled_note: comment,
       follow_up_comment: comment,
     })
     .eq('id', orderId);
