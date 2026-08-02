@@ -58,6 +58,22 @@ export function MobileHeader({
           <Text style={styles.actionIcon}>{isDark ? '☀️' : '🌙'}</Text>
         </TouchableOpacity>
 
+        {/* Notification Bell */}
+        <TouchableOpacity
+          style={[
+            styles.actionBtn,
+            {
+              backgroundColor: theme.buttonBackground,
+              borderColor: theme.buttonBorder,
+            },
+          ]}
+          onPress={() => {}} // TODO: Handle notifications
+          activeOpacity={0.7}
+        >
+          <Text style={styles.actionIcon}>🔔</Text>
+          <View style={styles.notificationBadge} />
+        </TouchableOpacity>
+
         {/* Menu Toggle Button */}
         <TouchableOpacity
           style={[
@@ -124,6 +140,15 @@ const styles = StyleSheet.create({
   },
   actionIcon: {
     fontSize: 15,
+  },
+  notificationBadge: {
+    position: 'absolute',
+    top: 6,
+    right: 8,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#a855f7', // purple-500
   },
   menuToggleIcon: {
     fontSize: 18,

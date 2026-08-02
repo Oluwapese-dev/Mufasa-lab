@@ -32,6 +32,13 @@ export function DashboardShell({
         </div>
         <div className="flex items-center gap-2">
           <ThemeToggle />
+          
+          {/* Mobile Notification Bell */}
+          <button className="relative p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl transition-colors">
+            <Bell className="h-5 w-5" />
+            <span className="absolute top-1.5 right-1.5 h-2 w-2 bg-purple-500 rounded-full" />
+          </button>
+
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             className="p-2 text-muted-foreground hover:bg-muted rounded-xl transition-colors"
