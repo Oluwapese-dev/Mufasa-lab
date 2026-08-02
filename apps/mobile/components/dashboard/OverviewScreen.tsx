@@ -346,16 +346,14 @@ export function OverviewScreen({ theme, callRep }: Props) {
               <ActivityIndicator size="small" color={theme.primary} style={{ marginVertical: 20 }} />
             ) : (
               <>
-                {bestSellingProduct !== 'N/A' && (
-                  <View style={{ marginBottom: 8 }}>
-                    <View style={[styles.kpiBox, { backgroundColor: 'rgba(139, 92, 246, 0.1)', borderColor: 'rgba(139, 92, 246, 0.3)', borderWidth: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12 }]}>
-                      <Text style={[styles.kpiLbl, { color: '#8b5cf6', fontSize: 13, marginBottom: 0 }]}>🏆 Best Selling Product</Text>
-                      <Text style={[styles.kpiVal, { color: '#8b5cf6', fontSize: 14, textAlign: 'right', flex: 1, marginLeft: 10 }]} numberOfLines={1}>
-                        {bestSellingProduct}
-                      </Text>
-                    </View>
+                <View style={{ marginBottom: 8 }}>
+                  <View style={[styles.kpiBox, { backgroundColor: 'rgba(139, 92, 246, 0.1)', borderColor: 'rgba(139, 92, 246, 0.3)', borderWidth: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12 }]}>
+                    <Text style={[styles.kpiLbl, { color: '#8b5cf6', fontSize: 13, marginBottom: 0 }]}>🏆 Best Selling Product</Text>
+                    <Text style={[styles.kpiVal, { color: '#8b5cf6', fontSize: 14, textAlign: 'right', flex: 1, marginLeft: 10 }]} numberOfLines={1}>
+                      {bestSellingProduct === 'N/A' ? 'None yet' : bestSellingProduct}
+                    </Text>
                   </View>
-                )}
+                </View>
 
                 <View style={styles.kpiGrid}>
                   <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('DELIVERED')}>
@@ -467,16 +465,14 @@ export function OverviewScreen({ theme, callRep }: Props) {
                   </View>
                 </TouchableOpacity>
                 
-                {bestSellingProduct !== 'N/A' && (
-                  <View style={{ marginBottom: 8 }}>
-                    <View style={[styles.kpiBox, { backgroundColor: 'rgba(139, 92, 246, 0.1)', borderColor: 'rgba(139, 92, 246, 0.3)', borderWidth: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12 }]}>
-                      <Text style={[styles.kpiLbl, { color: '#8b5cf6', fontSize: 13, marginBottom: 0 }]}>🏆 Best Selling Product</Text>
-                      <Text style={[styles.kpiVal, { color: '#8b5cf6', fontSize: 14, textAlign: 'right', flex: 1, marginLeft: 10 }]} numberOfLines={1}>
-                        {bestSellingProduct}
-                      </Text>
-                    </View>
+                <View style={{ marginBottom: 8 }}>
+                  <View style={[styles.kpiBox, { backgroundColor: 'rgba(139, 92, 246, 0.1)', borderColor: 'rgba(139, 92, 246, 0.3)', borderWidth: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12 }]}>
+                    <Text style={[styles.kpiLbl, { color: '#8b5cf6', fontSize: 13, marginBottom: 0 }]}>🏆 Best Selling Product</Text>
+                    <Text style={[styles.kpiVal, { color: '#8b5cf6', fontSize: 14, textAlign: 'right', flex: 1, marginLeft: 10 }]} numberOfLines={1}>
+                      {bestSellingProduct === 'N/A' ? 'None yet' : bestSellingProduct}
+                    </Text>
                   </View>
-                )}
+                </View>
 
                 <View style={styles.kpiGrid}>
                   <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('DELIVERED')}>
