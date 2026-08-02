@@ -45,13 +45,7 @@ export function MobileHeader({
       <View style={styles.actionsRight}>
         {/* Theme Toggle (Sun in Dark Mode, Moon in Light Mode) */}
         <TouchableOpacity
-          style={[
-            styles.actionBtn,
-            {
-              backgroundColor: theme.buttonBackground,
-              borderColor: theme.buttonBorder,
-            },
-          ]}
+          style={styles.actionBtn}
           onPress={onToggleTheme}
           activeOpacity={0.7}
         >
@@ -60,13 +54,7 @@ export function MobileHeader({
 
         {/* Notification Bell */}
         <TouchableOpacity
-          style={[
-            styles.actionBtn,
-            {
-              backgroundColor: theme.buttonBackground,
-              borderColor: theme.buttonBorder,
-            },
-          ]}
+          style={styles.actionBtn}
           onPress={() => {}} // TODO: Handle notifications
           activeOpacity={0.7}
         >
@@ -76,13 +64,7 @@ export function MobileHeader({
 
         {/* Menu Toggle Button */}
         <TouchableOpacity
-          style={[
-            styles.actionBtn,
-            {
-              backgroundColor: theme.buttonBackground,
-              borderColor: theme.buttonBorder,
-            },
-          ]}
+          style={styles.actionBtn}
           onPress={onToggleSidebar}
           activeOpacity={0.7}
         >
@@ -133,8 +115,6 @@ const styles = StyleSheet.create({
   actionBtn: {
     width: 38,
     height: 38,
-    borderRadius: 12,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
