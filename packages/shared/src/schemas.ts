@@ -71,17 +71,21 @@ export const staffProfileSchema = z.object({
   full_name: z.string().min(1),
   role: z.enum([
     'SUPER_ADMIN',
+    'ADMIN',
     'OPERATIONS_MANAGER',
     'WAREHOUSE_MANAGER',
+    'HUB_MANAGER',
     'INVENTORY_CLERK',
     'CALL_CENTER_AGENT',
     'CALL_CENTER_SUPERVISOR',
     'LOGISTICS_COORDINATOR',
     'DELIVERY_DRIVER',
+    'FINANCE_ACCOUNTANT',
   ]),
   email: z.string().email(),
-  phone: z.string().optional(),
-  department: z.string().optional(),
+  phone: z.string().optional().nullable(),
+  department: z.string().optional().nullable(),
+  hub_id: z.string().optional().nullable(),
 });
 
 export type StaffProfile = z.infer<typeof staffProfileSchema>;
