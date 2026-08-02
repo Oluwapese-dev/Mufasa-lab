@@ -27,6 +27,7 @@ import { AuthProvider, useAuth } from './lib/AuthContext';
 import { AuthScreen } from './components/auth/AuthScreen';
 import { PinScreen } from './components/auth/PinScreen';
 import { CustomerSegmentsScreen } from './components/call-center/CustomerSegmentsScreen';
+import { CustomerDatabaseScreen } from './components/call-center/CustomerDatabaseScreen';
 
 function MainApp() {
   const [themeMode, setThemeMode] = useState<ThemeMode>('dark');
@@ -279,6 +280,11 @@ function MainApp() {
         {/* CUSTOMER SEGMENTS VIEW */}
         {activeItemId === 'segments' && (
           <CustomerSegmentsScreen theme={theme} />
+        )}
+
+        {/* CUSTOMER DATABASE VIEW */}
+        {activeItemId === 'customers' && (
+          <CustomerDatabaseScreen theme={theme} />
         )}
 
         {/* DRIVER / DELIVERIES VIEW */}

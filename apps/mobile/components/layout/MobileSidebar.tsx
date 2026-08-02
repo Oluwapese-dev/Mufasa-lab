@@ -245,7 +245,12 @@ export function MobileSidebar({
 
               {/* Navigation Items */}
               <ScrollView style={styles.itemsList} showsVerticalScrollIndicator={false}>
-                {currentCategory.items.map((item) => {
+                {currentCategory.items.filter(item => {
+                  if (item.id === 'customers') {
+                     return ['SUPER_ADMIN', 'SALES_MANAGER', 'CALL_CENTER_SUPERVISOR'].includes(designation);
+                  }
+                  return true;
+                }).map((item) => {
                   const isActive = activeItemId === item.id;
                   return (
                     <TouchableOpacity
