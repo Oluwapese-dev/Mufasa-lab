@@ -17,6 +17,9 @@ export interface Customer {
   email?: string;
   state?: string;
   address?: string;
+  last_order_date?: string;
+  total_orders?: number;
+  ltv?: number;
 }
 
 export interface CallLeadOrder {
@@ -151,7 +154,10 @@ export async function fetchCallCenterCategoryData(category: CallMenuCategory, ac
         phone,
         whatsapp,
         email,
-        address
+        address,
+        last_order_date,
+        total_orders,
+        ltv
       ),
       order_items (
         id,

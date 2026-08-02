@@ -310,14 +310,17 @@ function MainApp() {
                     ]}
                   >
                     <View style={styles.rowBetween}>
-                      <Text style={[styles.itemTitle, { color: theme.text }]}>
-                        {del.customers?.first_name} {del.customers?.last_name}
-                      </Text>
+                      <View style={{ flex: 1, paddingRight: 8 }}>
+                        <Text style={[styles.itemTitle, { color: theme.text }]}>
+                          {del.customers?.first_name} {del.customers?.last_name}
+                        </Text>
+                        <Text style={[styles.itemSub, { color: theme.textMuted }]}>
+                          {del.shipping_address || 'No address provided'}
+                        </Text>
+                      </View>
                       <Text style={styles.statusBadge}>{del.status}</Text>
                     </View>
-                    <Text style={[styles.itemSub, { color: theme.textMuted }]}>
-                      {del.shipping_address || 'No address provided'}
-                    </Text>
+                    
                     <Text style={styles.itemPrice}>
                       Collect: ₦{(del.total_amount || 0).toLocaleString()}
                     </Text>
