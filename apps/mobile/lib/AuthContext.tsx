@@ -6,6 +6,7 @@ export interface CallRep {
   id: string;
   name: string;
   quick_pin: string | null;
+  isSuperAdmin?: boolean;
 }
 
 interface AuthContextType {
@@ -67,17 +68,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const fetchCallRep = async (authUserId: string) => {
     try {
+      const { data: staffData } = await supabase
+        .from('staff_profiles')
+        .select('id, full_name, role')
+        .eq('id', authUserId)
+        .maybeSingle();
+        
+      const isSuperAdmin = staffData?.role === 'SUPER_ADMIN';
+
       const { data, error } = await supabase
         .from('call_reps')
         .select('id, name, quick_pin')
         .eq('auth_user_id', authUserId)
-        .single();
+        .maybeSingle();
       
       if (error || !data) {
+        if (isSuperAdmin && staffData) {
+           setCallRep({
+             id: authUserId,
+             name: staffData.full_name || 'Super Admin',
+             quick_pin: null,
+             isSuperAdmin: true,
+           });
+           setIsAuthenticated(true);
+           setIsPinLocked(false);
+           return;
+        }
         throw new Error('Call rep profile not found');
       }
 
-      setCallRep(data);
+      setCallRep({ ...data, isSuperAdmin });
       setIsAuthenticated(true);
 
       // If they have a pin set, they are locked until they enter it

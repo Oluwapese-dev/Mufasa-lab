@@ -42,6 +42,7 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
   const isDark = theme.mode !== 'light';
   const { callRep } = useAuth();
   const activeRepId = callRep?.id;
+  const isSuperAdmin = callRep?.isSuperAdmin;
   const [activeCategory, setActiveCategory] = useState<CallMenuCategory>(category || 'NEW_QUEUE');
 
   useEffect(() => {
@@ -103,8 +104,8 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
   const loadData = useCallback(async () => {
     try {
       const [catData, counts] = await Promise.all([
-        fetchCallCenterCategoryData(activeCategory, activeRepId),
-        fetchCallCenterMenuCounts(activeRepId),
+        fetchCallCenterCategoryData(activeCategory, activeRepId, isSuperAdmin),
+        fetchCallCenterMenuCounts(activeRepId, isSuperAdmin),
       ]);
 
       if (catData.type === 'CARTS') {

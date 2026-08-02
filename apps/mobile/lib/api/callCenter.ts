@@ -101,7 +101,7 @@ export function formatPhoneWithCountryCode(phone?: string): string {
   return `+${clean}`;
 }
 
-export async function fetchCallCenterCategoryData(category: CallMenuCategory, activeRepId?: string) {
+export async function fetchCallCenterCategoryData(category: CallMenuCategory, activeRepId?: string, isSuperAdmin?: boolean) {
   const getLocalDateStr = (d: Date) => {
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -124,7 +124,7 @@ export async function fetchCallCenterCategoryData(category: CallMenuCategory, ac
       `)
       .eq('recovered', false);
       
-    if (activeRepId) {
+    if (activeRepId && !isSuperAdmin) {
       q = q.eq('assigned_call_rep_id', activeRepId);
     }
     
@@ -198,7 +198,7 @@ export async function fetchCallCenterCategoryData(category: CallMenuCategory, ac
       break;
   }
 
-  if (activeRepId) {
+  if (activeRepId && !isSuperAdmin) {
     query = query.eq('assigned_call_rep_id', activeRepId);
   }
 
@@ -207,7 +207,7 @@ export async function fetchCallCenterCategoryData(category: CallMenuCategory, ac
   return { type: 'ORDERS' as const, items: data || [] };
 }
 
-export async function fetchCallCenterMenuCounts(activeRepId?: string) {
+export async function fetchCallCenterMenuCounts(activeRepId?: string, isSuperAdmin?: boolean) {
   const getLocalDateStr = (d: Date) => {
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -232,7 +232,7 @@ export async function fetchCallCenterMenuCounts(activeRepId?: string) {
   let qAbOrders = supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'NEW').lt('created_at', thresholdDate);
   let qAbCarts = supabase.from('abandoned_carts').select('id', { count: 'exact', head: true }).eq('recovered', false);
 
-  if (activeRepId) {
+  if (activeRepId && !isSuperAdmin) {
     qNew = qNew.eq('assigned_call_rep_id', activeRepId);
     qToday = qToday.eq('assigned_call_rep_id', activeRepId);
     qTomorrow = qTomorrow.eq('assigned_call_rep_id', activeRepId);
