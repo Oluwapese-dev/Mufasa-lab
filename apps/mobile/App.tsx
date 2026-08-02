@@ -19,6 +19,7 @@ import { VeraBackground } from './components/layout/VeraBackground';
 import { GlassCard } from './components/ui/GlassCard';
 import { CallMenuCategory } from './lib/api/callCenter';
 import { ThemeMode, darkTheme, lightTheme } from './lib/theme';
+import { NotificationManager } from './components/notifications/NotificationManager';
 
 export default function App() {
   const [themeMode, setThemeMode] = useState<ThemeMode>('dark');
@@ -143,6 +144,7 @@ export default function App() {
   return (
     <VeraBackground theme={theme}>
       <SafeAreaView style={styles.container}>
+        <NotificationManager />
         <StatusBar style={isDark ? 'light' : 'dark'} />
 
       {/* Web-aligned Mobile Header */}
