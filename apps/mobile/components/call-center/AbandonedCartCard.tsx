@@ -104,7 +104,7 @@ export function AbandonedCartCard({ cart, onRecover, recovering, theme }: Abando
       </View>
 
       {/* Address & City */}
-      <View style={[styles.infoBox, { backgroundColor: theme?.innerBoxBg || (isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc'), borderColor: theme?.innerBoxBorder || (isDark ? 'rgba(255, 255, 255, 0.06)' : '#e2e8f0') }]}>
+      <View style={[styles.infoBox, { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(255, 255, 255, 0.35)', borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.6)' }]}>
         <Text style={[styles.infoLabel, { color: theme?.text || (isDark ? '#f8fafc' : '#1e293b') }]}>📍 Delivery Address:</Text>
         <Text style={[styles.infoValue, { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b') }]} numberOfLines={2}>
           {cart.address ? `${cart.address} (${cart.state || ''})` : (cart.state || 'Unspecified location')}
@@ -112,7 +112,7 @@ export function AbandonedCartCard({ cart, onRecover, recovering, theme }: Abando
       </View>
 
       {/* Cart Item */}
-      <View style={[styles.infoBox, { backgroundColor: theme?.innerBoxBg || (isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc'), borderColor: theme?.innerBoxBorder || (isDark ? 'rgba(255, 255, 255, 0.06)' : '#e2e8f0') }]}>
+      <View style={[styles.infoBox, { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(255, 255, 255, 0.35)', borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.6)' }]}>
         <Text style={[styles.infoLabel, { color: theme?.text || (isDark ? '#f8fafc' : '#1e293b') }]}>📦 Cart Details:</Text>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
           <Text style={[styles.itemsText, { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b'), flex: 1 }]} numberOfLines={1}>

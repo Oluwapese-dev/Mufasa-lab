@@ -15,14 +15,14 @@ export function GlassCard({ children, style, theme }: GlassCardProps) {
   return (
     <View style={[styles.container, style]}>
       <BlurView
-        intensity={80}
+        intensity={85}
         tint={isDark ? 'dark' : 'light'}
         style={[
           StyleSheet.absoluteFill,
           styles.blurBackground,
           {
-            backgroundColor: isDark ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.4)',
-            borderColor: isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(199, 210, 254, 0.65)',
+            backgroundColor: isDark ? 'rgba(10, 15, 30, 0.15)' : 'rgba(255, 255, 255, 0.25)',
+            borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(255, 255, 255, 0.8)',
           }
         ]}
       />
