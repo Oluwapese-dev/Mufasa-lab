@@ -1,6 +1,6 @@
 import { Resend } from 'resend';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const resend = new Resend(process.env.RESEND_API_KEY || 're_dummy_build_key');
 
 const BRAND_COLOR = "#0f172a";
 const ACCENT_COLOR = "#10b981"; // emerald-500
