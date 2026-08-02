@@ -34,6 +34,7 @@ export function OverviewScreen({ theme, callRep }: Props) {
   const [pipelineValue, setPipelineValue] = useState(0);
   const [aov, setAov] = useState(0);
   const [cancelRate, setCancelRate] = useState(0);
+  const [bestSellingProduct, setBestSellingProduct] = useState('N/A');
   const [timeFilter, setTimeFilter] = useState<'TODAY' | 'WEEK' | 'MONTH' | 'ALL'>('ALL');
 
   const [allOrders, setAllOrders] = useState<any[]>([]);
@@ -96,6 +97,7 @@ export function OverviewScreen({ theme, callRep }: Props) {
     let cancelled = 0;
     let followups = 0;
     let handled = 0; // for success rate (delivered + cancelled today)
+    let productCounts: Record<string, number> = {};
 
     const now = new Date();
     
@@ -121,6 +123,14 @@ export function OverviewScreen({ theme, callRep }: Props) {
           delivered += 1;
           revenue += (o.total_amount || 0);
           handled += 1;
+          
+          (o.order_items || []).forEach((item: any) => {
+             const name = item.product_name;
+             const qty = item.quantity || 1;
+             if (name) {
+               productCounts[name] = (productCounts[name] || 0) + qty;
+             }
+          });
         }
       } else if (['CANCELLED', 'RETURNED'].includes(status)) {
         if (inTimeFrame) {
@@ -152,6 +162,16 @@ export function OverviewScreen({ theme, callRep }: Props) {
     setPipelineValue(pendingRev);
     setAov(delivered > 0 ? revenue / delivered : 0);
     setCancelRate(handled > 0 ? Math.round((cancelled / handled) * 100) : 0);
+    
+    let bestProduct = 'N/A';
+    let maxQty = 0;
+    for (const [name, qty] of Object.entries(productCounts)) {
+        if (qty > maxQty) {
+            maxQty = qty;
+            bestProduct = name;
+        }
+    }
+    setBestSellingProduct(bestProduct);
     
     if (!callRep?.isSuperAdmin) {
       setMyEarnings(revenue * commissionRate);
@@ -326,6 +346,17 @@ export function OverviewScreen({ theme, callRep }: Props) {
               <ActivityIndicator size="small" color={theme.primary} style={{ marginVertical: 20 }} />
             ) : (
               <>
+                {bestSellingProduct !== 'N/A' && (
+                  <View style={{ marginBottom: 8 }}>
+                    <View style={[styles.kpiBox, { backgroundColor: 'rgba(139, 92, 246, 0.1)', borderColor: 'rgba(139, 92, 246, 0.3)', borderWidth: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12 }]}>
+                      <Text style={[styles.kpiLbl, { color: '#8b5cf6', fontSize: 13, marginBottom: 0 }]}>🏆 Best Selling Product</Text>
+                      <Text style={[styles.kpiVal, { color: '#8b5cf6', fontSize: 14, textAlign: 'right', flex: 1, marginLeft: 10 }]} numberOfLines={1}>
+                        {bestSellingProduct}
+                      </Text>
+                    </View>
+                  </View>
+                )}
+
                 <View style={styles.kpiGrid}>
                   <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('DELIVERED')}>
                     <View style={[styles.kpiBox, { backgroundColor: theme.innerBoxBg, borderColor: theme.innerBoxBorder, borderWidth: 1 }]}>
@@ -435,6 +466,17 @@ export function OverviewScreen({ theme, callRep }: Props) {
                     <Text style={[styles.kpiLbl, { color: '#10b981' }]}>Total Earned Commissions</Text>
                   </View>
                 </TouchableOpacity>
+                
+                {bestSellingProduct !== 'N/A' && (
+                  <View style={{ marginBottom: 8 }}>
+                    <View style={[styles.kpiBox, { backgroundColor: 'rgba(139, 92, 246, 0.1)', borderColor: 'rgba(139, 92, 246, 0.3)', borderWidth: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12 }]}>
+                      <Text style={[styles.kpiLbl, { color: '#8b5cf6', fontSize: 13, marginBottom: 0 }]}>🏆 Best Selling Product</Text>
+                      <Text style={[styles.kpiVal, { color: '#8b5cf6', fontSize: 14, textAlign: 'right', flex: 1, marginLeft: 10 }]} numberOfLines={1}>
+                        {bestSellingProduct}
+                      </Text>
+                    </View>
+                  </View>
+                )}
 
                 <View style={styles.kpiGrid}>
                   <TouchableOpacity style={styles.kpiBoxWrapper} onPress={() => setSelectedCategory('DELIVERED')}>
