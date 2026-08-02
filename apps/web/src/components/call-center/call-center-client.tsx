@@ -117,22 +117,21 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
       ? formatPhoneWithCountryCode(order.customers.whatsapp) 
       : formattedPhone;
     
-    const cleanWhatsApp = formattedWhatsapp.replace('+', '');
-    
-    const itemsText = (order.order_items || []).map((item: any) => `${item.product_name}-${item.quantity}`).join('\n');
+    const itemsText = (order.order_items || []).map((item: any) => `${item.product_name}, ${item.quantity}Qty`).join('\n');
     const totalAmount = `₦${(order.total_amount || 0).toLocaleString()}`;
     const address = order.shipping_address || 'Address not specified';
-    const state = order.customers?.state ? `+${order.customers.state}` : '';
-    const date = new Date().toLocaleDateString();
+    const state = order.customers?.state ? order.customers.state : (order.shipping_city || '');
+    const date = new Date().toLocaleDateString('en-GB');
 
     const message = encodeURIComponent(
+      `Order #${order.id.slice(0, 8)}\n` +
       `${date}\n` +
       `${customerName}\n` +
-      `${formattedPhone}, ${formattedWhatsapp}\n` +
-      `${address} ${state}\n` +
+      `${formattedPhone}\n` +
+      `${formattedWhatsapp}\n` +
+      `${address}, ${state}\n` +
       `${itemsText}\n` +
-      `${totalAmount}(Payment on Delivery)\n` +
-      `Special Message`
+      `${totalAmount} (Payment on Delivery)`
     );
     window.open(`https://wa.me/?text=${message}`, '_blank');
   };

@@ -46,14 +46,35 @@ export function OrderLeadCard({
     });
   };
 
-  const handleWhatsApp = () => {
+  const handleWhatsAppChat = () => {
     if (!phone) {
       Alert.alert('Missing Number', 'No phone number attached.');
       return;
     }
-    const itemNames = items.map(i => `${i.quantity}x ${i.product_name}`).join(', ') || 'your item';
-    const message = `Hello ${customerName}! 👋 This is Mufasa Lab customer support.\n\nWe received your order for *${itemNames}* (Total: ₦${totalAmount}).\n\nKindly confirm your delivery address: *${order.shipping_address || 'Same as listed'}* so we can dispatch immediately! 🚚`;
-    const url = `https://wa.me/${cleanPhone.replace('+', '')}?text=${encodeURIComponent(message)}`;
+    const url = `https://wa.me/${cleanPhone.replace(/[^0-9]/g, '')}`;
+    Linking.openURL(url).catch(() => {
+      Alert.alert('Error', 'Unable to open WhatsApp.');
+    });
+  };
+
+  const handleWhatsAppShare = () => {
+    const formattedWhatsapp = customer.whatsapp ? formatPhoneWithCountryCode(customer.whatsapp) : cleanPhone;
+    const itemsText = items.map(i => `${i.product_name}, ${i.quantity}Qty`).join('\n');
+    const address = order.shipping_address || 'Address not specified';
+    const state = customer.state ? customer.state : (order.shipping_city || '');
+    const date = new Date().toLocaleDateString('en-GB');
+
+    const message = 
+      `Order #${order.id.slice(0, 8)}\n` +
+      `${date}\n` +
+      `${customerName}\n` +
+      `${cleanPhone}\n` +
+      `${formattedWhatsapp}\n` +
+      `${address}, ${state}\n` +
+      `${itemsText}\n` +
+      `₦${totalAmount} (Payment on Delivery)`;
+
+    const url = `https://wa.me/?text=${encodeURIComponent(message)}`;
     Linking.openURL(url).catch(() => {
       Alert.alert('Error', 'Unable to open WhatsApp.');
     });
@@ -130,8 +151,8 @@ export function OrderLeadCard({
           <Text style={{ fontSize: 15, fontWeight: '600', color: isDark ? '#4ade80' : '#059669' }}>
             {cleanPhone || 'No phone'} <Text style={{ fontSize: 12, fontWeight: '400', color: theme?.textMuted || '#94a3b8' }}>(WhatsApp)</Text>
           </Text>
-          <TouchableOpacity style={styles.actionPillEmerald} onPress={handleWhatsApp} activeOpacity={0.7}>
-            <Text style={styles.actionPillEmeraldText}>💬 WA Call</Text>
+          <TouchableOpacity style={styles.actionPillEmerald} onPress={handleWhatsAppChat} activeOpacity={0.7}>
+            <Text style={styles.actionPillEmeraldText}>💬 WA Chat</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -183,7 +204,7 @@ export function OrderLeadCard({
       ) : null}
 
       {/* Share Details via WhatsApp Button */}
-      <TouchableOpacity style={styles.shareBtn} onPress={handleWhatsApp} activeOpacity={0.8}>
+      <TouchableOpacity style={styles.shareBtn} onPress={handleWhatsAppShare} activeOpacity={0.8}>
         <Text style={styles.shareBtnText}>💬 Share Details via WhatsApp</Text>
       </TouchableOpacity>
 

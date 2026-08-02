@@ -29,13 +29,35 @@ export function AbandonedCartCard({ cart, onRecover, recovering, theme }: Abando
     });
   };
 
-  const handleWhatsApp = () => {
+  const handleWhatsAppChat = () => {
     if (!phone) {
       Alert.alert('No Phone', 'No customer phone number recorded.');
       return;
     }
-    const message = `Hello ${customerName}! 👋 We noticed you started an order for *${productName}* on Mufasa Lab.\n\nWould you like us to dispatch it to *${cart.address || cart.state || 'your address'}*? Payment is strictly on delivery! 🚚`;
-    const url = `https://wa.me/${cleanPhone.replace('+', '')}?text=${encodeURIComponent(message)}`;
+    const url = `https://wa.me/${cleanPhone.replace(/[^0-9]/g, '')}`;
+    Linking.openURL(url).catch(() => {
+      Alert.alert('Error', 'Unable to open WhatsApp.');
+    });
+  };
+
+  const handleWhatsAppShare = () => {
+    const formattedWhatsapp = cleanPhone; // Fallback since cart might not have a separate WA field
+    const itemsText = `${productName}, ${cart.quantity || 1}Qty`;
+    const address = cart.address || 'Address not specified';
+    const state = cart.state || '';
+    const date = new Date(cart.created_at || Date.now()).toLocaleDateString('en-GB');
+
+    const message = 
+      `Cart #${cart.id.slice(0, 8)}\n` +
+      `${date}\n` +
+      `${customerName}\n` +
+      `${cleanPhone}\n` +
+      `${formattedWhatsapp}\n` +
+      `${address}, ${state}\n` +
+      `${itemsText}\n` +
+      `₦${totalAmount} (Payment on Delivery)`;
+
+    const url = `https://wa.me/?text=${encodeURIComponent(message)}`;
     Linking.openURL(url).catch(() => {
       Alert.alert('Error', 'Unable to open WhatsApp.');
     });
@@ -75,8 +97,8 @@ export function AbandonedCartCard({ cart, onRecover, recovering, theme }: Abando
           <Text style={{ fontSize: 15, fontWeight: '600', color: isDark ? '#4ade80' : '#059669' }}>
             {cleanPhone || 'No phone'} <Text style={{ fontSize: 12, fontWeight: '400', color: theme?.textMuted || '#94a3b8' }}>(WhatsApp)</Text>
           </Text>
-          <TouchableOpacity style={styles.actionPillEmerald} onPress={handleWhatsApp} activeOpacity={0.7}>
-            <Text style={styles.actionPillEmeraldText}>💬 WA Call</Text>
+          <TouchableOpacity style={styles.actionPillEmerald} onPress={handleWhatsAppChat} activeOpacity={0.7}>
+            <Text style={styles.actionPillEmeraldText}>💬 WA Chat</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -109,8 +131,8 @@ export function AbandonedCartCard({ cart, onRecover, recovering, theme }: Abando
       </View>
 
       {/* Share Details via WhatsApp Button */}
-      <TouchableOpacity style={styles.shareBtn} onPress={handleWhatsApp} activeOpacity={0.8}>
-        <Text style={styles.shareBtnText}>💬 Follow up on WhatsApp</Text>
+      <TouchableOpacity style={styles.shareBtn} onPress={handleWhatsAppShare} activeOpacity={0.8}>
+        <Text style={styles.shareBtnText}>💬 Share Details via WhatsApp</Text>
       </TouchableOpacity>
 
       {/* Call Disposition / Outcome Decision Bar */}
