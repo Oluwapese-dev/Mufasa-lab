@@ -257,6 +257,9 @@ export function MobileSidebar({
                   if (item.id === 'customers') {
                      return ['SUPER_ADMIN', 'SALES_MANAGER', 'CALL_CENTER_SUPERVISOR'].includes(designation);
                   }
+                  if (designation === 'CALL_CENTER_AGENT' && ['commissions', 'staff', 'settings', 'integrations'].includes(item.id)) {
+                     return false;
+                  }
                   return true;
                 }).map((item) => {
                   const isActive = activeItemId === item.id;
