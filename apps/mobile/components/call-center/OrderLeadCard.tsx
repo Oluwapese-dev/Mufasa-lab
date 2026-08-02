@@ -33,6 +33,8 @@ export function OrderLeadCard({
   const customerName = `${customer.first_name || ''} ${customer.last_name || ''}`.trim() || 'Valued Customer';
   const phone = customer.phone || '';
   const cleanPhone = formatPhoneWithCountryCode(phone);
+  const whatsapp = customer.whatsapp || phone;
+  const cleanWhatsapp = formatPhoneWithCountryCode(whatsapp);
   const items = order.order_items || [];
   const totalAmount = (order.total_amount || 0).toLocaleString();
 
@@ -47,19 +49,19 @@ export function OrderLeadCard({
   };
 
   const handleWhatsAppChat = () => {
-    if (!phone) {
-      Alert.alert('Missing Number', 'No phone number attached.');
+    if (!whatsapp && !phone) {
+      Alert.alert('Missing Number', 'No WhatsApp or phone number attached.');
       return;
     }
-    const url = `https://wa.me/${cleanPhone.replace(/[^0-9]/g, '')}`;
+    const url = `https://wa.me/${cleanWhatsapp.replace(/[^0-9]/g, '')}`;
     Linking.openURL(url).catch(() => {
       Alert.alert('Error', 'Unable to open WhatsApp.');
     });
   };
 
   const handleWhatsAppShare = () => {
-    const formattedWhatsapp = customer.whatsapp ? formatPhoneWithCountryCode(customer.whatsapp) : cleanPhone;
-    const itemsText = items.map(i => `${i.product_name}, ${i.quantity}Qty`).join('\n');
+    const formattedWhatsapp = cleanWhatsapp;
+    const itemsText = items.map(i => `${i.product_name} (${i.quantity}Qty)`).join(', ');
     const address = order.shipping_address || 'Address not specified';
     const state = customer.state ? customer.state : (order.shipping_city || '');
     const date = new Date().toLocaleDateString('en-GB');
@@ -149,7 +151,7 @@ export function OrderLeadCard({
         {/* WhatsApp Call Row */}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text style={{ fontSize: 15, fontWeight: '600', color: isDark ? '#4ade80' : '#059669' }}>
-            {cleanPhone || 'No phone'} <Text style={{ fontSize: 12, fontWeight: '400', color: theme?.textMuted || '#94a3b8' }}>(WhatsApp)</Text>
+            {cleanWhatsapp || 'No WhatsApp'} <Text style={{ fontSize: 12, fontWeight: '400', color: theme?.textMuted || '#94a3b8' }}>(WhatsApp)</Text>
           </Text>
           <TouchableOpacity style={styles.actionPillEmerald} onPress={handleWhatsAppChat} activeOpacity={0.7}>
             <Text style={styles.actionPillEmeraldText}>💬 WA Chat</Text>
