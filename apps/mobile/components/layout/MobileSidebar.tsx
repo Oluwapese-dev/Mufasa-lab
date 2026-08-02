@@ -125,7 +125,15 @@ export function MobileSidebar({
   const theme = propTheme || darkTheme;
   const isDark = theme.mode !== 'light';
   const [selectedCategory, setSelectedCategory] = useState<'dashboard' | 'crm' | 'logistics' | 'products' | 'system'>('crm');
-  const currentCategory = SIDEBAR_CATEGORIES.find((c) => c.id === selectedCategory) || SIDEBAR_CATEGORIES[0];
+  
+  const filteredCategories = SIDEBAR_CATEGORIES.filter(cat => {
+    if (designation === 'CALL_CENTER_AGENT' && (cat.id === 'logistics' || cat.id === 'products')) {
+      return false;
+    }
+    return true;
+  });
+  
+  const currentCategory = filteredCategories.find((c) => c.id === selectedCategory) || filteredCategories[0];
 
   const handleItemPress = (itemId: string) => {
     onSelectItem(itemId, selectedCategory);
@@ -170,7 +178,7 @@ export function MobileSidebar({
 
               {/* Category Icons */}
               <View style={styles.railCategories}>
-                {SIDEBAR_CATEGORIES.map((cat) => {
+                {filteredCategories.map((cat) => {
                   const isActive = selectedCategory === cat.id;
                   return (
                     <TouchableOpacity
