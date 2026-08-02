@@ -135,13 +135,13 @@ export function Sidebar({
       return;
     }
     
-    let matchedCategory = null;
+    let matchedCategory: 'dashboard' | 'crm' | 'logistics' | 'products' | 'system' | null = null;
     for (const [key, category] of Object.entries(categorySubMenus)) {
       // Only check categories the user has access to
       if (!allowedRails.includes(key as any)) continue;
       
       const isMatch = category.items.some(item => 
-        item.href !== "/" && pathname.startsWith(item.href)
+        item.href !== "/" && (pathname === item.href || pathname.startsWith(`${item.href}/`))
       );
       if (isMatch) {
         matchedCategory = key as any;
@@ -151,13 +151,8 @@ export function Sidebar({
 
     if (matchedCategory) {
       setActiveCategory(matchedCategory);
-    } else if (allowedRails.length > 0) {
-      // Fallback to the first allowed category if no match
-      if (!allowedRails.includes(activeCategory as any)) {
-        setActiveCategory(allowedRails[0] as any);
-      }
     }
-  }, [pathname, allowedRails, activeCategory]);
+  }, [pathname]);
 
   // If no allowed rails (e.g. DELIVERY_DRIVER), hide the sidebar
   if (allowedRails.length === 0) {
