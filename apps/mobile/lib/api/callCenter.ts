@@ -5,6 +5,7 @@ export interface OrderItem {
   product_name: string;
   quantity: number;
   price?: number;
+  unit_price?: number;
 }
 
 export interface Customer {
@@ -23,14 +24,18 @@ export interface CallLeadOrder {
   status: 'NEW' | 'CONFIRMED' | 'SCHEDULED' | 'CANCELLED' | 'IN_TRANSIT' | 'DELIVERED';
   total_amount: number;
   shipping_address?: string;
+  shipping_city?: string;
   customer_id?: string;
   customers?: Customer;
   order_items?: OrderItem[];
   cancel_reason?: string;
   scheduled_date?: string;
+  scheduled_time_slot?: string;
+  scheduled_note?: string;
   follow_up_comment?: string;
   created_at?: string;
   assigned_hub_id?: string;
+  notes?: string;
 }
 
 export interface AbandonedCart {

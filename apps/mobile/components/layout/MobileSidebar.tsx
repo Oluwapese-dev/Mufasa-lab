@@ -9,7 +9,7 @@ import {
   SafeAreaView,
   Dimensions,
 } from 'react-native';
-import { ThemeColors } from '../../lib/theme';
+import { ThemeColors, lightTheme, darkTheme } from '../../lib/theme';
 
 const { width } = Dimensions.get('window');
 
@@ -97,6 +97,7 @@ export const SIDEBAR_CATEGORIES: NavCategory[] = [
   },
 ];
 
+
 interface MobileSidebarProps {
   visible: boolean;
   onClose: () => void;
@@ -114,11 +115,11 @@ export function MobileSidebar({
   onSelectItem,
   profileName = 'Super Admin',
   designation = 'SUPER_ADMIN',
-  theme,
+  theme: propTheme,
 }: MobileSidebarProps) {
+  const theme = propTheme || darkTheme;
+  const isDark = theme.mode !== 'light';
   const [selectedCategory, setSelectedCategory] = useState<'dashboard' | 'crm' | 'logistics' | 'products' | 'system'>('crm');
-
-  const isDark = theme?.mode !== 'light';
   const currentCategory = SIDEBAR_CATEGORIES.find((c) => c.id === selectedCategory) || SIDEBAR_CATEGORIES[0];
 
   const handleItemPress = (itemId: string) => {

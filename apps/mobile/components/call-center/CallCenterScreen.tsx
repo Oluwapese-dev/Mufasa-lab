@@ -24,7 +24,7 @@ import { OrderLeadCard } from './OrderLeadCard';
 import { AbandonedCartCard } from './AbandonedCartCard';
 import { ScriptsModal } from './ScriptsModal';
 import { GlassModal } from '../ui/GlassModal';
-import { ThemeColors } from '../../lib/theme';
+import { ThemeColors, lightTheme, darkTheme } from '../../lib/theme';
 
 interface CallCenterScreenProps {
   category?: CallMenuCategory;
@@ -32,8 +32,9 @@ interface CallCenterScreenProps {
   theme?: ThemeColors;
 }
 
-export function CallCenterScreen({ category, onCategoryChange, theme }: CallCenterScreenProps) {
-  const isDark = theme?.mode !== 'light';
+export function CallCenterScreen({ category, onCategoryChange, theme: propTheme }: CallCenterScreenProps) {
+  const theme = propTheme || darkTheme;
+  const isDark = theme.mode !== 'light';
   const [activeCategory, setActiveCategory] = useState<CallMenuCategory>(category || 'NEW_QUEUE');
 
   useEffect(() => {
@@ -211,7 +212,7 @@ export function CallCenterScreen({ category, onCategoryChange, theme }: CallCent
     try {
       const res = await confirmOrderMobile(selectedOrder.id);
       setConfirmModalVisible(false);
-      showNotification(`Order confirmed! Assigned to regional hub (${res.hub_name || 'Matched Hub'}).`);
+      showNotification(`Order confirmed! Assigned to regional hub (${res.hubName || 'Matched Hub'}).`);
       loadData();
     } catch (err: any) {
       showNotification(err.message || 'Failed to confirm order', 'error');
