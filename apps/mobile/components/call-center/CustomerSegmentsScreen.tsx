@@ -109,20 +109,7 @@ export function CustomerSegmentsScreen({ theme }: { theme: ThemeColors }) {
                        {c.total_orders || 0} orders
                      </Text>
                      
-                     <View style={{ flexDirection: 'row', gap: 8 }}>
-                       <TouchableOpacity 
-                          style={[styles.actionBtn, { backgroundColor: '#10b98120' }]}
-                          onPress={() => Linking.openURL(`whatsapp://send?phone=${formatPhoneWithCountryCode(c.phone)}&text=Hi ${c.first_name}, special offer for you!`)}
-                       >
-                         <Text style={{ color: '#10b981', fontSize: 12, fontWeight: '600' }}>WhatsApp</Text>
-                       </TouchableOpacity>
-                       <TouchableOpacity 
-                          style={[styles.actionBtn, { backgroundColor: '#3b82f620' }]}
-                          onPress={() => Linking.openURL(`tel:${c.phone}`)}
-                       >
-                         <Text style={{ color: '#3b82f6', fontSize: 12, fontWeight: '600' }}>Call</Text>
-                       </TouchableOpacity>
-                     </View>
+
                   </View>
                 </View>
               ))}
@@ -166,10 +153,5 @@ const styles = StyleSheet.create({
   },
   itemSub: {
     fontSize: 12,
-  },
-  actionBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
   }
 });
