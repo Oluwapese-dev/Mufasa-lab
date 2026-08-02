@@ -98,6 +98,30 @@ export function SettingsClient({ initialSettings }: { initialSettings?: Record<s
           </CardContent>
         </Card>
 
+        <Card className="glass-panel border-white/20">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <span className="text-emerald-500">💰</span> Call Center Commissions
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-4 md:grid-cols-2">
+              <div>
+                <label className="text-xs font-semibold text-slate-500">Commission Type</label>
+                <select name="commission_type" defaultValue={initialSettings?.commission_type || "FLAT"} className="w-full mt-1 p-2 rounded-lg bg-white/40 dark:bg-slate-900/40 border border-white/20 dark:border-slate-800 text-sm focus:outline-none focus:border-emerald-500" disabled={isPending}>
+                  <option value="FLAT">Flat Fee per Delivery</option>
+                  <option value="PERCENTAGE">Percentage of Order Amount</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-slate-500">Commission Value</label>
+                <input name="commission_value" type="number" step="0.01" min="0" defaultValue={initialSettings?.commission_value || "0"} className="w-full mt-1 p-2 rounded-lg bg-white/40 dark:bg-slate-900/40 border border-white/20 dark:border-slate-800 text-sm font-mono focus:outline-none focus:border-emerald-500" disabled={isPending} />
+                <p className="text-[10px] text-slate-400 mt-1">If Flat Fee, enter the exact amount. If Percentage, enter the percentage (e.g., 10 for 10%).</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         <div className="flex justify-end items-center gap-4">
           {showSuccess && (
             <span className="text-emerald-500 text-sm flex items-center gap-1 animate-pulse">
