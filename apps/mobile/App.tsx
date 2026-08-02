@@ -175,6 +175,7 @@ export default function App() {
         isSidebarOpen={sidebarOpen}
         theme={theme}
         onToggleTheme={toggleTheme}
+        onNotificationPress={() => handleSelectSidebarItem('call_queue', 'crm')}
       />
 
       {/* Sidebar Drawer Component */}

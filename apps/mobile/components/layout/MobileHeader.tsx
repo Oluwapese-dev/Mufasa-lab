@@ -7,6 +7,7 @@ interface MobileHeaderProps {
   isSidebarOpen?: boolean;
   theme: ThemeColors;
   onToggleTheme: () => void;
+  onNotificationPress?: () => void;
 }
 
 export function MobileHeader({
@@ -14,6 +15,7 @@ export function MobileHeader({
   isSidebarOpen = false,
   theme,
   onToggleTheme,
+  onNotificationPress,
 }: MobileHeaderProps) {
   const isDark = theme.mode === 'dark';
 
@@ -55,7 +57,7 @@ export function MobileHeader({
         {/* Notification Bell */}
         <TouchableOpacity
           style={styles.actionBtn}
-          onPress={() => {}} // TODO: Handle notifications
+          onPress={onNotificationPress}
           activeOpacity={0.7}
         >
           <Text style={styles.actionIcon}>🔔</Text>
