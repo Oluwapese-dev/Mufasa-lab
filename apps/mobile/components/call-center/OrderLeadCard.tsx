@@ -10,6 +10,7 @@ import {
 import { CallLeadOrder, formatPhoneWithCountryCode } from '../../lib/api/callCenter';
 import { ThemeColors } from '../../lib/theme';
 import { GlassCard } from '../ui/GlassCard';
+import { calculateRFMSegment } from '../../lib/utils/rfm';
 
 interface OrderLeadCardProps {
   order: CallLeadOrder;
@@ -127,9 +128,20 @@ export function OrderLeadCard({
           <Text style={[styles.customerName, { color: theme?.text || (isDark ? '#f8fafc' : '#0f172a') }]} numberOfLines={1}>
             {customerName}
           </Text>
-          <Text style={[styles.orderIdText, { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b') }]}>
-            Order #{order.id.slice(0, 8)}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4, gap: 6 }}>
+            {(() => {
+              const rfm = calculateRFMSegment(customer.last_order_date, customer.total_orders, customer.ltv);
+              return (
+                <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: `${rfm.color}20`, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 12 }}>
+                  <Text style={{ fontSize: 10 }}>{rfm.icon} </Text>
+                  <Text style={{ fontSize: 10, color: rfm.color, fontWeight: '600' }}>{rfm.segment}</Text>
+                </View>
+              );
+            })()}
+            <Text style={[styles.orderIdText, { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b'), marginTop: 0 }]}>
+              #{order.id.slice(0, 8)}
+            </Text>
+          </View>
         </View>
         <View style={[styles.statusBadge, { backgroundColor: statusStyle.bg, borderColor: statusStyle.border }]}>
           <Text style={[styles.statusText, { color: statusStyle.text }]}>{order.status}</Text>

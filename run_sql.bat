@@ -1,2 +1,2 @@
 set SUPABASE_DB_PASSWORD=Iammufasa100
-npx supabase db query --linked --file commission_trigger.sql
+npx supabase db query --linked --file rfm_schema.sql

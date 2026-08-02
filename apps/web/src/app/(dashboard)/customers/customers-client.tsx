@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { addCustomer, updateCustomer, deleteCustomer } from './actions';
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { calculateRFMSegment } from '@/lib/utils/rfm';
 
 export function CustomersClient({ initialCustomers }: { initialCustomers: any[] }) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -163,6 +164,7 @@ export function CustomersClient({ initialCustomers }: { initialCustomers: any[] 
               <TableHead>Customer</TableHead>
               <TableHead>Contact Info</TableHead>
               <TableHead>Location</TableHead>
+              <TableHead>RFM Segment</TableHead>
               <TableHead>Joined Date</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -213,6 +215,20 @@ export function CustomersClient({ initialCustomers }: { initialCustomers: any[] 
                     ) : (
                       <span className="text-xs text-muted-foreground">-</span>
                     )}
+                  </TableCell>
+                  <TableCell>
+                    {(() => {
+                      const rfm = calculateRFMSegment(customer.last_order_date, customer.total_orders, customer.ltv);
+                      return (
+                        <div 
+                          className="flex items-center gap-1.5 w-fit px-2 py-1 rounded-full text-xs font-semibold"
+                          style={{ backgroundColor: `${rfm.color}20`, color: rfm.color }}
+                        >
+                          <span>{rfm.icon}</span>
+                          <span>{rfm.segment}</span>
+                        </div>
+                      );
+                    })()}
                   </TableCell>
                   <TableCell className="text-muted-foreground text-sm">
                     {new Date(customer.created_at).toLocaleDateString()}
