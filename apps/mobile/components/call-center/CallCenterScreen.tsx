@@ -251,7 +251,12 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
     if (!selectedOrder || !scheduleDate) return;
     setScheduling(true);
     try {
-      const dateStr = scheduleDate.toISOString().split('T')[0];
+      // Format date in local time to avoid UTC timezone shift issues
+      const yyyy = scheduleDate.getFullYear();
+      const mm = String(scheduleDate.getMonth() + 1).padStart(2, '0');
+      const dd = String(scheduleDate.getDate()).padStart(2, '0');
+      const dateStr = `${yyyy}-${mm}-${dd}`;
+      
       const timeStr = scheduleDate.toTimeString().substring(0, 5); // HH:mm
       
       await scheduleOrderMobile(selectedOrder.id, dateStr, timeStr, scheduleComment);

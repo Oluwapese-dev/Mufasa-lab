@@ -101,10 +101,17 @@ export function formatPhoneWithCountryCode(phone?: string): string {
 }
 
 export async function fetchCallCenterCategoryData(category: CallMenuCategory) {
-  const todayStr = new Date().toISOString().split('T')[0];
+  const getLocalDateStr = (d: Date) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+
+  const todayStr = getLocalDateStr(new Date());
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
-  const tomorrowStr = tomorrow.toISOString().split('T')[0];
+  const tomorrowStr = getLocalDateStr(tomorrow);
   const thresholdDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
   if (category === 'ABANDONED_CARTS') {
@@ -176,10 +183,17 @@ export async function fetchCallCenterCategoryData(category: CallMenuCategory) {
 }
 
 export async function fetchCallCenterMenuCounts() {
-  const todayStr = new Date().toISOString().split('T')[0];
+  const getLocalDateStr = (d: Date) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+
+  const todayStr = getLocalDateStr(new Date());
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
-  const tomorrowStr = tomorrow.toISOString().split('T')[0];
+  const tomorrowStr = getLocalDateStr(tomorrow);
   const thresholdDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
   try {
