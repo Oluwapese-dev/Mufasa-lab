@@ -28,6 +28,7 @@ import { AuthScreen } from './components/auth/AuthScreen';
 import { PinScreen } from './components/auth/PinScreen';
 import { CustomerSegmentsScreen } from './components/call-center/CustomerSegmentsScreen';
 import { CustomerDatabaseScreen } from './components/call-center/CustomerDatabaseScreen';
+import { StaffCommissionsScreen } from './components/admin/StaffCommissionsScreen';
 
 function MainApp() {
   const [themeMode, setThemeMode] = useState<ThemeMode>('dark');
@@ -454,8 +455,13 @@ function MainApp() {
           </ScrollView>
         )}
 
+        {/* STAFF COMMISSIONS VIEW */}
+        {activeItemId === 'commissions' && (
+          <StaffCommissionsScreen theme={theme} />
+        )}
+
         {/* SYSTEM / STAFF VIEW */}
-        {(activeItemId === 'staff' || activeItemId === 'settings' || activeItemId === 'profile' || activeItemId === 'commissions' || activeItemId === 'integrations') && (
+        {(activeItemId === 'staff' || activeItemId === 'settings' || activeItemId === 'profile' || activeItemId === 'integrations') && (
           <ScrollView showsVerticalScrollIndicator={false}>
             <GlassCard theme={theme} style={styles.cardContainer}>
               <Text style={[styles.cardTitle, { color: theme.text }]}>🛡️ System & Access Administration</Text>
