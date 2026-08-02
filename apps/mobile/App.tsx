@@ -31,6 +31,7 @@ import { CustomerDatabaseScreen } from './components/call-center/CustomerDatabas
 import { StaffCommissionsScreen } from './components/admin/StaffCommissionsScreen';
 import { OverviewScreen } from './components/dashboard/OverviewScreen';
 import { AnalyticsScreen } from './components/dashboard/AnalyticsScreen';
+import { FunnelsScreen } from './components/dashboard/FunnelsScreen';
 
 function MainApp() {
   const [themeMode, setThemeMode] = useState<ThemeMode>('dark');
@@ -397,13 +398,18 @@ function MainApp() {
         )}
 
         {/* OVERVIEW VIEW */}
-        {(activeItemId === 'overview' || activeItemId === 'funnels') && (
+        {activeItemId === 'overview' && (
           <OverviewScreen theme={theme} callRep={callRep} />
         )}
         
         {/* ANALYTICS & REPORTS VIEW */}
         {activeItemId === 'analytics' && (
           <AnalyticsScreen theme={theme} callRep={callRep} />
+        )}
+
+        {/* FUNNELS VIEW */}
+        {activeItemId === 'funnels' && (
+          <FunnelsScreen theme={theme} />
         )}
 
         {/* PRODUCTS CATALOG VIEW */}
