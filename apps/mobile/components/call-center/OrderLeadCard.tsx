@@ -100,9 +100,9 @@ export function OrderLeadCard({
       style={[
         styles.card,
         {
-          backgroundColor: isDark ? 'rgba(15, 23, 42, 0.75)' : 'rgba(255, 255, 255, 0.88)',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(226, 232, 240, 0.9)',
-          shadowColor: isDark ? '#000' : 'rgba(31, 38, 135, 0.08)',
+          backgroundColor: theme?.cardBackground || (isDark ? 'rgba(15, 23, 42, 0.75)' : 'rgba(255, 255, 255, 0.85)'),
+          borderColor: theme?.cardBorder || (isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(226, 232, 240, 0.80)'),
+          shadowColor: theme?.cardShadow || (isDark ? '#000' : 'rgba(31, 38, 135, 0.08)'),
         },
       ]}
     >
@@ -112,7 +112,7 @@ export function OrderLeadCard({
           <Text
             style={[
               styles.customerName,
-              { color: isDark ? '#f8fafc' : '#0f172a' },
+              { color: theme?.text || (isDark ? '#f8fafc' : '#0f172a') },
             ]}
             numberOfLines={1}
           >
@@ -121,7 +121,7 @@ export function OrderLeadCard({
           <Text
             style={[
               styles.phoneText,
-              { color: isDark ? '#94a3b8' : '#64748b' },
+              { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b') },
             ]}
           >
             {phone || 'No phone provided'}
@@ -134,11 +134,11 @@ export function OrderLeadCard({
 
       {/* Address & City */}
       <View style={styles.infoRow}>
-        <Text style={[styles.infoLabel, { color: isDark ? '#64748b' : '#94a3b8' }]}>📍 Delivery Address:</Text>
+        <Text style={[styles.infoLabel, { color: theme?.textMuted || (isDark ? '#64748b' : '#94a3b8') }]}>📍 Delivery Address:</Text>
         <Text
           style={[
             styles.infoValue,
-            { color: isDark ? '#cbd5e1' : '#334155' },
+            { color: theme?.textSecondary || (isDark ? '#cbd5e1' : '#334155') },
           ]}
           numberOfLines={2}
         >
@@ -152,22 +152,22 @@ export function OrderLeadCard({
         style={[
           styles.itemsBox,
           {
-            backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(241, 245, 249, 0.75)',
-            borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(226, 232, 240, 0.85)',
+            backgroundColor: theme?.innerBoxBg || (isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(248, 250, 252, 0.90)'),
+            borderColor: theme?.innerBoxBorder || (isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(226, 232, 240, 0.80)'),
           },
         ]}
       >
         <View style={{ flex: 1, paddingRight: 8 }}>
-          <Text style={[styles.itemsLabel, { color: isDark ? '#94a3b8' : '#64748b' }]}>Items Ordered:</Text>
+          <Text style={[styles.itemsLabel, { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b') }]}>Items Ordered:</Text>
           {items.length === 0 ? (
-            <Text style={[styles.itemsText, { color: isDark ? '#e2e8f0' : '#1e293b' }]}>1x Standard Package</Text>
+            <Text style={[styles.itemsText, { color: theme?.text || (isDark ? '#e2e8f0' : '#1e293b') }]}>1x Standard Package</Text>
           ) : (
             items.map((item, idx) => (
               <Text
                 key={item.id || idx}
                 style={[
                   styles.itemsText,
-                  { color: isDark ? '#e2e8f0' : '#1e293b' },
+                  { color: theme?.text || (isDark ? '#e2e8f0' : '#1e293b') },
                 ]}
                 numberOfLines={1}
               >
@@ -177,7 +177,7 @@ export function OrderLeadCard({
           )}
         </View>
         <View style={styles.priceContainer}>
-          <Text style={[styles.priceLabel, { color: isDark ? '#94a3b8' : '#64748b' }]}>Total (COD)</Text>
+          <Text style={[styles.priceLabel, { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b') }]}>Total (COD)</Text>
           <Text style={[styles.priceValue, { color: isDark ? '#4ade80' : '#059669' }]}>₦{totalAmount}</Text>
         </View>
       </View>
@@ -188,8 +188,8 @@ export function OrderLeadCard({
           style={[
             styles.scheduledBanner,
             {
-              backgroundColor: isDark ? 'rgba(234, 179, 8, 0.12)' : 'rgba(234, 179, 8, 0.1)',
-              borderColor: isDark ? 'rgba(234, 179, 8, 0.3)' : 'rgba(234, 179, 8, 0.25)',
+              backgroundColor: isDark ? 'rgba(234, 179, 8, 0.12)' : 'rgba(234, 179, 8, 0.10)',
+              borderColor: isDark ? 'rgba(234, 179, 8, 0.30)' : 'rgba(234, 179, 8, 0.25)',
             },
           ]}
         >
@@ -237,7 +237,7 @@ export function OrderLeadCard({
           style={[
             styles.decisionRow,
             {
-              borderTopColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(226, 232, 240, 0.9)',
+              borderTopColor: theme?.cardBorder || (isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(226, 232, 240, 0.80)'),
             },
           ]}
         >

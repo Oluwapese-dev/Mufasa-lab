@@ -309,18 +309,18 @@ export function CallCenterScreen({ category, onCategoryChange, theme }: CallCent
           style={[
             styles.searchInput,
             {
-              backgroundColor: isDark ? 'rgba(15, 23, 42, 0.8)' : 'rgba(255, 255, 255, 0.92)',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(226, 232, 240, 0.95)',
-              color: isDark ? '#f8fafc' : '#0f172a',
+              backgroundColor: theme.inputBackground,
+              borderColor: theme.inputBorder,
+              color: theme.text,
             },
           ]}
           placeholder="🔍 Search name, phone, order ID..."
-          placeholderTextColor={isDark ? '#64748b' : '#94a3b8'}
+          placeholderTextColor={theme.textMuted}
           value={searchQuery}
           onChangeText={setSearchQuery}
         />
         <TouchableOpacity
-          style={styles.openScriptsBtn}
+          style={[styles.openScriptsBtn, { backgroundColor: theme.primary }]}
           onPress={() => setScriptsModalVisible(true)}
           activeOpacity={0.8}
         >
@@ -333,19 +333,19 @@ export function CallCenterScreen({ category, onCategoryChange, theme }: CallCent
         style={styles.listContainer}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#7c3aed" />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.primary} />
         }
       >
         {loading && !refreshing ? (
-          <ActivityIndicator size="large" color="#a855f7" style={{ marginTop: 40 }} />
+          <ActivityIndicator size="large" color={theme.primary} style={{ marginTop: 40 }} />
         ) : activeCategory === 'ABANDONED_CARTS' ? (
           filteredCarts.length === 0 ? (
             <View style={styles.emptyContainer}>
               <Text style={styles.emptyIcon}>🛒✨</Text>
-              <Text style={[styles.emptyTitle, { color: isDark ? '#f8fafc' : '#0f172a' }]}>
+              <Text style={[styles.emptyTitle, { color: theme.text }]}>
                 No Abandoned Carts
               </Text>
-              <Text style={[styles.emptySub, { color: isDark ? '#64748b' : '#64748b' }]}>
+              <Text style={[styles.emptySub, { color: theme.textMuted }]}>
                 All prospective customer carts have been recovered.
               </Text>
             </View>
@@ -363,10 +363,10 @@ export function CallCenterScreen({ category, onCategoryChange, theme }: CallCent
         ) : filteredOrders.length === 0 ? (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyIcon}>🎉</Text>
-            <Text style={[styles.emptyTitle, { color: isDark ? '#f8fafc' : '#0f172a' }]}>
+            <Text style={[styles.emptyTitle, { color: theme.text }]}>
               No Orders In This Menu
             </Text>
-            <Text style={[styles.emptySub, { color: isDark ? '#64748b' : '#64748b' }]}>
+            <Text style={[styles.emptySub, { color: theme.textMuted }]}>
               No leads pending for this category.
             </Text>
           </View>
@@ -394,28 +394,28 @@ export function CallCenterScreen({ category, onCategoryChange, theme }: CallCent
       >
         {selectedOrder && (
           <View style={styles.modalContent}>
-            <Text style={[styles.modalSub, { color: isDark ? '#94a3b8' : '#64748b' }]}>
+            <Text style={[styles.modalSub, { color: theme.textMuted }]}>
               Confirming will automatically match the customer's state with an active regional partner hub and deduct inventory stock.
             </Text>
             <View
               style={[
                 styles.modalDetailBox,
                 {
-                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(241, 245, 249, 0.8)',
-                  borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(226, 232, 240, 0.9)',
+                  backgroundColor: theme.innerBoxBg,
+                  borderColor: theme.innerBoxBorder,
                 },
               ]}
             >
-              <Text style={[styles.modalDetailText, { color: isDark ? '#e2e8f0' : '#1e293b' }]}>
-                <Text style={{ fontWeight: 'bold', color: isDark ? '#94a3b8' : '#64748b' }}>Customer: </Text>
+              <Text style={[styles.modalDetailText, { color: theme.text }]}>
+                <Text style={{ fontWeight: 'bold', color: theme.textMuted }}>Customer: </Text>
                 {selectedOrder.customers?.first_name} {selectedOrder.customers?.last_name}
               </Text>
-              <Text style={[styles.modalDetailText, { color: isDark ? '#e2e8f0' : '#1e293b' }]}>
-                <Text style={{ fontWeight: 'bold', color: isDark ? '#94a3b8' : '#64748b' }}>Address: </Text>
+              <Text style={[styles.modalDetailText, { color: theme.text }]}>
+                <Text style={{ fontWeight: 'bold', color: theme.textMuted }}>Address: </Text>
                 {selectedOrder.shipping_address}
               </Text>
-              <Text style={[styles.modalDetailText, { color: isDark ? '#e2e8f0' : '#1e293b' }]}>
-                <Text style={{ fontWeight: 'bold', color: isDark ? '#94a3b8' : '#64748b' }}>Total Amount: </Text>
+              <Text style={[styles.modalDetailText, { color: theme.text }]}>
+                <Text style={{ fontWeight: 'bold', color: theme.textMuted }}>Total Amount: </Text>
                 ₦{(selectedOrder.total_amount || 0).toLocaleString()} (POD)
               </Text>
             </View>
@@ -445,25 +445,25 @@ export function CallCenterScreen({ category, onCategoryChange, theme }: CallCent
       >
         {selectedOrder && (
           <View style={styles.modalContent}>
-            <Text style={[styles.inputLabel, { color: isDark ? '#94a3b8' : '#475569' }]}>
+            <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>
               Callback Date (YYYY-MM-DD)
             </Text>
             <TextInput
               style={[
                 styles.modalInput,
                 {
-                  backgroundColor: isDark ? 'rgba(15, 23, 42, 0.8)' : 'rgba(255, 255, 255, 0.95)',
-                  borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(203, 213, 225, 0.9)',
-                  color: isDark ? '#ffffff' : '#0f172a',
+                  backgroundColor: theme.inputBackground,
+                  borderColor: theme.inputBorder,
+                  color: theme.text,
                 },
               ]}
               value={scheduleDate}
               onChangeText={setScheduleDate}
               placeholder="e.g. 2026-08-05"
-              placeholderTextColor={isDark ? '#64748b' : '#94a3b8'}
+              placeholderTextColor={theme.textMuted}
             />
 
-            <Text style={[styles.inputLabel, { color: isDark ? '#94a3b8' : '#475569' }]}>
+            <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>
               Follow-up Note / Reason
             </Text>
             <TextInput
@@ -472,16 +472,16 @@ export function CallCenterScreen({ category, onCategoryChange, theme }: CallCent
                 {
                   height: 70,
                   textAlignVertical: 'top',
-                  backgroundColor: isDark ? 'rgba(15, 23, 42, 0.8)' : 'rgba(255, 255, 255, 0.95)',
-                  borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(203, 213, 225, 0.9)',
-                  color: isDark ? '#ffffff' : '#0f172a',
+                  backgroundColor: theme.inputBackground,
+                  borderColor: theme.inputBorder,
+                  color: theme.text,
                 },
               ]}
               multiline
               value={scheduleComment}
               onChangeText={setScheduleComment}
               placeholder="e.g. Customer will be home on Friday after 4 PM"
-              placeholderTextColor={isDark ? '#64748b' : '#94a3b8'}
+              placeholderTextColor={theme.textMuted}
             />
 
             <TouchableOpacity
@@ -509,7 +509,7 @@ export function CallCenterScreen({ category, onCategoryChange, theme }: CallCent
       >
         {selectedOrder && (
           <View style={styles.modalContent}>
-            <Text style={[styles.inputLabel, { color: isDark ? '#94a3b8' : '#475569' }]}>
+            <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>
               Select Reason for Cancellation
             </Text>
             {cancelReasonOptions.map((reason) => (
@@ -518,18 +518,21 @@ export function CallCenterScreen({ category, onCategoryChange, theme }: CallCent
                 style={[
                   styles.reasonOption,
                   {
-                    backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(241, 245, 249, 0.8)',
-                    borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(226, 232, 240, 0.9)',
+                    backgroundColor: theme.innerBoxBg,
+                    borderColor: theme.innerBoxBorder,
                   },
-                  cancelReason === reason && styles.reasonOptionSelected,
+                  cancelReason === reason && {
+                    backgroundColor: theme.dangerBg,
+                    borderColor: theme.danger,
+                  },
                 ]}
                 onPress={() => setCancelReason(reason)}
               >
                 <Text
                   style={[
                     styles.reasonText,
-                    { color: isDark ? '#cbd5e1' : '#334155' },
-                    cancelReason === reason && styles.reasonTextSelected,
+                    { color: theme.textSecondary },
+                    cancelReason === reason && { color: theme.danger, fontWeight: '700' },
                   ]}
                 >
                   {reason}

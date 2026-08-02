@@ -22,8 +22,8 @@ export function MobileHeader({
       style={[
         styles.header,
         {
-          backgroundColor: isDark ? 'rgba(3, 7, 18, 0.92)' : 'rgba(255, 255, 255, 0.95)',
-          borderBottomColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(226, 232, 240, 0.9)',
+          backgroundColor: theme.headerBackground,
+          borderBottomColor: theme.headerBorder,
         },
       ]}
     >
@@ -33,7 +33,7 @@ export function MobileHeader({
         <Text
           style={[
             styles.brandTitle,
-            { color: isDark ? '#ffffff' : '#0f172a' },
+            { color: theme.text },
           ]}
         >
           Mufasa Lab
@@ -48,8 +48,8 @@ export function MobileHeader({
           style={[
             styles.actionBtn,
             {
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(241, 245, 249, 0.9)',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(203, 213, 225, 0.9)',
+              backgroundColor: theme.buttonBackground,
+              borderColor: theme.buttonBorder,
             },
           ]}
           onPress={onToggleTheme}
@@ -63,8 +63,8 @@ export function MobileHeader({
           style={[
             styles.actionBtn,
             {
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(241, 245, 249, 0.9)',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(203, 213, 225, 0.9)',
+              backgroundColor: theme.buttonBackground,
+              borderColor: theme.buttonBorder,
             },
           ]}
           onPress={onToggleSidebar}
@@ -73,7 +73,7 @@ export function MobileHeader({
           <Text
             style={[
               styles.menuToggleIcon,
-              { color: isDark ? '#cbd5e1' : '#334155' },
+              { color: theme.textSecondary },
             ]}
           >
             {isSidebarOpen ? '✕' : '☰'}

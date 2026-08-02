@@ -128,7 +128,7 @@ export function MobileSidebar({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.modalOverlay}>
+      <View style={[styles.modalOverlay, { backgroundColor: theme.modalBackdrop }]}>
         {/* Tap outside backdrop */}
         <TouchableOpacity style={styles.backdropTouch} onPress={onClose} activeOpacity={1} />
 
@@ -137,8 +137,8 @@ export function MobileSidebar({
           style={[
             styles.sidebarContainer,
             {
-              backgroundColor: isDark ? '#090d16' : '#ffffff',
-              borderRightColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(226, 232, 240, 0.9)',
+              backgroundColor: theme.sidebarPanelBg,
+              borderRightColor: theme.sidebarBorder,
             },
           ]}
         >
@@ -148,8 +148,8 @@ export function MobileSidebar({
               style={[
                 styles.iconRail,
                 {
-                  backgroundColor: isDark ? '#0d1322' : '#f8fafc',
-                  borderRightColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(226, 232, 240, 0.9)',
+                  backgroundColor: theme.sidebarRailBg,
+                  borderRightColor: theme.sidebarBorder,
                 },
               ]}
             >
@@ -184,8 +184,8 @@ export function MobileSidebar({
                 style={[
                   styles.closeRailBtn,
                   {
-                    backgroundColor: isDark ? 'rgba(239, 68, 68, 0.15)' : 'rgba(239, 68, 68, 0.1)',
-                    borderColor: isDark ? 'rgba(239, 68, 68, 0.3)' : 'rgba(239, 68, 68, 0.2)',
+                    backgroundColor: isDark ? 'rgba(239, 68, 68, 0.15)' : 'rgba(239, 68, 68, 0.10)',
+                    borderColor: isDark ? 'rgba(239, 68, 68, 0.30)' : 'rgba(239, 68, 68, 0.20)',
                   },
                 ]}
                 onPress={onClose}
@@ -199,7 +199,7 @@ export function MobileSidebar({
             <View
               style={[
                 styles.subMenuPanel,
-                { backgroundColor: isDark ? '#0f172a' : '#ffffff' },
+                { backgroundColor: theme.sidebarPanelBg },
               ]}
             >
               {/* Header */}
@@ -207,8 +207,8 @@ export function MobileSidebar({
                 style={[
                   styles.panelHeader,
                   {
-                    borderBottomColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(226, 232, 240, 0.9)',
-                    backgroundColor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#f8fafc',
+                    borderBottomColor: theme.sidebarBorder,
+                    backgroundColor: theme.innerBoxBg,
                   },
                 ]}
               >
@@ -216,7 +216,7 @@ export function MobileSidebar({
                   <Text
                     style={[
                       styles.panelCategoryTitle,
-                      { color: isDark ? '#94a3b8' : '#64748b' },
+                      { color: theme.textMuted },
                     ]}
                   >
                     {currentCategory.title}
@@ -226,7 +226,7 @@ export function MobileSidebar({
                 <Text
                   style={[
                     styles.panelSubtitle,
-                    { color: isDark ? '#ffffff' : '#0f172a' },
+                    { color: theme.text },
                   ]}
                 >
                   {currentCategory.subtitle}
@@ -251,7 +251,7 @@ export function MobileSidebar({
                       <Text
                         style={[
                           styles.navItemText,
-                          { color: isDark ? (isActive ? '#ffffff' : '#94a3b8') : (isActive ? '#4338ca' : '#475569') },
+                          { color: isDark ? (isActive ? '#ffffff' : '#94a3b8') : (isActive ? '#6d28d9' : '#64748b') },
                           isActive && { fontWeight: '800' },
                         ]}
                         numberOfLines={1}
@@ -283,20 +283,20 @@ export function MobileSidebar({
                 style={[
                   styles.profileCard,
                   {
-                    borderTopColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(226, 232, 240, 0.9)',
-                    backgroundColor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#f8fafc',
+                    borderTopColor: theme.sidebarBorder,
+                    backgroundColor: theme.innerBoxBg,
                   },
                 ]}
               >
                 <View style={styles.profileAvatar}>
                   <Text style={styles.profileAvatarText}>{profileName.charAt(0).toUpperCase()}</Text>
-                  <View style={styles.onlineDot} />
+                  <View style={[styles.onlineDot, { borderColor: isDark ? '#0f172a' : '#ffffff' }]} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text
                     style={[
                       styles.profileName,
-                      { color: isDark ? '#ffffff' : '#0f172a' },
+                      { color: theme.text },
                     ]}
                     numberOfLines={1}
                   >
@@ -305,7 +305,7 @@ export function MobileSidebar({
                   <Text
                     style={[
                       styles.profileRole,
-                      { color: isDark ? '#94a3b8' : '#64748b' },
+                      { color: theme.textMuted },
                     ]}
                     numberOfLines={1}
                   >
