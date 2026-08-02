@@ -304,22 +304,8 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
         </View>
       )}
 
-      {/* Search Bar & Script button */}
-      <View style={styles.searchRow}>
-        <TextInput
-          style={[
-            styles.searchInput,
-            {
-              backgroundColor: theme.inputBackground,
-              borderColor: theme.inputBorder,
-              color: theme.text,
-            },
-          ]}
-          placeholder="🔍 Search name, phone, order ID..."
-          placeholderTextColor={theme.textMuted}
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-        />
+      {/* Script button */}
+      <View style={[styles.searchRow, { justifyContent: 'flex-end' }]}>
         <TouchableOpacity
           style={[styles.openScriptsBtn, { backgroundColor: theme.primary }]}
           onPress={() => setScriptsModalVisible(true)}
