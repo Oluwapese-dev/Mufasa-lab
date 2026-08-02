@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { supabase } from './lib/supabase';
 import { CallCenterScreen } from './components/call-center/CallCenterScreen';
+import { MobileHeader } from './components/layout/MobileHeader';
 import { MobileSidebar } from './components/layout/MobileSidebar';
 import { CallMenuCategory } from './lib/api/callCenter';
 
@@ -132,34 +133,14 @@ export default function App() {
     <SafeAreaView style={styles.container}>
       <StatusBar style="light" />
 
-      {/* Header with Hamburger Menu and Brand */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.menuToggleBtn}
-          onPress={() => setSidebarOpen(true)}
-          activeOpacity={0.7}
-        >
-          <Text style={styles.menuToggleIcon}>☰</Text>
-          <View style={styles.menuNotificationDot} />
-        </TouchableOpacity>
-
-        <View style={styles.headerTitleCenter}>
-          <Text style={styles.headerMainTitle} numberOfLines={1}>
-            {getHeaderTitle()}
-          </Text>
-          <Text style={styles.headerCategorySubtitle}>
-            {activeCategoryId.toUpperCase()} • MUFASA LAB
-          </Text>
-        </View>
-
-        <TouchableOpacity
-          style={styles.avatarButton}
-          onPress={() => setSidebarOpen(true)}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.avatarText}>🦁</Text>
-        </TouchableOpacity>
-      </View>
+      {/* Web-aligned Mobile Header */}
+      <MobileHeader
+        onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+        isSidebarOpen={sidebarOpen}
+        profileName="Super Admin"
+        designation="SUPER_ADMIN"
+        activeTitle={getHeaderTitle()}
+      />
 
       {/* Sidebar Drawer Component */}
       <MobileSidebar
