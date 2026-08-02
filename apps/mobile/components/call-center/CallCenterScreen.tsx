@@ -170,6 +170,28 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
     loadData();
   }, [loadData]);
 
+  useEffect(() => {
+    // Listen for realtime changes on orders and abandoned_carts to update the UI live
+    const ordersSub = supabase
+      .channel('call_center_ui_orders')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
+        loadData();
+      })
+      .subscribe();
+
+    const cartsSub = supabase
+      .channel('call_center_ui_carts')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'abandoned_carts' }, () => {
+        loadData();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(ordersSub);
+      supabase.removeChannel(cartsSub);
+    };
+  }, [loadData]);
+
   const onRefresh = () => {
     setRefreshing(true);
     loadData();
