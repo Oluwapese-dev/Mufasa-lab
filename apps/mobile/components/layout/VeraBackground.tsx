@@ -13,15 +13,15 @@ interface VeraBackgroundProps {
 export function VeraBackground({ theme, children }: VeraBackgroundProps) {
   const isDark = theme.mode === 'dark';
 
-  // On Web, apply the exact fixed CSS radial-gradient mesh from vera.ng
+  // On Web, apply the exact fixed CSS radial-gradient mesh from vera.ng sky blue theme
   if (Platform.OS === 'web') {
     const webStyle: any = {
       flex: 1,
       minHeight: '100vh',
-      backgroundColor: isDark ? '#030712' : '#f8fafc',
+      backgroundColor: isDark ? '#1e1b4b' : '#f8fafc',
       backgroundImage: isDark
-        ? 'radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.18) 0px, transparent 50%), radial-gradient(at 50% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.15) 0px, transparent 50%), radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.1) 0px, transparent 50%)'
-        : 'radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.08) 0px, transparent 50%), radial-gradient(at 50% 0%, rgba(59, 130, 246, 0.06) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.08) 0px, transparent 50%)',
+        ? 'radial-gradient(at 0% 0%, rgba(46, 40, 90, 0.4) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(49, 46, 129, 0.4) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(46, 40, 90, 0.4) 0px, transparent 50%), radial-gradient(at 0% 100%, rgba(23, 21, 58, 0.6) 0px, transparent 50%)'
+        : 'radial-gradient(at 0% 0%, rgba(224, 231, 255, 0.6) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(165, 180, 252, 0.3) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(199, 210, 254, 0.3) 0px, transparent 50%), radial-gradient(at 0% 100%, rgba(238, 242, 255, 0.8) 0px, transparent 50%)',
       backgroundAttachment: 'fixed',
       backgroundRepeat: 'no-repeat',
       backgroundSize: 'cover',
@@ -32,54 +32,56 @@ export function VeraBackground({ theme, children }: VeraBackgroundProps) {
 
   // On Native (iOS/Android), render composite layered ambient mesh gradients
   return (
-    <View style={[styles.container, { backgroundColor: isDark ? '#030712' : '#f8fafc' }]}>
+    <View style={[styles.container, { backgroundColor: isDark ? '#1e1b4b' : '#f8fafc' }]}>
       {/* Background Ambient Mesh Orbs */}
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        {/* Top Left - Purple Orb */}
+        {/* Top Left */}
         <LinearGradient
           colors={
             isDark
-              ? ['rgba(124, 58, 237, 0.25)', 'transparent']
-              : ['rgba(124, 58, 237, 0.12)', 'transparent']
+              ? ['rgba(46, 40, 90, 0.45)', 'transparent']
+              : ['rgba(224, 231, 255, 0.65)', 'transparent']
           }
           style={[styles.gradientOrb, styles.topLeftOrb]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
         />
 
-        {/* Top Center - Blue Orb */}
+        {/* Top Right */}
         <LinearGradient
           colors={
             isDark
-              ? ['rgba(59, 130, 246, 0.20)', 'transparent']
-              : ['rgba(59, 130, 246, 0.08)', 'transparent']
-          }
-          style={[styles.gradientOrb, styles.topCenterOrb]}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 1 }}
-        />
-
-        {/* Top Right - Pink Orb */}
-        <LinearGradient
-          colors={
-            isDark
-              ? ['rgba(236, 72, 153, 0.20)', 'transparent']
-              : ['rgba(236, 72, 153, 0.10)', 'transparent']
+              ? ['rgba(49, 46, 129, 0.45)', 'transparent']
+              : ['rgba(165, 180, 252, 0.40)', 'transparent']
           }
           style={[styles.gradientOrb, styles.topRightOrb]}
           start={{ x: 1, y: 0 }}
           end={{ x: 0, y: 1 }}
         />
 
-        {/* Bottom Center - Emerald Orb (Dark Mode only) */}
-        {isDark && (
-          <LinearGradient
-            colors={['rgba(16, 185, 129, 0.15)', 'transparent']}
-            style={[styles.gradientOrb, styles.bottomCenterOrb]}
-            start={{ x: 0.5, y: 1 }}
-            end={{ x: 0.5, y: 0 }}
-          />
-        )}
+        {/* Bottom Right */}
+        <LinearGradient
+          colors={
+            isDark
+              ? ['rgba(46, 40, 90, 0.45)', 'transparent']
+              : ['rgba(199, 210, 254, 0.35)', 'transparent']
+          }
+          style={[styles.gradientOrb, styles.bottomRightOrb, { position: 'absolute', bottom: -100, right: -50, width: width * 1.2, height: width * 1.2, borderRadius: width }]}
+          start={{ x: 1, y: 1 }}
+          end={{ x: 0, y: 0 }}
+        />
+
+        {/* Bottom Left */}
+        <LinearGradient
+          colors={
+            isDark
+              ? ['rgba(23, 21, 58, 0.6)', 'transparent']
+              : ['rgba(238, 242, 255, 0.85)', 'transparent']
+          }
+          style={[styles.gradientOrb, styles.bottomLeftOrb, { position: 'absolute', bottom: -100, left: -50, width: width * 1.2, height: width * 1.2, borderRadius: width }]}
+          start={{ x: 0, y: 1 }}
+          end={{ x: 1, y: 0 }}
+        />
       </View>
 
       {/* Actual App Views Content */}
