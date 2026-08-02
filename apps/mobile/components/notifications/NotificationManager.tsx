@@ -56,16 +56,33 @@ export function NotificationManager() {
   };
 
   useEffect(() => {
-    // Request permissions
-    const requestPermissions = async () => {
+    const requestPermissionsAndToken = async () => {
       if (Platform.OS !== 'web') {
-        const { status } = await Notifications.getPermissionsAsync();
-        if (status !== 'granted') {
-          await Notifications.requestPermissionsAsync();
+        let finalStatus = (await Notifications.getPermissionsAsync()).status;
+        if (finalStatus !== 'granted') {
+          finalStatus = (await Notifications.requestPermissionsAsync()).status;
+        }
+
+        if (finalStatus === 'granted') {
+          try {
+            // Get the token that uniquely identifies this device
+            const tokenResponse = await Notifications.getExpoPushTokenAsync();
+            const pushToken = tokenResponse.data;
+            
+            // Upsert the token to our Supabase database
+            if (pushToken) {
+              await supabase.from('push_tokens').upsert(
+                { token: pushToken },
+                { onConflict: 'token' }
+              );
+            }
+          } catch (error) {
+            console.warn('Failed to get or save push token:', error);
+          }
         }
       }
     };
-    requestPermissions();
+    requestPermissionsAndToken();
 
     // Set up Supabase Realtime listeners
     const ordersSubscription = supabase
