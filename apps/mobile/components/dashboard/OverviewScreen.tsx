@@ -54,6 +54,7 @@ export function OverviewScreen({ theme, callRep }: Props) {
           status, 
           total_amount, 
           created_at, 
+          updated_at,
           shipping_address,
           cancel_reason,
           scheduled_date,
@@ -73,36 +74,78 @@ export function OverviewScreen({ theme, callRep }: Props) {
       if (error) throw error;
 
       setAllOrders(data || []);
-
-      let revenue = 0;
-      let delivered = 0;
-      let pending = 0;
-      let cancelled = 0;
-
-      (data || []).forEach((o: any) => {
-        const status = o.status;
-        if (status === 'DELIVERED') {
-          delivered += 1;
-          revenue += (o.total_amount || 0);
-        } else if (['NEW', 'SCHEDULED', 'CONFIRMED'].includes(status)) {
-          pending += 1;
-        } else if (['CANCELLED', 'RETURNED'].includes(status)) {
-          cancelled += 1;
-        }
-      });
-
-      setTotalRevenue(revenue);
-      setMyDeliveries(delivered);
-      setPendingOrdersCount(pending);
-      setCancelledOrdersCount(cancelled);
-      
-      if (!callRep?.isSuperAdmin) {
-        setMyEarnings(revenue * commissionRate);
-      }
     } catch (err) {
       console.log('Error fetching stats:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    computeMetrics();
+  }, [allOrders, timeFilter]);
+
+  const computeMetrics = () => {
+    let revenue = 0;
+    let delivered = 0;
+    let pending = 0;
+    let cancelled = 0;
+    let followups = 0;
+    let handled = 0; // for success rate (delivered + cancelled today)
+
+    const now = new Date();
+    
+    (allOrders || []).forEach((o: any) => {
+      // Use updated_at for action-based statuses, otherwise created_at
+      const dateToUse = o.updated_at ? new Date(o.updated_at) : new Date(o.created_at);
+      
+      let inTimeFrame = true;
+      if (timeFilter === 'TODAY') {
+        inTimeFrame = dateToUse.toDateString() === now.toDateString();
+      } else if (timeFilter === 'WEEK') {
+        const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        inTimeFrame = dateToUse >= weekAgo;
+      } else if (timeFilter === 'MONTH') {
+        const monthAgo = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
+        inTimeFrame = dateToUse >= monthAgo;
+      }
+
+      const status = o.status;
+
+      if (status === 'DELIVERED') {
+        if (inTimeFrame) {
+          delivered += 1;
+          revenue += (o.total_amount || 0);
+          handled += 1;
+        }
+      } else if (['CANCELLED', 'RETURNED'].includes(status)) {
+        if (inTimeFrame) {
+          cancelled += 1;
+          handled += 1;
+        }
+      } else if (['NEW', 'SCHEDULED', 'CONFIRMED'].includes(status)) {
+        // Pending is a current backlog state, so it shouldn't be time filtered
+        pending += 1;
+        
+        if (status === 'SCHEDULED' && o.scheduled_date) {
+           const schedDate = new Date(o.scheduled_date);
+           // Follow-ups due today or overdue
+           if (schedDate.toDateString() === now.toDateString() || schedDate < now) {
+             followups += 1;
+           }
+        }
+      }
+    });
+
+    setTotalRevenue(revenue);
+    setMyDeliveries(delivered);
+    setPendingOrdersCount(pending);
+    setCancelledOrdersCount(cancelled);
+    setTodayFollowupsCount(followups);
+    setSuccessRate(handled > 0 ? Math.round((delivered / handled) * 100) : 0);
+    
+    if (!callRep?.isSuperAdmin) {
+      setMyEarnings(revenue * commissionRate);
     }
   };
 
@@ -111,20 +154,23 @@ export function OverviewScreen({ theme, callRep }: Props) {
     const now = new Date();
     
     return allOrders.filter(o => {
-      const orderDate = new Date(o.created_at);
-      if (timeFilter === 'TODAY' && orderDate.toDateString() !== now.toDateString()) return false;
-      if (timeFilter === 'WEEK') {
+      const dateToUse = o.updated_at ? new Date(o.updated_at) : new Date(o.created_at);
+      
+      let inTimeFrame = true;
+      if (timeFilter === 'TODAY') {
+        inTimeFrame = dateToUse.toDateString() === now.toDateString();
+      } else if (timeFilter === 'WEEK') {
         const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-        if (orderDate < weekAgo) return false;
-      }
-      if (timeFilter === 'MONTH') {
+        inTimeFrame = dateToUse >= weekAgo;
+      } else if (timeFilter === 'MONTH') {
         const monthAgo = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
-        if (orderDate < monthAgo) return false;
+        inTimeFrame = dateToUse >= monthAgo;
       }
 
-      if (selectedCategory === 'DELIVERED') return o.status === 'DELIVERED';
+      if (selectedCategory === 'DELIVERED') return o.status === 'DELIVERED' && inTimeFrame;
+      if (selectedCategory === 'CANCELLED') return ['CANCELLED', 'RETURNED'].includes(o.status) && inTimeFrame;
+      
       if (selectedCategory === 'PENDING') return ['NEW', 'SCHEDULED', 'CONFIRMED'].includes(o.status);
-      if (selectedCategory === 'CANCELLED') return ['CANCELLED', 'RETURNED'].includes(o.status);
       if (selectedCategory === 'FOLLOWUPS') {
          if (o.status !== 'SCHEDULED' || !o.scheduled_date) return false;
          const schedDate = new Date(o.scheduled_date);
@@ -149,7 +195,7 @@ export function OverviewScreen({ theme, callRep }: Props) {
       <Modal transparent visible={!!selectedCategory} animationType="slide" onRequestClose={() => setSelectedCategory(null)}>
         <View style={styles.modalOverlay}>
           <SafeAreaView style={{ flex: 1 }}>
-            <View style={[styles.modalContent, { borderColor: theme.border }]}>
+            <View style={[styles.modalContent, { borderColor: theme.modalPanelBorder || theme.innerBoxBorder }]}>
               <BlurView
                 intensity={95}
                 tint={theme.mode === 'dark' ? 'dark' : 'light'}
@@ -257,7 +303,7 @@ export function OverviewScreen({ theme, callRep }: Props) {
                   borderRadius: 20,
                   backgroundColor: timeFilter === f ? theme.primary : 'rgba(255,255,255,0.05)',
                   borderWidth: 1,
-                  borderColor: timeFilter === f ? theme.primary : theme.border
+                  borderColor: timeFilter === f ? theme.primary : theme.innerBoxBorder
                 }}
               >
                 <Text style={{ fontSize: 11, color: timeFilter === f ? '#fff' : theme.textMuted, fontWeight: 'bold' }}>
@@ -324,7 +370,7 @@ export function OverviewScreen({ theme, callRep }: Props) {
                   borderRadius: 20,
                   backgroundColor: timeFilter === f ? theme.primary : 'rgba(255,255,255,0.05)',
                   borderWidth: 1,
-                  borderColor: timeFilter === f ? theme.primary : theme.border
+                  borderColor: timeFilter === f ? theme.primary : theme.innerBoxBorder
                 }}
               >
                 <Text style={{ fontSize: 11, color: timeFilter === f ? '#fff' : theme.textMuted, fontWeight: 'bold' }}>
