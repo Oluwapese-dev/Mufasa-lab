@@ -169,6 +169,7 @@ export default function App() {
         {isCallCenterView && (
           <CallCenterScreen
             category={callCenterCategory}
+            theme={theme}
             onCategoryChange={(newCat) => {
               setCallCenterCategory(newCat);
               if (newCat === 'NEW_QUEUE') setActiveItemId('call_queue');
@@ -218,8 +219,8 @@ export default function App() {
                     style={[
                       styles.itemBox,
                       {
-                        backgroundColor: isDark ? 'rgba(30, 41, 59, 0.8)' : '#f8fafc',
-                        borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(226, 232, 240, 0.8)',
+                        backgroundColor: theme.innerBoxBg,
+                        borderColor: theme.innerBoxBorder,
                       },
                     ]}
                   >
@@ -273,8 +274,8 @@ export default function App() {
                 style={[
                   styles.itemBox,
                   {
-                    backgroundColor: isDark ? 'rgba(30, 41, 59, 0.8)' : '#f8fafc',
-                    borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(226, 232, 240, 0.8)',
+                    backgroundColor: theme.innerBoxBg,
+                    borderColor: theme.innerBoxBorder,
                   },
                 ]}
               >
@@ -319,8 +320,8 @@ export default function App() {
                   style={[
                     styles.kpiBox,
                     {
-                      backgroundColor: isDark ? 'rgba(30, 41, 59, 0.9)' : '#f8fafc',
-                      borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(226,232,240,0.8)',
+                      backgroundColor: theme.innerBoxBg,
+                      borderColor: theme.innerBoxBorder,
                       borderWidth: 1,
                     },
                   ]}
@@ -332,8 +333,8 @@ export default function App() {
                   style={[
                     styles.kpiBox,
                     {
-                      backgroundColor: isDark ? 'rgba(30, 41, 59, 0.9)' : '#f8fafc',
-                      borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(226,232,240,0.8)',
+                      backgroundColor: theme.innerBoxBg,
+                      borderColor: theme.innerBoxBorder,
                       borderWidth: 1,
                     },
                   ]}
@@ -364,8 +365,8 @@ export default function App() {
                 style={[
                   styles.itemBox,
                   {
-                    backgroundColor: isDark ? 'rgba(30, 41, 59, 0.8)' : '#f8fafc',
-                    borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(226, 232, 240, 0.8)',
+                    backgroundColor: theme.innerBoxBg,
+                    borderColor: theme.innerBoxBorder,
                   },
                 ]}
               >
@@ -395,8 +396,8 @@ export default function App() {
                 style={[
                   styles.itemBox,
                   {
-                    backgroundColor: isDark ? 'rgba(30, 41, 59, 0.8)' : '#f8fafc',
-                    borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(226, 232, 240, 0.8)',
+                    backgroundColor: theme.innerBoxBg,
+                    borderColor: theme.innerBoxBorder,
                   },
                 ]}
               >

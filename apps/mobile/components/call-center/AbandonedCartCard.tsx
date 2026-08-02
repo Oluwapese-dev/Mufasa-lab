@@ -1,14 +1,17 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Linking, Alert } from 'react-native';
 import { AbandonedCart, formatPhoneWithCountryCode } from '../../lib/api/callCenter';
+import { ThemeColors } from '../../lib/theme';
 
 interface AbandonedCartCardProps {
   cart: AbandonedCart;
   onRecover: (cart: AbandonedCart) => void;
   recovering: boolean;
+  theme?: ThemeColors;
 }
 
-export function AbandonedCartCard({ cart, onRecover, recovering }: AbandonedCartCardProps) {
+export function AbandonedCartCard({ cart, onRecover, recovering, theme }: AbandonedCartCardProps) {
+  const isDark = theme?.mode !== 'light';
   const customerName = `${cart.first_name || ''} ${cart.last_name || ''}`.trim() || 'Prospect';
   const phone = cart.phone || '';
   const cleanPhone = formatPhoneWithCountryCode(phone);
@@ -38,38 +41,97 @@ export function AbandonedCartCard({ cart, onRecover, recovering }: AbandonedCart
   };
 
   return (
-    <View style={styles.card}>
+    <View
+      style={[
+        styles.card,
+        {
+          backgroundColor: isDark ? 'rgba(15, 23, 42, 0.8)' : 'rgba(255, 255, 255, 0.88)',
+          borderColor: isDark ? 'rgba(234, 179, 8, 0.25)' : 'rgba(234, 179, 8, 0.35)',
+          shadowColor: isDark ? '#000' : 'rgba(31, 38, 135, 0.08)',
+        },
+      ]}
+    >
       <View style={styles.headerRow}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.customerName} numberOfLines={1}>{customerName}</Text>
-          <Text style={styles.phoneText}>{phone || 'No phone number'}</Text>
+        <View style={{ flex: 1, paddingRight: 8 }}>
+          <Text
+            style={[
+              styles.customerName,
+              { color: isDark ? '#f8fafc' : '#0f172a' },
+            ]}
+            numberOfLines={1}
+          >
+            {customerName}
+          </Text>
+          <Text
+            style={[
+              styles.phoneText,
+              { color: isDark ? '#94a3b8' : '#64748b' },
+            ]}
+          >
+            {phone || 'No phone number'}
+          </Text>
         </View>
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>🛒 ABANDONED CART</Text>
+        <View
+          style={[
+            styles.badge,
+            {
+              backgroundColor: isDark ? 'rgba(234, 179, 8, 0.18)' : 'rgba(234, 179, 8, 0.12)',
+              borderColor: '#eab308',
+            },
+          ]}
+        >
+          <Text style={[styles.badgeText, { color: isDark ? '#fde047' : '#b45309' }]}>🛒 ABANDONED CART</Text>
         </View>
       </View>
 
       <View style={styles.infoRow}>
-        <Text style={styles.infoLabel}>📍 State / Address:</Text>
-        <Text style={styles.infoValue} numberOfLines={2}>
+        <Text style={[styles.infoLabel, { color: isDark ? '#64748b' : '#94a3b8' }]}>📍 State / Address:</Text>
+        <Text
+          style={[
+            styles.infoValue,
+            { color: isDark ? '#cbd5e1' : '#334155' },
+          ]}
+          numberOfLines={2}
+        >
           {cart.address ? `${cart.address} (${cart.state || ''})` : (cart.state || 'Unspecified location')}
         </Text>
       </View>
 
-      <View style={styles.itemsBox}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.itemsLabel}>Cart Item:</Text>
-          <Text style={styles.itemsText} numberOfLines={1}>
+      <View
+        style={[
+          styles.itemsBox,
+          {
+            backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(241, 245, 249, 0.75)',
+            borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(226, 232, 240, 0.85)',
+          },
+        ]}
+      >
+        <View style={{ flex: 1, paddingRight: 8 }}>
+          <Text style={[styles.itemsLabel, { color: isDark ? '#94a3b8' : '#64748b' }]}>Cart Item:</Text>
+          <Text
+            style={[
+              styles.itemsText,
+              { color: isDark ? '#fef08a' : '#78350f' },
+            ]}
+            numberOfLines={1}
+          >
             • {cart.quantity || 1}x {productName}
           </Text>
         </View>
         <View style={styles.priceContainer}>
-          <Text style={styles.priceLabel}>Estimated Total</Text>
-          <Text style={styles.priceValue}>₦{totalAmount}</Text>
+          <Text style={[styles.priceLabel, { color: isDark ? '#94a3b8' : '#64748b' }]}>Estimated Total</Text>
+          <Text style={[styles.priceValue, { color: isDark ? '#4ade80' : '#059669' }]}>₦{totalAmount}</Text>
         </View>
       </View>
 
-      <View style={styles.actionsRow}>
+      <View
+        style={[
+          styles.actionsRow,
+          {
+            borderTopColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(226, 232, 240, 0.9)',
+          },
+        ]}
+      >
         <TouchableOpacity
           style={[styles.actionBtn, styles.callBtn]}
           onPress={handlePhoneCall}
@@ -101,12 +163,14 @@ export function AbandonedCartCard({ cart, onRecover, recovering }: AbandonedCart
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: 'rgba(15, 23, 42, 0.8)',
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: 'rgba(234, 179, 8, 0.25)',
     padding: 16,
     marginBottom: 14,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 3,
   },
   headerRow: {
     flexDirection: 'row',
@@ -117,23 +181,18 @@ const styles = StyleSheet.create({
   customerName: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#f8fafc',
   },
   phoneText: {
     fontSize: 13,
-    color: '#94a3b8',
     marginTop: 2,
   },
   badge: {
-    backgroundColor: 'rgba(234, 179, 8, 0.18)',
-    borderColor: '#eab308',
     borderWidth: 1,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
   },
   badgeText: {
-    color: '#fde047',
     fontSize: 10,
     fontWeight: '800',
   },
@@ -143,34 +202,28 @@ const styles = StyleSheet.create({
   infoLabel: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#64748b',
     marginBottom: 2,
   },
   infoValue: {
     fontSize: 13,
-    color: '#cbd5e1',
   },
   itemsBox: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
     borderRadius: 12,
     padding: 10,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
   },
   itemsLabel: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#94a3b8',
     marginBottom: 4,
   },
   itemsText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#fef08a',
   },
   priceContainer: {
     alignItems: 'flex-end',
@@ -178,20 +231,17 @@ const styles = StyleSheet.create({
   },
   priceLabel: {
     fontSize: 10,
-    color: '#94a3b8',
     fontWeight: '600',
   },
   priceValue: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#4ade80',
   },
   actionsRow: {
     flexDirection: 'row',
     gap: 6,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.08)',
   },
   actionBtn: {
     flex: 1,

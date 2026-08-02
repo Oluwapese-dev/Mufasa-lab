@@ -21,7 +21,7 @@ export function VeraBackground({ theme, children }: VeraBackgroundProps) {
       backgroundColor: isDark ? '#030712' : '#f8fafc',
       backgroundImage: isDark
         ? 'radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.18) 0px, transparent 50%), radial-gradient(at 50% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.15) 0px, transparent 50%), radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.1) 0px, transparent 50%)'
-        : 'radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.08) 0px, transparent 50%), radial-gradient(at 50% 0%, rgba(59, 130, 246, 0.06) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.08) 0px, transparent 50%)',
+        : 'radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.10) 0px, transparent 50%), radial-gradient(at 50% 0%, rgba(59, 130, 246, 0.08) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.10) 0px, transparent 50%), radial-gradient(at 50% 100%, rgba(99, 102, 241, 0.06) 0px, transparent 50%)',
       backgroundAttachment: 'fixed',
       backgroundRepeat: 'no-repeat',
       backgroundSize: 'cover',
@@ -40,7 +40,7 @@ export function VeraBackground({ theme, children }: VeraBackgroundProps) {
           colors={
             isDark
               ? ['rgba(124, 58, 237, 0.22)', 'transparent']
-              : ['rgba(124, 58, 237, 0.09)', 'transparent']
+              : ['rgba(124, 58, 237, 0.12)', 'transparent']
           }
           style={[styles.gradientOrb, styles.topLeftOrb]}
           start={{ x: 0, y: 0 }}
@@ -52,7 +52,7 @@ export function VeraBackground({ theme, children }: VeraBackgroundProps) {
           colors={
             isDark
               ? ['rgba(236, 72, 153, 0.18)', 'transparent']
-              : ['rgba(236, 72, 153, 0.08)', 'transparent']
+              : ['rgba(236, 72, 153, 0.11)', 'transparent']
           }
           style={[styles.gradientOrb, styles.topRightOrb]}
           start={{ x: 1, y: 0 }}
@@ -64,22 +64,24 @@ export function VeraBackground({ theme, children }: VeraBackgroundProps) {
           colors={
             isDark
               ? ['rgba(59, 130, 246, 0.15)', 'transparent']
-              : ['rgba(59, 130, 246, 0.06)', 'transparent']
+              : ['rgba(59, 130, 246, 0.08)', 'transparent']
           }
           style={[styles.gradientOrb, styles.centerOrb]}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
         />
 
-        {/* Bottom - Emerald Orb (Dark Mode only) */}
-        {isDark && (
-          <LinearGradient
-            colors={['rgba(16, 185, 129, 0.12)', 'transparent']}
-            style={[styles.gradientOrb, styles.bottomOrb]}
-            start={{ x: 0.5, y: 1 }}
-            end={{ x: 0.5, y: 0 }}
-          />
-        )}
+        {/* Bottom - Emerald / Indigo Orb */}
+        <LinearGradient
+          colors={
+            isDark
+              ? ['rgba(16, 185, 129, 0.12)', 'transparent']
+              : ['rgba(99, 102, 241, 0.07)', 'transparent']
+          }
+          style={[styles.gradientOrb, styles.bottomOrb]}
+          start={{ x: 0.5, y: 1 }}
+          end={{ x: 0.5, y: 0 }}
+        />
       </View>
 
       {/* Actual App Views Content */}

@@ -24,13 +24,16 @@ import { OrderLeadCard } from './OrderLeadCard';
 import { AbandonedCartCard } from './AbandonedCartCard';
 import { ScriptsModal } from './ScriptsModal';
 import { GlassModal } from '../ui/GlassModal';
+import { ThemeColors } from '../../lib/theme';
 
 interface CallCenterScreenProps {
   category?: CallMenuCategory;
   onCategoryChange?: (category: CallMenuCategory) => void;
+  theme?: ThemeColors;
 }
 
-export function CallCenterScreen({ category, onCategoryChange }: CallCenterScreenProps) {
+export function CallCenterScreen({ category, onCategoryChange, theme }: CallCenterScreenProps) {
+  const isDark = theme?.mode !== 'light';
   const [activeCategory, setActiveCategory] = useState<CallMenuCategory>(category || 'NEW_QUEUE');
 
   useEffect(() => {
@@ -108,33 +111,50 @@ export function CallCenterScreen({ category, onCategoryChange }: CallCenterScree
             id: 'cart-1',
             first_name: 'Grace',
             last_name: 'Okafor',
-            phone: '08123456789',
-            state: 'Enugu',
-            address: '12 Ogui Road, Enugu',
+            phone: '08023456789',
+            state: 'Lagos',
+            address: '14 Admiralty Way, Lekki Phase 1',
+            total_amount: 35000,
             quantity: 1,
-            total_amount: 28000,
-            products: { name: 'Smart Wireless Earbuds Pro' },
+            products: { name: 'Mufasa Hair Growth Treatment (Pro)' },
           },
         ]);
-      } else if (orders.length === 0) {
+        setOrders([]);
+      } else {
         setOrders([
           {
-            id: 'ORD-881',
-            status: 'NEW',
-            total_amount: 35000,
-            shipping_address: 'Plot 14 Admiralty Way, Lekki Phase 1, Lagos',
-            customers: { first_name: 'Babajide', last_name: 'Sanwo', phone: '08023334455' },
-            order_items: [{ product_name: 'Luxury Chrono Watch (Gold Edition)', quantity: 1, price: 35000 }],
+            id: 'ord-101',
+            status: activeCategory === 'TODAY_SCHEDULE' ? 'SCHEDULED' : 'NEW',
+            total_amount: 48500,
+            shipping_address: 'Block B4 Flat 3, 1004 Estate, Victoria Island',
+            shipping_city: 'Lagos',
+            scheduled_date: activeCategory === 'TODAY_SCHEDULE' ? '2026-08-02' : undefined,
+            customers: {
+              first_name: 'Chinedu',
+              last_name: 'Eze',
+              phone: '08123456780',
+            },
+            order_items: [
+              { id: 'item-1', product_name: 'Herbal Beard Oil Max', quantity: 2, unit_price: 24250 },
+            ],
           },
           {
-            id: 'ORD-882',
+            id: 'ord-102',
             status: 'NEW',
-            total_amount: 54000,
-            shipping_address: 'House 5, 2nd Avenue, Gwarinpa, Abuja FCT',
-            customers: { first_name: 'Fatima', last_name: 'Usman', phone: '08139998877' },
-            order_items: [{ product_name: 'Leather Executive Bag', quantity: 2, price: 27000 }],
+            total_amount: 22000,
+            shipping_address: '15 Gana Street, Maitama',
+            shipping_city: 'Abuja',
+            customers: {
+              first_name: 'Fatima',
+              last_name: 'Bello',
+              phone: '09012345678',
+            },
+            order_items: [
+              { id: 'item-2', product_name: 'Skin Radiance Glow Butter', quantity: 1, unit_price: 22000 },
+            ],
           },
         ]);
+        setCarts([]);
       }
     } finally {
       setLoading(false);
@@ -159,26 +179,10 @@ export function CallCenterScreen({ category, onCategoryChange }: CallCenterScree
     }, 4000);
   };
 
-  // Handlers
+  // Action Handlers
   const handleOpenConfirm = (order: CallLeadOrder) => {
     setSelectedOrder(order);
     setConfirmModalVisible(true);
-  };
-
-  const executeConfirm = async () => {
-    if (!selectedOrder) return;
-    setConfirming(true);
-    try {
-      const result = await confirmOrderMobile(selectedOrder.id);
-      setConfirmModalVisible(false);
-      const hubMsg = result.hubAssigned && result.hubName ? `Assigned to: ${result.hubName}` : 'No hub matched';
-      showNotification(`Order confirmed! ${hubMsg}`, 'success');
-      loadData();
-    } catch (err: any) {
-      showNotification(err.message || 'Failed to confirm order', 'error');
-    } finally {
-      setConfirming(false);
-    }
   };
 
   const handleOpenSchedule = (order: CallLeadOrder) => {
@@ -186,23 +190,8 @@ export function CallCenterScreen({ category, onCategoryChange }: CallCenterScree
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     setScheduleDate(tomorrow.toISOString().split('T')[0]);
-    setScheduleComment('Customer requested callback tomorrow');
+    setScheduleComment('');
     setScheduleModalVisible(true);
-  };
-
-  const executeSchedule = async () => {
-    if (!selectedOrder) return;
-    setScheduling(true);
-    try {
-      await scheduleOrderMobile(selectedOrder.id, scheduleDate, scheduleComment);
-      setScheduleModalVisible(false);
-      showNotification(`Callback scheduled for ${scheduleDate}`, 'success');
-      loadData();
-    } catch (err: any) {
-      showNotification(err.message || 'Failed to schedule', 'error');
-    } finally {
-      setScheduling(false);
-    }
   };
 
   const handleOpenCancel = (order: CallLeadOrder) => {
@@ -211,13 +200,48 @@ export function CallCenterScreen({ category, onCategoryChange }: CallCenterScree
     setCancelModalVisible(true);
   };
 
+  const handleOpenScripts = (order: CallLeadOrder) => {
+    setSelectedOrder(order);
+    setScriptsModalVisible(true);
+  };
+
+  const executeConfirm = async () => {
+    if (!selectedOrder) return;
+    setConfirming(true);
+    try {
+      const res = await confirmOrderMobile(selectedOrder.id);
+      setConfirmModalVisible(false);
+      showNotification(`Order confirmed! Assigned to regional hub (${res.hub_name || 'Matched Hub'}).`);
+      loadData();
+    } catch (err: any) {
+      showNotification(err.message || 'Failed to confirm order', 'error');
+    } finally {
+      setConfirming(false);
+    }
+  };
+
+  const executeSchedule = async () => {
+    if (!selectedOrder || !scheduleDate) return;
+    setScheduling(true);
+    try {
+      await scheduleOrderMobile(selectedOrder.id, scheduleDate, scheduleComment);
+      setScheduleModalVisible(false);
+      showNotification(`Callback scheduled for ${scheduleDate}!`);
+      loadData();
+    } catch (err: any) {
+      showNotification(err.message || 'Failed to schedule', 'error');
+    } finally {
+      setScheduling(false);
+    }
+  };
+
   const executeCancel = async () => {
     if (!selectedOrder) return;
     setCancelling(true);
     try {
       await markOrderCancelledMobile(selectedOrder.id, cancelReason);
       setCancelModalVisible(false);
-      showNotification('Order marked as cancelled', 'success');
+      showNotification('Order marked as cancelled.');
       loadData();
     } catch (err: any) {
       showNotification(err.message || 'Failed to cancel', 'error');
@@ -230,7 +254,7 @@ export function CallCenterScreen({ category, onCategoryChange }: CallCenterScree
     setRecoveringCartId(cart.id);
     try {
       await recoverAbandonedCartMobile(cart);
-      showNotification('Cart converted into a live order!', 'success');
+      showNotification('Cart recovered and converted to active order! 🎉');
       loadData();
     } catch (err: any) {
       showNotification(err.message || 'Failed to recover cart', 'error');
@@ -239,13 +263,8 @@ export function CallCenterScreen({ category, onCategoryChange }: CallCenterScree
     }
   };
 
-  const handleOpenScripts = (order: CallLeadOrder) => {
-    setSelectedOrder(order);
-    setScriptsModalVisible(true);
-  };
-
-  // Filtered lists based on search
-  const q = searchQuery.toLowerCase();
+  // Filter Logic
+  const q = searchQuery.toLowerCase().trim();
   const filteredOrders = orders.filter((o) => {
     const cust = o.customers || {};
     const name = `${cust.first_name || ''} ${cust.last_name || ''}`.toLowerCase();
@@ -260,15 +279,6 @@ export function CallCenterScreen({ category, onCategoryChange }: CallCenterScree
     const item = (c.products?.name || '').toLowerCase();
     return name.includes(q) || phone.includes(q) || item.includes(q);
   });
-
-  const menuButtons = [
-    { key: 'NEW_QUEUE' as const, label: '📞 Call Queue', count: menuCounts.newQueue, color: '#60a5fa' },
-    { key: 'TODAY_SCHEDULE' as const, label: "📅 Today's Scheduled", count: menuCounts.todaySchedule, color: '#38bdf8' },
-    { key: 'TOMORROW_SCHEDULE' as const, label: "🗓️ Tomorrow's Scheduled", count: menuCounts.tomorrowSchedule, color: '#facc15' },
-    { key: 'ABANDONED_ORDERS' as const, label: '⚠️ Abandoned Orders', count: menuCounts.abandonedOrders, color: '#f87171' },
-    { key: 'ABANDONED_CARTS' as const, label: '🛒 Abandoned Carts', count: menuCounts.abandonedCarts, color: '#fb923c' },
-    { key: 'ALL_HISTORY' as const, label: '📜 All Leads', count: null, color: '#c084fc' },
-  ];
 
   const cancelReasonOptions = [
     'Customer changed mind',
@@ -296,9 +306,16 @@ export function CallCenterScreen({ category, onCategoryChange }: CallCenterScree
       {/* Search Bar & Script button */}
       <View style={styles.searchRow}>
         <TextInput
-          style={styles.searchInput}
+          style={[
+            styles.searchInput,
+            {
+              backgroundColor: isDark ? 'rgba(15, 23, 42, 0.8)' : 'rgba(255, 255, 255, 0.92)',
+              borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(226, 232, 240, 0.95)',
+              color: isDark ? '#f8fafc' : '#0f172a',
+            },
+          ]}
           placeholder="🔍 Search name, phone, order ID..."
-          placeholderTextColor="#64748b"
+          placeholderTextColor={isDark ? '#64748b' : '#94a3b8'}
           value={searchQuery}
           onChangeText={setSearchQuery}
         />
@@ -325,8 +342,12 @@ export function CallCenterScreen({ category, onCategoryChange }: CallCenterScree
           filteredCarts.length === 0 ? (
             <View style={styles.emptyContainer}>
               <Text style={styles.emptyIcon}>🛒✨</Text>
-              <Text style={styles.emptyTitle}>No Abandoned Carts</Text>
-              <Text style={styles.emptySub}>All prospective customer carts have been recovered.</Text>
+              <Text style={[styles.emptyTitle, { color: isDark ? '#f8fafc' : '#0f172a' }]}>
+                No Abandoned Carts
+              </Text>
+              <Text style={[styles.emptySub, { color: isDark ? '#64748b' : '#64748b' }]}>
+                All prospective customer carts have been recovered.
+              </Text>
             </View>
           ) : (
             filteredCarts.map((cart) => (
@@ -335,14 +356,19 @@ export function CallCenterScreen({ category, onCategoryChange }: CallCenterScree
                 cart={cart}
                 onRecover={handleRecoverCart}
                 recovering={recoveringCartId === cart.id}
+                theme={theme}
               />
             ))
           )
         ) : filteredOrders.length === 0 ? (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyIcon}>🎉</Text>
-            <Text style={styles.emptyTitle}>No Orders In This Menu</Text>
-            <Text style={styles.emptySub}>No leads pending for this category.</Text>
+            <Text style={[styles.emptyTitle, { color: isDark ? '#f8fafc' : '#0f172a' }]}>
+              No Orders In This Menu
+            </Text>
+            <Text style={[styles.emptySub, { color: isDark ? '#64748b' : '#64748b' }]}>
+              No leads pending for this category.
+            </Text>
           </View>
         ) : (
           filteredOrders.map((order) => (
@@ -353,6 +379,7 @@ export function CallCenterScreen({ category, onCategoryChange }: CallCenterScree
               onSchedule={handleOpenSchedule}
               onCancel={handleOpenCancel}
               onOpenScripts={handleOpenScripts}
+              theme={theme}
             />
           ))
         )}
@@ -363,23 +390,32 @@ export function CallCenterScreen({ category, onCategoryChange }: CallCenterScree
         visible={confirmModalVisible}
         onClose={() => setConfirmModalVisible(false)}
         title="✅ Confirm Order & Assign Hub"
+        theme={theme}
       >
         {selectedOrder && (
           <View style={styles.modalContent}>
-            <Text style={styles.modalSub}>
+            <Text style={[styles.modalSub, { color: isDark ? '#94a3b8' : '#64748b' }]}>
               Confirming will automatically match the customer's state with an active regional partner hub and deduct inventory stock.
             </Text>
-            <View style={styles.modalDetailBox}>
-              <Text style={styles.modalDetailText}>
-                <Text style={{ fontWeight: 'bold', color: '#94a3b8' }}>Customer: </Text>
+            <View
+              style={[
+                styles.modalDetailBox,
+                {
+                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(241, 245, 249, 0.8)',
+                  borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(226, 232, 240, 0.9)',
+                },
+              ]}
+            >
+              <Text style={[styles.modalDetailText, { color: isDark ? '#e2e8f0' : '#1e293b' }]}>
+                <Text style={{ fontWeight: 'bold', color: isDark ? '#94a3b8' : '#64748b' }}>Customer: </Text>
                 {selectedOrder.customers?.first_name} {selectedOrder.customers?.last_name}
               </Text>
-              <Text style={styles.modalDetailText}>
-                <Text style={{ fontWeight: 'bold', color: '#94a3b8' }}>Address: </Text>
+              <Text style={[styles.modalDetailText, { color: isDark ? '#e2e8f0' : '#1e293b' }]}>
+                <Text style={{ fontWeight: 'bold', color: isDark ? '#94a3b8' : '#64748b' }}>Address: </Text>
                 {selectedOrder.shipping_address}
               </Text>
-              <Text style={styles.modalDetailText}>
-                <Text style={{ fontWeight: 'bold', color: '#94a3b8' }}>Total Amount: </Text>
+              <Text style={[styles.modalDetailText, { color: isDark ? '#e2e8f0' : '#1e293b' }]}>
+                <Text style={{ fontWeight: 'bold', color: isDark ? '#94a3b8' : '#64748b' }}>Total Amount: </Text>
                 ₦{(selectedOrder.total_amount || 0).toLocaleString()} (POD)
               </Text>
             </View>
@@ -405,26 +441,47 @@ export function CallCenterScreen({ category, onCategoryChange }: CallCenterScree
         visible={scheduleModalVisible}
         onClose={() => setScheduleModalVisible(false)}
         title="🗓️ Schedule Customer Callback"
+        theme={theme}
       >
         {selectedOrder && (
           <View style={styles.modalContent}>
-            <Text style={styles.inputLabel}>Callback Date (YYYY-MM-DD)</Text>
+            <Text style={[styles.inputLabel, { color: isDark ? '#94a3b8' : '#475569' }]}>
+              Callback Date (YYYY-MM-DD)
+            </Text>
             <TextInput
-              style={styles.modalInput}
+              style={[
+                styles.modalInput,
+                {
+                  backgroundColor: isDark ? 'rgba(15, 23, 42, 0.8)' : 'rgba(255, 255, 255, 0.95)',
+                  borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(203, 213, 225, 0.9)',
+                  color: isDark ? '#ffffff' : '#0f172a',
+                },
+              ]}
               value={scheduleDate}
               onChangeText={setScheduleDate}
               placeholder="e.g. 2026-08-05"
-              placeholderTextColor="#64748b"
+              placeholderTextColor={isDark ? '#64748b' : '#94a3b8'}
             />
 
-            <Text style={styles.inputLabel}>Follow-up Note / Reason</Text>
+            <Text style={[styles.inputLabel, { color: isDark ? '#94a3b8' : '#475569' }]}>
+              Follow-up Note / Reason
+            </Text>
             <TextInput
-              style={[styles.modalInput, { height: 70, textAlignVertical: 'top' }]}
+              style={[
+                styles.modalInput,
+                {
+                  height: 70,
+                  textAlignVertical: 'top',
+                  backgroundColor: isDark ? 'rgba(15, 23, 42, 0.8)' : 'rgba(255, 255, 255, 0.95)',
+                  borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(203, 213, 225, 0.9)',
+                  color: isDark ? '#ffffff' : '#0f172a',
+                },
+              ]}
               multiline
               value={scheduleComment}
               onChangeText={setScheduleComment}
               placeholder="e.g. Customer will be home on Friday after 4 PM"
-              placeholderTextColor="#64748b"
+              placeholderTextColor={isDark ? '#64748b' : '#94a3b8'}
             />
 
             <TouchableOpacity
@@ -448,15 +505,22 @@ export function CallCenterScreen({ category, onCategoryChange }: CallCenterScree
         visible={cancelModalVisible}
         onClose={() => setCancelModalVisible(false)}
         title="❌ Cancel Order"
+        theme={theme}
       >
         {selectedOrder && (
           <View style={styles.modalContent}>
-            <Text style={styles.inputLabel}>Select Reason for Cancellation</Text>
+            <Text style={[styles.inputLabel, { color: isDark ? '#94a3b8' : '#475569' }]}>
+              Select Reason for Cancellation
+            </Text>
             {cancelReasonOptions.map((reason) => (
               <TouchableOpacity
                 key={reason}
                 style={[
                   styles.reasonOption,
+                  {
+                    backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(241, 245, 249, 0.8)',
+                    borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(226, 232, 240, 0.9)',
+                  },
                   cancelReason === reason && styles.reasonOptionSelected,
                 ]}
                 onPress={() => setCancelReason(reason)}
@@ -464,6 +528,7 @@ export function CallCenterScreen({ category, onCategoryChange }: CallCenterScree
                 <Text
                   style={[
                     styles.reasonText,
+                    { color: isDark ? '#cbd5e1' : '#334155' },
                     cancelReason === reason && styles.reasonTextSelected,
                   ]}
                 >
@@ -493,6 +558,7 @@ export function CallCenterScreen({ category, onCategoryChange }: CallCenterScree
         visible={scriptsModalVisible}
         onClose={() => setScriptsModalVisible(false)}
         selectedOrder={selectedOrder}
+        theme={theme}
       />
     </View>
   );
@@ -501,43 +567,6 @@ export function CallCenterScreen({ category, onCategoryChange }: CallCenterScree
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  menuScrollWrapper: {
-    marginBottom: 12,
-  },
-  menuScrollContainer: {
-    flexDirection: 'row',
-    gap: 8,
-    paddingVertical: 4,
-  },
-  menuPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(15, 23, 42, 0.75)',
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    gap: 8,
-  },
-  menuPillActive: {
-    backgroundColor: 'rgba(124, 58, 237, 0.25)',
-    borderWidth: 1.5,
-  },
-  menuPillText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#94a3b8',
-  },
-  countBadge: {
-    borderRadius: 10,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  countBadgeText: {
-    fontSize: 10,
-    fontWeight: '800',
   },
   feedbackBanner: {
     borderRadius: 10,
@@ -567,14 +596,11 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.8)',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 13,
-    color: '#f8fafc',
   },
   openScriptsBtn: {
     backgroundColor: '#7c3aed',
@@ -603,11 +629,9 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#f8fafc',
   },
   emptySub: {
     fontSize: 13,
-    color: '#64748b',
     marginTop: 4,
   },
   modalContent: {
@@ -615,45 +639,35 @@ const styles = StyleSheet.create({
   },
   modalSub: {
     fontSize: 12,
-    color: '#94a3b8',
     lineHeight: 18,
     marginBottom: 14,
   },
   modalDetailBox: {
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
     marginBottom: 16,
     gap: 6,
   },
   modalDetailText: {
     fontSize: 13,
-    color: '#e2e8f0',
   },
   inputLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#94a3b8',
     marginBottom: 6,
   },
   modalInput: {
-    backgroundColor: 'rgba(15, 23, 42, 0.8)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
     borderRadius: 10,
     padding: 10,
     fontSize: 13,
-    color: '#ffffff',
     marginBottom: 14,
   },
   reasonOption: {
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
     borderRadius: 10,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
     marginBottom: 8,
   },
   reasonOptionSelected: {
@@ -661,12 +675,11 @@ const styles = StyleSheet.create({
     borderColor: '#ef4444',
   },
   reasonText: {
-    color: '#cbd5e1',
     fontSize: 13,
     fontWeight: '500',
   },
   reasonTextSelected: {
-    color: '#fca5a5',
+    color: '#ef4444',
     fontWeight: '700',
   },
   modalSubmitBtn: {

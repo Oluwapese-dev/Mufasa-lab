@@ -2,14 +2,17 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Linking, Alert } from 'react-native';
 import { GlassModal } from '../ui/GlassModal';
 import { CallLeadOrder, formatPhoneWithCountryCode } from '../../lib/api/callCenter';
+import { ThemeColors } from '../../lib/theme';
 
 interface ScriptsModalProps {
   visible: boolean;
   onClose: () => void;
   selectedOrder?: CallLeadOrder | null;
+  theme?: ThemeColors;
 }
 
-export function ScriptsModal({ visible, onClose, selectedOrder }: ScriptsModalProps) {
+export function ScriptsModal({ visible, onClose, selectedOrder, theme }: ScriptsModalProps) {
+  const isDark = theme?.mode !== 'light';
   const [activeTab, setActiveTab] = useState<'pitch' | 'objections' | 'closing'>('pitch');
 
   const customerName = selectedOrder?.customers?.first_name || 'Customer';
@@ -67,15 +70,27 @@ export function ScriptsModal({ visible, onClose, selectedOrder }: ScriptsModalPr
   };
 
   return (
-    <GlassModal visible={visible} onClose={onClose} title="📚 Interactive Call Scripts">
-      <View style={styles.tabContainer}>
+    <GlassModal visible={visible} onClose={onClose} title="📚 Interactive Call Scripts" theme={theme}>
+      <View
+        style={[
+          styles.tabContainer,
+          {
+            backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)',
+          },
+        ]}
+      >
         {(['pitch', 'objections', 'closing'] as const).map((tab) => (
           <TouchableOpacity
             key={tab}
             style={[styles.tabBtn, activeTab === tab && styles.tabBtnActive]}
             onPress={() => setActiveTab(tab)}
           >
-            <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>
+            <Text
+              style={[
+                styles.tabText,
+                { color: activeTab === tab ? '#ffffff' : isDark ? '#94a3b8' : '#64748b' },
+              ]}
+            >
               {tab.toUpperCase()}
             </Text>
           </TouchableOpacity>
@@ -84,9 +99,32 @@ export function ScriptsModal({ visible, onClose, selectedOrder }: ScriptsModalPr
 
       <View style={styles.scriptsList}>
         {scripts[activeTab].map((item, idx) => (
-          <View key={idx} style={styles.scriptCard}>
-            <Text style={styles.scriptTitle}>{item.title}</Text>
-            <Text style={styles.scriptContent}>{item.content}</Text>
+          <View
+            key={idx}
+            style={[
+              styles.scriptCard,
+              {
+                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(241, 245, 249, 0.75)',
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(226, 232, 240, 0.9)',
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.scriptTitle,
+                { color: isDark ? '#38bdf8' : '#0284c7' },
+              ]}
+            >
+              {item.title}
+            </Text>
+            <Text
+              style={[
+                styles.scriptContent,
+                { color: isDark ? '#e2e8f0' : '#334155' },
+              ]}
+            >
+              {item.content}
+            </Text>
             {selectedOrder && (
               <TouchableOpacity
                 style={styles.sendWhatsAppBtn}
@@ -105,7 +143,6 @@ export function ScriptsModal({ visible, onClose, selectedOrder }: ScriptsModalPr
 const styles = StyleSheet.create({
   tabContainer: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
     borderRadius: 12,
     padding: 4,
     marginBottom: 16,
@@ -122,32 +159,24 @@ const styles = StyleSheet.create({
   tabText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#94a3b8',
-  },
-  tabTextActive: {
-    color: '#ffffff',
   },
   scriptsList: {
     gap: 12,
   },
   scriptCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
     padding: 14,
     marginBottom: 10,
   },
   scriptTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#38bdf8',
     marginBottom: 6,
   },
   scriptContent: {
     fontSize: 13,
     lineHeight: 19,
-    color: '#e2e8f0',
   },
   sendWhatsAppBtn: {
     marginTop: 10,
