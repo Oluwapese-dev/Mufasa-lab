@@ -23,7 +23,6 @@ export function NotificationManager({ onNewAlert }: NotificationManagerProps) {
 
   const playDingDong = async () => {
     try {
-      // Force audio to play even if the physical silent switch is ON
       await Audio.setAudioModeAsync({
         playsInSilentModeIOS: true,
         staysActiveInBackground: true,
@@ -36,36 +35,42 @@ export function NotificationManager({ onNewAlert }: NotificationManagerProps) {
       }
 
       const { sound } = await Audio.Sound.createAsync(
-        require('../../assets/notification.wav'),
-        { shouldPlay: true, volume: 1.0 }
+        require('../../assets/notification.wav')
       );
       soundRef.current = sound;
+      await sound.setVolumeAsync(1.0);
+      await sound.playAsync();
     } catch (error) {
       console.warn('Failed to play notification sound', error);
     }
   };
 
+  const onNewAlertRef = useRef(onNewAlert);
+  useEffect(() => {
+    onNewAlertRef.current = onNewAlert;
+  }, [onNewAlert]);
+
   const notify = async (title: string, body: string) => {
-    // Pass alert to App state
-    if (onNewAlert) {
-      onNewAlert(title, body);
+    if (onNewAlertRef.current) {
+      onNewAlertRef.current(title, body);
     }
-
-    // 1. Play the loud bypassing sound
     await playDingDong();
-
-    // 2. Trigger the local visual push notification banner
     await Notifications.scheduleNotificationAsync({
-      content: {
-        title,
-        body,
-        data: { url: '/call-center' },
-      },
-      trigger: null, // trigger immediately
+      content: { title, body, data: { url: '/call-center' } },
+      trigger: null,
     });
   };
 
   useEffect(() => {
+    // Listen for any incoming push notification (e.g. from Webhook) while app is open
+    const subscription = Notifications.addNotificationReceivedListener((notification) => {
+      playDingDong();
+      if (onNewAlertRef.current) {
+        const title = notification.request.content.title || 'Notification';
+        const body = notification.request.content.body || '';
+        onNewAlertRef.current(title, body);
+      }
+    });
     const requestPermissionsAndToken = async () => {
       if (Platform.OS !== 'web') {
         let finalStatus = (await Notifications.getPermissionsAsync()).status;
@@ -138,6 +143,7 @@ export function NotificationManager({ onNewAlert }: NotificationManagerProps) {
       .subscribe();
 
     return () => {
+      subscription.remove();
       supabase.removeChannel(ordersSubscription);
       supabase.removeChannel(cartsSubscription);
       if (soundRef.current) {
