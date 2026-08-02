@@ -22,7 +22,7 @@ export function CustomerSegmentsScreen({ theme }: { theme: ThemeColors }) {
         .from('customers')
         .select('id, first_name, last_name, phone, ltv, total_orders, last_order_date')
         .order('ltv', { ascending: false })
-        .limit(100);
+        .limit(5);
 
       if (!error && data) {
         setCustomers(data);
@@ -65,9 +65,9 @@ export function CustomerSegmentsScreen({ theme }: { theme: ThemeColors }) {
   return (
     <ScrollView showsVerticalScrollIndicator={false}>
       <GlassCard theme={theme} style={styles.cardContainer}>
-        <Text style={[styles.cardTitle, { color: theme.text }]}>📊 Customer Segments</Text>
+        <Text style={[styles.cardTitle, { color: theme.text }]}>📊 Top 5 Customers</Text>
         <Text style={[styles.cardDesc, { color: theme.textMuted }]}>
-          Auto-grouped by RFM (Recency, Frequency, Monetary). Top 100 recent active customers.
+          Showing the top 5 customers with the highest lifetime purchasing power.
         </Text>
 
         {displayOrder.map((segment) => {
