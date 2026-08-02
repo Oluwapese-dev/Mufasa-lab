@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { hasAccessToRoute, getDefaultRouteForRole } from '@/lib/rbac'
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -7,12 +8,14 @@ export async function updateSession(request: NextRequest) {
   })
 
   const pathname = request.nextUrl.pathname;
-  const isAuthPage = pathname.startsWith('/login');
+  const isAuthPage = pathname.startsWith('/login') || pathname.startsWith('/auth');
   const isPublicRoute = 
     pathname.startsWith('/embed') || 
     pathname.startsWith('/funnel') || 
     pathname.startsWith('/api') || 
-    pathname.startsWith('/track');
+    pathname.startsWith('/track') ||
+    pathname.startsWith('/_next') ||
+    pathname === '/favicon.ico';
 
   // Fast path for public routes - completely bypass auth checks and cookies
   if (isPublicRoute) {
@@ -57,58 +60,30 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  let userRole = request.cookies.get('mufasa_user_role')?.value
-
-  if (user && !userRole) {
+  if (user) {
+    // Fetch user role from staff_profiles for real-time accuracy
     const { data: profile } = await supabase
       .from('staff_profiles')
       .select('role')
       .eq('id', user.id)
-      .single()
+      .single();
 
-    userRole = profile?.role || (user.user_metadata?.role as string) || 'SUPER_ADMIN'
-  }
+    const role = (profile?.role || (user.user_metadata?.role as string) || 'SUPER_ADMIN').toUpperCase();
 
-  const role = userRole || 'SUPER_ADMIN'
-
-
-  // Restrict HUB_MANAGER from accessing main app / non-hub routes
-  if (user && role === 'HUB_MANAGER' && !pathname.startsWith('/hub') && !isAuthPage) {
-    const url = request.nextUrl.clone()
-    url.pathname = '/hub'
-    return NextResponse.redirect(url)
-  }
-
-  // Restrict NON-HUB users from accessing hub routes (optional security safeguard)
-  if (user && role !== 'HUB_MANAGER' && role !== 'SUPER_ADMIN' && pathname.startsWith('/hub')) {
-    const url = request.nextUrl.clone()
-    url.pathname = '/'
-    return NextResponse.redirect(url)
-  }
-
-  // If there is a user and the route is /login, redirect to / (or their dashboard)
-  if (user && isAuthPage) {
-    const url = request.nextUrl.clone()
-    switch (role) {
-      case 'CALL_CENTER_AGENT':
-      case 'CALL_CENTER_SUPERVISOR':
-        url.pathname = '/call-center'
-        break
-      case 'HUB_MANAGER':
-        url.pathname = '/hub'
-        break
-      case 'DELIVERY_DRIVER':
-        url.pathname = '/driver'
-        break
-      case 'WAREHOUSE_MANAGER':
-      case 'INVENTORY_CLERK':
-        url.pathname = '/warehouse'
-        break
-      default:
-        url.pathname = '/'
+    // If user is logged in and visits login page, redirect to their home dashboard
+    if (isAuthPage) {
+      const url = request.nextUrl.clone();
+      url.pathname = getDefaultRouteForRole(role);
+      return NextResponse.redirect(url);
     }
-    return NextResponse.redirect(url)
+
+    // Check Route-level access using RBAC
+    if (!hasAccessToRoute(role, pathname)) {
+      const url = request.nextUrl.clone();
+      url.pathname = getDefaultRouteForRole(role);
+      return NextResponse.redirect(url);
+    }
   }
 
-  return supabaseResponse
+  return supabaseResponse;
 }

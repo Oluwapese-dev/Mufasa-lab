@@ -58,8 +58,9 @@ export function Sidebar({
   const pathname = usePathname();
   const [activeCategory, setActiveCategory] = useState<'dashboard' | 'crm' | 'logistics' | 'products' | 'system'>('dashboard');
 
-  // Filter Rail Categories based on role
-  const allowedRails = ROLE_ALLOWED_RAILS[designation as string] || [];
+  // Filter Rail Categories based on role (default to SUPER_ADMIN if unspecified)
+  const normalizedRole = (designation || "SUPER_ADMIN").toUpperCase();
+  const allowedRails = ROLE_ALLOWED_RAILS[normalizedRole] || ROLE_ALLOWED_RAILS["SUPER_ADMIN"];
   
   const railCategories = [
     { id: 'dashboard', title: 'Dashboard & Reports', icon: Home },
@@ -103,6 +104,7 @@ export function Sidebar({
         { name: "Driver Deliveries", href: "/driver", icon: MapPin, badge: "LIVE", badgeColor: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20" },
         { name: "Overdue Deliveries", href: "/logistics/overdue", icon: CalendarClock, badge: "STUCK", badgeColor: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20" },
         { name: "Regional Locations", href: "/logistics", icon: Compass },
+        { name: "Regional Hub (Ops)", href: "/hub", icon: Warehouse, badge: "HUB", badgeColor: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20" },
         { name: "Warehouse & Stock", href: "/warehouse", icon: Warehouse },
         { name: "Inventory Audit Trail", href: "/inventory", icon: Boxes },
       ]

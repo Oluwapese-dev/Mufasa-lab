@@ -41,6 +41,16 @@
 | **Finance / Accountant**| Read-only access to sales, revenue metrics, and order financial history. |
 
 ---
+Role Mappings Overview
+SUPER_ADMIN / ADMIN: Full system access.
+
+WAREHOUSE_MANAGER: /logistics/*, /warehouse/*, /inventory/*, /products/*.
+
+CALL_CENTER_AGENT: /call-center/*, /orders/*, /customers/*.
+
+DELIVERY_DRIVER: /driver/*.
+
+OPERATIONS_MANAGER: /analytics/*, /logistics/*, /orders/*, /customers/*
 
 ## 🚀 Environment Variables (`.env`)
 
