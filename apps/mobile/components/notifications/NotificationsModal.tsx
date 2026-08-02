@@ -17,9 +17,10 @@ interface NotificationsModalProps {
   theme: ThemeColors;
   onAlertClick?: (alert: AlertMessage) => void;
   onClearAll?: () => void;
+  onTestSound?: () => void;
 }
 
-export function NotificationsModal({ visible, onClose, alerts, theme, onAlertClick, onClearAll }: NotificationsModalProps) {
+export function NotificationsModal({ visible, onClose, alerts, theme, onAlertClick, onClearAll, onTestSound }: NotificationsModalProps) {
   const isDark = theme.mode === 'dark';
   
   const fadeAnim = useRef(new Animated.Value(1)).current;
@@ -67,6 +68,9 @@ export function NotificationsModal({ visible, onClose, alerts, theme, onAlertCli
           <View style={styles.header}>
             <Text style={[styles.title, { color: theme.text }]}>🔔 Notifications</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <TouchableOpacity onPress={onTestSound} activeOpacity={0.7}>
+                <Text style={{ color: '#a855f7', fontSize: 12, fontWeight: 'bold' }}>Test Sound</Text>
+              </TouchableOpacity>
               {alerts.length > 0 && (
                 <TouchableOpacity onPress={handleClearAll} activeOpacity={0.7}>
                   <Text style={{ color: '#EF4444', fontSize: 12, fontWeight: 'bold' }}>Clear All</Text>

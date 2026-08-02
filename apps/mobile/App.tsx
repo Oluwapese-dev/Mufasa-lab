@@ -22,6 +22,7 @@ import { CallMenuCategory } from './lib/api/callCenter';
 import { ThemeMode, darkTheme, lightTheme } from './lib/theme';
 import { NotificationManager } from './components/notifications/NotificationManager';
 import { NotificationsModal, AlertMessage } from './components/notifications/NotificationsModal';
+import { Audio } from 'expo-av';
 
 export default function App() {
   const [themeMode, setThemeMode] = useState<ThemeMode>('dark');
@@ -203,6 +204,17 @@ export default function App() {
           handleSelectSidebarItem('call_queue', 'crm');
         }}
         onClearAll={() => setAlerts([])}
+        onTestSound={async () => {
+          try {
+            const { sound } = await Audio.Sound.createAsync(
+              require('./assets/notification.wav')
+            );
+            await sound.setVolumeAsync(1.0);
+            await sound.playAsync();
+          } catch (e) {
+            console.error('Failed to test sound', e);
+          }
+        }}
       />
 
       {/* Sidebar Drawer Component */}
