@@ -4,12 +4,13 @@ import { supabase } from '../../lib/supabase';
 import { Audio } from 'expo-av';
 import * as Notifications from 'expo-notifications';
 
-// Configure Notifications to show visual banner when app is in foreground
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowAlert: true,
     shouldPlaySound: false, // We handle the sound manually to bypass silent switch
     shouldSetBadge: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
   }),
 });
 

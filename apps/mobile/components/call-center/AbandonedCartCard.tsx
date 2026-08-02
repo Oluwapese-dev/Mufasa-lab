@@ -45,7 +45,7 @@ export function AbandonedCartCard({ cart, onRecover, recovering, theme }: Abando
     const itemsText = `${productName}, ${cart.quantity || 1}Qty`;
     const address = cart.address || 'Address not specified';
     const state = cart.state || '';
-    const date = new Date(cart.created_at || Date.now()).toLocaleDateString('en-GB');
+    const date = new Date(cart.last_active_at || Date.now()).toLocaleDateString('en-GB');
 
     const message = 
       `Cart #${cart.id.slice(0, 8)}\n` +

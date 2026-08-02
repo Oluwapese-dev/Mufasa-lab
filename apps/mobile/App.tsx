@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   StyleSheet,
   Text,
@@ -34,9 +35,30 @@ export default function App() {
   const theme = themeMode === 'dark' ? darkTheme : lightTheme;
   const isDark = themeMode === 'dark';
 
-  const toggleTheme = () => {
-    setThemeMode((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  const toggleTheme = async () => {
+    const newTheme = themeMode === 'dark' ? 'light' : 'dark';
+    setThemeMode(newTheme);
+    try {
+      await AsyncStorage.setItem('app_theme', newTheme);
+    } catch (err) {
+      console.warn('Failed to save theme:', err);
+    }
   };
+
+  useEffect(() => {
+    // Load persisted theme on mount
+    const loadTheme = async () => {
+      try {
+        const savedTheme = await AsyncStorage.getItem('app_theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          setThemeMode(savedTheme);
+        }
+      } catch (err) {
+        console.warn('Failed to load theme:', err);
+      }
+    };
+    loadTheme();
+  }, []);
 
   useEffect(() => {
     if (activeItemId === 'driver') {
