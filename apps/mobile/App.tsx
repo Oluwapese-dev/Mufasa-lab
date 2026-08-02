@@ -16,8 +16,10 @@ import { CallCenterScreen } from './components/call-center/CallCenterScreen';
 import { MobileHeader } from './components/layout/MobileHeader';
 import { MobileSidebar } from './components/layout/MobileSidebar';
 import { CallMenuCategory } from './lib/api/callCenter';
+import { ThemeMode, darkTheme, lightTheme } from './lib/theme';
 
 export default function App() {
+  const [themeMode, setThemeMode] = useState<ThemeMode>('dark');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeItemId, setActiveItemId] = useState<string>('call_queue');
   const [activeCategoryId, setActiveCategoryId] = useState<string>('crm');
@@ -25,6 +27,13 @@ export default function App() {
 
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+
+  const theme = themeMode === 'dark' ? darkTheme : lightTheme;
+  const isDark = themeMode === 'dark';
+
+  const toggleTheme = () => {
+    setThemeMode((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   useEffect(() => {
     if (activeItemId === 'driver') {
@@ -130,16 +139,15 @@ export default function App() {
   ].includes(activeItemId);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar style="light" />
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
 
       {/* Web-aligned Mobile Header */}
       <MobileHeader
         onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
         isSidebarOpen={sidebarOpen}
-        profileName="Super Admin"
-        designation="SUPER_ADMIN"
-        activeTitle={getHeaderTitle()}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
 
       {/* Sidebar Drawer Component */}
@@ -150,6 +158,7 @@ export default function App() {
         onSelectItem={handleSelectSidebarItem}
         profileName="Super Admin"
         designation="SUPER_ADMIN"
+        theme={theme}
       />
 
       {/* Main Workspace Content */}
@@ -173,30 +182,57 @@ export default function App() {
         {/* DRIVER / DELIVERIES VIEW */}
         {activeItemId === 'driver' && (
           <ScrollView showsVerticalScrollIndicator={false}>
-            <View style={styles.card}>
+            <View
+              style={[
+                styles.card,
+                {
+                  backgroundColor: theme.cardBackground,
+                  borderColor: theme.cardBorder,
+                },
+              ]}
+            >
               <View style={styles.rowBetween}>
-                <Text style={styles.cardTitle}>🚚 Driver Deliveries</Text>
+                <Text style={[styles.cardTitle, { color: theme.text }]}>🚚 Driver Deliveries</Text>
                 <TouchableOpacity onPress={fetchDriverOrders}>
                   <View style={[styles.statusBadge, { backgroundColor: '#059669' }]}>
                     <Text style={{ color: '#fff', fontSize: 10, fontWeight: 'bold' }}>● REFRESH</Text>
                   </View>
                 </TouchableOpacity>
               </View>
-              <Text style={styles.cardDesc}>Deliveries assigned to you. Real-time sync with fulfillment hub.</Text>
+              <Text style={[styles.cardDesc, { color: theme.textMuted }]}>
+                Deliveries assigned to you. Real-time sync with fulfillment hub.
+              </Text>
 
               {loading ? (
-                <ActivityIndicator size="large" color="#3b82f6" style={{ marginVertical: 20 }} />
+                <ActivityIndicator size="large" color={theme.primary} style={{ marginVertical: 20 }} />
               ) : orders.length === 0 ? (
-                <Text style={{ color: '#64748b', textAlign: 'center', marginVertical: 20 }}>No active deliveries found.</Text>
+                <Text style={{ color: theme.textMuted, textAlign: 'center', marginVertical: 20 }}>
+                  No active deliveries found.
+                </Text>
               ) : (
                 orders.map((del) => (
-                  <View key={del.id} style={styles.itemBox}>
+                  <View
+                    key={del.id}
+                    style={[
+                      styles.itemBox,
+                      {
+                        backgroundColor: isDark ? 'rgba(30, 41, 59, 0.8)' : '#f8fafc',
+                        borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(226, 232, 240, 0.8)',
+                      },
+                    ]}
+                  >
                     <View style={styles.rowBetween}>
-                      <Text style={styles.itemTitle}>{del.customers?.first_name} {del.customers?.last_name}</Text>
+                      <Text style={[styles.itemTitle, { color: theme.text }]}>
+                        {del.customers?.first_name} {del.customers?.last_name}
+                      </Text>
                       <Text style={styles.statusBadge}>{del.status}</Text>
                     </View>
-                    <Text style={styles.itemSub}>{del.shipping_address || 'No address provided'}</Text>
-                    <Text style={styles.itemPrice}>Collect: ₦{(del.total_amount || 0).toLocaleString()}</Text>
+                    <Text style={[styles.itemSub, { color: theme.textMuted }]}>
+                      {del.shipping_address || 'No address provided'}
+                    </Text>
+                    <Text style={styles.itemPrice}>
+                      Collect: ₦{(del.total_amount || 0).toLocaleString()}
+                    </Text>
 
                     <View style={styles.rowBetween}>
                       <TouchableOpacity
@@ -219,15 +255,42 @@ export default function App() {
         {/* WAREHOUSE VIEW */}
         {activeItemId === 'warehouse' && (
           <ScrollView showsVerticalScrollIndicator={false}>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>🏬 Warehouse & Stock Management</Text>
-              <Text style={styles.cardDesc}>Quick Stock Count & Transfer Receiving</Text>
+            <View
+              style={[
+                styles.card,
+                {
+                  backgroundColor: theme.cardBackground,
+                  borderColor: theme.cardBorder,
+                },
+              ]}
+            >
+              <Text style={[styles.cardTitle, { color: theme.text }]}>🏬 Warehouse & Stock Management</Text>
+              <Text style={[styles.cardDesc, { color: theme.textMuted }]}>Quick Stock Count & Transfer Receiving</Text>
 
-              <View style={styles.itemBox}>
-                <Text style={styles.itemTitle}>Scan SKU / Barcode</Text>
-                <TextInput style={styles.input} placeholder="e.g. MUF-GLS-001" placeholderTextColor="#64748b" />
+              <View
+                style={[
+                  styles.itemBox,
+                  {
+                    backgroundColor: isDark ? 'rgba(30, 41, 59, 0.8)' : '#f8fafc',
+                    borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(226, 232, 240, 0.8)',
+                  },
+                ]}
+              >
+                <Text style={[styles.itemTitle, { color: theme.text }]}>Scan SKU / Barcode</Text>
+                <TextInput
+                  style={[
+                    styles.input,
+                    {
+                      backgroundColor: theme.inputBackground,
+                      color: theme.text,
+                      borderColor: theme.inputBorder,
+                    },
+                  ]}
+                  placeholder="e.g. MUF-GLS-001"
+                  placeholderTextColor={theme.textMuted}
+                />
 
-                <TouchableOpacity style={styles.btnPrimary}>
+                <TouchableOpacity style={[styles.btnPrimary, { backgroundColor: theme.primary }]}>
                   <Text style={styles.btnPrimaryText}>📷 Open Camera Scanner</Text>
                 </TouchableOpacity>
               </View>
@@ -238,17 +301,43 @@ export default function App() {
         {/* OVERVIEW / ANALYTICS VIEW */}
         {(activeItemId === 'overview' || activeItemId === 'analytics' || activeItemId === 'funnels') && (
           <ScrollView showsVerticalScrollIndicator={false}>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>📊 Executive Performance Overview</Text>
-              <Text style={styles.cardDesc}>Live telemetry from ad funnels and fulfillment</Text>
+            <View
+              style={[
+                styles.card,
+                {
+                  backgroundColor: theme.cardBackground,
+                  borderColor: theme.cardBorder,
+                },
+              ]}
+            >
+              <Text style={[styles.cardTitle, { color: theme.text }]}>📊 Executive Performance Overview</Text>
+              <Text style={[styles.cardDesc, { color: theme.textMuted }]}>Live telemetry from ad funnels and fulfillment</Text>
               <View style={styles.kpiGrid}>
-                <View style={styles.kpiBox}>
-                  <Text style={styles.kpiVal}>₦14.2M</Text>
-                  <Text style={styles.kpiLbl}>Monthly Revenue</Text>
+                <View
+                  style={[
+                    styles.kpiBox,
+                    {
+                      backgroundColor: isDark ? 'rgba(30, 41, 59, 0.9)' : '#f8fafc',
+                      borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(226,232,240,0.8)',
+                      borderWidth: 1,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.kpiVal, { color: theme.primary }]}>₦14.2M</Text>
+                  <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Monthly Revenue</Text>
                 </View>
-                <View style={styles.kpiBox}>
-                  <Text style={styles.kpiVal}>97.8%</Text>
-                  <Text style={styles.kpiLbl}>Delivery SLA</Text>
+                <View
+                  style={[
+                    styles.kpiBox,
+                    {
+                      backgroundColor: isDark ? 'rgba(30, 41, 59, 0.9)' : '#f8fafc',
+                      borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(226,232,240,0.8)',
+                      borderWidth: 1,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.kpiVal, { color: theme.primary }]}>97.8%</Text>
+                  <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Delivery SLA</Text>
                 </View>
               </View>
             </View>
@@ -258,12 +347,28 @@ export default function App() {
         {/* PRODUCTS CATALOG VIEW */}
         {activeItemId === 'products_catalog' && (
           <ScrollView showsVerticalScrollIndicator={false}>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>🛍️ Products Catalog</Text>
-              <Text style={styles.cardDesc}>Manage active commercial catalog items and prices</Text>
-              <View style={styles.itemBox}>
-                <Text style={styles.itemTitle}>Luxury Chrono Watch</Text>
-                <Text style={styles.itemSub}>SKU: WATCH-001 • In Stock: 42 units</Text>
+            <View
+              style={[
+                styles.card,
+                {
+                  backgroundColor: theme.cardBackground,
+                  borderColor: theme.cardBorder,
+                },
+              ]}
+            >
+              <Text style={[styles.cardTitle, { color: theme.text }]}>🛍️ Products Catalog</Text>
+              <Text style={[styles.cardDesc, { color: theme.textMuted }]}>Manage active commercial catalog items and prices</Text>
+              <View
+                style={[
+                  styles.itemBox,
+                  {
+                    backgroundColor: isDark ? 'rgba(30, 41, 59, 0.8)' : '#f8fafc',
+                    borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(226, 232, 240, 0.8)',
+                  },
+                ]}
+              >
+                <Text style={[styles.itemTitle, { color: theme.text }]}>Luxury Chrono Watch</Text>
+                <Text style={[styles.itemSub, { color: theme.textMuted }]}>SKU: WATCH-001 • In Stock: 42 units</Text>
                 <Text style={styles.itemPrice}>₦35,000</Text>
               </View>
             </View>
@@ -273,12 +378,28 @@ export default function App() {
         {/* SYSTEM / STAFF VIEW */}
         {(activeItemId === 'staff' || activeItemId === 'settings' || activeItemId === 'profile' || activeItemId === 'commissions' || activeItemId === 'integrations') && (
           <ScrollView showsVerticalScrollIndicator={false}>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>🛡️ System & Access Administration</Text>
-              <Text style={styles.cardDesc}>Role-based permissions and staff commission tracking</Text>
-              <View style={styles.itemBox}>
-                <Text style={styles.itemTitle}>Super Admin Access</Text>
-                <Text style={styles.itemSub}>Full system privilege over all regional hubs and call queues.</Text>
+            <View
+              style={[
+                styles.card,
+                {
+                  backgroundColor: theme.cardBackground,
+                  borderColor: theme.cardBorder,
+                },
+              ]}
+            >
+              <Text style={[styles.cardTitle, { color: theme.text }]}>🛡️ System & Access Administration</Text>
+              <Text style={[styles.cardDesc, { color: theme.textMuted }]}>Role-based permissions and staff commission tracking</Text>
+              <View
+                style={[
+                  styles.itemBox,
+                  {
+                    backgroundColor: isDark ? 'rgba(30, 41, 59, 0.8)' : '#f8fafc',
+                    borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(226, 232, 240, 0.8)',
+                  },
+                ]}
+              >
+                <Text style={[styles.itemTitle, { color: theme.text }]}>Super Admin Access</Text>
+                <Text style={[styles.itemSub, { color: theme.textMuted }]}>Full system privilege over all regional hubs and call queues.</Text>
               </View>
             </View>
           </ScrollView>
@@ -291,72 +412,6 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#090d16',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingTop: 45,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
-    backgroundColor: '#090d16',
-  },
-  menuToggleBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  menuToggleIcon: {
-    color: '#ffffff',
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  menuNotificationDot: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: '#a855f7',
-  },
-  headerTitleCenter: {
-    flex: 1,
-    paddingHorizontal: 12,
-  },
-  headerMainTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#ffffff',
-  },
-  headerCategorySubtitle: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#a855f7',
-    letterSpacing: 0.8,
-    marginTop: 1,
-  },
-  avatarButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    backgroundColor: '#6366f1',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
-  },
-  avatarText: {
-    fontSize: 18,
   },
   content: {
     flex: 1,
@@ -365,30 +420,24 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
   },
   card: {
-    backgroundColor: 'rgba(19, 28, 46, 0.8)',
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
   },
   cardTitle: {
     fontSize: 17,
     fontWeight: 'bold',
-    color: '#ffffff',
   },
   cardDesc: {
     fontSize: 12,
-    color: '#64748b',
     marginBottom: 16,
     marginTop: 2,
   },
   itemBox: {
-    backgroundColor: 'rgba(30, 41, 59, 0.8)',
     borderRadius: 14,
     padding: 14,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
   },
   rowBetween: {
     flexDirection: 'row',
@@ -398,7 +447,6 @@ const styles = StyleSheet.create({
   itemTitle: {
     fontSize: 15,
     fontWeight: 'bold',
-    color: '#ffffff',
   },
   statusBadge: {
     fontSize: 10,
@@ -412,7 +460,6 @@ const styles = StyleSheet.create({
   },
   itemSub: {
     fontSize: 12,
-    color: '#94a3b8',
     marginTop: 4,
   },
   itemPrice: {
@@ -422,7 +469,6 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   btnPrimary: {
-    backgroundColor: '#3b82f6',
     borderRadius: 10,
     paddingVertical: 10,
     alignItems: 'center',
@@ -447,11 +493,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   input: {
-    backgroundColor: '#0f172a',
     borderRadius: 10,
     padding: 12,
-    color: '#ffffff',
     marginTop: 8,
+    borderWidth: 1,
   },
   kpiGrid: {
     flexDirection: 'row',
@@ -459,7 +504,6 @@ const styles = StyleSheet.create({
   },
   kpiBox: {
     flex: 1,
-    backgroundColor: 'rgba(30, 41, 59, 0.9)',
     padding: 16,
     borderRadius: 14,
     marginHorizontal: 4,
@@ -468,11 +512,9 @@ const styles = StyleSheet.create({
   kpiVal: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#60a5fa',
   },
   kpiLbl: {
     fontSize: 10,
-    color: '#94a3b8',
     marginTop: 4,
   },
 });

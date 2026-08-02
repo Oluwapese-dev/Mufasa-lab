@@ -9,6 +9,7 @@ import {
   SafeAreaView,
   Dimensions,
 } from 'react-native';
+import { ThemeColors } from '../../lib/theme';
 
 const { width } = Dimensions.get('window');
 
@@ -103,6 +104,7 @@ interface MobileSidebarProps {
   onSelectItem: (itemId: string, categoryId: string) => void;
   profileName?: string;
   designation?: string;
+  theme?: ThemeColors;
 }
 
 export function MobileSidebar({
@@ -112,9 +114,11 @@ export function MobileSidebar({
   onSelectItem,
   profileName = 'Super Admin',
   designation = 'SUPER_ADMIN',
+  theme,
 }: MobileSidebarProps) {
   const [selectedCategory, setSelectedCategory] = useState<'dashboard' | 'crm' | 'logistics' | 'products' | 'system'>('crm');
 
+  const isDark = theme?.mode !== 'light';
   const currentCategory = SIDEBAR_CATEGORIES.find((c) => c.id === selectedCategory) || SIDEBAR_CATEGORIES[0];
 
   const handleItemPress = (itemId: string) => {
@@ -129,10 +133,26 @@ export function MobileSidebar({
         <TouchableOpacity style={styles.backdropTouch} onPress={onClose} activeOpacity={1} />
 
         {/* Sidebar Container */}
-        <SafeAreaView style={styles.sidebarContainer}>
+        <SafeAreaView
+          style={[
+            styles.sidebarContainer,
+            {
+              backgroundColor: isDark ? '#090d16' : '#ffffff',
+              borderRightColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(226, 232, 240, 0.9)',
+            },
+          ]}
+        >
           <View style={styles.sidebarContent}>
             {/* 1. PRIMARY NARROW ICON RAIL */}
-            <View style={styles.iconRail}>
+            <View
+              style={[
+                styles.iconRail,
+                {
+                  backgroundColor: isDark ? '#0d1322' : '#f8fafc',
+                  borderRightColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(226, 232, 240, 0.9)',
+                },
+              ]}
+            >
               {/* Brand Logo */}
               <View style={styles.logoBox}>
                 <Text style={{ fontSize: 20 }}>🦁</Text>
@@ -145,7 +165,11 @@ export function MobileSidebar({
                   return (
                     <TouchableOpacity
                       key={cat.id}
-                      style={[styles.railIconBtn, isActive && styles.railIconBtnActive]}
+                      style={[
+                        styles.railIconBtn,
+                        isActive && styles.railIconBtnActive,
+                        !isDark && !isActive && { backgroundColor: 'transparent' },
+                      ]}
                       onPress={() => setSelectedCategory(cat.id)}
                       activeOpacity={0.8}
                     >
@@ -156,20 +180,57 @@ export function MobileSidebar({
               </View>
 
               {/* Close Button at bottom */}
-              <TouchableOpacity style={styles.closeRailBtn} onPress={onClose} activeOpacity={0.8}>
+              <TouchableOpacity
+                style={[
+                  styles.closeRailBtn,
+                  {
+                    backgroundColor: isDark ? 'rgba(239, 68, 68, 0.15)' : 'rgba(239, 68, 68, 0.1)',
+                    borderColor: isDark ? 'rgba(239, 68, 68, 0.3)' : 'rgba(239, 68, 68, 0.2)',
+                  },
+                ]}
+                onPress={onClose}
+                activeOpacity={0.8}
+              >
                 <Text style={{ color: '#ef4444', fontSize: 16, fontWeight: 'bold' }}>✕</Text>
               </TouchableOpacity>
             </View>
 
             {/* 2. SECONDARY SUB-MENU PANEL */}
-            <View style={styles.subMenuPanel}>
+            <View
+              style={[
+                styles.subMenuPanel,
+                { backgroundColor: isDark ? '#0f172a' : '#ffffff' },
+              ]}
+            >
               {/* Header */}
-              <View style={styles.panelHeader}>
+              <View
+                style={[
+                  styles.panelHeader,
+                  {
+                    borderBottomColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(226, 232, 240, 0.9)',
+                    backgroundColor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#f8fafc',
+                  },
+                ]}
+              >
                 <View style={styles.headerTitleRow}>
-                  <Text style={styles.panelCategoryTitle}>{currentCategory.title}</Text>
+                  <Text
+                    style={[
+                      styles.panelCategoryTitle,
+                      { color: isDark ? '#94a3b8' : '#64748b' },
+                    ]}
+                  >
+                    {currentCategory.title}
+                  </Text>
                   <Text style={{ fontSize: 13 }}>👑</Text>
                 </View>
-                <Text style={styles.panelSubtitle}>{currentCategory.subtitle}</Text>
+                <Text
+                  style={[
+                    styles.panelSubtitle,
+                    { color: isDark ? '#ffffff' : '#0f172a' },
+                  ]}
+                >
+                  {currentCategory.subtitle}
+                </Text>
               </View>
 
               {/* Navigation Items */}
@@ -179,13 +240,20 @@ export function MobileSidebar({
                   return (
                     <TouchableOpacity
                       key={item.id}
-                      style={[styles.navItemBtn, isActive && styles.navItemBtnActive]}
+                      style={[
+                        styles.navItemBtn,
+                        isActive && (isDark ? styles.navItemBtnActiveDark : styles.navItemBtnActiveLight),
+                      ]}
                       onPress={() => handleItemPress(item.id)}
                       activeOpacity={0.8}
                     >
                       <Text style={styles.navItemIcon}>{item.icon}</Text>
                       <Text
-                        style={[styles.navItemText, isActive && styles.navItemTextActive]}
+                        style={[
+                          styles.navItemText,
+                          { color: isDark ? (isActive ? '#ffffff' : '#94a3b8') : (isActive ? '#4338ca' : '#475569') },
+                          isActive && { fontWeight: '800' },
+                        ]}
                         numberOfLines={1}
                       >
                         {item.name}
@@ -195,10 +263,10 @@ export function MobileSidebar({
                         <View
                           style={[
                             styles.badgePill,
-                            { backgroundColor: item.badgeBg || 'rgba(255,255,255,0.1)' },
+                            { backgroundColor: item.badgeBg || (isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)') },
                           ]}
                         >
-                          <Text style={[styles.badgePillText, { color: item.badgeColor || '#fff' }]}>
+                          <Text style={[styles.badgePillText, { color: item.badgeColor || (isDark ? '#fff' : '#0f172a') }]}>
                             {item.badge}
                           </Text>
                         </View>
@@ -211,16 +279,36 @@ export function MobileSidebar({
               </ScrollView>
 
               {/* Footer User Profile Card */}
-              <View style={styles.profileCard}>
+              <View
+                style={[
+                  styles.profileCard,
+                  {
+                    borderTopColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(226, 232, 240, 0.9)',
+                    backgroundColor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#f8fafc',
+                  },
+                ]}
+              >
                 <View style={styles.profileAvatar}>
                   <Text style={styles.profileAvatarText}>{profileName.charAt(0).toUpperCase()}</Text>
                   <View style={styles.onlineDot} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.profileName} numberOfLines={1}>
+                  <Text
+                    style={[
+                      styles.profileName,
+                      { color: isDark ? '#ffffff' : '#0f172a' },
+                    ]}
+                    numberOfLines={1}
+                  >
                     {profileName}
                   </Text>
-                  <Text style={styles.profileRole} numberOfLines={1}>
+                  <Text
+                    style={[
+                      styles.profileRole,
+                      { color: isDark ? '#94a3b8' : '#64748b' },
+                    ]}
+                    numberOfLines={1}
+                  >
                     {designation.replace(/_/g, ' ')}
                   </Text>
                 </View>
@@ -249,9 +337,7 @@ const styles = StyleSheet.create({
   sidebarContainer: {
     width: Math.min(width * 0.88, 340),
     height: '100%',
-    backgroundColor: '#090d16',
     borderRightWidth: 1,
-    borderRightColor: 'rgba(255, 255, 255, 0.12)',
     shadowColor: '#000',
     shadowOffset: { width: 4, height: 0 },
     shadowOpacity: 0.5,
@@ -264,9 +350,7 @@ const styles = StyleSheet.create({
   },
   iconRail: {
     width: 64,
-    backgroundColor: '#0d1322',
     borderRightWidth: 1,
-    borderRightColor: 'rgba(255, 255, 255, 0.08)',
     alignItems: 'center',
     paddingVertical: 14,
     justifyContent: 'space-between',
@@ -292,7 +376,6 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'transparent',
   },
   railIconBtnActive: {
     backgroundColor: '#7c3aed',
@@ -311,22 +394,17 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.3)',
   },
   subMenuPanel: {
     flex: 1,
-    backgroundColor: '#0f172a',
     flexDirection: 'column',
   },
   panelHeader: {
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
-    backgroundColor: 'rgba(255, 255, 255, 0.02)',
   },
   headerTitleRow: {
     flexDirection: 'row',
@@ -337,13 +415,11 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 1.2,
-    color: '#94a3b8',
     textTransform: 'uppercase',
   },
   panelSubtitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#ffffff',
     marginTop: 4,
   },
   itemsList: {
@@ -359,10 +435,15 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     gap: 10,
   },
-  navItemBtnActive: {
+  navItemBtnActiveDark: {
     backgroundColor: 'rgba(124, 58, 237, 0.22)',
     borderLeftWidth: 3.5,
     borderLeftColor: '#a855f7',
+  },
+  navItemBtnActiveLight: {
+    backgroundColor: 'rgba(99, 102, 241, 0.12)',
+    borderLeftWidth: 3.5,
+    borderLeftColor: '#6366f1',
   },
   navItemIcon: {
     fontSize: 15,
@@ -370,12 +451,7 @@ const styles = StyleSheet.create({
   navItemText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#94a3b8',
     flex: 1,
-  },
-  navItemTextActive: {
-    color: '#ffffff',
-    fontWeight: '800',
   },
   badgePill: {
     paddingHorizontal: 6,
@@ -399,8 +475,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 12,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.08)',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
     gap: 10,
   },
   profileAvatar: {
@@ -431,11 +505,9 @@ const styles = StyleSheet.create({
   profileName: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#ffffff',
   },
   profileRole: {
     fontSize: 10,
-    color: '#94a3b8',
     marginTop: 1,
   },
 });
