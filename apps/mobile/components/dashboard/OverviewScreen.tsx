@@ -9,6 +9,7 @@ import {
   Modal,
   SafeAreaView
 } from 'react-native';
+import { BlurView } from 'expo-blur';
 import { supabase } from '../../lib/supabase';
 import { ThemeColors } from '../../lib/theme';
 import { GlassCard } from '../ui/GlassCard';
@@ -119,7 +120,12 @@ export function OverviewScreen({ theme, callRep }: Props) {
       <Modal transparent visible={!!selectedCategory} animationType="slide" onRequestClose={() => setSelectedCategory(null)}>
         <View style={styles.modalOverlay}>
           <SafeAreaView style={{ flex: 1 }}>
-            <View style={[styles.modalContent, { backgroundColor: theme.cardBg, borderColor: theme.border }]}>
+            <View style={[styles.modalContent, { borderColor: theme.border }]}>
+              <BlurView
+                intensity={95}
+                tint={theme.mode === 'dark' ? 'dark' : 'light'}
+                style={[StyleSheet.absoluteFill, { backgroundColor: theme.mode === 'dark' ? 'rgba(10, 15, 30, 0.4)' : 'rgba(255, 255, 255, 0.6)' }]}
+              />
               <View style={styles.modalHeader}>
                 <Text style={[styles.modalTitle, { color: theme.text }]}>{title}</Text>
                 <TouchableOpacity onPress={() => setSelectedCategory(null)} style={styles.closeBtn}>
