@@ -98,6 +98,16 @@ input, select, textarea {
   color: var(--foreground);
 }
 
+select option {
+  background-color: #0f172a;
+  color: #f8fafc;
+}
+
+html.light select option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
 /* VERA Luxury Glassmorphism Utilities */
 .glass-panel {
   background: rgba(15, 23, 42, 0.65);

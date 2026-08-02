@@ -21,7 +21,8 @@ import {
   Sparkles, 
   Search,
   Filter,
-  RefreshCw
+  RefreshCw,
+  AlertCircle
 } from "lucide-react";
 import {
   Dialog,
@@ -80,8 +81,8 @@ export function StaffTableClient({
     password: '',
     role: 'CALL_CENTER_AGENT',
     phone: '',
-    department: '',
-    hub_id: '',
+    department: 'Sales & Support',
+    hub_id: 'NONE',
   });
   const [showPassword, setShowPassword] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
@@ -101,10 +102,10 @@ export function StaffTableClient({
   const [editFormData, setEditFormData] = useState({
     full_name: '',
     email: '',
-    role: '',
+    role: 'CALL_CENTER_AGENT',
     phone: '',
     department: '',
-    hub_id: '',
+    hub_id: 'NONE',
     new_password: '',
   });
   const [editError, setEditError] = useState<string | null>(null);
@@ -139,7 +140,7 @@ export function StaffTableClient({
       role: 'CALL_CENTER_AGENT',
       phone: '',
       department: 'Sales & Support',
-      hub_id: '',
+      hub_id: 'NONE',
     });
     setCreateError(null);
     setShowPassword(true);
@@ -158,8 +159,13 @@ export function StaffTableClient({
           role: createFormData.role as any,
           phone: createFormData.phone || null,
           department: createFormData.department || null,
-          hub_id: createFormData.hub_id || null,
+          hub_id: createFormData.hub_id && createFormData.hub_id !== 'NONE' ? createFormData.hub_id : null,
         });
+
+        if (!result.success) {
+          setCreateError(result.error || 'Failed to create staff member.');
+          return;
+        }
 
         setIsCreateOpen(false);
         setCreatedCredential({
@@ -171,7 +177,7 @@ export function StaffTableClient({
         router.refresh();
       } catch (err: any) {
         console.error(err);
-        setCreateError(err.message || 'Failed to create staff member.');
+        setCreateError(err.message || 'An unexpected error occurred.');
       }
     });
   };
@@ -184,7 +190,7 @@ export function StaffTableClient({
       role: member.role || 'CALL_CENTER_AGENT',
       phone: member.phone || '',
       department: member.department || '',
-      hub_id: member.hub_id || '',
+      hub_id: member.hub_id || 'NONE',
       new_password: '',
     });
     setEditError(null);
@@ -197,15 +203,20 @@ export function StaffTableClient({
     setEditError(null);
     startTransition(async () => {
       try {
-        await updateStaffMember({
+        const result = await updateStaffMember({
           id: editingStaff.id,
           full_name: editFormData.full_name,
           role: editFormData.role as any,
           phone: editFormData.phone || null,
           department: editFormData.department || null,
-          hub_id: editFormData.hub_id || null,
+          hub_id: editFormData.hub_id && editFormData.hub_id !== 'NONE' ? editFormData.hub_id : null,
           password: editFormData.new_password || undefined,
         });
+
+        if (!result.success) {
+          setEditError(result.error || 'Failed to update staff profile.');
+          return;
+        }
 
         setIsEditOpen(false);
         setEditingStaff(null);
@@ -226,7 +237,10 @@ export function StaffTableClient({
       onConfirm: () => {
         startTransition(async () => {
           try {
-            await deleteStaffMember(member.id);
+            const result = await deleteStaffMember(member.id);
+            if (!result.success) {
+              console.error(result.error);
+            }
             router.refresh();
           } catch (err) {
             console.error(err);
@@ -259,23 +273,23 @@ export function StaffTableClient({
   const getRoleBadgeStyle = (role: string) => {
     switch (role) {
       case 'SUPER_ADMIN':
-        return 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30';
+        return 'bg-purple-500/15 text-purple-600 dark:text-purple-300 border-purple-500/40';
       case 'OPERATIONS_MANAGER':
-        return 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/30';
+        return 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border-indigo-500/40';
       case 'WAREHOUSE_MANAGER':
-        return 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30';
+        return 'bg-blue-500/15 text-blue-600 dark:text-blue-300 border-blue-500/40';
       case 'HUB_MANAGER':
-        return 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/30';
+        return 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border-cyan-500/40';
       case 'CALL_CENTER_AGENT':
-        return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30';
+        return 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/40';
       case 'CALL_CENTER_SUPERVISOR':
-        return 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/30';
+        return 'bg-teal-500/15 text-teal-600 dark:text-teal-300 border-teal-500/40';
       case 'DELIVERY_DRIVER':
-        return 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30';
+        return 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/40';
       case 'FINANCE_ACCOUNTANT':
-        return 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30';
+        return 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/40';
       default:
-        return 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/30';
+        return 'bg-slate-500/15 text-slate-600 dark:text-slate-300 border-slate-500/40';
     }
   };
 
@@ -301,18 +315,22 @@ export function StaffTableClient({
               placeholder="Search staff by name, email, department..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 bg-white/40 dark:bg-black/20 border-slate-200 dark:border-white/10 rounded-xl"
+              className="pl-9 bg-white/60 dark:bg-slate-900/60 border-slate-200 dark:border-white/10 rounded-xl text-foreground"
             />
           </div>
-          <Select value={roleFilter} onValueChange={setRoleFilter}>
-            <SelectTrigger className="w-[170px] bg-white/40 dark:bg-black/20 border-slate-200 dark:border-white/10 rounded-xl text-xs">
+          <Select value={roleFilter} onValueChange={(val) => setRoleFilter(val || 'ALL')}>
+            <SelectTrigger className="w-[180px] bg-white/60 dark:bg-slate-900/60 border-slate-200 dark:border-white/10 rounded-xl text-xs font-semibold">
               <Filter className="h-3.5 w-3.5 mr-1 text-slate-400" />
               <SelectValue placeholder="All Roles" />
             </SelectTrigger>
-            <SelectContent className="glass-panel border-white/20">
-              <SelectItem value="ALL">All Roles ({initialStaff.length})</SelectItem>
+            <SelectContent className="bg-slate-900 border-white/20 shadow-2xl p-1.5 min-w-[200px]">
+              <SelectItem value="ALL" className="text-white hover:bg-purple-600 focus:bg-purple-600 text-sm font-medium">
+                All Roles ({initialStaff.length})
+              </SelectItem>
               {ROLES.map(r => (
-                <SelectItem key={r.id} value={r.id}>{r.label}</SelectItem>
+                <SelectItem key={r.id} value={r.id} className="text-white hover:bg-purple-600 focus:bg-purple-600 text-sm font-medium">
+                  {r.label}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -320,7 +338,7 @@ export function StaffTableClient({
 
         <Button 
           onClick={handleOpenCreate}
-          className="bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white shadow-lg shadow-purple-500/20 rounded-xl font-bold flex items-center gap-2"
+          className="bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white shadow-lg shadow-purple-500/20 rounded-xl font-bold flex items-center gap-2 h-10 px-4"
         >
           <UserPlus className="h-4 w-4" /> Create New Staff
         </Button>
@@ -339,8 +357,9 @@ export function StaffTableClient({
           </DialogHeader>
 
           {createError && (
-            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold">
-              {createError}
+            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-start gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-500" />
+              <span>{createError}</span>
             </div>
           )}
 
@@ -353,7 +372,7 @@ export function StaffTableClient({
                   value={createFormData.full_name}
                   onChange={(e) => setCreateFormData({...createFormData, full_name: e.target.value})}
                   required
-                  className="bg-white/40 dark:bg-black/20 border-slate-200 dark:border-white/10 rounded-xl text-sm"
+                  className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm"
                 />
               </div>
 
@@ -365,7 +384,7 @@ export function StaffTableClient({
                   value={createFormData.email}
                   onChange={(e) => setCreateFormData({...createFormData, email: e.target.value})}
                   required
-                  className="bg-white/40 dark:bg-black/20 border-slate-200 dark:border-white/10 rounded-xl text-sm"
+                  className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm"
                 />
               </div>
             </div>
@@ -390,7 +409,7 @@ export function StaffTableClient({
                   onChange={(e) => setCreateFormData({...createFormData, password: e.target.value})}
                   required
                   minLength={6}
-                  className="bg-white/40 dark:bg-black/20 border-slate-200 dark:border-white/10 rounded-xl text-sm pr-10 font-mono"
+                  className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm pr-10 font-mono"
                 />
                 <button
                   type="button"
@@ -407,17 +426,17 @@ export function StaffTableClient({
               <Label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Assigned System Role *</Label>
               <Select 
                 value={createFormData.role} 
-                onValueChange={(val: any) => setCreateFormData({...createFormData, role: val})}
+                onValueChange={(val: any) => setCreateFormData({...createFormData, role: val || 'CALL_CENTER_AGENT'})}
               >
-                <SelectTrigger className="bg-white/40 dark:bg-black/20 border-slate-200 dark:border-white/10 rounded-xl text-sm">
+                <SelectTrigger className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm font-semibold">
                   <SelectValue placeholder="Select staff role" />
                 </SelectTrigger>
-                <SelectContent className="glass-panel border-white/20">
+                <SelectContent className="bg-slate-900 border-white/20 shadow-2xl p-1.5 min-w-[320px]">
                   {ROLES.map(r => (
-                    <SelectItem key={r.id} value={r.id}>
-                      <div className="flex flex-col py-0.5">
-                        <span className="font-bold text-xs">{r.label}</span>
-                        <span className="text-[10px] text-slate-400 font-normal">{r.desc}</span>
+                    <SelectItem key={r.id} value={r.id} className="text-white hover:bg-purple-600 focus:bg-purple-600 py-2">
+                      <div className="flex flex-col text-left">
+                        <span className="font-bold text-sm text-white">{r.label}</span>
+                        <span className="text-xs text-slate-300 font-normal">{r.desc}</span>
                       </div>
                     </SelectItem>
                   ))}
@@ -427,21 +446,23 @@ export function StaffTableClient({
 
             {/* Optional Assigned Logistics Hub (if Hub Manager or Driver) */}
             {(createFormData.role === 'HUB_MANAGER' || createFormData.role === 'DELIVERY_DRIVER') && (
-              <div className="space-y-1.5 p-3 rounded-xl bg-purple-500/5 border border-purple-500/20">
+              <div className="space-y-1.5 p-3 rounded-xl bg-purple-500/10 border border-purple-500/30">
                 <Label className="text-xs font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
                   <MapPin className="h-3.5 w-3.5" /> Assigned Regional Hub / Logistics Partner
                 </Label>
                 <Select 
                   value={createFormData.hub_id} 
-                  onValueChange={(val: any) => setCreateFormData({...createFormData, hub_id: val})}
+                  onValueChange={(val: any) => setCreateFormData({...createFormData, hub_id: val || 'NONE'})}
                 >
-                  <SelectTrigger className="bg-white/40 dark:bg-black/20 border-purple-300 dark:border-white/10 rounded-xl text-xs">
+                  <SelectTrigger className="bg-white/60 dark:bg-black/40 border-purple-300 dark:border-white/10 rounded-xl text-xs font-semibold">
                     <SelectValue placeholder="Select regional hub" />
                   </SelectTrigger>
-                  <SelectContent className="glass-panel border-white/20">
-                    <SelectItem value="">None / Floating Agent</SelectItem>
+                  <SelectContent className="bg-slate-900 border-white/20 shadow-2xl p-1.5 min-w-[280px]">
+                    <SelectItem value="NONE" className="text-white hover:bg-purple-600 focus:bg-purple-600 text-sm font-medium">
+                      None / Floating Agent
+                    </SelectItem>
                     {hubs.map(h => (
-                      <SelectItem key={h.id} value={h.id}>
+                      <SelectItem key={h.id} value={h.id} className="text-white hover:bg-purple-600 focus:bg-purple-600 text-sm font-medium">
                         {h.company_name} ({h.region})
                       </SelectItem>
                     ))}
@@ -457,7 +478,7 @@ export function StaffTableClient({
                   placeholder="080XXXXXXXX"
                   value={createFormData.phone}
                   onChange={(e) => setCreateFormData({...createFormData, phone: e.target.value})}
-                  className="bg-white/40 dark:bg-black/20 border-slate-200 dark:border-white/10 rounded-xl text-sm"
+                  className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm"
                 />
               </div>
 
@@ -467,7 +488,7 @@ export function StaffTableClient({
                   placeholder="e.g. Sales, Logistics"
                   value={createFormData.department}
                   onChange={(e) => setCreateFormData({...createFormData, department: e.target.value})}
-                  className="bg-white/40 dark:bg-black/20 border-slate-200 dark:border-white/10 rounded-xl text-sm"
+                  className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm"
                 />
               </div>
             </div>
@@ -566,8 +587,9 @@ export function StaffTableClient({
           </DialogHeader>
 
           {editError && (
-            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold">
-              {editError}
+            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-start gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-500" />
+              <span>{editError}</span>
             </div>
           )}
 
@@ -578,7 +600,7 @@ export function StaffTableClient({
                 value={editFormData.full_name}
                 onChange={(e) => setEditFormData({...editFormData, full_name: e.target.value})}
                 required
-                className="bg-white/40 dark:bg-black/20 border-slate-200 dark:border-white/10 rounded-xl text-sm"
+                className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm"
               />
             </div>
 
@@ -595,35 +617,42 @@ export function StaffTableClient({
               <Label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">System Role</Label>
               <Select 
                 value={editFormData.role} 
-                onValueChange={(val: any) => setEditFormData({...editFormData, role: val})}
+                onValueChange={(val: any) => setEditFormData({...editFormData, role: val || 'CALL_CENTER_AGENT'})}
               >
-                <SelectTrigger className="bg-white/40 dark:bg-black/20 border-slate-200 dark:border-white/10 rounded-xl text-sm">
+                <SelectTrigger className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm font-semibold">
                   <SelectValue placeholder="Select role" />
                 </SelectTrigger>
-                <SelectContent className="glass-panel border-white/20">
+                <SelectContent className="bg-slate-900 border-white/20 shadow-2xl p-1.5 min-w-[320px]">
                   {ROLES.map(r => (
-                    <SelectItem key={r.id} value={r.id}>{r.label}</SelectItem>
+                    <SelectItem key={r.id} value={r.id} className="text-white hover:bg-purple-600 focus:bg-purple-600 py-2">
+                      <div className="flex flex-col text-left">
+                        <span className="font-bold text-sm text-white">{r.label}</span>
+                        <span className="text-xs text-slate-300 font-normal">{r.desc}</span>
+                      </div>
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
 
             {(editFormData.role === 'HUB_MANAGER' || editFormData.role === 'DELIVERY_DRIVER') && (
-              <div className="space-y-1.5 p-3 rounded-xl bg-purple-500/5 border border-purple-500/20">
+              <div className="space-y-1.5 p-3 rounded-xl bg-purple-500/10 border border-purple-500/30">
                 <Label className="text-xs font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
                   <MapPin className="h-3.5 w-3.5" /> Assigned Regional Hub / Logistics Partner
                 </Label>
                 <Select 
                   value={editFormData.hub_id} 
-                  onValueChange={(val: any) => setEditFormData({...editFormData, hub_id: val})}
+                  onValueChange={(val: any) => setEditFormData({...editFormData, hub_id: val || 'NONE'})}
                 >
-                  <SelectTrigger className="bg-white/40 dark:bg-black/20 border-purple-300 dark:border-white/10 rounded-xl text-xs">
+                  <SelectTrigger className="bg-white/60 dark:bg-black/40 border-purple-300 dark:border-white/10 rounded-xl text-xs font-semibold">
                     <SelectValue placeholder="Select regional hub" />
                   </SelectTrigger>
-                  <SelectContent className="glass-panel border-white/20">
-                    <SelectItem value="">None / Floating</SelectItem>
+                  <SelectContent className="bg-slate-900 border-white/20 shadow-2xl p-1.5 min-w-[280px]">
+                    <SelectItem value="NONE" className="text-white hover:bg-purple-600 focus:bg-purple-600 text-sm font-medium">
+                      None / Floating
+                    </SelectItem>
                     {hubs.map(h => (
-                      <SelectItem key={h.id} value={h.id}>
+                      <SelectItem key={h.id} value={h.id} className="text-white hover:bg-purple-600 focus:bg-purple-600 text-sm font-medium">
                         {h.company_name} ({h.region})
                       </SelectItem>
                     ))}
@@ -638,7 +667,7 @@ export function StaffTableClient({
                 <Input 
                   value={editFormData.phone}
                   onChange={(e) => setEditFormData({...editFormData, phone: e.target.value})}
-                  className="bg-white/40 dark:bg-black/20 border-slate-200 dark:border-white/10 rounded-xl text-sm"
+                  className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm"
                 />
               </div>
               <div className="space-y-1.5">
@@ -646,7 +675,7 @@ export function StaffTableClient({
                 <Input 
                   value={editFormData.department}
                   onChange={(e) => setEditFormData({...editFormData, department: e.target.value})}
-                  className="bg-white/40 dark:bg-black/20 border-slate-200 dark:border-white/10 rounded-xl text-sm"
+                  className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm"
                 />
               </div>
             </div>
@@ -659,7 +688,7 @@ export function StaffTableClient({
                 value={editFormData.new_password}
                 onChange={(e) => setEditFormData({...editFormData, new_password: e.target.value})}
                 minLength={6}
-                className="bg-white/40 dark:bg-black/20 border-slate-200 dark:border-white/10 rounded-xl text-sm"
+                className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm"
               />
             </div>
 
