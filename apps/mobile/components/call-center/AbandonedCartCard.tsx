@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Linking, Alert } from 'react-native';
 import { AbandonedCart, formatPhoneWithCountryCode } from '../../lib/api/callCenter';
 import { ThemeColors } from '../../lib/theme';
+import { GlassCard } from '../ui/GlassCard';
 
 interface AbandonedCartCardProps {
   cart: AbandonedCart;
@@ -41,16 +42,7 @@ export function AbandonedCartCard({ cart, onRecover, recovering, theme }: Abando
   };
 
   return (
-    <View
-      style={[
-        styles.card,
-        {
-          backgroundColor: theme?.cardBackground || (isDark ? 'rgba(15, 23, 42, 0.8)' : 'rgba(255, 255, 255, 0.85)'),
-          borderColor: isDark ? 'rgba(234, 179, 8, 0.25)' : 'rgba(234, 179, 8, 0.35)',
-          shadowColor: theme?.cardShadow || (isDark ? '#000' : 'rgba(31, 38, 135, 0.08)'),
-        },
-      ]}
-    >
+    <GlassCard theme={theme} style={styles.cardContainer}>
       <View style={styles.headerRow}>
         <View style={{ flex: 1, paddingRight: 8 }}>
           <Text
@@ -157,20 +149,13 @@ export function AbandonedCartCard({ cart, onRecover, recovering, theme }: Abando
           <Text style={styles.btnText}>🔄 Convert to Order</Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </GlassCard>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: 18,
-    borderWidth: 1,
-    padding: 16,
+  cardContainer: {
     marginBottom: 14,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
-    elevation: 3,
   },
   headerRow: {
     flexDirection: 'row',

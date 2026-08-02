@@ -16,6 +16,7 @@ import { CallCenterScreen } from './components/call-center/CallCenterScreen';
 import { MobileHeader } from './components/layout/MobileHeader';
 import { MobileSidebar } from './components/layout/MobileSidebar';
 import { VeraBackground } from './components/layout/VeraBackground';
+import { GlassCard } from './components/ui/GlassCard';
 import { CallMenuCategory } from './lib/api/callCenter';
 import { ThemeMode, darkTheme, lightTheme } from './lib/theme';
 
@@ -185,15 +186,7 @@ export default function App() {
         {/* DRIVER / DELIVERIES VIEW */}
         {activeItemId === 'driver' && (
           <ScrollView showsVerticalScrollIndicator={false}>
-            <View
-              style={[
-                styles.card,
-                {
-                  backgroundColor: theme.cardBackground,
-                  borderColor: theme.cardBorder,
-                },
-              ]}
-            >
+            <GlassCard theme={theme} style={styles.cardContainer}>
               <View style={styles.rowBetween}>
                 <Text style={[styles.cardTitle, { color: theme.text }]}>🚚 Driver Deliveries</Text>
                 <TouchableOpacity onPress={fetchDriverOrders}>
@@ -258,15 +251,7 @@ export default function App() {
         {/* WAREHOUSE VIEW */}
         {activeItemId === 'warehouse' && (
           <ScrollView showsVerticalScrollIndicator={false}>
-            <View
-              style={[
-                styles.card,
-                {
-                  backgroundColor: theme.cardBackground,
-                  borderColor: theme.cardBorder,
-                },
-              ]}
-            >
+            <GlassCard theme={theme} style={styles.cardContainer}>
               <Text style={[styles.cardTitle, { color: theme.text }]}>🏬 Warehouse & Stock Management</Text>
               <Text style={[styles.cardDesc, { color: theme.textMuted }]}>Quick Stock Count & Transfer Receiving</Text>
 
@@ -297,22 +282,14 @@ export default function App() {
                   <Text style={styles.btnPrimaryText}>📷 Open Camera Scanner</Text>
                 </TouchableOpacity>
               </View>
-            </View>
+            </GlassCard>
           </ScrollView>
         )}
 
         {/* OVERVIEW / ANALYTICS VIEW */}
         {(activeItemId === 'overview' || activeItemId === 'analytics' || activeItemId === 'funnels') && (
           <ScrollView showsVerticalScrollIndicator={false}>
-            <View
-              style={[
-                styles.card,
-                {
-                  backgroundColor: theme.cardBackground,
-                  borderColor: theme.cardBorder,
-                },
-              ]}
-            >
+            <GlassCard theme={theme} style={styles.cardContainer}>
               <Text style={[styles.cardTitle, { color: theme.text }]}>📊 Executive Performance Overview</Text>
               <Text style={[styles.cardDesc, { color: theme.textMuted }]}>Live telemetry from ad funnels and fulfillment</Text>
               <View style={styles.kpiGrid}>
@@ -343,22 +320,14 @@ export default function App() {
                   <Text style={[styles.kpiLbl, { color: theme.textMuted }]}>Delivery SLA</Text>
                 </View>
               </View>
-            </View>
+            </GlassCard>
           </ScrollView>
         )}
 
         {/* PRODUCTS CATALOG VIEW */}
         {activeItemId === 'products_catalog' && (
           <ScrollView showsVerticalScrollIndicator={false}>
-            <View
-              style={[
-                styles.card,
-                {
-                  backgroundColor: theme.cardBackground,
-                  borderColor: theme.cardBorder,
-                },
-              ]}
-            >
+            <GlassCard theme={theme} style={styles.cardContainer}>
               <Text style={[styles.cardTitle, { color: theme.text }]}>🛍️ Products Catalog</Text>
               <Text style={[styles.cardDesc, { color: theme.textMuted }]}>Manage active commercial catalog items and prices</Text>
               <View
@@ -374,22 +343,14 @@ export default function App() {
                 <Text style={[styles.itemSub, { color: theme.textMuted }]}>SKU: WATCH-001 • In Stock: 42 units</Text>
                 <Text style={styles.itemPrice}>₦35,000</Text>
               </View>
-            </View>
+            </GlassCard>
           </ScrollView>
         )}
 
         {/* SYSTEM / STAFF VIEW */}
         {(activeItemId === 'staff' || activeItemId === 'settings' || activeItemId === 'profile' || activeItemId === 'commissions' || activeItemId === 'integrations') && (
           <ScrollView showsVerticalScrollIndicator={false}>
-            <View
-              style={[
-                styles.card,
-                {
-                  backgroundColor: theme.cardBackground,
-                  borderColor: theme.cardBorder,
-                },
-              ]}
-            >
+            <GlassCard theme={theme} style={styles.cardContainer}>
               <Text style={[styles.cardTitle, { color: theme.text }]}>🛡️ System & Access Administration</Text>
               <Text style={[styles.cardDesc, { color: theme.textMuted }]}>Role-based permissions and staff commission tracking</Text>
               <View
@@ -404,7 +365,7 @@ export default function App() {
                 <Text style={[styles.itemTitle, { color: theme.text }]}>Super Admin Access</Text>
                 <Text style={[styles.itemSub, { color: theme.textMuted }]}>Full system privilege over all regional hubs and call queues.</Text>
               </View>
-            </View>
+            </GlassCard>
           </ScrollView>
         )}
       </View>
@@ -423,10 +384,8 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 14,
   },
-  card: {
-    borderRadius: 18,
-    padding: 16,
-    borderWidth: 1,
+  cardContainer: {
+    marginBottom: 14,
   },
   cardTitle: {
     fontSize: 17,

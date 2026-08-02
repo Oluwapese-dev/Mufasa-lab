@@ -10,6 +10,7 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
+import { BlurView } from 'expo-blur';
 import { ThemeColors } from '../../lib/theme';
 
 interface GlassModalProps {
@@ -36,7 +37,7 @@ export function GlassModal({ visible, onClose, title, theme, children }: GlassMo
         <View
           style={[
             styles.backdrop,
-            { backgroundColor: theme?.modalBackdrop || (isDark ? 'rgba(10, 5, 20, 0.82)' : 'rgba(11, 28, 48, 0.50)') },
+            { backgroundColor: theme?.modalBackdrop || (isDark ? 'rgba(10, 5, 20, 0.6)' : 'rgba(11, 28, 48, 0.4)') },
           ]}
         >
           <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
@@ -44,25 +45,30 @@ export function GlassModal({ visible, onClose, title, theme, children }: GlassMo
               behavior={Platform.OS === 'ios' ? 'padding' : undefined}
               style={styles.container}
             >
-              <View
-                style={[
-                  styles.glassPanel,
-                  {
-                    backgroundColor: theme?.modalPanelBg || (isDark ? 'rgba(35, 31, 80, 0.96)' : 'rgba(255, 255, 255, 0.96)'),
-                    borderColor: theme?.modalPanelBorder || (isDark ? 'rgba(199, 210, 254, 0.24)' : 'rgba(199, 210, 254, 0.80)'),
-                    shadowColor: isDark ? '#1e1b4b' : '#312e81',
-                  },
-                ]}
-              >
-                {/* Header */}
-                <View
+              <View style={styles.glassPanelContainer}>
+                <BlurView
+                  intensity={80}
+                  tint={isDark ? 'dark' : 'light'}
                   style={[
-                    styles.header,
+                    StyleSheet.absoluteFill,
+                    styles.glassPanelBlur,
                     {
-                      borderBottomColor: theme?.innerBoxBorder || (isDark ? 'rgba(199, 210, 254, 0.14)' : 'rgba(199, 210, 254, 0.60)'),
+                      backgroundColor: isDark ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.4)',
+                      borderColor: isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(199, 210, 254, 0.65)',
                     },
                   ]}
-                >
+                />
+                
+                <View style={styles.glassPanelContent}>
+                  {/* Header */}
+                  <View
+                    style={[
+                      styles.header,
+                      {
+                        borderBottomColor: theme?.innerBoxBorder || (isDark ? 'rgba(199, 210, 254, 0.14)' : 'rgba(199, 210, 254, 0.60)'),
+                      },
+                    ]}
+                  >
                   <Text
                     style={[
                       styles.title,
@@ -100,6 +106,7 @@ export function GlassModal({ visible, onClose, title, theme, children }: GlassMo
                 >
                   {children}
                 </ScrollView>
+                </View>
               </View>
             </KeyboardAvoidingView>
           </TouchableWithoutFeedback>
@@ -121,14 +128,19 @@ const styles = StyleSheet.create({
     maxWidth: 480,
     maxHeight: '90%',
   },
-  glassPanel: {
+  glassPanelContainer: {
     borderRadius: 24,
-    borderWidth: 1.5,
-    padding: 20,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.25,
     shadowRadius: 20,
     elevation: 20,
+  },
+  glassPanelBlur: {
+    borderWidth: 1.5,
+    borderRadius: 24,
+  },
+  glassPanelContent: {
+    padding: 20,
   },
   header: {
     flexDirection: 'row',
