@@ -253,7 +253,7 @@ function MainApp() {
         onSelectItem={handleSelectSidebarItem}
         theme={theme}
         profileName={callRep?.name || 'Call Rep'}
-        designation="CALL_REP"
+        designation={callRep?.isSuperAdmin ? 'SUPER_ADMIN' : 'CALL_CENTER_AGENT'}
         onLock={callRep?.quick_pin ? lockSession : undefined}
         onLogout={logout}
       />
