@@ -52,6 +52,7 @@ export function OverviewScreen({ theme, callRep }: Props) {
           total_amount, 
           created_at, 
           shipping_address,
+          cancel_reason,
           customers (first_name, last_name, phone, address, state),
           call_reps (name),
           order_items (product_name, quantity)
@@ -167,6 +168,12 @@ export function OverviewScreen({ theme, callRep }: Props) {
                           </View>
                         )}
                         
+                        {(o.status === 'CANCELLED' && o.cancel_reason) && (
+                          <View style={{ marginBottom: 8, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' }}>
+                            <Text style={{ color: '#ef4444', fontSize: 13, fontStyle: 'italic' }}>Reason: {o.cancel_reason}</Text>
+                          </View>
+                        )}
+
                         <View style={{ marginBottom: 12 }}>
                           <Text style={{ color: theme.textMuted, fontSize: 12 }}>📍 {address.replace(/(^[,\s]+)|([,\s]+$)/g, '') || 'No Address'}</Text>
                         </View>
