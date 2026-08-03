@@ -18,6 +18,10 @@
   "engines": {
     "node": ">=18"
   },
+  "overrides": {
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
   "dependencies": {
     "@supabase/supabase-js": "^2.111.0",
     "dotenv": "^17.4.2",
