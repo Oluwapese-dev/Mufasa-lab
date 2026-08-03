@@ -173,11 +173,7 @@ export function AbandonedCartCard({ cart, onRecover, onDiscard, onOpenScripts, o
             <Text style={styles.decisionBtnText}>🔄 Convert</Text>
           </TouchableOpacity>
 
-          {onOpenScripts && (
-            <TouchableOpacity style={[styles.decisionBtn, { backgroundColor: '#3b82f6', borderColor: '#3b82f6' }]} onPress={() => onOpenScripts(cart)} activeOpacity={0.8}>
-              <Text style={styles.decisionBtnText}>📜 Script</Text>
-            </TouchableOpacity>
-          )}
+
 
           {onDiscard && (
             <TouchableOpacity style={[styles.decisionBtn, { backgroundColor: '#ef4444', borderColor: '#ef4444' }]} onPress={() => onDiscard(cart)} activeOpacity={0.8}>
