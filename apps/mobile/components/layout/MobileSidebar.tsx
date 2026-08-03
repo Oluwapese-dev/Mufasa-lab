@@ -170,7 +170,7 @@ export function MobileSidebar({
               {/* Brand Logo */}
               <View style={styles.logoBox}>
                 <Image 
-                  source={isDark ? require('../../assets/logo-white.png') : require('../../assets/logo-green.png')} 
+                  source={isDark ? require('../../assets/logo_white.png') : require('../../assets/logo_green.png')}
                   style={{ width: 48, height: 48 }} 
                   resizeMode="contain" 
                 />

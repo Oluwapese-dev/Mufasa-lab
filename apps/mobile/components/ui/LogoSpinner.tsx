@@ -42,7 +42,7 @@ export function LogoSpinner({ size = 120, style, isDark = true }: LogoSpinnerPro
     <Modal transparent={true} visible={true} animationType="fade">
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: isDark ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.7)' }}>
         <Animated.Image 
-          source={isDark ? require('../../assets/logo-white.png') : require('../../assets/logo-green.png')} 
+          source={isDark ? require('../../assets/logo_white.png') : require('../../assets/logo_green.png')}
           style={{ width: size, height: size, transform: [{ scale }] }} 
           resizeMode="contain" 
         />

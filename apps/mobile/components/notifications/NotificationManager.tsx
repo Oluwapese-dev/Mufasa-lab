@@ -99,6 +99,10 @@ export function NotificationManager({ onNewAlert, activeRepId }: NotificationMan
       }
     };
     requestPermissionsAndToken();
+
+    return () => {
+      subscription.remove();
+    };
   }, [activeRepId]);
 
   useEffect(() => {
@@ -152,7 +156,7 @@ export function NotificationManager({ onNewAlert, activeRepId }: NotificationMan
       .subscribe();
 
     return () => {
-      subscription.remove();
+      // Removed invalid scope subscription
       supabase.removeChannel(ordersSubscription);
       supabase.removeChannel(cartsSubscription);
       if (soundRef.current) {

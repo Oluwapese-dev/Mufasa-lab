@@ -113,7 +113,7 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
         setCarts(catData.items as AbandonedCart[]);
         setOrders([]);
       } else {
-        setOrders(catData.items as CallLeadOrder[]);
+        setOrders(catData.items as unknown as CallLeadOrder[]);
         setCarts([]);
       }
       setMenuCounts(counts);

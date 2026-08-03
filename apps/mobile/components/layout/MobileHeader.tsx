@@ -36,7 +36,7 @@ export function MobileHeader({
       {/* Left: Brand Logo & Title */}
       <View style={styles.brandLeft}>
         <Image 
-          source={isDark ? require('../../assets/logo-white.png') : require('../../assets/logo-green.png')} 
+          source={isDark ? require('../../assets/logo_white.png') : require('../../assets/logo_green.png')}
           style={styles.logoImage} 
           resizeMode="contain" 
         />
