@@ -11,6 +11,8 @@ import {
   TextInput,
   ActivityIndicator,
   Alert,
+  Animated,
+  Easing,
 } from 'react-native';
 import { supabase } from './lib/supabase';
 import { CallCenterScreen } from './components/call-center/CallCenterScreen';
@@ -577,9 +579,69 @@ const styles = StyleSheet.create({
 });
 
 export default function App() {
+  const [appReady, setAppReady] = useState(false);
+
   return (
     <AuthProvider>
-      <MainApp />
+      <View style={{ flex: 1 }}>
+        <MainApp />
+        {!appReady && <StartupLoader onFinish={() => setAppReady(true)} />}
+      </View>
     </AuthProvider>
   );
 }
+
+const StartupLoader = ({ onFinish }: { onFinish: () => void }) => {
+  const scale = React.useRef(new Animated.Value(1)).current;
+  const opacity = React.useRef(new Animated.Value(1)).current;
+
+  React.useEffect(() => {
+    // Heartbeat animation
+    const heartbeat = Animated.loop(
+      Animated.sequence([
+        Animated.timing(scale, {
+          toValue: 1.15,
+          duration: 350,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(scale, {
+          toValue: 1,
+          duration: 350,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.delay(500)
+      ])
+    );
+
+    heartbeat.start();
+
+    // After 2.5 seconds, fade out and unmount
+    const timer = setTimeout(() => {
+      heartbeat.stop();
+      Animated.timing(opacity, {
+        toValue: 0,
+        duration: 400,
+        useNativeDriver: true,
+      }).start(() => {
+        onFinish();
+      });
+    }, 2500);
+
+    return () => {
+      clearTimeout(timer);
+      heartbeat.stop();
+    };
+  }, []);
+
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#000', justifyContent: 'center', alignItems: 'center', zIndex: 9999, opacity }]}>
+      <Animated.Image 
+        source={require('./assets/logo-green.png')} 
+        style={{ width: 140, height: 140, transform: [{ scale }] }} 
+        resizeMode="contain" 
+      />
+    </Animated.View>
+  );
+};
