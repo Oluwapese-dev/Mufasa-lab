@@ -4,9 +4,10 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  ActivityIndicator,
   TouchableOpacity,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { LogoSpinner } from '../ui/LogoSpinner';
 import { supabase } from '../../lib/supabase';
 import { ThemeColors } from '../../lib/theme';
 import { GlassCard } from '../ui/GlassCard';
@@ -182,7 +183,7 @@ export function AnalyticsScreen({ theme, callRep }: Props) {
         </View>
 
         {loading ? (
-          <ActivityIndicator size="small" color={theme.primary} style={{ marginVertical: 20 }} />
+          <LogoSpinner size={40} isDark={theme === darkTheme} style={{ marginVertical: 20 }} />
         ) : (
           <>
             {/* Products */}

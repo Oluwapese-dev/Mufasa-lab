@@ -25,6 +25,7 @@ import { ThemeMode, darkTheme, lightTheme } from './lib/theme';
 import { NotificationManager } from './components/notifications/NotificationManager';
 import { NotificationsModal, AlertMessage } from './components/notifications/NotificationsModal';
 import { Audio } from 'expo-av';
+import { LogoSpinner } from './components/ui/LogoSpinner';
 import { AuthProvider, useAuth } from './lib/AuthContext';
 import { AuthScreen } from './components/auth/AuthScreen';
 import { PinScreen } from './components/auth/PinScreen';
@@ -311,7 +312,7 @@ function MainApp() {
               </Text>
 
               {loading ? (
-                <ActivityIndicator size="large" color={theme.primary} style={{ marginVertical: 20 }} />
+                <LogoSpinner size={60} isDark={isDark} style={{ marginVertical: 20 }} />
               ) : orders.length === 0 ? (
                 <Text style={{ color: theme.textMuted, textAlign: 'center', marginVertical: 20 }}>
                   No active deliveries found.
@@ -638,8 +639,8 @@ const StartupLoader = ({ onFinish }: { onFinish: () => void }) => {
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#000', justifyContent: 'center', alignItems: 'center', zIndex: 9999, opacity }]}>
       <Animated.Image 
-        source={require('./assets/logo-green.png')} 
-        style={{ width: 140, height: 140, transform: [{ scale }] }} 
+        source={require('./assets/logo-white.png')} 
+        style={{ width: 420, height: 420, transform: [{ scale }] }} 
         resizeMode="contain" 
       />
     </Animated.View>

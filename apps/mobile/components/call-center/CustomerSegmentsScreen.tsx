@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, Linking } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking } from 'react-native';
+import { LogoSpinner } from '../ui/LogoSpinner';
 import { supabase } from '../../lib/supabase';
 import { calculateRFMSegment, RFMSegment } from '../../lib/utils/rfm';
 import { GlassCard } from '../ui/GlassCard';
@@ -57,7 +58,7 @@ export function CustomerSegmentsScreen({ theme }: { theme: ThemeColors }) {
   if (loading) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color={theme.primary} />
+        <LogoSpinner size={60} isDark={theme === darkTheme} />
       </View>
     );
   }

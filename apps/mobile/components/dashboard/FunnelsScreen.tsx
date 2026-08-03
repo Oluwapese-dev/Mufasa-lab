@@ -9,6 +9,7 @@ import {
 import { supabase } from '../../lib/supabase';
 import { ThemeColors } from '../../lib/theme';
 import { GlassCard } from '../ui/GlassCard';
+import { LogoSpinner } from '../ui/LogoSpinner';
 
 interface Props {
   theme: ThemeColors;
@@ -80,7 +81,7 @@ export function FunnelsScreen({ theme }: Props) {
         </Text>
 
         {loading ? (
-          <ActivityIndicator size="large" color={theme.primary} style={{ marginVertical: 30 }} />
+          <LogoSpinner size={60} isDark={theme === darkTheme} style={{ marginVertical: 30 }} />
         ) : (
           <>
             {/* KPI Metrics */}

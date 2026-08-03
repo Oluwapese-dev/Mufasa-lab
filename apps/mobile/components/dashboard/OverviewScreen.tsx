@@ -4,11 +4,12 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  ActivityIndicator,
   TouchableOpacity,
   Modal,
   SafeAreaView
 } from 'react-native';
+import { MaterialIcons, Ionicons } from '@expo/vector-icons';
+import { LogoSpinner } from '../ui/LogoSpinner';
 import { BlurView } from 'expo-blur';
 import { supabase } from '../../lib/supabase';
 import { ThemeColors } from '../../lib/theme';
@@ -343,7 +344,7 @@ export function OverviewScreen({ theme, callRep }: Props) {
           </View>
 
             {loading ? (
-              <ActivityIndicator size="small" color={theme.primary} style={{ marginVertical: 20 }} />
+              <LogoSpinner size={40} isDark={theme === darkTheme} style={{ marginVertical: 20 }} />
             ) : (
               <>
                 <View style={{ marginBottom: 8 }}>
@@ -453,7 +454,7 @@ export function OverviewScreen({ theme, callRep }: Props) {
           </View>
 
             {loading ? (
-              <ActivityIndicator size="small" color={theme.primary} style={{ marginVertical: 20 }} />
+              <LogoSpinner size={40} isDark={theme === darkTheme} style={{ marginVertical: 20 }} />
             ) : (
               <>
                 <TouchableOpacity onPress={() => setSelectedCategory('DELIVERED')} activeOpacity={0.8}>

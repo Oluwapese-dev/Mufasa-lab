@@ -24,6 +24,7 @@ import {
   recoverAbandonedCartMobile,
   discardAbandonedCartMobile,
 } from '../../lib/api/callCenter';
+import { LogoSpinner } from '../ui/LogoSpinner';
 import { OrderLeadCard } from './OrderLeadCard';
 import { AbandonedCartCard } from './AbandonedCartCard';
 import { GlassModal } from '../ui/GlassModal';
@@ -421,7 +422,7 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
         }
       >
         {loading && !refreshing ? (
-          <ActivityIndicator size="large" color={theme.primary} style={{ marginTop: 40 }} />
+          <LogoSpinner size={60} isDark={theme === darkTheme} style={{ marginTop: 40 }} />
         ) : activeCategory === 'ABANDONED_CARTS' ? (
           filteredCarts.length === 0 ? (
             <View style={styles.emptyContainer}>

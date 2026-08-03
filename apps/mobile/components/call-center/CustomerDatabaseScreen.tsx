@@ -6,10 +6,11 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
-  ActivityIndicator,
   Alert,
 } from 'react-native';
 import { supabase } from '../../lib/supabase';
+import { MaterialIcons, Ionicons } from '@expo/vector-icons';
+import { LogoSpinner } from '../ui/LogoSpinner';
 import { ThemeColors } from '../../lib/theme';
 import { GlassCard } from '../ui/GlassCard';
 
@@ -107,7 +108,7 @@ export function CustomerDatabaseScreen({ theme }: Props) {
         </View>
 
         {loading ? (
-          <ActivityIndicator size="large" color={theme.primary} style={{ marginVertical: 40 }} />
+          <LogoSpinner size={60} isDark={theme === darkTheme} style={{ marginVertical: 40 }} />
         ) : customers.length === 0 ? (
           <Text style={{ color: theme.textMuted, textAlign: 'center', marginVertical: 40 }}>
             No customers found.
