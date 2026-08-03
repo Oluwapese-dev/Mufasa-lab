@@ -58,7 +58,7 @@ export function CustomerSegmentsScreen({ theme }: { theme: ThemeColors }) {
   if (loading) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <LogoSpinner size={180} isDark={} style={{ flex: 1, justifyContent: 'center', alignItems: 'center', minHeight: 300 }} />
+        <LogoSpinner size={180} isDark={theme.mode !== 'light'} style={{ flex: 1, justifyContent: 'center', alignItems: 'center', minHeight: 300 }} />
       </View>
     );
   }

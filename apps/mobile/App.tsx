@@ -312,7 +312,7 @@ function MainApp() {
               </Text>
 
               {loading ? (
-                <LogoSpinner size={180} isDark={} style={{ flex: 1, justifyContent: 'center', alignItems: 'center', minHeight: 300 }} />
+                <LogoSpinner size={180} isDark={isDark} style={{ flex: 1, justifyContent: 'center', alignItems: 'center', minHeight: 300 }} />
               ) : orders.length === 0 ? (
                 <Text style={{ color: theme.textMuted, textAlign: 'center', marginVertical: 20 }}>
                   No active deliveries found.

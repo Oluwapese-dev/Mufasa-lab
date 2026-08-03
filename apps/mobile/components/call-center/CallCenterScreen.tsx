@@ -422,7 +422,7 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
         }
       >
         {loading && !refreshing ? (
-          <LogoSpinner size={180} isDark={} style={{ flex: 1, justifyContent: 'center', alignItems: 'center', minHeight: 300 }} />
+          <LogoSpinner size={180} isDark={theme.mode !== 'light'} style={{ flex: 1, justifyContent: 'center', alignItems: 'center', minHeight: 300 }} />
         ) : activeCategory === 'ABANDONED_CARTS' ? (
           filteredCarts.length === 0 ? (
             <View style={styles.emptyContainer}>

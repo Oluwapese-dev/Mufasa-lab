@@ -183,7 +183,7 @@ export function AnalyticsScreen({ theme, callRep }: Props) {
         </View>
 
         {loading ? (
-          <LogoSpinner size={120} isDark={} style={{ flex: 1, justifyContent: 'center', alignItems: 'center', minHeight: 300 }} />
+          <LogoSpinner size={120} isDark={theme.mode !== 'light'} style={{ flex: 1, justifyContent: 'center', alignItems: 'center', minHeight: 300 }} />
         ) : (
           <>
             {/* Products */}
