@@ -249,6 +249,31 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
     setScriptsModalVisible(true);
   };
 
+  const handleClaimCart = async (cart: AbandonedCart) => {
+    if (!activeRepId) {
+      showNotification('You must be logged in to claim a cart', 'error');
+      return;
+    }
+    
+    setRecoveringCartId(cart.id);
+    try {
+      const { error } = await supabase
+        .from('abandoned_carts')
+        .update({ assigned_call_rep_id: activeRepId })
+        .eq('id', cart.id)
+        .is('assigned_call_rep_id', null); // Safety check so we only claim unassigned carts
+        
+      if (error) throw error;
+      showNotification('Cart claimed successfully!');
+      loadData();
+    } catch (err: any) {
+      console.log('Error claiming cart:', err);
+      showNotification('Failed to claim cart, it may have already been claimed.', 'error');
+    } finally {
+      setRecoveringCartId(null);
+    }
+  };
+
   const executeConfirm = async () => {
     if (!selectedOrder) return;
     setConfirming(true);
@@ -416,6 +441,8 @@ export function CallCenterScreen({ category, onCategoryChange, theme: propTheme 
                 onRecover={handleRecoverCart}
                 onDiscard={handleDiscardCart}
                 onOpenScripts={handleOpenScriptsForCart}
+                onClaim={handleClaimCart}
+                activeRepId={activeRepId}
                 recovering={recoveringCartId === cart.id}
                 theme={theme}
               />

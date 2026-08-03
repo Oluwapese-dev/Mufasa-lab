@@ -56,6 +56,7 @@ export interface AbandonedCart {
   custom_price?: number;
   last_active_at?: string;
   recovered?: boolean;
+  assigned_call_rep_id?: string;
   products?: {
     name?: string;
   };
@@ -127,7 +128,7 @@ export async function fetchCallCenterCategoryData(category: CallMenuCategory, ac
       .eq('recovered', false);
       
     if (activeRepId && !isSuperAdmin) {
-      q = q.eq('assigned_call_rep_id', activeRepId);
+      q = q.or(`assigned_call_rep_id.eq.${activeRepId},assigned_call_rep_id.is.null`);
     }
     
     const { data, error } = await q.order('last_active_at', { ascending: false });

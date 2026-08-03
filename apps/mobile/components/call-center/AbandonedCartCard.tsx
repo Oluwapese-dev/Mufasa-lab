@@ -9,11 +9,13 @@ interface AbandonedCartCardProps {
   onRecover: (cart: AbandonedCart) => void;
   onDiscard?: (cart: AbandonedCart) => void;
   onOpenScripts?: (cart: AbandonedCart) => void;
+  onClaim?: (cart: AbandonedCart) => void;
+  activeRepId?: string;
   recovering?: boolean;
   theme?: ThemeColors;
 }
 
-export function AbandonedCartCard({ cart, onRecover, onDiscard, onOpenScripts, recovering, theme }: AbandonedCartCardProps) {
+export function AbandonedCartCard({ cart, onRecover, onDiscard, onOpenScripts, onClaim, activeRepId, recovering, theme }: AbandonedCartCardProps) {
   const isDark = theme?.mode !== 'light';
   const customerName = `${cart.first_name || ''} ${cart.last_name || ''}`.trim() || 'Prospect';
   const phone = cart.phone || '';
@@ -22,6 +24,9 @@ export function AbandonedCartCard({ cart, onRecover, onDiscard, onOpenScripts, r
   const cleanWhatsapp = formatPhoneWithCountryCode(whatsapp);
   const productName = cart.products?.name || 'Item in cart';
   const totalAmount = (cart.total_amount || 0).toLocaleString();
+  
+  const isUnassigned = !cart.assigned_call_rep_id;
+  const isClaimedByMe = cart.assigned_call_rep_id === activeRepId;
 
   const handlePhoneCall = () => {
     if (!phone) {
@@ -79,8 +84,19 @@ export function AbandonedCartCard({ cart, onRecover, onDiscard, onOpenScripts, r
             Cart #{cart.id.slice(0, 8)}
           </Text>
         </View>
-        <View style={[styles.badge, { backgroundColor: isDark ? 'rgba(234, 179, 8, 0.18)' : 'rgba(234, 179, 8, 0.12)', borderColor: '#eab308' }]}>
-          <Text style={[styles.badgeText, { color: isDark ? '#fde047' : '#b45309' }]}>🛒 ABANDONED</Text>
+        <View style={{ alignItems: 'flex-end', gap: 4 }}>
+          <View style={[styles.badge, { backgroundColor: isDark ? 'rgba(234, 179, 8, 0.18)' : 'rgba(234, 179, 8, 0.12)', borderColor: '#eab308' }]}>
+            <Text style={[styles.badgeText, { color: isDark ? '#fde047' : '#b45309' }]}>🛒 ABANDONED</Text>
+          </View>
+          {isUnassigned ? (
+            <View style={[styles.badge, { backgroundColor: isDark ? 'rgba(139, 92, 246, 0.18)' : 'rgba(139, 92, 246, 0.12)', borderColor: '#8b5cf6' }]}>
+              <Text style={[styles.badgeText, { color: isDark ? '#ddd6fe' : '#6d28d9' }]}>✋ UNASSIGNED</Text>
+            </View>
+          ) : (
+            <View style={[styles.badge, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.18)' : 'rgba(59, 130, 246, 0.12)', borderColor: '#3b82f6' }]}>
+              <Text style={[styles.badgeText, { color: isDark ? '#bfdbfe' : '#1d4ed8' }]}>👤 CLAIMED</Text>
+            </View>
+          )}
         </View>
       </View>
 
@@ -139,24 +155,37 @@ export function AbandonedCartCard({ cart, onRecover, onDiscard, onOpenScripts, r
         <Text style={styles.shareBtnText}>💬 Share Details via WhatsApp</Text>
       </TouchableOpacity>
 
-      {/* Call Disposition / Outcome Decision Bar */}
-      <View style={{ flexDirection: 'row', gap: 8, paddingTop: 12 }}>
-        <TouchableOpacity style={[styles.decisionBtn, styles.recoverBtn]} onPress={() => onRecover(cart)} disabled={recovering} activeOpacity={0.8}>
-          <Text style={styles.decisionBtnText}>🔄 Convert</Text>
-        </TouchableOpacity>
-
-        {onOpenScripts && (
-          <TouchableOpacity style={[styles.decisionBtn, { backgroundColor: '#3b82f6', borderColor: '#3b82f6' }]} onPress={() => onOpenScripts(cart)} activeOpacity={0.8}>
-            <Text style={styles.decisionBtnText}>📜 Script</Text>
+      {/* Action Decision Bar */}
+      {isUnassigned ? (
+        <View style={{ paddingTop: 12 }}>
+          <TouchableOpacity 
+            style={[styles.decisionBtn, { backgroundColor: '#8b5cf6', borderColor: '#8b5cf6' }]} 
+            onPress={() => onClaim && onClaim(cart)} 
+            disabled={recovering} 
+            activeOpacity={0.8}
+          >
+            <Text style={styles.decisionBtnText}>✋ Claim Cart to Call</Text>
           </TouchableOpacity>
-        )}
-
-        {onDiscard && (
-          <TouchableOpacity style={[styles.decisionBtn, { backgroundColor: '#ef4444', borderColor: '#ef4444' }]} onPress={() => onDiscard(cart)} activeOpacity={0.8}>
-            <Text style={styles.decisionBtnText}>✕ Discard</Text>
+        </View>
+      ) : (
+        <View style={{ flexDirection: 'row', gap: 8, paddingTop: 12 }}>
+          <TouchableOpacity style={[styles.decisionBtn, styles.recoverBtn]} onPress={() => onRecover(cart)} disabled={recovering} activeOpacity={0.8}>
+            <Text style={styles.decisionBtnText}>🔄 Convert</Text>
           </TouchableOpacity>
-        )}
-      </View>
+
+          {onOpenScripts && (
+            <TouchableOpacity style={[styles.decisionBtn, { backgroundColor: '#3b82f6', borderColor: '#3b82f6' }]} onPress={() => onOpenScripts(cart)} activeOpacity={0.8}>
+              <Text style={styles.decisionBtnText}>📜 Script</Text>
+            </TouchableOpacity>
+          )}
+
+          {onDiscard && (
+            <TouchableOpacity style={[styles.decisionBtn, { backgroundColor: '#ef4444', borderColor: '#ef4444' }]} onPress={() => onDiscard(cart)} activeOpacity={0.8}>
+              <Text style={styles.decisionBtnText}>✕ Discard</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
     </GlassCard>
   );
 }
