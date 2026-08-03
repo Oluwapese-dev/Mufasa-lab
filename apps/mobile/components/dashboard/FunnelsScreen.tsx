@@ -81,7 +81,7 @@ export function FunnelsScreen({ theme }: Props) {
         </Text>
 
         {loading ? (
-          <LogoSpinner size={60} isDark={theme === darkTheme} style={{ marginVertical: 30 }} />
+          <LogoSpinner size={60} isDark={theme.mode !== 'light'} style={{ marginVertical: 30 }} />
         ) : (
           <>
             {/* KPI Metrics */}

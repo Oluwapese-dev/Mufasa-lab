@@ -344,7 +344,7 @@ export function OverviewScreen({ theme, callRep }: Props) {
           </View>
 
             {loading ? (
-              <LogoSpinner size={40} isDark={theme === darkTheme} style={{ marginVertical: 20 }} />
+              <LogoSpinner size={40} isDark={theme.mode !== 'light'} style={{ marginVertical: 20 }} />
             ) : (
               <>
                 <View style={{ marginBottom: 8 }}>
@@ -454,7 +454,7 @@ export function OverviewScreen({ theme, callRep }: Props) {
           </View>
 
             {loading ? (
-              <LogoSpinner size={40} isDark={theme === darkTheme} style={{ marginVertical: 20 }} />
+              <LogoSpinner size={40} isDark={theme.mode !== 'light'} style={{ marginVertical: 20 }} />
             ) : (
               <>
                 <TouchableOpacity onPress={() => setSelectedCategory('DELIVERED')} activeOpacity={0.8}>

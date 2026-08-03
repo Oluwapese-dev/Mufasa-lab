@@ -121,7 +121,7 @@ export function StaffCommissionsScreen({ theme }: Props) {
         </View>
 
         {loading ? (
-          <LogoSpinner size={60} isDark={theme === darkTheme} style={{ marginVertical: 40 }} />
+          <LogoSpinner size={60} isDark={theme.mode !== 'light'} style={{ marginVertical: 40 }} />
         ) : earnings.length === 0 ? (
           <Text style={{ color: theme.textMuted, textAlign: 'center', marginVertical: 40 }}>
             No delivered orders found for any call reps.
