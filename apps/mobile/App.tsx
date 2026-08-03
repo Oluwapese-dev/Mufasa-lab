@@ -657,12 +657,12 @@ const StartupLoader = ({ onFinish }: { onFinish: () => void }) => {
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#000', justifyContent: 'center', alignItems: 'center', zIndex: 9999, opacity }]}>
       <Animated.Image 
-        source={require('./assets/startup-bg.png')} 
+        source={require('./assets/startup_bg.png')} 
         style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', opacity: glowOpacity }]} 
         resizeMode="cover" 
       />
       <Animated.Image 
-        source={require('./assets/logo-white.png')} 
+        source={require('./assets/logo_white.png')}
         style={{ width: 420, height: 420, transform: [{ scale }] }} 
         resizeMode="contain" 
       />
