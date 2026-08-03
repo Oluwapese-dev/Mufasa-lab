@@ -39,7 +39,7 @@ export function LogoSpinner({ size = 120, style, isDark = true }: LogoSpinnerPro
   const { height } = Dimensions.get('window');
 
   return (
-    <View style={[{ flex: 1, justifyContent: 'center', alignItems: 'center', height: height * 0.6 }, style]}>
+    <View style={{ flex: 1, height: height * 0.8, justifyContent: 'center', alignItems: 'center', width: '100%' }}>
       <Animated.Image 
         source={isDark ? require('../../assets/logo-white.png') : require('../../assets/logo-green.png')} 
         style={{ width: size, height: size, transform: [{ scale }] }} 
