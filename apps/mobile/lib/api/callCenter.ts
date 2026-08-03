@@ -438,6 +438,7 @@ export async function recoverAbandonedCartMobile(cart: AbandonedCart) {
         status: 'NEW',
         total_amount: cart.total_amount || 0,
         shipping_address: cart.address || `${cart.state || 'Lagos'}`,
+        assigned_call_rep_id: cart.assigned_call_rep_id || undefined,
       })
       .select('id')
       .single();
