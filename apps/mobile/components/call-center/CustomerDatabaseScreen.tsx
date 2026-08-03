@@ -108,7 +108,7 @@ export function CustomerDatabaseScreen({ theme }: Props) {
         </View>
 
         {loading ? (
-          <LogoSpinner size={60} isDark={theme.mode !== 'light'} style={{ marginVertical: 40 }} />
+          <LogoSpinner size={180} isDark={} style={{ flex: 1, justifyContent: 'center', alignItems: 'center', minHeight: 300 }} />
         ) : customers.length === 0 ? (
           <Text style={{ color: theme.textMuted, textAlign: 'center', marginVertical: 40 }}>
             No customers found.
