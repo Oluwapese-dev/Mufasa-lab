@@ -115,8 +115,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   logoImage: {
-    width: 24,
-    height: 24,
+    width: 48,
+    height: 48,
   },
   brandTitle: {
     fontSize: 18,
