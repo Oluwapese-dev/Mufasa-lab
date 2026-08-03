@@ -16,9 +16,10 @@ Notifications.setNotificationHandler({
 
 interface NotificationManagerProps {
   onNewAlert?: (title: string, message: string) => void;
+  activeRepId?: string;
 }
 
-export function NotificationManager({ onNewAlert }: NotificationManagerProps) {
+export function NotificationManager({ onNewAlert, activeRepId }: NotificationManagerProps) {
   const soundRef = useRef<Audio.Sound | null>(null);
 
   const playDingDong = async () => {
@@ -85,9 +86,9 @@ export function NotificationManager({ onNewAlert }: NotificationManagerProps) {
             const pushToken = tokenResponse.data;
             
             // Upsert the token to our Supabase database
-            if (pushToken) {
+            if (pushToken && activeRepId) {
               await supabase.from('push_tokens').upsert(
-                { token: pushToken },
+                { token: pushToken, user_id: activeRepId },
                 { onConflict: 'token' }
               );
             }
@@ -98,7 +99,9 @@ export function NotificationManager({ onNewAlert }: NotificationManagerProps) {
       }
     };
     requestPermissionsAndToken();
+  }, [activeRepId]);
 
+  useEffect(() => {
     // Set up Supabase Realtime listeners
     const ordersSubscription = supabase
       .channel('public:orders')
@@ -106,10 +109,12 @@ export function NotificationManager({ onNewAlert }: NotificationManagerProps) {
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'orders' },
         (payload) => {
-          // New Order
+          // New Order - only notify if assigned to current rep
           const status = payload.new.status;
-          if (status === 'NEW') {
-            notify('🚨 New Order Alert', 'A new order has just arrived in the queue!');
+          const assignedRep = payload.new.assigned_call_rep_id;
+          
+          if (status === 'NEW' && assignedRep === activeRepId) {
+            notify('🚨 New Order Alert', 'A new order has just been assigned to you!');
           }
         }
       )
@@ -119,12 +124,13 @@ export function NotificationManager({ onNewAlert }: NotificationManagerProps) {
         (payload) => {
           const oldStatus = payload.old.status;
           const newStatus = payload.new.status;
+          const assignedRep = payload.new.assigned_call_rep_id;
           
-          if (oldStatus !== newStatus) {
+          if (oldStatus !== newStatus && assignedRep === activeRepId) {
             if (newStatus === 'SCHEDULED') {
-              notify('🗓️ Order Scheduled', 'An order has been scheduled for follow-up.');
+              notify('🗓️ Order Scheduled', 'An order assigned to you has been scheduled for follow-up.');
             } else if (newStatus === 'CANCELLED') {
-              notify('⚠️ Abandoned Order', 'An order was just marked as cancelled/abandoned.');
+              notify('⚠️ Abandoned Order', 'An order assigned to you was just marked as cancelled/abandoned.');
             }
           }
         }
@@ -137,7 +143,10 @@ export function NotificationManager({ onNewAlert }: NotificationManagerProps) {
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'abandoned_carts' },
         (payload) => {
-          notify('🛒 Abandoned Cart', 'A new abandoned cart needs recovery!');
+          const assignedRep = payload.new.assigned_call_rep_id;
+          if (assignedRep === activeRepId) {
+             notify('🛒 Abandoned Cart', 'A new abandoned cart has been assigned to you!');
+          }
         }
       )
       .subscribe();
@@ -150,7 +159,7 @@ export function NotificationManager({ onNewAlert }: NotificationManagerProps) {
         soundRef.current.unloadAsync();
       }
     };
-  }, []);
+  }, [activeRepId]);
 
   // This is a headless component, it renders nothing
   return null;

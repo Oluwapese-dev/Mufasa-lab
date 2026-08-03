@@ -204,6 +204,7 @@ function MainApp() {
     <VeraBackground theme={theme}>
       <SafeAreaView style={styles.container}>
         <NotificationManager 
+          activeRepId={callRep?.id}
           onNewAlert={(title, message) => {
             const newAlert = { id: Math.random().toString(), title, message, time: new Date() };
             setAlerts(prev => [newAlert, ...prev]);

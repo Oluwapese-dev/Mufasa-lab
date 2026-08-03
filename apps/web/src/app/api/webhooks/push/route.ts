@@ -39,11 +39,20 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, message: 'Event ignored' });
     }
 
-    // Fetch all push tokens
-    const { data: tokens, error } = await supabase.from('push_tokens').select('token');
+    const assignedRepId = payload.record?.assigned_call_rep_id;
+    if (!assignedRepId) {
+      console.log('No assigned rep for this event. Skipping push notification.');
+      return NextResponse.json({ success: true, message: 'Event ignored - no assigned rep' });
+    }
+
+    // Fetch push tokens for the assigned rep
+    const { data: tokens, error } = await supabase
+      .from('push_tokens')
+      .select('token')
+      .eq('user_id', assignedRepId);
     
     if (error || !tokens || tokens.length === 0) {
-      console.log('No tokens found to send push notifications');
+      console.log(`No tokens found to send push notifications for user ${assignedRepId}`);
       return NextResponse.json({ success: true, message: 'No tokens found' });
     }
 
