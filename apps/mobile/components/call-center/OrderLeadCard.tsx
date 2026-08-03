@@ -146,11 +146,11 @@ export function OrderLeadCard({
                 ? order.call_reps[0]?.name 
                 : order.call_reps?.name;
               
-              if (!repName) return null;
+              // if (!repName && !order.call_reps) return null;
               
               return (
                 <View style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : '#f1f5f9', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
-                  <Text style={{ fontSize: 10, color: theme?.textMuted || (isDark ? '#94a3b8' : '#475569') }}>👤 {repName}</Text>
+                  <Text style={{ fontSize: 10, color: theme?.textMuted || (isDark ? '#94a3b8' : '#475569') }}>👤 {repName || JSON.stringify(order.call_reps)}</Text>
                 </View>
               );
             })()}
