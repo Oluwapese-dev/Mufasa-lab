@@ -141,11 +141,19 @@ export function OrderLeadCard({
             <Text style={[styles.orderIdText, { color: theme?.textMuted || (isDark ? '#94a3b8' : '#64748b'), marginTop: 0 }]}>
               #{order.id.slice(0, 8)}
             </Text>
-            {order.call_reps?.name && (
-              <View style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : '#f1f5f9', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
-                <Text style={{ fontSize: 10, color: theme?.textMuted || (isDark ? '#94a3b8' : '#475569') }}>👤 {order.call_reps.name}</Text>
-              </View>
-            )}
+            {(() => {
+              const repName = Array.isArray(order.call_reps) 
+                ? order.call_reps[0]?.name 
+                : order.call_reps?.name;
+              
+              if (!repName) return null;
+              
+              return (
+                <View style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : '#f1f5f9', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
+                  <Text style={{ fontSize: 10, color: theme?.textMuted || (isDark ? '#94a3b8' : '#475569') }}>👤 {repName}</Text>
+                </View>
+              );
+            })()}
           </View>
         </View>
         <View style={[styles.statusBadge, { backgroundColor: statusStyle.bg, borderColor: statusStyle.border }]}>
