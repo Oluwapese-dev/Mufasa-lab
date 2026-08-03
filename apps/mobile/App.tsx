@@ -618,13 +618,13 @@ const StartupLoader = ({ onFinish }: { onFinish: () => void }) => {
         ]),
         Animated.sequence([
           Animated.timing(glowOpacity, {
-            toValue: 0.6,
+            toValue: 1,
             duration: 350,
             easing: Easing.inOut(Easing.ease),
             useNativeDriver: true,
           }),
           Animated.timing(glowOpacity, {
-            toValue: 0,
+            toValue: 0.4,
             duration: 350,
             easing: Easing.inOut(Easing.ease),
             useNativeDriver: true,
@@ -655,8 +655,12 @@ const StartupLoader = ({ onFinish }: { onFinish: () => void }) => {
   }, []);
 
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#050B08', justifyContent: 'center', alignItems: 'center', zIndex: 9999, opacity }]}>
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#10B981', opacity: glowOpacity }]} />
+    <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#000', justifyContent: 'center', alignItems: 'center', zIndex: 9999, opacity }]}>
+      <Animated.Image 
+        source={require('./assets/startup-bg.png')} 
+        style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', opacity: glowOpacity }]} 
+        resizeMode="cover" 
+      />
       <Animated.Image 
         source={require('./assets/logo-white.png')} 
         style={{ width: 420, height: 420, transform: [{ scale }] }} 
