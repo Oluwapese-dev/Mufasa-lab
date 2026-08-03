@@ -171,7 +171,7 @@ export function MobileSidebar({
               <View style={styles.logoBox}>
                 <Image 
                   source={isDark ? require('../../assets/logo-white.png') : require('../../assets/logo-green.png')} 
-                  style={{ width: 24, height: 24 }} 
+                  style={{ width: 48, height: 48 }} 
                   resizeMode="contain" 
                 />
               </View>
@@ -393,8 +393,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   logoBox: {
-    width: 42,
-    height: 42,
+    width: 56,
+    height: 56,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 20,
