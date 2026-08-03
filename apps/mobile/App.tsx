@@ -595,24 +595,42 @@ export default function App() {
 const StartupLoader = ({ onFinish }: { onFinish: () => void }) => {
   const scale = React.useRef(new Animated.Value(1)).current;
   const opacity = React.useRef(new Animated.Value(1)).current;
+  const glowOpacity = React.useRef(new Animated.Value(0)).current;
 
   React.useEffect(() => {
-    // Heartbeat animation
+    // Heartbeat and Background Glow animation
     const heartbeat = Animated.loop(
-      Animated.sequence([
-        Animated.timing(scale, {
-          toValue: 1.15,
-          duration: 350,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-        Animated.timing(scale, {
-          toValue: 1,
-          duration: 350,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-        Animated.delay(500)
+      Animated.parallel([
+        Animated.sequence([
+          Animated.timing(scale, {
+            toValue: 1.15,
+            duration: 350,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: true,
+          }),
+          Animated.timing(scale, {
+            toValue: 1,
+            duration: 350,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: true,
+          }),
+          Animated.delay(500)
+        ]),
+        Animated.sequence([
+          Animated.timing(glowOpacity, {
+            toValue: 0.6,
+            duration: 350,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: true,
+          }),
+          Animated.timing(glowOpacity, {
+            toValue: 0,
+            duration: 350,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: true,
+          }),
+          Animated.delay(500)
+        ])
       ])
     );
 
@@ -637,7 +655,8 @@ const StartupLoader = ({ onFinish }: { onFinish: () => void }) => {
   }, []);
 
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#000', justifyContent: 'center', alignItems: 'center', zIndex: 9999, opacity }]}>
+    <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#050B08', justifyContent: 'center', alignItems: 'center', zIndex: 9999, opacity }]}>
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#10B981', opacity: glowOpacity }]} />
       <Animated.Image 
         source={require('./assets/logo-white.png')} 
         style={{ width: 420, height: 420, transform: [{ scale }] }} 
