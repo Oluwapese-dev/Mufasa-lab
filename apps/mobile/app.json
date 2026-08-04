@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "mobile",
-    "slug": "mobile",
+    "name": "Mufasa Suite",
+    "slug": "mufasa-suite",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/logo_green.png",
@@ -11,10 +11,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android_icon_foreground.png",
-        "backgroundImage": "./assets/android_icon_background.png",
-        "monochromeImage": "./assets/android_icon_monochrome.png"
+        "backgroundColor": "#ffffff",
+        "foregroundImage": "./assets/logo_green.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.oluwapese.mobile"
