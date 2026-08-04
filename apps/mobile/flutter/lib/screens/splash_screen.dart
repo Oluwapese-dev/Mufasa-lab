@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'login_screen.dart';
-// import 'dashboard_screen.dart'; // We'll build this next
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({Key? key}) : super(key: key);
@@ -10,15 +9,39 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  late Animation<double> _scaleAnimation;
+
   @override
   void initState() {
     super.initState();
+    
+    // Setup heartbeat animation
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1000),
+    )..repeat(reverse: true);
+    
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.15).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeInOutBack,
+      ),
+    );
+
     _checkAuth();
   }
 
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
   Future<void> _checkAuth() async {
-    await Future.delayed(const Duration(seconds: 2));
+    // Keep splash screen visible for at least 2.5 seconds to show the animation
+    await Future.delayed(const Duration(milliseconds: 2500));
     if (!mounted) return;
     
     final session = Supabase.instance.client.auth.currentSession;
@@ -27,7 +50,14 @@ class _SplashScreenState extends State<SplashScreen> {
       // Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const DashboardScreen()));
     } else {
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        PageRouteBuilder(
+          pageBuilder: (_, __, ___) => const LoginScreen(),
+          transitionsBuilder: (_, animation, __, child) => FadeTransition(
+            opacity: animation,
+            child: child,
+          ),
+          transitionDuration: const Duration(milliseconds: 800),
+        ),
       );
     }
   }
@@ -37,43 +67,33 @@ class _SplashScreenState extends State<SplashScreen> {
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+          image: DecorationImage(
+            image: AssetImage('assets/splash.png'), // Or startup_bg.jpg depending on which is the correct one. The user said "splash background"
+            fit: BoxFit.cover,
           ),
         ),
-        child: const Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.science,
-                size: 80,
-                color: Color(0xFF8B5CF6), // Purple 500
-              ),
-              SizedBox(height: 24),
-              Text(
-                'Mufasa Lab',
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.5,
+        child: Container(
+          // Adding a dark overlay to make sure the white logo pops
+          color: Colors.black.withOpacity(0.4),
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ScaleTransition(
+                  scale: _scaleAnimation,
+                  child: Image.asset(
+                    'assets/logo_white.png',
+                    width: 180,
+                    height: 180,
+                  ),
                 ),
-              ),
-              SizedBox(height: 8),
-              Text(
-                'Staff Portal',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.white54,
+                const SizedBox(height: 40),
+                const CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 3,
                 ),
-              ),
-              SizedBox(height: 48),
-              CircularProgressIndicator(
-                color: Color(0xFF8B5CF6),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
