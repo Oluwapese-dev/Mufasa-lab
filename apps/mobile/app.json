@@ -23,23 +23,15 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.oluwapese.mobile",
       "permissions": [
-        "NOTIFICATIONS",
-        "RECEIVE_BOOT_COMPLETED",
-        "VIBRATE",
-        "RECORD_AUDIO"
+        "android.permission.VIBRATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED"
       ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-system-ui",
-      [
-        "expo-av",
-        {
-          "microphonePermission": "Allow MufasaLab to access your microphone."
-        }
-      ],
+      "expo-av",
       [
         "expo-notifications",
         {
@@ -47,9 +39,7 @@
           "color": "#0f172a",
           "sounds": ["./assets/notification.wav"]
         }
-      ],
-      "expo-blur",
-      "expo-linear-gradient"
+      ]
     ],
     "extra": {
       "eas": {
