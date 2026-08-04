@@ -3,7 +3,7 @@ name: Build Android APK
 on:
   push:
     branches: [main]
-    paths: ['apps/mobile/**']
+    paths: ['apps/mobile/flutter/**']
   workflow_dispatch:
 
 jobs:
@@ -15,24 +15,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Java 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: 'zulu'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
 
-      - name: Make gradlew executable
-        run: chmod +x apps/mobile/android/gradlew
+      - name: Install dependencies
+        working-directory: apps/mobile/flutter
+        run: flutter pub get
 
-      - name: Build Debug APK
-        working-directory: apps/mobile/android
-        run: ./gradlew assembleDebug --no-daemon
+      - name: Build APK
+        working-directory: apps/mobile/flutter
+        run: flutter build apk --debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: mufasa-lab.apk
-          path: apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          path: apps/mobile/flutter/build/app/outputs/flutter-apk/app-debug.apk
