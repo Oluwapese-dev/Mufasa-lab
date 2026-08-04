@@ -28,6 +28,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        iconTheme: const IconThemeData(color: Colors.white), // Ensures hamburger menu is white
         title: const Text(
           'Dashboard',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
@@ -48,6 +49,55 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             onPressed: _signOut,
           ),
         ],
+      ),
+      drawer: Drawer(
+        backgroundColor: Colors.transparent,
+        child: GlassContainer(
+          borderRadius: BorderRadius.zero,
+          child: SafeArea(
+            child: Column(
+              children: [
+                DrawerHeader(
+                  decoration: const BoxDecoration(
+                    border: Border(bottom: BorderSide(color: Colors.white24)),
+                  ),
+                  child: Center(
+                    child: Image.asset(
+                      isDark ? 'assets/logo_white.png' : 'assets/logo_green.png',
+                      height: 100,
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: Icon(Icons.dashboard, color: Theme.of(context).iconTheme.color),
+                  title: Text('Dashboard', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: FontWeight.bold)),
+                  onTap: () => Navigator.pop(context),
+                ),
+                ListTile(
+                  leading: Icon(Icons.shopping_cart, color: Theme.of(context).iconTheme.color),
+                  title: Text('Orders', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color)),
+                  onTap: () {
+                    Navigator.pop(context); // TODO: Navigate to orders
+                  },
+                ),
+                ListTile(
+                  leading: Icon(Icons.people, color: Theme.of(context).iconTheme.color),
+                  title: Text('Customers', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color)),
+                  onTap: () {
+                    Navigator.pop(context); // TODO: Navigate to customers
+                  },
+                ),
+                const Spacer(),
+                ListTile(
+                  leading: const Icon(Icons.logout, color: Colors.redAccent),
+                  title: const Text('Logout', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                  onTap: _signOut,
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
+          ),
+        ),
       ),
       extendBodyBehindAppBar: true,
       body: Container(
