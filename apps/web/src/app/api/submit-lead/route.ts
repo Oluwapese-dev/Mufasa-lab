@@ -152,16 +152,28 @@ export async function POST(req: Request) {
     }
 
     let assignedCallRepId = null;
-    const { data: callReps } = await supabaseAdmin
+    const { data: activeReps } = await supabaseAdmin
       .from('call_reps')
-      .select('id, last_assigned_at')
+      .select('id, auth_user_id, last_assigned_at')
       .eq('is_active', true)
-      .order('last_assigned_at', { ascending: true })
-      .limit(1);
+      .order('last_assigned_at', { ascending: true });
 
-    if (callReps && callReps.length > 0) {
-      assignedCallRepId = callReps[0].id;
-      await supabaseAdmin.from('call_reps').update({ last_assigned_at: new Date().toISOString() }).eq('id', assignedCallRepId);
+    if (activeReps && activeReps.length > 0) {
+      const authUserIds = activeReps.map(r => r.auth_user_id).filter(Boolean);
+      const { data: staffProfiles } = await supabaseAdmin
+        .from('staff_profiles')
+        .select('id, role')
+        .in('id', authUserIds)
+        .eq('role', 'CALL_CENTER_AGENT');
+
+      if (staffProfiles && staffProfiles.length > 0) {
+        const agentAuthIds = new Set(staffProfiles.map(s => s.id));
+        const validReps = activeReps.filter(r => r.auth_user_id && agentAuthIds.has(r.auth_user_id));
+        if (validReps.length > 0) {
+          assignedCallRepId = validReps[0].id;
+          await supabaseAdmin.from('call_reps').update({ last_assigned_at: new Date().toISOString() }).eq('id', assignedCallRepId);
+        }
+      }
     }
 
     const { data: order, error: orderError } = await supabaseAdmin
