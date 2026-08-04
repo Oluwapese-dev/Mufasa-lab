@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'login_screen.dart';
+import 'dashboard_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({Key? key}) : super(key: key);
@@ -46,8 +47,16 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     
     final session = Supabase.instance.client.auth.currentSession;
     if (session != null) {
-      // TODO: Navigate to Dashboard once created
-      // Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const DashboardScreen()));
+      Navigator.of(context).pushReplacement(
+        PageRouteBuilder(
+          pageBuilder: (_, __, ___) => const DashboardScreen(),
+          transitionsBuilder: (_, animation, __, child) => FadeTransition(
+            opacity: animation,
+            child: child,
+          ),
+          transitionDuration: const Duration(milliseconds: 800),
+        ),
+      );
     } else {
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
