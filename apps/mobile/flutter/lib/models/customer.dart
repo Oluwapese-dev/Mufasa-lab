@@ -5,6 +5,7 @@ class Customer {
   final String? email;
   final String? phone;
   final String? address;
+  final String? state;
   final DateTime? createdAt;
 
   Customer({
@@ -14,6 +15,7 @@ class Customer {
     this.email,
     this.phone,
     this.address,
+    this.state,
     this.createdAt,
   });
 
@@ -27,6 +29,7 @@ class Customer {
       email: json['email'],
       phone: json['phone'],
       address: json['address'],
+      state: json['state'],
       createdAt: json['created_at'] != null ? DateTime.parse(json['created_at']) : null,
     );
   }

@@ -4,6 +4,11 @@ class Order {
   final String id;
   final String? status;
   final double? totalAmount;
+  final double? discount;
+  final String? shippingAddress;
+  final String? scheduledDate;
+  final String? cancelReason;
+  final String? followUpComment;
   final DateTime? createdAt;
   final Customer? customer;
 
@@ -11,6 +16,11 @@ class Order {
     required this.id,
     this.status,
     this.totalAmount,
+    this.discount,
+    this.shippingAddress,
+    this.scheduledDate,
+    this.cancelReason,
+    this.followUpComment,
     this.createdAt,
     this.customer,
   });
@@ -20,6 +30,11 @@ class Order {
       id: json['id'],
       status: json['status'],
       totalAmount: json['total_amount']?.toDouble(),
+      discount: json['discount']?.toDouble(),
+      shippingAddress: json['shipping_address'],
+      scheduledDate: json['scheduled_date'],
+      cancelReason: json['cancel_reason'],
+      followUpComment: json['follow_up_comment'],
       createdAt: json['created_at'] != null ? DateTime.parse(json['created_at']) : null,
       customer: json['customers'] != null ? Customer.fromJson(json['customers']) : null,
     );

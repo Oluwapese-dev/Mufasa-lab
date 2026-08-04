@@ -13,12 +13,12 @@ final ordersProvider = FutureProvider<List<Order>>((ref) async {
 
 // Derived provider for Dashboard KPIs
 final totalOrdersProvider = Provider<int>((ref) {
-  final orders = ref.watch(ordersProvider).valueOrNull ?? [];
+  final orders = ref.watch(ordersProvider).value ?? [];
   return orders.length;
 });
 
 final totalRevenueProvider = Provider<double>((ref) {
-  final orders = ref.watch(ordersProvider).valueOrNull ?? [];
+  final orders = ref.watch(ordersProvider).value ?? [];
   return orders.fold(0.0, (sum, order) {
     if (order.status != 'CANCELLED') {
       return sum + (order.totalAmount ?? 0);
@@ -28,6 +28,6 @@ final totalRevenueProvider = Provider<double>((ref) {
 });
 
 final pendingOrdersProvider = Provider<int>((ref) {
-  final orders = ref.watch(ordersProvider).valueOrNull ?? [];
+  final orders = ref.watch(ordersProvider).value ?? [];
   return orders.where((o) => o.status == 'NEW' || o.status == 'PENDING').length;
 });
