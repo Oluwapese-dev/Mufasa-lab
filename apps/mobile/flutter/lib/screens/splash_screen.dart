@@ -83,8 +83,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                   scale: _scaleAnimation,
                   child: Image.asset(
                     'assets/logo_white.png',
-                    width: 180,
-                    height: 180,
+                    width: 360,
+                    height: 360,
                   ),
                 ),
                 const SizedBox(height: 40),
