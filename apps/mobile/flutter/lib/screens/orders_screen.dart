@@ -91,32 +91,47 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      SizedBox(
-                        height: 34,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: _statuses.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 8),
-                          itemBuilder: (_, i) {
-                            final s = _statuses[i];
-                            final isSelected = _statusFilter == s;
-                            return GestureDetector(
-                              onTap: () => setState(() => _statusFilter = s),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                                decoration: BoxDecoration(
-                                  color: isSelected ? const Color(0xFF10B981) : Colors.white.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: isSelected ? const Color(0xFF10B981) : Colors.white.withOpacity(0.2)),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.white.withOpacity(0.05)),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value: _statusFilter,
+                            dropdownColor: const Color(0xFF1E293B),
+                            icon: Icon(Icons.filter_list_rounded, color: Colors.white.withOpacity(0.6), size: 22),
+                            isExpanded: true,
+                            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+                            onChanged: (String? newValue) {
+                              if (newValue != null) {
+                                setState(() => _statusFilter = newValue);
+                              }
+                            },
+                            items: _statuses.map<DropdownMenuItem<String>>((String value) {
+                              return DropdownMenuItem<String>(
+                                value: value,
+                                child: Row(
+                                  children: [
+                                    if (value != 'ALL') ...[
+                                      Container(
+                                        width: 10,
+                                        height: 10,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: _getStatusColor(value),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                    ],
+                                    Text(value == 'ALL' ? 'All Orders (No Filter)' : value.replaceAll('_', ' ')),
+                                  ],
                                 ),
-                                child: Text(
-                                  s == 'ALL' ? 'All' : s.replaceAll('_', ' '),
-                                  style: TextStyle(color: isSelected ? Colors.white : Colors.white.withOpacity(0.7), fontSize: 12, fontWeight: isSelected ? FontWeight.bold : FontWeight.w500),
-                                ),
-                              ),
-                            );
-                          },
+                              );
+                            }).toList(),
+                          ),
                         ),
                       ),
                     ],
@@ -421,20 +436,23 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     );
   }
 
-  Widget _buildStatusBadge(String status) {
-    Color badgeColor;
-    String label = status.replaceAll('_', ' ');
+  Color _getStatusColor(String status) {
     switch (status.toUpperCase()) {
-      case 'NEW': badgeColor = const Color(0xFF3B82F6); break;
-      case 'CONFIRMED': badgeColor = const Color(0xFFF59E0B); break;
-      case 'PACKED': badgeColor = const Color(0xFF8B5CF6); break;
-      case 'ASSIGNED': badgeColor = const Color(0xFF06B6D4); break;
-      case 'IN_TRANSIT': badgeColor = const Color(0xFF8B5CF6); break;
-      case 'DELIVERED': badgeColor = const Color(0xFF10B981); break;
-      case 'RETURNED': badgeColor = const Color(0xFFF97316); break;
-      case 'CANCELLED': badgeColor = const Color(0xFFEF4444); break;
-      default: badgeColor = const Color(0xFF6B7280);
+      case 'NEW': return const Color(0xFF3B82F6);
+      case 'CONFIRMED': return const Color(0xFFF59E0B);
+      case 'PACKED': return const Color(0xFF8B5CF6);
+      case 'ASSIGNED': return const Color(0xFF06B6D4);
+      case 'IN_TRANSIT': return const Color(0xFF8B5CF6);
+      case 'DELIVERED': return const Color(0xFF10B981);
+      case 'RETURNED': return const Color(0xFFF97316);
+      case 'CANCELLED': return const Color(0xFFEF4444);
+      default: return const Color(0xFF6B7280);
     }
+  }
+
+  Widget _buildStatusBadge(String status) {
+    Color badgeColor = _getStatusColor(status);
+    String label = status.replaceAll('_', ' ');
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(color: badgeColor.withOpacity(0.2), borderRadius: BorderRadius.circular(20), border: Border.all(color: badgeColor.withOpacity(0.4))),
