@@ -34,6 +34,19 @@
       "eas": {
         "projectId": "3179870f-428f-4558-88e1-d6a739e611ef"
       }
-    }
+    },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "newArchEnabled": false
+          },
+          "ios": {
+            "newArchEnabled": false
+          }
+        }
+      ]
+    ]
   }
 }
