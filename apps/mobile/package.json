@@ -24,7 +24,6 @@
     "react-native-safe-area-context": "~5.7.0",
     "react-native-url-polyfill": "^4.0.0",
     "react-native-web": "^0.21.2",
-    "react-native-worklets": "0.10.1",
     "zustand": "^5.0.14"
   },
   "devDependencies": {
@@ -41,7 +40,10 @@
   },
   "expo": {
     "install": {
-      "exclude": ["react", "react-dom"]
+      "exclude": [
+        "react",
+        "react-dom"
+      ]
     },
     "doctor": {
       "reactNativeDirectoryCheck": {

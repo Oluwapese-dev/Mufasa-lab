@@ -45,7 +45,7 @@ function MainApp() {
 
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
-  
+
   const [alerts, setAlerts] = useState<AlertMessage[]>([]);
   const [isAlertsModalVisible, setIsAlertsModalVisible] = useState(false);
   const [unreadAlerts, setUnreadAlerts] = useState(0);
@@ -206,7 +206,7 @@ function MainApp() {
   return (
     <VeraBackground theme={theme}>
       <SafeAreaView style={styles.container}>
-        <NotificationManager 
+        <NotificationManager
           activeRepId={callRep?.id}
           onNewAlert={(title, message) => {
             const newAlert = { id: Math.random().toString(), title, message, time: new Date() };
@@ -216,257 +216,257 @@ function MainApp() {
         />
         <StatusBar style={isDark ? 'light' : 'dark'} />
 
-      {/* Web-aligned Mobile Header */}
-      <MobileHeader
-        onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-        isSidebarOpen={sidebarOpen}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        onNotificationPress={() => {
-          setIsAlertsModalVisible(true);
-          setUnreadAlerts(0);
-        }}
-        unreadCount={unreadAlerts}
-        pageTitle={getHeaderTitle()}
-      />
+        {/* Web-aligned Mobile Header */}
+        <MobileHeader
+          onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+          isSidebarOpen={sidebarOpen}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onNotificationPress={() => {
+            setIsAlertsModalVisible(true);
+            setUnreadAlerts(0);
+          }}
+          unreadCount={unreadAlerts}
+          pageTitle={getHeaderTitle()}
+        />
 
-      <NotificationsModal
-        visible={isAlertsModalVisible}
-        onClose={() => setIsAlertsModalVisible(false)}
-        alerts={alerts}
-        theme={theme}
-        onAlertClick={(alert) => {
-          setIsAlertsModalVisible(false);
-          handleSelectSidebarItem('call_queue', 'crm');
-        }}
-        onClearAll={() => setAlerts([])}
-        onTestSound={async () => {
-          try {
-            const { sound } = await Audio.Sound.createAsync(
-              require('./assets/notification.wav')
-            );
-            await sound.setVolumeAsync(1.0);
-            await sound.playAsync();
-          } catch (e) {
-            console.error('Failed to test sound', e);
-          }
-        }}
-      />
+        <NotificationsModal
+          visible={isAlertsModalVisible}
+          onClose={() => setIsAlertsModalVisible(false)}
+          alerts={alerts}
+          theme={theme}
+          onAlertClick={(alert) => {
+            setIsAlertsModalVisible(false);
+            handleSelectSidebarItem('call_queue', 'crm');
+          }}
+          onClearAll={() => setAlerts([])}
+          onTestSound={async () => {
+            try {
+              const { sound } = await Audio.Sound.createAsync(
+                require('./assets/notification.wav')
+              );
+              await sound.setVolumeAsync(1.0);
+              await sound.playAsync();
+            } catch (e) {
+              console.error('Failed to test sound', e);
+            }
+          }}
+        />
 
-      {/* Sidebar Drawer Component */}
-      <MobileSidebar
-        visible={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        activeItemId={activeItemId}
-        onSelectItem={handleSelectSidebarItem}
-        theme={theme}
-        profileName={callRep?.name || 'Call Rep'}
-        designation={callRep?.isSuperAdmin ? 'SUPER_ADMIN' : 'CALL_CENTER_AGENT'}
-        onLock={callRep?.quick_pin ? lockSession : undefined}
-        onLogout={logout}
-      />
+        {/* Sidebar Drawer Component */}
+        <MobileSidebar
+          visible={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+          activeItemId={activeItemId}
+          onSelectItem={handleSelectSidebarItem}
+          theme={theme}
+          profileName={callRep?.name || 'Call Rep'}
+          designation={callRep?.isSuperAdmin ? 'SUPER_ADMIN' : 'CALL_CENTER_AGENT'}
+          onLock={callRep?.quick_pin ? lockSession : undefined}
+          onLogout={logout}
+        />
 
-      {/* Main Workspace Content */}
-      <View style={styles.content}>
-        {/* CALL CENTER & SALES VIEWS */}
-        {isCallCenterView && (
-          <CallCenterScreen
-            category={callCenterCategory}
-            theme={theme}
-            onCategoryChange={(newCat) => {
-              setCallCenterCategory(newCat);
-              if (newCat === 'NEW_QUEUE') setActiveItemId('call_queue');
-              if (newCat === 'TODAY_SCHEDULE') setActiveItemId('today_schedule');
-              if (newCat === 'TOMORROW_SCHEDULE') setActiveItemId('tomorrow_schedule');
-              if (newCat === 'ABANDONED_ORDERS') setActiveItemId('abandoned_orders');
-              if (newCat === 'ABANDONED_CARTS') setActiveItemId('abandoned_carts');
-              if (newCat === 'ALL_HISTORY') setActiveItemId('orders');
-            }}
-          />
-        )}
+        {/* Main Workspace Content */}
+        <View style={styles.content}>
+          {/* CALL CENTER & SALES VIEWS */}
+          {isCallCenterView && (
+            <CallCenterScreen
+              category={callCenterCategory}
+              theme={theme}
+              onCategoryChange={(newCat) => {
+                setCallCenterCategory(newCat);
+                if (newCat === 'NEW_QUEUE') setActiveItemId('call_queue');
+                if (newCat === 'TODAY_SCHEDULE') setActiveItemId('today_schedule');
+                if (newCat === 'TOMORROW_SCHEDULE') setActiveItemId('tomorrow_schedule');
+                if (newCat === 'ABANDONED_ORDERS') setActiveItemId('abandoned_orders');
+                if (newCat === 'ABANDONED_CARTS') setActiveItemId('abandoned_carts');
+                if (newCat === 'ALL_HISTORY') setActiveItemId('orders');
+              }}
+            />
+          )}
 
-        {/* CUSTOMER SEGMENTS VIEW */}
-        {activeItemId === 'segments' && (
-          <CustomerSegmentsScreen theme={theme} />
-        )}
+          {/* CUSTOMER SEGMENTS VIEW */}
+          {activeItemId === 'segments' && (
+            <CustomerSegmentsScreen theme={theme} />
+          )}
 
-        {/* CUSTOMER DATABASE VIEW */}
-        {activeItemId === 'customers' && (
-          <CustomerDatabaseScreen theme={theme} />
-        )}
+          {/* CUSTOMER DATABASE VIEW */}
+          {activeItemId === 'customers' && (
+            <CustomerDatabaseScreen theme={theme} />
+          )}
 
-        {/* DRIVER / DELIVERIES VIEW */}
-        {activeItemId === 'driver' && (
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <GlassCard theme={theme} style={styles.cardContainer}>
-              <View style={styles.rowBetween}>
-                <Text style={[styles.cardTitle, { color: theme.text }]}>🚚 Driver Deliveries</Text>
-                <TouchableOpacity onPress={fetchDriverOrders}>
-                  <View style={[styles.statusBadge, { backgroundColor: '#059669' }]}>
-                    <Text style={{ color: '#fff', fontSize: 10, fontWeight: 'bold' }}>● REFRESH</Text>
-                  </View>
-                </TouchableOpacity>
-              </View>
-              <Text style={[styles.cardDesc, { color: theme.textMuted }]}>
-                Deliveries assigned to you. Real-time sync with fulfillment hub.
-              </Text>
-
-              {loading ? (
-                <LogoSpinner size={180} isDark={isDark} style={{ flex: 1, justifyContent: 'center', alignItems: 'center', minHeight: 300 }} />
-              ) : orders.length === 0 ? (
-                <Text style={{ color: theme.textMuted, textAlign: 'center', marginVertical: 20 }}>
-                  No active deliveries found.
+          {/* DRIVER / DELIVERIES VIEW */}
+          {activeItemId === 'driver' && (
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <GlassCard theme={theme} style={styles.cardContainer}>
+                <View style={styles.rowBetween}>
+                  <Text style={[styles.cardTitle, { color: theme.text }]}>🚚 Driver Deliveries</Text>
+                  <TouchableOpacity onPress={fetchDriverOrders}>
+                    <View style={[styles.statusBadge, { backgroundColor: '#059669' }]}>
+                      <Text style={{ color: '#fff', fontSize: 10, fontWeight: 'bold' }}>● REFRESH</Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+                <Text style={[styles.cardDesc, { color: theme.textMuted }]}>
+                  Deliveries assigned to you. Real-time sync with fulfillment hub.
                 </Text>
-              ) : (
-                orders.map((del) => (
-                  <View
-                    key={del.id}
-                    style={[
-                      styles.itemBox,
-                      {
-                        backgroundColor: theme.innerBoxBg,
-                        borderColor: theme.innerBoxBorder,
-                      },
-                    ]}
-                  >
-                    <View style={styles.rowBetween}>
-                      <View style={{ flex: 1, paddingRight: 8 }}>
-                        <Text style={[styles.itemTitle, { color: theme.text }]}>
-                          {del.customers?.first_name} {del.customers?.last_name}
-                        </Text>
-                        <Text style={[styles.itemSub, { color: theme.textMuted }]}>
-                          {del.shipping_address || 'No address provided'}
-                        </Text>
+
+                {loading ? (
+                  <LogoSpinner size={180} isDark={isDark} style={{ flex: 1, justifyContent: 'center', alignItems: 'center', minHeight: 300 }} />
+                ) : orders.length === 0 ? (
+                  <Text style={{ color: theme.textMuted, textAlign: 'center', marginVertical: 20 }}>
+                    No active deliveries found.
+                  </Text>
+                ) : (
+                  orders.map((del) => (
+                    <View
+                      key={del.id}
+                      style={[
+                        styles.itemBox,
+                        {
+                          backgroundColor: theme.innerBoxBg,
+                          borderColor: theme.innerBoxBorder,
+                        },
+                      ]}
+                    >
+                      <View style={styles.rowBetween}>
+                        <View style={{ flex: 1, paddingRight: 8 }}>
+                          <Text style={[styles.itemTitle, { color: theme.text }]}>
+                            {del.customers?.first_name} {del.customers?.last_name}
+                          </Text>
+                          <Text style={[styles.itemSub, { color: theme.textMuted }]}>
+                            {del.shipping_address || 'No address provided'}
+                          </Text>
+                        </View>
+                        <Text style={styles.statusBadge}>{del.status}</Text>
                       </View>
-                      <Text style={styles.statusBadge}>{del.status}</Text>
+
+                      <Text style={styles.itemPrice}>
+                        Collect: ₦{(del.total_amount || 0).toLocaleString()}
+                      </Text>
+
+                      <View style={styles.rowBetween}>
+                        <TouchableOpacity
+                          style={[styles.btnAction, { backgroundColor: '#3b82f6' }]}
+                          onPress={() => markAsDelivered(del.id)}
+                        >
+                          <Text style={styles.btnText}>Mark Delivered</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={[styles.btnAction, { backgroundColor: '#ef4444' }]}>
+                          <Text style={styles.btnText}>Report Issue</Text>
+                        </TouchableOpacity>
+                      </View>
                     </View>
-                    
-                    <Text style={styles.itemPrice}>
-                      Collect: ₦{(del.total_amount || 0).toLocaleString()}
-                    </Text>
+                  ))
+                )}
+              </GlassCard>
+            </ScrollView>
+          )}
 
-                    <View style={styles.rowBetween}>
-                      <TouchableOpacity
-                        style={[styles.btnAction, { backgroundColor: '#3b82f6' }]}
-                        onPress={() => markAsDelivered(del.id)}
-                      >
-                        <Text style={styles.btnText}>Mark Delivered</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity style={[styles.btnAction, { backgroundColor: '#ef4444' }]}>
-                        <Text style={styles.btnText}>Report Issue</Text>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                ))
-              )}
-            </GlassCard>
-          </ScrollView>
-        )}
+          {/* WAREHOUSE VIEW */}
+          {activeItemId === 'warehouse' && (
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <GlassCard theme={theme} style={styles.cardContainer}>
+                <Text style={[styles.cardTitle, { color: theme.text }]}>🏬 Warehouse & Stock Management</Text>
+                <Text style={[styles.cardDesc, { color: theme.textMuted }]}>Quick Stock Count & Transfer Receiving</Text>
 
-        {/* WAREHOUSE VIEW */}
-        {activeItemId === 'warehouse' && (
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <GlassCard theme={theme} style={styles.cardContainer}>
-              <Text style={[styles.cardTitle, { color: theme.text }]}>🏬 Warehouse & Stock Management</Text>
-              <Text style={[styles.cardDesc, { color: theme.textMuted }]}>Quick Stock Count & Transfer Receiving</Text>
-
-              <View
-                style={[
-                  styles.itemBox,
-                  {
-                    backgroundColor: theme.innerBoxBg,
-                    borderColor: theme.innerBoxBorder,
-                  },
-                ]}
-              >
-                <Text style={[styles.itemTitle, { color: theme.text }]}>Scan SKU / Barcode</Text>
-                <TextInput
+                <View
                   style={[
-                    styles.input,
+                    styles.itemBox,
                     {
-                      backgroundColor: theme.inputBackground,
-                      color: theme.text,
-                      borderColor: theme.inputBorder,
+                      backgroundColor: theme.innerBoxBg,
+                      borderColor: theme.innerBoxBorder,
                     },
                   ]}
-                  placeholder="e.g. MUF-GLS-001"
-                  placeholderTextColor={theme.textMuted}
-                />
+                >
+                  <Text style={[styles.itemTitle, { color: theme.text }]}>Scan SKU / Barcode</Text>
+                  <TextInput
+                    style={[
+                      styles.input,
+                      {
+                        backgroundColor: theme.inputBackground,
+                        color: theme.text,
+                        borderColor: theme.inputBorder,
+                      },
+                    ]}
+                    placeholder="e.g. MUF-GLS-001"
+                    placeholderTextColor={theme.textMuted}
+                  />
 
-                <TouchableOpacity style={[styles.btnPrimary, { backgroundColor: theme.primary }]}>
-                  <Text style={styles.btnPrimaryText}>📷 Open Camera Scanner</Text>
-                </TouchableOpacity>
-              </View>
-            </GlassCard>
-          </ScrollView>
-        )}
+                  <TouchableOpacity style={[styles.btnPrimary, { backgroundColor: theme.primary }]}>
+                    <Text style={styles.btnPrimaryText}>📷 Open Camera Scanner</Text>
+                  </TouchableOpacity>
+                </View>
+              </GlassCard>
+            </ScrollView>
+          )}
 
-        {/* OVERVIEW VIEW */}
-        {activeItemId === 'overview' && (
-          <OverviewScreen theme={theme} callRep={callRep} />
-        )}
-        
-        {/* ANALYTICS & REPORTS VIEW */}
-        {activeItemId === 'analytics' && (
-          <AnalyticsScreen theme={theme} callRep={callRep} />
-        )}
+          {/* OVERVIEW VIEW */}
+          {activeItemId === 'overview' && (
+            <OverviewScreen theme={theme} callRep={callRep} />
+          )}
 
-        {/* FUNNELS VIEW */}
-        {activeItemId === 'funnels' && (
-          <FunnelsScreen theme={theme} />
-        )}
+          {/* ANALYTICS & REPORTS VIEW */}
+          {activeItemId === 'analytics' && (
+            <AnalyticsScreen theme={theme} callRep={callRep} />
+          )}
 
-        {/* PRODUCTS CATALOG VIEW */}
-        {activeItemId === 'products_catalog' && (
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <GlassCard theme={theme} style={styles.cardContainer}>
-              <Text style={[styles.cardTitle, { color: theme.text }]}>🛍️ Products Catalog</Text>
-              <Text style={[styles.cardDesc, { color: theme.textMuted }]}>Manage active commercial catalog items and prices</Text>
-              <View
-                style={[
-                  styles.itemBox,
-                  {
-                    backgroundColor: theme.innerBoxBg,
-                    borderColor: theme.innerBoxBorder,
-                  },
-                ]}
-              >
-                <Text style={[styles.itemTitle, { color: theme.text }]}>Luxury Chrono Watch</Text>
-                <Text style={[styles.itemSub, { color: theme.textMuted }]}>SKU: WATCH-001 • In Stock: 42 units</Text>
-                <Text style={styles.itemPrice}>₦35,000</Text>
-              </View>
-            </GlassCard>
-          </ScrollView>
-        )}
+          {/* FUNNELS VIEW */}
+          {activeItemId === 'funnels' && (
+            <FunnelsScreen theme={theme} />
+          )}
 
-        {/* STAFF COMMISSIONS VIEW */}
-        {activeItemId === 'commissions' && (
-          <StaffCommissionsScreen theme={theme} />
-        )}
+          {/* PRODUCTS CATALOG VIEW */}
+          {activeItemId === 'products_catalog' && (
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <GlassCard theme={theme} style={styles.cardContainer}>
+                <Text style={[styles.cardTitle, { color: theme.text }]}>🛍️ Products Catalog</Text>
+                <Text style={[styles.cardDesc, { color: theme.textMuted }]}>Manage active commercial catalog items and prices</Text>
+                <View
+                  style={[
+                    styles.itemBox,
+                    {
+                      backgroundColor: theme.innerBoxBg,
+                      borderColor: theme.innerBoxBorder,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.itemTitle, { color: theme.text }]}>Luxury Chrono Watch</Text>
+                  <Text style={[styles.itemSub, { color: theme.textMuted }]}>SKU: WATCH-001 • In Stock: 42 units</Text>
+                  <Text style={styles.itemPrice}>₦35,000</Text>
+                </View>
+              </GlassCard>
+            </ScrollView>
+          )}
 
-        {/* SYSTEM / STAFF VIEW */}
-        {(activeItemId === 'staff' || activeItemId === 'settings' || activeItemId === 'profile' || activeItemId === 'integrations') && (
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <GlassCard theme={theme} style={styles.cardContainer}>
-              <Text style={[styles.cardTitle, { color: theme.text }]}>🛡️ System & Access Administration</Text>
-              <Text style={[styles.cardDesc, { color: theme.textMuted }]}>Role-based permissions and staff commission tracking</Text>
-              <View
-                style={[
-                  styles.itemBox,
-                  {
-                    backgroundColor: theme.innerBoxBg,
-                    borderColor: theme.innerBoxBorder,
-                  },
-                ]}
-              >
-                <Text style={[styles.itemTitle, { color: theme.text }]}>Super Admin Access</Text>
-                <Text style={[styles.itemSub, { color: theme.textMuted }]}>Full system privilege over all regional hubs and call queues.</Text>
-              </View>
-            </GlassCard>
-          </ScrollView>
-        )}
-      </View>
-    </SafeAreaView>
+          {/* STAFF COMMISSIONS VIEW */}
+          {activeItemId === 'commissions' && (
+            <StaffCommissionsScreen theme={theme} />
+          )}
+
+          {/* SYSTEM / STAFF VIEW */}
+          {(activeItemId === 'staff' || activeItemId === 'settings' || activeItemId === 'profile' || activeItemId === 'integrations') && (
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <GlassCard theme={theme} style={styles.cardContainer}>
+                <Text style={[styles.cardTitle, { color: theme.text }]}>🛡️ System & Access Administration</Text>
+                <Text style={[styles.cardDesc, { color: theme.textMuted }]}>Role-based permissions and staff commission tracking</Text>
+                <View
+                  style={[
+                    styles.itemBox,
+                    {
+                      backgroundColor: theme.innerBoxBg,
+                      borderColor: theme.innerBoxBorder,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.itemTitle, { color: theme.text }]}>Super Admin Access</Text>
+                  <Text style={[styles.itemSub, { color: theme.textMuted }]}>Full system privilege over all regional hubs and call queues.</Text>
+                </View>
+              </GlassCard>
+            </ScrollView>
+          )}
+        </View>
+      </SafeAreaView>
     </VeraBackground>
   );
 }
@@ -655,16 +655,11 @@ const StartupLoader = ({ onFinish }: { onFinish: () => void }) => {
   }, []);
 
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#000', justifyContent: 'center', alignItems: 'center', zIndex: 9999, opacity }]}>
-      <Animated.Image 
-        source={require('./assets/startup_bg.jpg')} 
-        style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', opacity: glowOpacity }]} 
-        resizeMode="cover" 
-      />
-      <Animated.Image 
+    <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#0f172a', justifyContent: 'center', alignItems: 'center', zIndex: 9999, opacity }]}>
+      <Animated.Image
         source={require('./assets/logo_white.png')}
-        style={{ width: 420, height: 420, transform: [{ scale }] }} 
-        resizeMode="contain" 
+        style={{ width: 420, height: 420, transform: [{ scale }] }}
+        resizeMode="contain"
       />
     </Animated.View>
   );
