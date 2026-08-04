@@ -60,8 +60,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             image: const AssetImage('assets/splash.png'),
             fit: BoxFit.cover,
             colorFilter: ColorFilter.mode(
-              isDark ? Colors.black.withOpacity(0.6) : Colors.white.withOpacity(0.4),
-              BlendMode.darken,
+              const Color(0xFF10B981).withOpacity(isDark ? 0.4 : 0.8),
+              BlendMode.color, 
             ),
           ),
         ),

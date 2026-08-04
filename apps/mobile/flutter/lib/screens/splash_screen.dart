@@ -66,10 +66,14 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/splash.png'), // Or startup_bg.jpg depending on which is the correct one. The user said "splash background"
+            image: const AssetImage('assets/splash.png'),
             fit: BoxFit.cover,
+            colorFilter: ColorFilter.mode(
+              const Color(0xFF10B981), // Solid green
+              BlendMode.color, // Keeps the design details but changes hue to green
+            ),
           ),
         ),
         child: Container(

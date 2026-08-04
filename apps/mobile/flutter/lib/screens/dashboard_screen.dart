@@ -52,8 +52,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             image: const AssetImage('assets/splash.png'),
             fit: BoxFit.cover,
             colorFilter: ColorFilter.mode(
-              isDark ? Colors.black.withOpacity(0.8) : Colors.white.withOpacity(0.7),
-              BlendMode.overlay, // Using overlay so the background image is visible but heavily tinted
+              const Color(0xFF10B981).withOpacity(isDark ? 0.5 : 0.8),
+              BlendMode.color,
             ),
           ),
         ),
