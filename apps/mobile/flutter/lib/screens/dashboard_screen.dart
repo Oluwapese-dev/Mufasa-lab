@@ -5,6 +5,7 @@ import 'login_screen.dart';
 import 'orders_screen.dart';
 import 'call_center_screen.dart';
 import 'customers_screen.dart';
+import 'scheduled_orders_screen.dart';
 import '../widgets/glass_container.dart';
 import '../providers/theme_provider.dart';
 import '../providers/orders_provider.dart';
@@ -95,6 +96,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     Navigator.pop(context);
                     Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const CallCenterScreen()),
+                    );
+                  },
+                ),
+                ListTile(
+                  leading: Icon(Icons.event_note_rounded, color: Theme.of(context).iconTheme.color),
+                  title: Text('Scheduled Orders', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color)),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const ScheduledOrdersScreen()),
                     );
                   },
                 ),
