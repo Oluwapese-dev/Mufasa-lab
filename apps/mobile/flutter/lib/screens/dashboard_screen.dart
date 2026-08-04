@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'login_screen.dart';
+import 'orders_screen.dart';
 import '../widgets/glass_container.dart';
 import '../providers/theme_provider.dart';
+import '../providers/orders_provider.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({Key? key}) : super(key: key);
@@ -77,7 +79,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   leading: Icon(Icons.shopping_cart, color: Theme.of(context).iconTheme.color),
                   title: Text('Orders', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color)),
                   onTap: () {
-                    Navigator.pop(context); // TODO: Navigate to orders
+                    Navigator.pop(context); 
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const OrdersScreen()),
+                    );
                   },
                 ),
                 ListTile(
@@ -129,19 +134,40 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                GridView.count(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 16,
-                  crossAxisSpacing: 16,
-                  childAspectRatio: 1.2,
-                  children: [
-                    _buildKpiCard('Total Orders', '124', Icons.shopping_cart),
-                    _buildKpiCard('Active Customers', '89', Icons.people),
-                    _buildKpiCard('Revenue', '\$12,450', Icons.attach_money),
-                    _buildKpiCard('Pending', '14', Icons.pending_actions),
-                  ],
+                Consumer(
+                  builder: (context, ref, child) {
+                    final ordersAsync = ref.watch(ordersProvider);
+                    final totalOrders = ref.watch(totalOrdersProvider);
+                    final totalRevenue = ref.watch(totalRevenueProvider);
+                    final pendingOrders = ref.watch(pendingOrdersProvider);
+
+                    return ordersAsync.when(
+                      data: (_) => GridView.count(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 16,
+                        crossAxisSpacing: 16,
+                        childAspectRatio: 1.2,
+                        children: [
+                          _buildKpiCard('Total Orders', totalOrders.toString(), Icons.shopping_cart),
+                          _buildKpiCard('Revenue', '₦${totalRevenue.toStringAsFixed(0)}', Icons.attach_money),
+                          _buildKpiCard('Pending', pendingOrders.toString(), Icons.pending_actions),
+                          // Keep active customers static for now until we query the customers table directly
+                          _buildKpiCard('Active Customers', '89', Icons.people),
+                        ],
+                      ),
+                      loading: () => const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(32.0),
+                          child: CircularProgressIndicator(color: Colors.white),
+                        ),
+                      ),
+                      error: (error, stack) => Center(
+                        child: Text('Error loading data: $error', style: const TextStyle(color: Colors.redAccent)),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
