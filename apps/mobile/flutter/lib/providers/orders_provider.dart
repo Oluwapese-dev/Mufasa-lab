@@ -5,7 +5,7 @@ import '../models/order.dart';
 final ordersProvider = FutureProvider<List<Order>>((ref) async {
   final response = await Supabase.instance.client
       .from('orders')
-      .select('*, customers(*)')
+      .select('*, customers(*), order_items(*)')
       .order('created_at', ascending: false);
 
   return (response as List).map((json) => Order.fromJson(json)).toList();

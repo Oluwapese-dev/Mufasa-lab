@@ -1,4 +1,5 @@
 import 'customer.dart';
+import 'order_item.dart';
 
 class Order {
   final String id;
@@ -11,6 +12,7 @@ class Order {
   final String? followUpComment;
   final DateTime? createdAt;
   final Customer? customer;
+  final List<OrderItem> orderItems;
 
   Order({
     required this.id,
@@ -23,6 +25,7 @@ class Order {
     this.followUpComment,
     this.createdAt,
     this.customer,
+    this.orderItems = const [],
   });
 
   factory Order.fromJson(Map<String, dynamic> json) {
@@ -37,6 +40,9 @@ class Order {
       followUpComment: json['follow_up_comment'],
       createdAt: json['created_at'] != null ? DateTime.parse(json['created_at']) : null,
       customer: json['customers'] != null ? Customer.fromJson(json['customers']) : null,
+      orderItems: json['order_items'] != null
+          ? (json['order_items'] as List).map((e) => OrderItem.fromJson(e)).toList()
+          : [],
     );
   }
 }

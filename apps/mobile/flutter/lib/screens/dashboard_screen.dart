@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'login_screen.dart';
 import 'orders_screen.dart';
+import 'call_center_screen.dart';
 import '../widgets/glass_container.dart';
 import '../providers/theme_provider.dart';
 import '../providers/orders_provider.dart';
@@ -82,6 +83,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     Navigator.pop(context); 
                     Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const OrdersScreen()),
+                    );
+                  },
+                ),
+                ListTile(
+                  leading: Icon(Icons.phone_in_talk_rounded, color: Theme.of(context).iconTheme.color),
+                  title: Text('Call Center', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color)),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const CallCenterScreen()),
                     );
                   },
                 ),

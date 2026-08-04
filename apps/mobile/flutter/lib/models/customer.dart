@@ -4,6 +4,7 @@ class Customer {
   final String? lastName;
   final String? email;
   final String? phone;
+  final String? whatsapp;
   final String? address;
   final String? state;
   final DateTime? createdAt;
@@ -14,6 +15,7 @@ class Customer {
     this.lastName,
     this.email,
     this.phone,
+    this.whatsapp,
     this.address,
     this.state,
     this.createdAt,
@@ -28,6 +30,7 @@ class Customer {
       lastName: json['last_name'],
       email: json['email'],
       phone: json['phone'],
+      whatsapp: json['whatsapp'],
       address: json['address'],
       state: json['state'],
       createdAt: json['created_at'] != null ? DateTime.parse(json['created_at']) : null,
