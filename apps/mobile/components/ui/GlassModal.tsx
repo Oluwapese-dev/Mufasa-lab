@@ -10,7 +10,6 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
-import { BlurView } from 'expo-blur';
 import { ThemeColors } from '../../lib/theme';
 
 interface GlassModalProps {
@@ -77,32 +76,14 @@ export function GlassModal({ visible, onClose, title, theme, children }: GlassMo
         >
           <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
             <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.container}>
-              {Platform.OS === 'android' ? (
-                <View
-                  style={[
-                    styles.glassPanelContainer,
-                    { backgroundColor: panelBg, borderColor, borderWidth: 1.5 },
-                  ]}
-                >
-                  <PanelInner />
-                </View>
-              ) : (
-                <View style={styles.glassPanelContainer}>
-                  <BlurView
-                    intensity={80}
-                    tint={isDark ? 'dark' : 'light'}
-                    style={[
-                      StyleSheet.absoluteFill,
-                      styles.glassPanelBlur,
-                      {
-                        backgroundColor: isDark ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.4)',
-                        borderColor,
-                      },
-                    ]}
-                  />
-                  <PanelInner />
-                </View>
-              )}
+              <View
+                style={[
+                  styles.glassPanelContainer,
+                  { backgroundColor: panelBg, borderColor, borderWidth: 1.5 },
+                ]}
+              >
+                <PanelInner />
+              </View>
             </KeyboardAvoidingView>
           </TouchableWithoutFeedback>
         </View>
@@ -130,10 +111,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 20,
     elevation: 20,
-  },
-  glassPanelBlur: {
-    borderWidth: 1.5,
-    borderRadius: 24,
   },
   glassPanelContent: {
     padding: 20,

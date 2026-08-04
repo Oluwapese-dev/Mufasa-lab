@@ -1,6 +1,5 @@
 import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, Modal, TouchableOpacity, ScrollView, Platform, Animated } from 'react-native';
-import { BlurView } from 'expo-blur';
 import { ThemeColors } from '../../lib/theme';
 
 export interface AlertMessage {
@@ -49,11 +48,7 @@ export function NotificationsModal({ visible, onClose, alerts, theme, onAlertCli
   return (
     <Modal visible={visible} transparent animationType="fade">
       <View style={styles.overlay}>
-        {Platform.OS === 'ios' ? (
-          <BlurView intensity={40} tint={isDark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
-        ) : (
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: isDark ? 'rgba(5, 8, 20, 0.85)' : 'rgba(11, 28, 48, 0.75)' }]} />
-        )}
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: isDark ? 'rgba(5, 8, 20, 0.85)' : 'rgba(11, 28, 48, 0.75)' }]} />
         <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose} />
         
         <View
