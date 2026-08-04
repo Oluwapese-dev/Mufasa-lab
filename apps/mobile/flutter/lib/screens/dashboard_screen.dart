@@ -36,8 +36,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
             color: isDark ? Colors.yellow : Colors.indigo,
             onPressed: () {
-              ref.read(themeProvider.notifier).state =
-                  isDark ? ThemeMode.light : ThemeMode.dark;
+              ref.read(themeProvider.notifier).toggle();
             },
           ),
           IconButton(
