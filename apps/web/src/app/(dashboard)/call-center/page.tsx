@@ -11,7 +11,9 @@ export const dynamic = 'force-dynamic';
 export default async function CallCenterPage() {
   const supabase = await createClient();
 
-  const { data: pendingOrders, error } = await supabase
+  const { data: { user } } = await supabase.auth.getUser();
+
+  let query = supabase
     .from("orders")
     .select(`
       id,
@@ -19,6 +21,7 @@ export default async function CallCenterPage() {
       total_amount,
       shipping_address,
       customer_id,
+      assigned_call_rep_id,
       customers (
         first_name,
         last_name,
@@ -35,8 +38,32 @@ export default async function CallCenterPage() {
       scheduled_date,
       follow_up_comment
     `)
-    .eq("status", "NEW")
-    .order("created_at", { ascending: false });
+    .eq("status", "NEW");
+
+  if (user) {
+    const { data: profile } = await supabase.from('staff_profiles').select('role').eq('id', user.id).single();
+    if (profile) {
+      const role = profile.role || 'CALL_CENTER_AGENT';
+      const allAccessRoles = ['SUPER_ADMIN', 'SALES_MANAGER', 'CALL_CENTER_SUPERVISOR', 'LOGISTICS_COORDINATOR'];
+      
+      if (!allAccessRoles.includes(role)) {
+        if (role === 'CALL_CENTER_AGENT') {
+          const { data: callRep } = await supabase.from('call_reps').select('id').eq('auth_user_id', user.id).single();
+          if (callRep) {
+            query = query.eq('assigned_call_rep_id', callRep.id);
+          } else {
+            // Return no orders if they aren't fully set up as a call rep
+            query = query.eq('id', '00000000-0000-0000-0000-000000000000'); 
+          }
+        } else {
+          // Other roles (e.g. Driver) shouldn't see call center queue
+          query = query.eq('id', '00000000-0000-0000-0000-000000000000');
+        }
+      }
+    }
+  }
+
+  const { data: pendingOrders, error } = await query.order("created_at", { ascending: false });
 
   if (error) {
     console.error("Error fetching pending orders:", error);
