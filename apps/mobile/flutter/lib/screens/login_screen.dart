@@ -90,10 +90,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
-                          Icons.lock_outline,
-                          size: 64,
-                          color: Color(0xFF8B5CF6),
+                        Image.asset(
+                          isDark ? 'assets/logo_white.png' : 'assets/logo_green.png',
+                          height: 80,
                         ),
                         const SizedBox(height: 24),
                         Text(
