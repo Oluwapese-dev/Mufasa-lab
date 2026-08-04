@@ -132,7 +132,7 @@ export default async function DashboardPage() {
       {/* Main Charts & Activity Section */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
         {/* Sales Chart */}
-        <Card className="col-span-4 glass-panel bg-card border-border shadow-xl">
+        <Card className="col-span-1 md:col-span-2 lg:col-span-4 glass-panel bg-card border-border shadow-xl">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
@@ -150,9 +150,9 @@ export default async function DashboardPage() {
             <OverviewChart data={chartData} />
           </CardContent>
         </Card>
-
+ 
         {/* Recent Orders Activity */}
-        <Card className="col-span-3 glass-panel bg-card border-border shadow-xl">
+        <Card className="col-span-1 md:col-span-2 lg:col-span-3 glass-panel bg-card border-border shadow-xl">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
