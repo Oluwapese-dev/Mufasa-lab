@@ -1,0 +1,42 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class UserAuthProfile {
+  final String? role;
+  final String? callRepId;
+  final bool isAllAccess;
+
+  UserAuthProfile({this.role, this.callRepId, this.isAllAccess = false});
+}
+
+final authProfileProvider = FutureProvider<UserAuthProfile>((ref) async {
+  final user = Supabase.instance.client.auth.currentUser;
+  if (user == null) return UserAuthProfile();
+
+  final profileRes = await Supabase.instance.client
+      .from('staff_profiles')
+      .select('role')
+      .eq('id', user.id)
+      .maybeSingle();
+
+  final role = profileRes?['role'] as String? ?? 'CALL_CENTER_AGENT';
+  
+  final allAccessRoles = ['SUPER_ADMIN', 'SALES_MANAGER', 'CALL_CENTER_SUPERVISOR', 'LOGISTICS_COORDINATOR'];
+  final isAllAccess = allAccessRoles.contains(role);
+
+  String? callRepId;
+  if (role == 'CALL_CENTER_AGENT') {
+    final repRes = await Supabase.instance.client
+        .from('call_reps')
+        .select('id')
+        .eq('auth_user_id', user.id)
+        .maybeSingle();
+    callRepId = repRes?['id'] as String?;
+  }
+
+  return UserAuthProfile(
+    role: role,
+    callRepId: callRepId,
+    isAllAccess: isAllAccess,
+  );
+});

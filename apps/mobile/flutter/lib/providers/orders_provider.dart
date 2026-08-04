@@ -1,13 +1,29 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/order.dart';
+import 'auth_provider.dart';
 
 final ordersProvider = FutureProvider<List<Order>>((ref) async {
-  final response = await Supabase.instance.client
+  final authProfile = await ref.watch(authProfileProvider.future);
+  
+  var query = Supabase.instance.client
       .from('orders')
-      .select('*, customers(*), order_items(*), call_reps(name)')
-      .order('created_at', ascending: false);
+      .select('*, customers(*), order_items(*), call_reps(name)');
 
+  if (!authProfile.isAllAccess) {
+    if (authProfile.role == 'CALL_CENTER_AGENT') {
+      if (authProfile.callRepId != null) {
+        query = query.eq('assigned_call_rep_id', authProfile.callRepId!);
+      } else {
+        // Return nothing if agent has no call rep profile
+        query = query.eq('id', '00000000-0000-0000-0000-000000000000');
+      }
+    } else {
+       query = query.eq('id', '00000000-0000-0000-0000-000000000000');
+    }
+  }
+
+  final response = await query.order('created_at', ascending: false);
   return (response as List).map((json) => Order.fromJson(json)).toList();
 });
 

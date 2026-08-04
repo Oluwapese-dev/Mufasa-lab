@@ -148,6 +148,19 @@ export async function submitLead(data: z.infer<typeof leadSubmissionSchema>): Pr
       }
     }
 
+    let assignedCallRepId = null;
+    const { data: callReps } = await supabaseAdmin
+      .from('call_reps')
+      .select('id, last_assigned_at')
+      .eq('is_active', true)
+      .order('last_assigned_at', { ascending: true })
+      .limit(1);
+
+    if (callReps && callReps.length > 0) {
+      assignedCallRepId = callReps[0].id;
+      await supabaseAdmin.from('call_reps').update({ last_assigned_at: new Date().toISOString() }).eq('id', assignedCallRepId);
+    }
+
     // 4. Create Order in 'NEW' status using admin client
     const { data: order, error: orderError } = await supabaseAdmin
       .from("orders")
@@ -158,7 +171,8 @@ export async function submitLead(data: z.infer<typeof leadSubmissionSchema>): Pr
         discount: parsed.customDiscount,
         shipping_address: `${parsed.address}${parsed.state ? ", " + parsed.state : ""}`,
         assigned_hub_id: assignedHubId,
-        logistics_partner_id: assignedHubId
+        logistics_partner_id: assignedHubId,
+        assigned_call_rep_id: assignedCallRepId
       }])
       .select()
       .single();
