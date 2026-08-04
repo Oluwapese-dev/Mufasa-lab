@@ -226,11 +226,15 @@ export function OverviewScreen({ theme, callRep }: Props) {
         <View style={styles.modalOverlay}>
           <SafeAreaView style={{ flex: 1 }}>
             <View style={[styles.modalContent, { borderColor: theme.modalPanelBorder || theme.innerBoxBorder }]}>
-              <BlurView
-                intensity={95}
-                tint={theme.mode === 'dark' ? 'dark' : 'light'}
-                style={[StyleSheet.absoluteFill, { backgroundColor: theme.mode === 'dark' ? 'rgba(10, 15, 30, 0.4)' : 'rgba(255, 255, 255, 0.6)' }]}
-              />
+              {Platform.OS === 'ios' ? (
+                <BlurView
+                  intensity={95}
+                  tint={theme.mode === 'dark' ? 'dark' : 'light'}
+                  style={[StyleSheet.absoluteFill, { backgroundColor: theme.mode === 'dark' ? 'rgba(10, 15, 30, 0.4)' : 'rgba(255, 255, 255, 0.6)' }]}
+                />
+              ) : (
+                <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.mode === 'dark' ? 'rgba(10, 15, 30, 0.97)' : 'rgba(255, 255, 255, 0.97)' }]} />
+              )}
               <View style={styles.modalHeader}>
                 <Text style={[styles.modalTitle, { color: theme.text }]}>{title}</Text>
                 <TouchableOpacity onPress={() => setSelectedCategory(null)} style={styles.closeBtn}>

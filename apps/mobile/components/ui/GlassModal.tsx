@@ -25,14 +25,49 @@ export function GlassModal({ visible, onClose, title, theme, children }: GlassMo
   if (!visible) return null;
 
   const isDark = theme?.mode !== 'light';
+  const panelBg = isDark ? 'rgba(10, 12, 30, 0.97)' : 'rgba(255, 255, 255, 0.97)';
+  const borderColor = isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(199, 210, 254, 0.65)';
+
+  const PanelInner = () => (
+    <View style={styles.glassPanelContent}>
+      {/* Header */}
+      <View
+        style={[
+          styles.header,
+          {
+            borderBottomColor: theme?.innerBoxBorder || (isDark ? 'rgba(199, 210, 254, 0.14)' : 'rgba(199, 210, 254, 0.60)'),
+          },
+        ]}
+      >
+        <Text
+          style={[
+            styles.title,
+            { color: theme?.text || (isDark ? '#f8f9ff' : '#0b1c30') },
+          ]}
+        >
+          {title || ''}
+        </Text>
+        <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
+          <Text
+            style={[
+              styles.closeBtnText,
+              { color: theme?.textSecondary || (isDark ? '#c7d2fe' : '#312e81') },
+            ]}
+          >
+            ✕
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Content */}
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.contentContainer}>
+        {children}
+      </ScrollView>
+    </View>
+  );
 
   return (
-    <Modal
-      transparent
-      animationType="fade"
-      visible={visible}
-      onRequestClose={onClose}
-    >
+    <Modal transparent animationType="fade" visible={visible} onRequestClose={onClose}>
       <TouchableWithoutFeedback onPress={onClose}>
         <View
           style={[
@@ -41,67 +76,33 @@ export function GlassModal({ visible, onClose, title, theme, children }: GlassMo
           ]}
         >
           <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
-            <KeyboardAvoidingView
-              behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-              style={styles.container}
-            >
-              <View style={styles.glassPanelContainer}>
-                <BlurView
-                  intensity={80}
-                  tint={isDark ? 'dark' : 'light'}
+            <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.container}>
+              {Platform.OS === 'android' ? (
+                <View
                   style={[
-                    StyleSheet.absoluteFill,
-                    styles.glassPanelBlur,
-                    {
-                      backgroundColor: isDark ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.4)',
-                      borderColor: isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(199, 210, 254, 0.65)',
-                    },
+                    styles.glassPanelContainer,
+                    { backgroundColor: panelBg, borderColor, borderWidth: 1.5 },
                   ]}
-                />
-                
-                <View style={styles.glassPanelContent}>
-                  {/* Header */}
-                  <View
+                >
+                  <PanelInner />
+                </View>
+              ) : (
+                <View style={styles.glassPanelContainer}>
+                  <BlurView
+                    intensity={80}
+                    tint={isDark ? 'dark' : 'light'}
                     style={[
-                      styles.header,
+                      StyleSheet.absoluteFill,
+                      styles.glassPanelBlur,
                       {
-                        borderBottomColor: theme?.innerBoxBorder || (isDark ? 'rgba(199, 210, 254, 0.14)' : 'rgba(199, 210, 254, 0.60)'),
+                        backgroundColor: isDark ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.4)',
+                        borderColor,
                       },
                     ]}
-                  >
-                  <Text
-                    style={[
-                      styles.title,
-                      { color: theme?.text || (isDark ? '#f8f9ff' : '#0b1c30') },
-                    ]}
-                  >
-                    {title || ''}
-                  </Text>
-                  <TouchableOpacity
-                    onPress={onClose}
-                    style={styles.closeBtn}
-                    activeOpacity={0.7}
-                  >
-                    <Text
-                      style={[
-                        styles.closeBtnText,
-                        { color: theme?.textSecondary || (isDark ? '#c7d2fe' : '#312e81') },
-                      ]}
-                    >
-                      ✕
-                    </Text>
-                  </TouchableOpacity>
+                  />
+                  <PanelInner />
                 </View>
-
-                {/* Content */}
-                <ScrollView 
-                  showsVerticalScrollIndicator={false}
-                  contentContainerStyle={styles.contentContainer}
-                >
-                  {children}
-                </ScrollView>
-                </View>
-              </View>
+              )}
             </KeyboardAvoidingView>
           </TouchableWithoutFeedback>
         </View>
@@ -124,6 +125,7 @@ const styles = StyleSheet.create({
   },
   glassPanelContainer: {
     borderRadius: 24,
+    overflow: 'hidden',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.25,
     shadowRadius: 20,

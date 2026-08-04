@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, ViewStyle, StyleProp, View } from 'react-native';
+import { StyleSheet, ViewStyle, StyleProp, View, Platform } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { ThemeColors } from '../../lib/theme';
 
@@ -11,7 +11,28 @@ interface GlassCardProps {
 
 export function GlassCard({ children, style, theme }: GlassCardProps) {
   const isDark = theme?.mode !== 'light';
-  
+
+  const bgColor = isDark ? 'rgba(10, 15, 30, 0.85)' : 'rgba(255, 255, 255, 0.92)';
+  const borderColor = isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(255, 255, 255, 0.8)';
+
+  if (Platform.OS === 'android') {
+    return (
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: bgColor,
+            borderColor,
+            borderWidth: 1.5,
+          },
+          style,
+        ]}
+      >
+        {children}
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.container, style]}>
       <BlurView
@@ -22,7 +43,7 @@ export function GlassCard({ children, style, theme }: GlassCardProps) {
           styles.blurBackground,
           {
             backgroundColor: isDark ? 'rgba(10, 15, 30, 0.15)' : 'rgba(255, 255, 255, 0.25)',
-            borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(255, 255, 255, 0.8)',
+            borderColor,
           }
         ]}
       />

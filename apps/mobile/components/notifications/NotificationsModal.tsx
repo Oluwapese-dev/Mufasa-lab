@@ -49,11 +49,11 @@ export function NotificationsModal({ visible, onClose, alerts, theme, onAlertCli
   return (
     <Modal visible={visible} transparent animationType="fade">
       <View style={styles.overlay}>
-        <BlurView
-          intensity={Platform.OS === 'ios' ? 40 : 100}
-          tint={isDark ? 'dark' : 'light'}
-          style={StyleSheet.absoluteFill}
-        />
+        {Platform.OS === 'ios' ? (
+          <BlurView intensity={40} tint={isDark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
+        ) : (
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: isDark ? 'rgba(5, 8, 20, 0.85)' : 'rgba(11, 28, 48, 0.75)' }]} />
+        )}
         <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose} />
         
         <View
