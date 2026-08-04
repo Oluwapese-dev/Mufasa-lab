@@ -59,7 +59,7 @@ class _OverdueOrdersScreenState extends ConsumerState<OverdueOrdersScreen> {
                     children: [
                       TextField(
                         onChanged: (v) => setState(() => _searchQuery = v),
-                        style: const TextStyle(color: isDark ? Colors.white : Colors.black),
+                        style: TextStyle(color: isDark ? Colors.white : Colors.black),
                         decoration: InputDecoration(
                           hintText: 'Search by ID or customer...',
                           hintStyle: TextStyle(color: isDark ? Colors.white.withOpacity(0.5) : Colors.black.withOpacity(0.5)),
@@ -115,7 +115,7 @@ class _OverdueOrdersScreenState extends ConsumerState<OverdueOrdersScreen> {
                       itemBuilder: (context, index) => _buildOrderCard(context, filtered[index], isDark),
                     );
                   },
-                  loading: () => const Center(child: CircularProgressIndicator(color: isDark ? Colors.white : Colors.black)),
+                  loading: () => Center(child: CircularProgressIndicator(color: isDark ? Colors.white : Colors.black)),
                   error: (e, _) => Center(child: Text('Error: $e', style: const TextStyle(color: Colors.redAccent))),
                 ),
               ),
@@ -158,7 +158,7 @@ class _OverdueOrdersScreenState extends ConsumerState<OverdueOrdersScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black)),
+                        Text(name, style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black)),
                         const SizedBox(height: 2),
                         Text('Order #${order.id.substring(0, 8)}', style: TextStyle(fontSize: 11, fontFamily: 'monospace', color: isDark ? Colors.white.withOpacity(0.45) : Colors.black.withOpacity(0.45))),
                         const SizedBox(height: 6),
@@ -200,7 +200,7 @@ class _OverdueOrdersScreenState extends ConsumerState<OverdueOrdersScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(formattedPhone, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black)),
+                        Text(formattedPhone, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black)),
                         GestureDetector(
                           onTap: () => launchUrl(Uri.parse('tel:$formattedPhone')),
                           child: Container(
@@ -281,7 +281,7 @@ class _OverdueOrdersScreenState extends ConsumerState<OverdueOrdersScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Row(children: [
+                          Row(children: [
                             Icon(Icons.inventory_2_outlined, size: 14, color: Color(0xFF3B82F6)),
                             SizedBox(width: 6),
                             Text('Product Details:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: isDark ? Colors.white : Colors.black)),
@@ -293,7 +293,7 @@ class _OverdueOrdersScreenState extends ConsumerState<OverdueOrdersScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text('${item.quantity}x ${item.productName ?? 'Product'}', style: TextStyle(fontSize: 12, color: isDark ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6))),
-                                Text('₦${NumberFormat('#,###').format(item.price ?? 0)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black)),
+                                Text('₦${NumberFormat('#,###').format(item.price ?? 0)}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black)),
                               ],
                             ),
                           )),
@@ -315,7 +315,7 @@ class _OverdueOrdersScreenState extends ConsumerState<OverdueOrdersScreen> {
                       children: [
                         Icon(Icons.support_agent_rounded, size: 16, color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
                         const SizedBox(width: 8),
-                        const Text('Assigned Rep: ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: isDark ? Colors.white : Colors.black)),
+                        Text('Assigned Rep: ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: isDark ? Colors.white : Colors.black)),
                         Expanded(
                           child: Text(
                             order.callRepName != null ? '👤 ${order.callRepName}' : 'Unassigned',

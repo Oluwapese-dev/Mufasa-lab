@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../providers/customers_provider.dart';
 import '../providers/theme_provider.dart';
+import '../providers/auth_provider.dart';
 import '../widgets/glass_container.dart';
 import '../widgets/dashboard_drawer.dart';
 import '../widgets/dashboard_app_bar.dart';
@@ -36,10 +37,11 @@ class CustomersScreen extends ConsumerStatefulWidget {
 class _CustomersScreenState extends ConsumerState<CustomersScreen> {
   String _searchQuery = '';
 
+  bool get isDark => ref.read(themeProvider) == ThemeMode.dark;
+
   @override
   Widget build(BuildContext context) {
-    final themeMode = ref.watch(themeProvider);
-    final isDark = themeMode == ThemeMode.dark;
+    ref.watch(themeProvider); // watch for reactivity
     final customersAsync = ref.watch(customersProvider);
     final authState = ref.watch(authProfileProvider);
     final role = authState.value?.role;
@@ -70,7 +72,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                   borderRadius: BorderRadius.circular(12),
                   child: TextField(
                     onChanged: (v) => setState(() => _searchQuery = v),
-                    style: const TextStyle(color: isDark ? Colors.white : Colors.black),
+                    style: TextStyle(color: isDark ? Colors.white : Colors.black),
                     decoration: InputDecoration(
                       hintText: 'Search customers...',
                       hintStyle: TextStyle(color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
@@ -143,7 +145,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                       itemBuilder: (context, i) => _buildCustomerCard(filtered[i], isDark),
                     );
                   },
-                  loading: () => const Center(child: CircularProgressIndicator(color: isDark ? Colors.white : Colors.black)),
+                  loading: () => Center(child: CircularProgressIndicator(color: isDark ? Colors.white : Colors.black)),
                   error: (e, _) => Center(child: Text('Error: $e', style: const TextStyle(color: Colors.redAccent))),
                 ),
               ),
@@ -180,7 +182,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                   Expanded(child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(customer.fullName.isNotEmpty ? customer.fullName : 'Unknown', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black)),
+                      Text(customer.fullName.isNotEmpty ? customer.fullName : 'Unknown', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black)),
                       const SizedBox(height: 2),
                       Text(customer.id.substring(0, 8), style: TextStyle(fontSize: 11, fontFamily: 'monospace', color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4))),
                     ],
@@ -392,7 +394,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                 children: [
                   Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: isDark ? Colors.white.withOpacity(0.3) : Colors.black.withOpacity(0.3), borderRadius: BorderRadius.circular(2)))),
                   const SizedBox(height: 20),
-                  Text(customer != null ? 'Edit Customer' : 'Add New Customer', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black)),
+                  Text(customer != null ? 'Edit Customer' : 'Add New Customer', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black)),
                   const SizedBox(height: 20),
                   Row(children: [
                     Expanded(child: _sheetField('First Name *', firstNameCtrl)),
@@ -422,7 +424,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                       dropdownColor: const Color(0xFF1A1A2E),
                       isExpanded: true,
                       underline: const SizedBox(),
-                      style: const TextStyle(color: isDark ? Colors.white : Colors.black),
+                      style: TextStyle(color: isDark ? Colors.white : Colors.black),
                       items: _nigerianStates.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
                       onChanged: (v) => setSheetState(() => selectedState = v ?? ''),
                     ),
@@ -474,7 +476,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           decoration: BoxDecoration(color: const Color(0xFF10B981), borderRadius: BorderRadius.circular(10)),
-                          child: Center(child: Text(customer != null ? 'Save Changes' : 'Add Customer', style: const TextStyle(color: isDark ? Colors.white : Colors.black, fontWeight: FontWeight.bold))),
+                          child: Center(child: Text(customer != null ? 'Save Changes' : 'Add Customer', style: TextStyle(color: isDark ? Colors.white : Colors.black, fontWeight: FontWeight.bold))),
                         ),
                       ),
                     ),
@@ -498,7 +500,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
         TextField(
           controller: controller,
           keyboardType: keyboardType,
-          style: const TextStyle(color: isDark ? Colors.white : Colors.black),
+          style: TextStyle(color: isDark ? Colors.white : Colors.black),
           decoration: InputDecoration(
             filled: true,
             fillColor: Colors.white.withOpacity(0.08),
@@ -526,12 +528,12 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
           children: [
             Container(width: 48, height: 48, decoration: BoxDecoration(color: Colors.red.withOpacity(0.1), shape: BoxShape.circle), child: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 24)),
             const SizedBox(height: 16),
-            const Text('Delete Customer', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black)),
+            Text('Delete Customer', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black)),
             const SizedBox(height: 8),
             Text('Are you sure you want to delete ${customer.fullName}? This cannot be undone.', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: isDark ? Colors.white.withOpacity(0.5) : Colors.black.withOpacity(0.5))),
             const SizedBox(height: 20),
             Row(children: [
-              Expanded(child: GestureDetector(onTap: () => Navigator.pop(ctx), child: Container(padding: const EdgeInsets.symmetric(vertical: 14), decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: isDark ? Colors.white.withOpacity(0.2) : Colors.black.withOpacity(0.2))), child: const Center(child: Text('Cancel', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)))))),
+              Expanded(child: GestureDetector(onTap: () => Navigator.pop(ctx), child: Container(padding: const EdgeInsets.symmetric(vertical: 14), decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: isDark ? Colors.white.withOpacity(0.2) : Colors.black.withOpacity(0.2))), child: Center(child: Text('Cancel', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)))))),
               const SizedBox(width: 12),
               Expanded(child: GestureDetector(
                 onTap: () async {
@@ -544,7 +546,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed: $e'), backgroundColor: Colors.redAccent));
                   }
                 },
-                child: Container(padding: const EdgeInsets.symmetric(vertical: 14), decoration: BoxDecoration(color: Colors.redAccent, borderRadius: BorderRadius.circular(10)), child: const Center(child: Text('Yes, Delete', style: TextStyle(color: isDark ? Colors.white : Colors.black, fontWeight: FontWeight.bold)))),
+                child: Container(padding: const EdgeInsets.symmetric(vertical: 14), decoration: BoxDecoration(color: Colors.redAccent, borderRadius: BorderRadius.circular(10)), child: Center(child: Text('Yes, Delete', style: TextStyle(color: isDark ? Colors.white : Colors.black, fontWeight: FontWeight.bold)))),
               )),
             ]),
           ],
