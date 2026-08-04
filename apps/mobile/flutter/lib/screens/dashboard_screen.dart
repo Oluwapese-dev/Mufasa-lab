@@ -66,17 +66,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   child: Center(
                     child: Image.asset(
                       isDark ? 'assets/logo_white.png' : 'assets/logo_green.png',
-                      height: 100,
+                      height: 150,
                     ),
                   ),
                 ),
                 ListTile(
-                  leading: Icon(Icons.dashboard, color: Theme.of(context).iconTheme.color),
+                  leading: Icon(Icons.space_dashboard_rounded, color: Theme.of(context).iconTheme.color),
                   title: Text('Dashboard', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: FontWeight.bold)),
                   onTap: () => Navigator.pop(context),
                 ),
                 ListTile(
-                  leading: Icon(Icons.shopping_cart, color: Theme.of(context).iconTheme.color),
+                  leading: Icon(Icons.shopping_bag_outlined, color: Theme.of(context).iconTheme.color),
                   title: Text('Orders', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color)),
                   onTap: () {
                     Navigator.pop(context); 
@@ -86,7 +86,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   },
                 ),
                 ListTile(
-                  leading: Icon(Icons.people, color: Theme.of(context).iconTheme.color),
+                  leading: Icon(Icons.people_outline_rounded, color: Theme.of(context).iconTheme.color),
                   title: Text('Customers', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color)),
                   onTap: () {
                     Navigator.pop(context); // TODO: Navigate to customers
@@ -94,7 +94,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 ),
                 const Spacer(),
                 ListTile(
-                  leading: const Icon(Icons.logout, color: Colors.redAccent),
+                  leading: const Icon(Icons.logout_rounded, color: Colors.redAccent),
                   title: const Text('Logout', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
                   onTap: _signOut,
                 ),
