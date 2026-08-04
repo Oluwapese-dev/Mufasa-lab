@@ -1,11 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../providers/orders_provider.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/glass_container.dart';
 import '../models/order.dart';
 import 'package:intl/intl.dart';
+
+String _formatPhone(String phone) {
+  String clean = phone.replaceAll(RegExp(r'[^0-9]'), '');
+  if (clean.startsWith('0')) {
+    clean = '234${clean.substring(1)}';
+  } else if (clean.length == 10 && !clean.startsWith('234')) {
+    clean = '234$clean';
+  }
+  return '+$clean';
+}
 
 class OrdersScreen extends ConsumerStatefulWidget {
   const OrdersScreen({Key? key}) : super(key: key);
@@ -17,6 +28,7 @@ class OrdersScreen extends ConsumerStatefulWidget {
 class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   String _searchQuery = '';
   String _statusFilter = 'ALL';
+  bool _isLoading = false;
 
   static const _statuses = ['ALL', 'NEW', 'CONFIRMED', 'PACKED', 'ASSIGNED', 'IN_TRANSIT', 'DELIVERED', 'RETURNED', 'CANCELLED'];
 
@@ -29,10 +41,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     return Scaffold(
       appBar: AppBar(
         iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text(
-          'Orders',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20),
-        ),
+        title: const Text('Orders', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
@@ -77,10 +86,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                           prefixIcon: Icon(Icons.search_rounded, color: Colors.white.withOpacity(0.6)),
                           filled: true,
                           fillColor: Colors.white.withOpacity(0.1),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide.none,
-                          ),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                         ),
                       ),
@@ -102,17 +108,11 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                                 decoration: BoxDecoration(
                                   color: isSelected ? const Color(0xFF10B981) : Colors.white.withOpacity(0.1),
                                   borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: isSelected ? const Color(0xFF10B981) : Colors.white.withOpacity(0.2),
-                                  ),
+                                  border: Border.all(color: isSelected ? const Color(0xFF10B981) : Colors.white.withOpacity(0.2)),
                                 ),
                                 child: Text(
                                   s == 'ALL' ? 'All' : s.replaceAll('_', ' '),
-                                  style: TextStyle(
-                                    color: isSelected ? Colors.white : Colors.white.withOpacity(0.7),
-                                    fontSize: 12,
-                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                  ),
+                                  style: TextStyle(color: isSelected ? Colors.white : Colors.white.withOpacity(0.7), fontSize: 12, fontWeight: isSelected ? FontWeight.bold : FontWeight.w500),
                                 ),
                               ),
                             );
@@ -143,9 +143,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                           children: [
                             Icon(Icons.check_circle_outline_rounded, size: 64, color: Colors.white.withOpacity(0.4)),
                             const SizedBox(height: 16),
-                            Text('All Caught Up!', style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 20, fontWeight: FontWeight.bold)),
-                            const SizedBox(height: 6),
-                            Text('No orders matching your criteria.', style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 14)),
+                            Text('No orders found', style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 20, fontWeight: FontWeight.bold)),
                           ],
                         ),
                       );
@@ -168,16 +166,14 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     );
   }
 
-  // ══════════════════════════════════════════════════════
-  // ORDER CARD — mirrors the React web app's mobile card
-  // ══════════════════════════════════════════════════════
   Widget _buildOrderCard(BuildContext context, Order order, bool isDark) {
-    final customerName = order.customer?.fullName ?? 'Valued Customer';
-    final customerPhone = order.customer?.phone;
-    final customerState = order.customer?.state;
-    final dateStr = order.createdAt != null
-        ? DateFormat('MMM dd, yyyy').format(order.createdAt!)
-        : '—';
+    final customer = order.customer;
+    final name = customer?.fullName ?? 'Valued Customer';
+    final rawPhone = customer?.phone ?? customer?.whatsapp ?? 'No phone';
+    final formattedPhone = rawPhone != 'No phone' ? _formatPhone(rawPhone) : rawPhone;
+    final formattedWhatsapp = customer?.whatsapp != null ? _formatPhone(customer!.whatsapp!) : formattedPhone;
+    final items = order.orderItems;
+    final dateStr = order.createdAt != null ? DateFormat('MMM dd, yyyy').format(order.createdAt!) : '—';
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -187,7 +183,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Card Header: Customer Name + Order ID + Badge ──
+            // ── Card Header ──
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -202,15 +198,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          customerName,
-                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Colors.white),
-                        ),
+                        Text(name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Colors.white)),
                         const SizedBox(height: 2),
-                        Text(
-                          'Order #${order.id.substring(0, 8)}',
-                          style: TextStyle(fontSize: 11, fontFamily: 'monospace', color: Colors.white.withOpacity(0.45)),
-                        ),
+                        Text('Order #${order.id.substring(0, 8)}', style: TextStyle(fontSize: 11, fontFamily: 'monospace', color: Colors.white.withOpacity(0.45))),
                       ],
                     ),
                   ),
@@ -226,22 +216,19 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Phone row with Call button
-                  if (customerPhone != null) ...[
+                  if (rawPhone != 'No phone') ...[
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          customerPhone,
-                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white),
-                        ),
+                        Text(formattedPhone, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
                         GestureDetector(
-                          onTap: () => launchUrl(Uri.parse('tel:$customerPhone')),
+                          onTap: () => launchUrl(Uri.parse('tel:$formattedPhone')),
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF3B82F6).withOpacity(0.15),
+                              color: const Color(0xFF3B82F6).withOpacity(0.12),
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.3)),
+                              border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.25)),
                             ),
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
@@ -255,90 +242,124 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 8),
+                    // WhatsApp row
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Flexible(
+                          child: Row(
+                            children: [
+                              Text(formattedWhatsapp, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF10B981))),
+                              const SizedBox(width: 6),
+                              Text('(WhatsApp)', style: TextStyle(fontSize: 11, color: Colors.white.withOpacity(0.4))),
+                            ],
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () {
+                            final cleaned = formattedWhatsapp.replaceAll(RegExp(r'[^0-9]'), '');
+                            launchUrl(Uri.parse('https://wa.me/$cleaned'), mode: LaunchMode.externalApplication);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF10B981).withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: const Color(0xFF10B981).withOpacity(0.25)),
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.phone_rounded, size: 14, color: Color(0xFF10B981)),
+                                SizedBox(width: 4),
+                                Text('WA Call', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF10B981))),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 12),
                   ],
 
-                  // Delivery Address block
+                  // Delivery Address
+                  _infoBlock(Icons.location_on_outlined, 'Delivery Address:', order.shippingAddress ?? 'Address not specified'),
+                  const SizedBox(height: 10),
+
+                  // Product Details
+                  if (items.isNotEmpty)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      margin: const EdgeInsets.only(bottom: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.04),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.white.withOpacity(0.06)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Row(children: [
+                            Icon(Icons.inventory_2_outlined, size: 14, color: Color(0xFF3B82F6)),
+                            SizedBox(width: 6),
+                            Text('Product Details:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
+                          ]),
+                          const SizedBox(height: 6),
+                          ...items.map((item) => Padding(
+                            padding: const EdgeInsets.only(bottom: 2),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text('${item.quantity}x ${item.productName ?? 'Product'}', style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.6))),
+                                Text('₦${NumberFormat('#,###').format(item.price ?? 0)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white)),
+                              ],
+                            ),
+                          )),
+                        ],
+                      ),
+                    ),
+
+                  // Assigned Call Rep
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
+                    margin: const EdgeInsets.only(bottom: 10),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.05),
+                      color: Colors.white.withOpacity(0.04),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: Colors.white.withOpacity(0.06)),
                     ),
                     child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.location_on_outlined, size: 16, color: Colors.white.withOpacity(0.4)),
+                        Icon(Icons.support_agent_rounded, size: 16, color: Colors.white.withOpacity(0.4)),
                         const SizedBox(width: 8),
+                        const Text('Assigned Rep: ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text('Delivery Address:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
-                              const SizedBox(height: 2),
-                              Text(
-                                order.shippingAddress ?? 'Address not specified',
-                                style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.6), height: 1.4),
-                              ),
-                              if (customerState != null) ...[
-                                const SizedBox(height: 4),
-                                Text(
-                                  customerState,
-                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFAB68FF)),
-                                ),
-                              ],
-                            ],
+                          child: Text(
+                            order.callRepName != null ? '👤 ${order.callRepName}' : 'Unassigned',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: order.callRepName != null ? FontWeight.w600 : FontWeight.normal,
+                              fontStyle: order.callRepName != null ? FontStyle.normal : FontStyle.italic,
+                              color: order.callRepName != null ? Colors.white : Colors.white.withOpacity(0.4),
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
+
+                  // Date
+                  Row(children: [
+                    Icon(Icons.calendar_today_rounded, size: 13, color: Colors.white.withOpacity(0.4)),
+                    const SizedBox(width: 6),
+                    Text(dateStr, style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.5))),
+                  ]),
                   const SizedBox(height: 10),
 
-                  // Date row
-                  Row(
-                    children: [
-                      Icon(Icons.calendar_today_rounded, size: 13, color: Colors.white.withOpacity(0.4)),
-                      const SizedBox(width: 6),
-                      Text(dateStr, style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.5))),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-
-                  // Scheduled date (if present)
-                  if (order.scheduledDate != null)
-                    Container(
-                      width: double.infinity,
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF3B82F6).withOpacity(0.08),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.15)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Row(
-                            children: [
-                              Icon(Icons.event_rounded, size: 14, color: Color(0xFF3B82F6)),
-                              SizedBox(width: 6),
-                              Text('Scheduled For:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF93C5FD))),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(order.scheduledDate!, style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.7))),
-                          if (order.followUpComment != null) ...[
-                            const SizedBox(height: 6),
-                            Text('"${order.followUpComment}"', style: TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: Colors.white.withOpacity(0.5))),
-                          ],
-                        ],
-                      ),
-                    ),
-
-                  // Total amount row — green highlight
+                  // Total Amount
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -351,92 +372,82 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text('Total Amount:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.white.withOpacity(0.7))),
-                        Text(
-                          '₦${NumberFormat('#,###').format(order.totalAmount ?? 0)}',
-                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF10B981)),
-                        ),
+                        Text('₦${NumberFormat('#,###').format(order.totalAmount ?? 0)}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF10B981))),
                       ],
                     ),
                   ),
-
-                  // Discount row (if present)
                   if (order.discount != null && order.discount! > 0)
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Text(
-                            'Discount: -₦${NumberFormat('#,###').format(order.discount ?? 0)}',
-                            style: const TextStyle(fontSize: 12, color: Colors.redAccent, fontWeight: FontWeight.w500),
-                          ),
-                        ],
-                      ),
+                      child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                        Text('Discount: -₦${NumberFormat('#,###').format(order.discount ?? 0)}', style: const TextStyle(fontSize: 12, color: Colors.redAccent, fontWeight: FontWeight.w500)),
+                      ]),
                     ),
                 ],
               ),
             ),
 
-            // ── Action Buttons (matching the React card footer) ──
+            // ── Action Buttons ──
             Container(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Column(
                 children: [
-                  // WhatsApp button
-                  GestureDetector(
-                    onTap: () {
-                      final phone = order.customer?.phone ?? '';
-                      if (phone.isNotEmpty) {
-                        final cleaned = phone.startsWith('0') ? '234${phone.substring(1)}' : phone;
-                        final msg = Uri.encodeComponent(
-                          '${order.createdAt != null ? DateFormat('MMM dd, yyyy').format(order.createdAt!) : ''}\n'
-                          '$customerName\n'
-                          '$phone\n'
-                          '${order.shippingAddress ?? ''}\n'
-                          '₦${NumberFormat('#,###').format(order.totalAmount ?? 0)} (Payment on Delivery)',
-                        );
-                        launchUrl(Uri.parse('https://wa.me/$cleaned?text=$msg'), mode: LaunchMode.externalApplication);
-                      }
-                    },
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: BoxDecoration(
-                        color: Colors.transparent,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFF10B981).withOpacity(0.35)),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.chat_rounded, size: 16, color: const Color(0xFF10B981).withOpacity(0.9)),
-                          const SizedBox(width: 8),
-                          Text('Share Details via WhatsApp', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: const Color(0xFF10B981).withOpacity(0.9))),
-                        ],
-                      ),
-                    ),
+                  // WhatsApp share
+                  _actionButton(
+                    icon: Icons.chat_rounded,
+                    label: 'Share Details via WhatsApp',
+                    color: const Color(0xFF10B981),
+                    onTap: () => _openWhatsApp(order, name, rawPhone),
                   ),
                   const SizedBox(height: 8),
-                  // View details button
-                  GestureDetector(
-                    onTap: () => _showOrderDetail(context, order, isDark),
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF3B82F6).withOpacity(0.15),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.3)),
+                  // Cancel | Schedule | Confirm
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _actionButton(
+                          icon: Icons.cancel_outlined,
+                          label: 'Cancel',
+                          color: const Color(0xFFEF4444),
+                          onTap: () => _showCancelDialog(order),
+                          compact: true,
+                        ),
                       ),
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.visibility_rounded, size: 16, color: Color(0xFF93C5FD)),
-                          SizedBox(width: 8),
-                          Text('View Full Details', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF93C5FD))),
-                        ],
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _actionButton(
+                          icon: Icons.calendar_today_rounded,
+                          label: 'Schedule',
+                          color: const Color(0xFF3B82F6),
+                          onTap: () => _showScheduleDialog(order),
+                          compact: true,
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: _isLoading ? null : () => _confirmOrder(order),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF10B981),
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: [BoxShadow(color: const Color(0xFF10B981).withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 2))],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (_isLoading)
+                                  const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                                else
+                                  const Icon(Icons.check_circle_rounded, size: 14, color: Colors.white),
+                                const SizedBox(width: 4),
+                                const Text('Confirm', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -447,151 +458,52 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     );
   }
 
-  // ── Order Detail Bottom Sheet ──
-  void _showOrderDetail(BuildContext context, Order order, bool isDark) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.85,
-          minChildSize: 0.5,
-          maxChildSize: 0.95,
-          builder: (_, controller) {
-            return Container(
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1A1A2E).withOpacity(0.95) : const Color(0xFF0D3B2E).withOpacity(0.95),
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                border: Border.all(color: Colors.white.withOpacity(0.1)),
-              ),
-              child: ListView(
-                controller: controller,
-                padding: const EdgeInsets.all(24),
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40, height: 4,
-                      decoration: BoxDecoration(color: Colors.white.withOpacity(0.3), borderRadius: BorderRadius.circular(2)),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Text('Order #${order.id.split('-')[0]}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white)),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Placed on ${order.createdAt != null ? DateFormat('MMM dd, yyyy – hh:mm a').format(order.createdAt!) : '—'}',
-                    style: TextStyle(fontSize: 13, color: Colors.white.withOpacity(0.5)),
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(child: _detailSection('CUSTOMER', [
-                        Text(order.customer?.fullName ?? 'Customer', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: Colors.white)),
-                        if (order.customer?.phone != null)
-                          Text('📞 ${order.customer!.phone}', style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.6), fontFamily: 'monospace')),
-                      ])),
-                      const SizedBox(width: 16),
-                      Expanded(child: _detailSection('STATUS', [_buildStatusBadge(order.status ?? 'UNKNOWN')])),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  if (order.followUpComment != null)
-                    _detailSection('FOLLOW-UP COMMENT', [
-                      Container(
-                        width: double.infinity, padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF59E0B).withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFF59E0B).withOpacity(0.3)),
-                        ),
-                        child: Text(order.followUpComment!, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFFCD34D))),
-                      ),
-                    ]),
-                  const SizedBox(height: 16),
-                  _detailSection('SHIPPING ADDRESS', [
-                    Container(
-                      width: double.infinity, padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.06),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.white.withOpacity(0.08)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(order.shippingAddress ?? 'No shipping address provided.', style: TextStyle(fontSize: 14, color: Colors.white.withOpacity(0.8))),
-                          if (order.customer?.state != null) ...[
-                            const SizedBox(height: 6),
-                            Text('State: ${order.customer!.state}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFFAB68FF))),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ]),
-                  const SizedBox(height: 16),
-                  _detailSection('FINANCIAL SUMMARY', [
-                    Container(
-                      width: double.infinity, padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFF10B981).withOpacity(0.2)),
-                      ),
-                      child: Column(
-                        children: [
-                          if (order.discount != null && order.discount! > 0) ...[
-                            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                              Text('Discount', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 14)),
-                              Text('-₦${NumberFormat('#,###').format(order.discount ?? 0)}', style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w600, fontSize: 14)),
-                            ]),
-                            const SizedBox(height: 10),
-                            Container(height: 1, color: Colors.white.withOpacity(0.1)),
-                            const SizedBox(height: 10),
-                          ],
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                            Text('Total Amount', style: TextStyle(color: Colors.white.withOpacity(0.8), fontWeight: FontWeight.w500)),
-                            Text('₦${NumberFormat('#,###').format(order.totalAmount ?? 0)}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
-                          ]),
-                        ],
-                      ),
-                    ),
-                  ]),
-                  const SizedBox(height: 24),
-                  if (order.cancelReason != null && order.status == 'CANCELLED')
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Colors.red.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.red.withOpacity(0.2)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Cancellation Reason', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.redAccent)),
-                          const SizedBox(height: 4),
-                          Text(order.cancelReason!, style: const TextStyle(fontSize: 13, color: Colors.redAccent)),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            );
-          },
-        );
-      },
+  Widget _infoBlock(IconData icon, String label, String value) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.04),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.white.withOpacity(0.06)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 16, color: Colors.white.withOpacity(0.4)),
+          const SizedBox(width: 8),
+          Expanded(child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
+              const SizedBox(height: 2),
+              Text(value, style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.6), height: 1.4)),
+            ],
+          )),
+        ],
+      ),
     );
   }
 
-  Widget _detailSection(String title, List<Widget> children) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white.withOpacity(0.4), letterSpacing: 1.2)),
-        const SizedBox(height: 8),
-        ...children,
-      ],
+  Widget _actionButton({required IconData icon, required String label, required Color color, required VoidCallback onTap, bool compact = false}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: compact ? null : double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: color.withOpacity(0.35)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 14, color: color),
+            SizedBox(width: compact ? 4 : 8),
+            Text(label, style: TextStyle(fontSize: compact ? 11 : 13, fontWeight: FontWeight.w600, color: color)),
+          ],
+        ),
+      ),
     );
   }
 
@@ -609,15 +521,135 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       case 'CANCELLED': badgeColor = const Color(0xFFEF4444); break;
       default: badgeColor = const Color(0xFF6B7280);
     }
-
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      decoration: BoxDecoration(
-        color: badgeColor.withOpacity(0.2),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: badgeColor.withOpacity(0.4)),
-      ),
+      decoration: BoxDecoration(color: badgeColor.withOpacity(0.2), borderRadius: BorderRadius.circular(20), border: Border.all(color: badgeColor.withOpacity(0.4))),
       child: Text(label, style: TextStyle(color: badgeColor, fontWeight: FontWeight.bold, fontSize: 10, letterSpacing: 0.5)),
     );
+  }
+
+  // ── Actions ──
+  Future<void> _confirmOrder(Order order) async {
+    setState(() => _isLoading = true);
+    try {
+      await Supabase.instance.client.from('orders').update({'status': 'CONFIRMED'}).eq('id', order.id);
+      ref.invalidate(ordersProvider);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: const Text('✅ Order confirmed!'), backgroundColor: const Color(0xFF10B981), behavior: SnackBarBehavior.floating, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('❌ Failed: $e'), backgroundColor: Colors.redAccent, behavior: SnackBarBehavior.floating, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))));
+      }
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  void _showCancelDialog(Order order) {
+    final reasonController = TextEditingController();
+    showModalBottomSheet(
+      context: context, isScrollControlled: true, backgroundColor: Colors.transparent,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(color: const Color(0xFF1A1A2E).withOpacity(0.95), borderRadius: const BorderRadius.vertical(top: Radius.circular(24)), border: Border.all(color: Colors.white.withOpacity(0.1))),
+          child: Column(
+            mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Cancel Order', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.redAccent)),
+              const SizedBox(height: 16),
+              const Text('Reason for Cancellation', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Colors.white70)),
+              const SizedBox(height: 8),
+              TextField(controller: reasonController, maxLines: 3, style: const TextStyle(color: Colors.white), decoration: InputDecoration(hintText: 'e.g. Customer changed mind...', hintStyle: TextStyle(color: Colors.white.withOpacity(0.3)), filled: true, fillColor: Colors.white.withOpacity(0.08), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none))),
+              const SizedBox(height: 16),
+              Row(children: [
+                Expanded(child: GestureDetector(onTap: () => Navigator.pop(ctx), child: Container(padding: const EdgeInsets.symmetric(vertical: 12), decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white.withOpacity(0.2))), child: const Center(child: Text('Close', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)))))),
+                const SizedBox(width: 12),
+                Expanded(child: GestureDetector(
+                  onTap: () async {
+                    if (reasonController.text.trim().isEmpty) return;
+                    Navigator.pop(ctx);
+                    await Supabase.instance.client.from('orders').update({'status': 'CANCELLED', 'cancel_reason': reasonController.text.trim()}).eq('id', order.id);
+                    ref.invalidate(ordersProvider);
+                    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: const Text('Order cancelled.'), backgroundColor: Colors.redAccent, behavior: SnackBarBehavior.floating, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))));
+                  },
+                  child: Container(padding: const EdgeInsets.symmetric(vertical: 12), decoration: BoxDecoration(color: Colors.redAccent, borderRadius: BorderRadius.circular(10)), child: const Center(child: Text('Confirm Cancel', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))),
+                )),
+              ]),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showScheduleDialog(Order order) {
+    DateTime? selectedDate;
+    final commentController = TextEditingController();
+    showModalBottomSheet(
+      context: context, isScrollControlled: true, backgroundColor: Colors.transparent,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(color: const Color(0xFF1A1A2E).withOpacity(0.95), borderRadius: const BorderRadius.vertical(top: Radius.circular(24)), border: Border.all(color: Colors.white.withOpacity(0.1))),
+          child: StatefulBuilder(
+            builder: (ctx, setSheetState) => Column(
+              mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(children: [Icon(Icons.calendar_today_rounded, size: 20, color: Color(0xFF3B82F6)), SizedBox(width: 8), Text('Schedule Follow-up', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF3B82F6)))]),
+                const SizedBox(height: 16),
+                GestureDetector(
+                  onTap: () async {
+                    final date = await showDatePicker(context: ctx, firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 365)));
+                    if (date != null) {
+                      final time = await showTimePicker(context: ctx, initialTime: TimeOfDay.now());
+                      if (time != null) setSheetState(() => selectedDate = DateTime(date.year, date.month, date.day, time.hour, time.minute));
+                    }
+                  },
+                  child: Container(
+                    width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(color: Colors.white.withOpacity(0.08), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white.withOpacity(0.12))),
+                    child: Text(selectedDate != null ? DateFormat('MMM dd, yyyy – hh:mm a').format(selectedDate!) : 'Tap to select date & time', style: TextStyle(color: selectedDate != null ? Colors.white : Colors.white.withOpacity(0.4), fontSize: 14)),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text('Comments (Optional)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Colors.white70)),
+                const SizedBox(height: 8),
+                TextField(controller: commentController, maxLines: 2, style: const TextStyle(color: Colors.white), decoration: InputDecoration(hintText: 'e.g. Call back after 2pm...', hintStyle: TextStyle(color: Colors.white.withOpacity(0.3)), filled: true, fillColor: Colors.white.withOpacity(0.08), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none))),
+                const SizedBox(height: 16),
+                Row(children: [
+                  Expanded(child: GestureDetector(onTap: () => Navigator.pop(ctx), child: Container(padding: const EdgeInsets.symmetric(vertical: 12), decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white.withOpacity(0.2))), child: const Center(child: Text('Close', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)))))),
+                  const SizedBox(width: 12),
+                  Expanded(child: GestureDetector(
+                    onTap: () async {
+                      if (selectedDate == null) return;
+                      Navigator.pop(ctx);
+                      await Supabase.instance.client.from('orders').update({'scheduled_date': selectedDate!.toIso8601String(), 'follow_up_comment': commentController.text.trim().isNotEmpty ? commentController.text.trim() : null}).eq('id', order.id);
+                      ref.invalidate(ordersProvider);
+                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: const Text('📅 Order scheduled.'), backgroundColor: const Color(0xFF3B82F6), behavior: SnackBarBehavior.floating, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))));
+                    },
+                    child: Container(padding: const EdgeInsets.symmetric(vertical: 12), decoration: BoxDecoration(color: const Color(0xFF3B82F6), borderRadius: BorderRadius.circular(10)), child: const Center(child: Text('Save Schedule', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))),
+                  )),
+                ]),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openWhatsApp(Order order, String customerName, String phone) {
+    if (phone == 'No phone') return;
+    final cleaned = _formatPhone(phone).replaceAll(RegExp(r'[^0-9]'), '');
+    final itemsText = order.orderItems.map((i) => '${i.productName}, ${i.quantity}Qty').join('\n');
+    final date = DateFormat('dd/MM/yyyy').format(DateTime.now());
+    final msg = Uri.encodeComponent(
+      'Order #${order.id.substring(0, 8)}\n$date\n$customerName\n${_formatPhone(phone)}\n${order.shippingAddress ?? ''}\n$itemsText\n₦${NumberFormat('#,###').format(order.totalAmount ?? 0)} (Payment on Delivery)',
+    );
+    launchUrl(Uri.parse('https://wa.me/?text=$msg'), mode: LaunchMode.externalApplication);
   }
 }
