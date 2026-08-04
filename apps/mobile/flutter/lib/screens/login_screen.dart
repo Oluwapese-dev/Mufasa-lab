@@ -92,7 +92,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       children: [
                         Image.asset(
                           isDark ? 'assets/logo_white.png' : 'assets/logo_green.png',
-                          height: 80,
+                          height: 160,
                         ),
                         const SizedBox(height: 24),
                         Text(
