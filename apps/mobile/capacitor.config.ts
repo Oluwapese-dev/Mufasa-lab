@@ -7,6 +7,17 @@ const config: CapacitorConfig = {
   server: {
     url: 'https://mufasa-lab.vercel.app',
     cleartext: true
+  },
+  plugins: {
+    SplashScreen: {
+      launchShowDuration: 3000,
+      launchAutoHide: true,
+      backgroundColor: "#0f172a",
+      androidScaleType: "CENTER_CROP",
+      showSpinner: true,
+      androidSpinnerStyle: "large",
+      spinnerColor: "#ffffff"
+    }
   }
 };
 
