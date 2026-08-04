@@ -47,6 +47,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       ),
       extendBodyBehindAppBar: true,
       body: Container(
+        width: double.infinity,
+        height: double.infinity,
         decoration: BoxDecoration(
           image: DecorationImage(
             image: const AssetImage('assets/splash.png'),
