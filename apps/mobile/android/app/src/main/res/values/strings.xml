@@ -1,3 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
-  <string name="app_name">mobile</string>
+    <string name="app_name">MufasaLab</string>
+    <string name="title_activity_main">MufasaLab</string>
+    <string name="package_name">com.oluwapese.mufasalab</string>
+    <string name="custom_url_scheme">com.oluwapese.mufasalab</string>
 </resources>
