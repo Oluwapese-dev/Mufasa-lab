@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'login_screen.dart';
 import 'orders_screen.dart';
 import 'call_center_screen.dart';
+import 'customers_screen.dart';
 import '../widgets/glass_container.dart';
 import '../providers/theme_provider.dart';
 import '../providers/orders_provider.dart';
+import '../providers/customers_provider.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({Key? key}) : super(key: key);
@@ -100,7 +102,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   leading: Icon(Icons.people_outline_rounded, color: Theme.of(context).iconTheme.color),
                   title: Text('Customers', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color)),
                   onTap: () {
-                    Navigator.pop(context); // TODO: Navigate to customers
+                    Navigator.pop(context);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const CustomersScreen()),
+                    );
                   },
                 ),
                 const Spacer(),
@@ -153,21 +158,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     final pendingOrders = ref.watch(pendingOrdersProvider);
 
                     return ordersAsync.when(
-                      data: (_) => GridView.count(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 16,
-                        crossAxisSpacing: 16,
-                        childAspectRatio: 1.2,
-                        children: [
-                          _buildKpiCard('Total Orders', totalOrders.toString(), Icons.shopping_cart),
-                          _buildKpiCard('Revenue', '₦${totalRevenue.toStringAsFixed(0)}', Icons.attach_money),
-                          _buildKpiCard('Pending', pendingOrders.toString(), Icons.pending_actions),
-                          // Keep active customers static for now until we query the customers table directly
-                          _buildKpiCard('Active Customers', '89', Icons.people),
-                        ],
-                      ),
+                      data: (_) {
+                        final activeCustomers = ref.watch(activeCustomersProvider);
+                        return GridView.count(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 16,
+                          crossAxisSpacing: 16,
+                          childAspectRatio: 1.2,
+                          children: [
+                            _buildKpiCard('Total Orders', totalOrders.toString(), Icons.shopping_cart),
+                            _buildKpiCard('Revenue', '₦${totalRevenue.toStringAsFixed(0)}', Icons.attach_money),
+                            _buildKpiCard('Pending', pendingOrders.toString(), Icons.pending_actions),
+                            _buildKpiCard('Active Customers', activeCustomers.toString(), Icons.people),
+                          ],
+                        );
+                      },
                       loading: () => const Center(
                         child: Padding(
                           padding: EdgeInsets.all(32.0),

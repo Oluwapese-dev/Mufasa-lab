@@ -7,6 +7,11 @@ class Customer {
   final String? whatsapp;
   final String? address;
   final String? state;
+  final String? status;
+  final int? totalOrders;
+  final double? lifetimeValue;
+  final double? ltv;
+  final String? lastOrderDate;
   final DateTime? createdAt;
 
   Customer({
@@ -18,6 +23,11 @@ class Customer {
     this.whatsapp,
     this.address,
     this.state,
+    this.status,
+    this.totalOrders,
+    this.lifetimeValue,
+    this.ltv,
+    this.lastOrderDate,
     this.createdAt,
   });
 
@@ -33,6 +43,11 @@ class Customer {
       whatsapp: json['whatsapp'],
       address: json['address'],
       state: json['state'],
+      status: json['status'],
+      totalOrders: json['total_orders'],
+      lifetimeValue: json['lifetime_value']?.toDouble(),
+      ltv: json['ltv']?.toDouble(),
+      lastOrderDate: json['last_order_date'],
       createdAt: json['created_at'] != null ? DateTime.parse(json['created_at']) : null,
     );
   }
