@@ -28,19 +28,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Dashboard'),
+        title: const Text(
+          'Dashboard',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
           IconButton(
             icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-            color: isDark ? Colors.yellow : Colors.indigo,
+            color: Colors.white,
             onPressed: () {
               ref.read(themeProvider.notifier).toggle();
             },
           ),
           IconButton(
             icon: const Icon(Icons.logout),
+            color: Colors.white,
             onPressed: _signOut,
           ),
         ],
@@ -68,10 +72,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 const SizedBox(height: 16),
                 Text(
                   'KPI Overview',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
+                    color: Colors.white,
                   ),
                 ),
                 const SizedBox(height: 24),
