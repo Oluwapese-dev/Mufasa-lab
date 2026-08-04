@@ -6,6 +6,7 @@ import 'orders_screen.dart';
 import 'call_center_screen.dart';
 import 'customers_screen.dart';
 import 'scheduled_orders_screen.dart';
+import 'overdue_orders_screen.dart';
 import '../widgets/glass_container.dart';
 import '../providers/theme_provider.dart';
 import '../providers/orders_provider.dart';
@@ -106,6 +107,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     Navigator.pop(context);
                     Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const ScheduledOrdersScreen()),
+                    );
+                  },
+                ),
+                ListTile(
+                  leading: Icon(Icons.warning_amber_rounded, color: Colors.redAccent),
+                  title: const Text('Overdue Deliveries', style: TextStyle(color: Colors.redAccent)),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const OverdueOrdersScreen()),
                     );
                   },
                 ),

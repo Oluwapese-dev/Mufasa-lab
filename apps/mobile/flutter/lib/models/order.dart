@@ -12,6 +12,7 @@ class Order {
   final String? followUpComment;
   final String? callRepName;
   final DateTime? createdAt;
+  final DateTime? updatedAt;
   final Customer? customer;
   final List<OrderItem> orderItems;
 
@@ -26,6 +27,7 @@ class Order {
     this.followUpComment,
     this.callRepName,
     this.createdAt,
+    this.updatedAt,
     this.customer,
     this.orderItems = const [],
   });
@@ -42,6 +44,7 @@ class Order {
       followUpComment: json['follow_up_comment'],
       callRepName: json['call_reps'] != null ? json['call_reps']['name'] : null,
       createdAt: json['created_at'] != null ? DateTime.parse(json['created_at']) : null,
+      updatedAt: json['updated_at'] != null ? DateTime.parse(json['updated_at']) : null,
       customer: json['customers'] != null ? Customer.fromJson(json['customers']) : null,
       orderItems: json['order_items'] != null
           ? (json['order_items'] as List).map((e) => OrderItem.fromJson(e)).toList()
@@ -49,3 +52,4 @@ class Order {
     );
   }
 }
+
