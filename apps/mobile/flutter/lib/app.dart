@@ -1,8 +1,17 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'theme/app_theme.dart';
 import 'screens/splash_screen.dart';
+import 'screens/login_screen.dart';
+import 'screens/dashboard_screen.dart';
+import 'screens/orders_screen.dart';
+import 'screens/customers_screen.dart';
+import 'screens/call_center_screen.dart';
+import 'screens/overdue_orders_screen.dart';
+import 'screens/abandoned_orders_screen.dart';
+import 'screens/scheduled_orders_screen.dart';
 import 'providers/theme_provider.dart';
+import 'widgets/auth_guard.dart';
 
 class MufasaApp extends ConsumerWidget {
   const MufasaApp({Key? key}) : super(key: key);
@@ -16,8 +25,19 @@ class MufasaApp extends ConsumerWidget {
       themeMode: themeMode,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      home: const SplashScreen(),
       debugShowCheckedModeBanner: false,
+      initialRoute: '/',
+      routes: {
+        '/': (context) => const SplashScreen(),
+        '/login': (context) => const LoginScreen(),
+        '/dashboard': (context) => const AuthGuard(child: DashboardScreen()),
+        '/orders': (context) => const AuthGuard(child: OrdersScreen()),
+        '/customers': (context) => const AuthGuard(child: CustomersScreen()),
+        '/call-center': (context) => const AuthGuard(child: CallCenterScreen()),
+        '/overdue': (context) => const AuthGuard(child: OverdueOrdersScreen()),
+        '/abandoned': (context) => const AuthGuard(child: AbandonedOrdersScreen()),
+        '/scheduled': (context) => const AuthGuard(child: ScheduledOrdersScreen()),
+                      },
     );
   }
 }

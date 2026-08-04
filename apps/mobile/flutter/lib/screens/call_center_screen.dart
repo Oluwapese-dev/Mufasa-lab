@@ -354,6 +354,37 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                       ),
                     ),
 
+                  // Assigned Rep
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    margin: const EdgeInsets.only(bottom: 10),
+                    decoration: BoxDecoration(
+                      color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.04),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.06)),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.support_agent_rounded, size: 16, color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
+                        const SizedBox(width: 8),
+                        Text('Assigned Rep: ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: isDark ? Colors.white : Colors.black)),
+                        Expanded(
+                          child: Text(
+                            order.callRepName != null ? '👤 ${order.callRepName}' : 'Unassigned',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: order.callRepName != null ? (isDark ? Colors.white : Colors.black) : const Color(0xFFEF4444),
+                              fontStyle: order.callRepName != null ? FontStyle.normal : FontStyle.italic,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
                   // Total COD Amount
                   Container(
                     width: double.infinity,

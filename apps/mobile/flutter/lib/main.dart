@@ -1,20 +1,54 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'providers/theme_provider.dart';
 import 'config/supabase_config.dart';
+import 'services/notification_service.dart';
 import 'app.dart';
+import 'providers/notifications_provider.dart';
+import 'models/notification_item.dart';
+
+late final ProviderContainer container;
+late final SharedPreferences sharedPrefs;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
+  sharedPrefs = await SharedPreferences.getInstance();
+  container = ProviderContainer(
+    overrides: [
+      sharedPrefsProvider.overrideWithValue(sharedPrefs),
+    ],
+  );
+  
   // Initialize Supabase
   await Supabase.initialize(
     url: SupabaseConfig.url,
     anonKey: SupabaseConfig.anonKey,
   );
+  
+  // Initialize Local Notifications
+  await NotificationService().initialize();
+
+  NotificationService().onNotificationReceived = (id, title, body, orderId) {
+    container.read(notificationsProvider.notifier).addNotification(
+      NotificationItem(id: id, title: title, body: body, orderId: orderId, timestamp: DateTime.now())
+    );
+  };
+
+  // Listen to auth state to toggle notifications
+  Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+    final session = data.session;
+    if (session != null) {
+      NotificationService().startListeningForOrders(session.user.id);
+    } else {
+      NotificationService().stopListeningForOrders();
+    }
+  });
 
   runApp(
-    const ProviderScope(
+    UncontrolledProviderScope(
+      container: container,
       child: MufasaApp(),
     ),
   );

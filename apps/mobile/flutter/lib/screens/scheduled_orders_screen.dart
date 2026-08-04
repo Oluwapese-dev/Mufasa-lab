@@ -5,6 +5,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../providers/orders_provider.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/glass_container.dart';
+import '../widgets/dashboard_drawer.dart';
+import '../widgets/dashboard_app_bar.dart';
+import '../widgets/app_background.dart';
 import '../models/order.dart';
 import 'package:intl/intl.dart';
 
@@ -39,33 +42,10 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
     final ordersAsync = ref.watch(ordersProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text('Scheduled Orders', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-            color: Colors.white,
-            onPressed: () => ref.read(themeProvider.notifier).toggle(),
-          ),
-        ],
-      ),
+      appBar: const DashboardAppBar(title: 'Scheduled Orders'),
+      drawer: const DashboardDrawer(currentRoute: 'scheduled'),
       extendBodyBehindAppBar: true,
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: const AssetImage('assets/splash.png'),
-            fit: BoxFit.cover,
-            colorFilter: ColorFilter.mode(
-              const Color(0xFF10B981).withOpacity(isDark ? 0.5 : 0.8),
-              BlendMode.color,
-            ),
-          ),
-        ),
+      body: AppBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -79,11 +59,11 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                     children: [
                       TextField(
                         onChanged: (v) => setState(() => _searchQuery = v),
-                        style: const TextStyle(color: Colors.white),
+                        style: const TextStyle(color: isDark ? Colors.white : Colors.black),
                         decoration: InputDecoration(
                           hintText: 'Search by ID or customer...',
-                          hintStyle: TextStyle(color: Colors.white.withOpacity(0.5)),
-                          prefixIcon: Icon(Icons.search_rounded, color: Colors.white.withOpacity(0.6)),
+                          hintStyle: TextStyle(color: isDark ? Colors.white.withOpacity(0.5) : Colors.black.withOpacity(0.5)),
+                          prefixIcon: Icon(Icons.search_rounded, color: isDark ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6)),
                           filled: true,
                           fillColor: Colors.white.withOpacity(0.1),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -94,17 +74,17 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.1),
+                          color: isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.white.withOpacity(0.05)),
+                          border: Border.all(color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.05)),
                         ),
                         child: DropdownButtonHideUnderline(
                           child: DropdownButton<String>(
                             value: _scheduleFilter,
-                            dropdownColor: const Color(0xFF1E293B),
-                            icon: Icon(Icons.calendar_today_rounded, color: Colors.white.withOpacity(0.6), size: 20),
+                            dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+                            icon: Icon(Icons.calendar_today_rounded, color: isDark ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6), size: 20),
                             isExpanded: true,
-                            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+                            style: const TextStyle(color: isDark ? Colors.white : Colors.black, fontSize: 14, fontWeight: FontWeight.w600),
                             onChanged: (String? newValue) {
                               if (newValue != null) {
                                 setState(() => _scheduleFilter = newValue);
@@ -160,9 +140,9 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.check_circle_outline_rounded, size: 64, color: Colors.white.withOpacity(0.4)),
+                            Icon(Icons.check_circle_outline_rounded, size: 64, color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
                             const SizedBox(height: 16),
-                            Text('No orders found', style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 20, fontWeight: FontWeight.bold)),
+                            Text('No orders found', style: TextStyle(color: isDark ? Colors.white.withOpacity(0.8) : Colors.black.withOpacity(0.8), fontSize: 20, fontWeight: FontWeight.bold)),
                           ],
                         ),
                       );
@@ -174,7 +154,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                       itemBuilder: (context, index) => _buildOrderCard(context, filtered[index], isDark),
                     );
                   },
-                  loading: () => const Center(child: CircularProgressIndicator(color: Colors.white)),
+                  loading: () => const Center(child: CircularProgressIndicator(color: isDark ? Colors.white : Colors.black)),
                   error: (e, _) => Center(child: Text('Error: $e', style: const TextStyle(color: Colors.redAccent))),
                 ),
               ),
@@ -206,8 +186,8 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.05),
-                border: Border(bottom: BorderSide(color: Colors.white.withOpacity(0.08))),
+                color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.05),
+                border: Border(bottom: BorderSide(color: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.08))),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -217,9 +197,9 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Colors.white)),
+                        Text(name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black)),
                         const SizedBox(height: 2),
-                        Text('Order #${order.id.substring(0, 8)}', style: TextStyle(fontSize: 11, fontFamily: 'monospace', color: Colors.white.withOpacity(0.45))),
+                        Text('Order #${order.id.substring(0, 8)}', style: TextStyle(fontSize: 11, fontFamily: 'monospace', color: isDark ? Colors.white.withOpacity(0.45) : Colors.black.withOpacity(0.45))),
                         if (order.scheduledDate != null) ...[
                           const SizedBox(height: 6),
                           Container(
@@ -261,7 +241,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(formattedPhone, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
+                        Text(formattedPhone, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black)),
                         GestureDetector(
                           onTap: () => launchUrl(Uri.parse('tel:$formattedPhone')),
                           child: Container(
@@ -293,7 +273,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                             children: [
                               Text(formattedWhatsapp, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF10B981))),
                               const SizedBox(width: 6),
-                              Text('(WhatsApp)', style: TextStyle(fontSize: 11, color: Colors.white.withOpacity(0.4))),
+                              Text('(WhatsApp)', style: TextStyle(fontSize: 11, color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4))),
                             ],
                           ),
                         ),
@@ -335,9 +315,9 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                       padding: const EdgeInsets.all(12),
                       margin: const EdgeInsets.only(bottom: 10),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.04),
+                        color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.04),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.white.withOpacity(0.06)),
+                        border: Border.all(color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.06)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -345,7 +325,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                           const Row(children: [
                             Icon(Icons.inventory_2_outlined, size: 14, color: Color(0xFF3B82F6)),
                             SizedBox(width: 6),
-                            Text('Product Details:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
+                            Text('Product Details:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: isDark ? Colors.white : Colors.black)),
                           ]),
                           const SizedBox(height: 6),
                           ...items.map((item) => Padding(
@@ -353,8 +333,8 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text('${item.quantity}x ${item.productName ?? 'Product'}', style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.6))),
-                                Text('₦${NumberFormat('#,###').format(item.price ?? 0)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white)),
+                                Text('${item.quantity}x ${item.productName ?? 'Product'}', style: TextStyle(fontSize: 12, color: isDark ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6))),
+                                Text('₦${NumberFormat('#,###').format(item.price ?? 0)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black)),
                               ],
                             ),
                           )),
@@ -368,15 +348,15 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                     padding: const EdgeInsets.all(12),
                     margin: const EdgeInsets.only(bottom: 10),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.04),
+                      color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.04),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white.withOpacity(0.06)),
+                      border: Border.all(color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.06)),
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.support_agent_rounded, size: 16, color: Colors.white.withOpacity(0.4)),
+                        Icon(Icons.support_agent_rounded, size: 16, color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
                         const SizedBox(width: 8),
-                        const Text('Assigned Rep: ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
+                        const Text('Assigned Rep: ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: isDark ? Colors.white : Colors.black)),
                         Expanded(
                           child: Text(
                             order.callRepName != null ? '👤 ${order.callRepName}' : 'Unassigned',
@@ -394,9 +374,9 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
 
                   // Date
                   Row(children: [
-                    Icon(Icons.calendar_today_rounded, size: 13, color: Colors.white.withOpacity(0.4)),
+                    Icon(Icons.calendar_today_rounded, size: 13, color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
                     const SizedBox(width: 6),
-                    Text(dateStr, style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.5))),
+                    Text(dateStr, style: TextStyle(fontSize: 12, color: isDark ? Colors.white.withOpacity(0.5) : Colors.black.withOpacity(0.5))),
                   ]),
                   const SizedBox(height: 10),
 
@@ -412,7 +392,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Total Amount:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.white.withOpacity(0.7))),
+                        Text('Total Amount:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: isDark ? Colors.white.withOpacity(0.7) : Colors.black.withOpacity(0.7))),
                         Text('₦${NumberFormat('#,###').format(order.totalAmount ?? 0)}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF10B981))),
                       ],
                     ),
@@ -436,25 +416,26 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
   }
 
   Widget _infoBlock(IconData icon, String label, String value) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.04),
+        color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.04),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white.withOpacity(0.06)),
+        border: Border.all(color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.06)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: Colors.white.withOpacity(0.4)),
+          Icon(icon, size: 16, color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
           const SizedBox(width: 8),
           Expanded(child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
+              Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: isDark ? Colors.white : Colors.black)),
               const SizedBox(height: 2),
-              Text(value, style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.6), height: 1.4)),
+              Text(value, style: TextStyle(fontSize: 12, color: isDark ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6), height: 1.4)),
             ],
           )),
         ],

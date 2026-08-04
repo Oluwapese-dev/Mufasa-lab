@@ -1,0 +1,172 @@
+import '../screens/abandoned_orders_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../providers/theme_provider.dart';
+import '../widgets/glass_container.dart';
+import '../screens/login_screen.dart';
+import '../screens/dashboard_screen.dart';
+import '../screens/orders_screen.dart';
+import '../screens/scheduled_orders_screen.dart';
+import '../screens/overdue_orders_screen.dart';
+import '../screens/customers_screen.dart';
+import '../screens/call_center_screen.dart';
+
+class DashboardDrawer extends ConsumerWidget {
+  final String currentRoute;
+
+  const DashboardDrawer({super.key, required this.currentRoute});
+
+  Future<void> _signOut(BuildContext context) async {
+    try {
+      await Supabase.instance.client.auth.signOut();
+      if (context.mounted) {
+        Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error signing out: $e')),
+        );
+      }
+    }
+  }
+
+  void _navigateTo(BuildContext context, String routeName, String routePath) {
+    if (currentRoute == routeName) {
+      Navigator.pop(context); // Just close drawer
+      return;
+    }
+    Navigator.pop(context);
+    Navigator.of(context).pushReplacementNamed(routePath);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeProvider);
+    final isDark = themeMode == ThemeMode.dark;
+
+    return Drawer(
+      backgroundColor: Colors.transparent,
+      child: GlassContainer(
+        borderRadius: BorderRadius.zero,
+        child: SafeArea(
+          child: Column(
+            children: [
+              DrawerHeader(
+                decoration: const BoxDecoration(
+                  border: Border(bottom: BorderSide(color: Colors.white24)),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Image.asset(
+                      isDark ? 'assets/logo_white.png' : 'assets/logo_green.png',
+                      height: 80,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      Supabase.instance.client.auth.currentSession?.user.userMetadata?['name']?.split(' ')[0] ?? 
+                      Supabase.instance.client.auth.currentSession?.user.email?.split('@')[0] ?? 
+                      'User',
+                      style: TextStyle(
+                        color: isDark ? Colors.white : Colors.black87,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              ListTile(
+                leading: Icon(Icons.space_dashboard_rounded, color: Theme.of(context).iconTheme.color),
+                title: Text(
+                  'Dashboard', 
+                  style: TextStyle(
+                    color: Theme.of(context).textTheme.bodyLarge?.color, 
+                    fontWeight: currentRoute == 'dashboard' ? FontWeight.bold : FontWeight.normal
+                  )
+                ),
+                onTap: () => _navigateTo(context, 'dashboard', '/dashboard'),
+              ),
+              ListTile(
+                leading: Icon(Icons.shopping_bag_outlined, color: Theme.of(context).iconTheme.color),
+                title: Text(
+                  'Orders', 
+                  style: TextStyle(
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
+                    fontWeight: currentRoute == 'orders' ? FontWeight.bold : FontWeight.normal
+                  )
+                ),
+                onTap: () => _navigateTo(context, 'orders', '/orders'),
+              ),
+              ListTile(
+                leading: Icon(Icons.phone_in_talk_rounded, color: Theme.of(context).iconTheme.color),
+                title: Text(
+                  'Call Center', 
+                  style: TextStyle(
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
+                    fontWeight: currentRoute == 'call_center' ? FontWeight.bold : FontWeight.normal
+                  )
+                ),
+                onTap: () => _navigateTo(context, 'call_center', '/call-center'),
+              ),
+              ListTile(
+                leading: Icon(Icons.event_note_rounded, color: Theme.of(context).iconTheme.color),
+                title: Text(
+                  'Scheduled Orders', 
+                  style: TextStyle(
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
+                    fontWeight: currentRoute == 'scheduled' ? FontWeight.bold : FontWeight.normal
+                  )
+                ),
+                onTap: () => _navigateTo(context, 'scheduled', '/scheduled'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.warning_amber_rounded, color: Colors.redAccent),
+                title: Text(
+                  'Overdue Deliveries', 
+                  style: TextStyle(
+                    color: Colors.redAccent,
+                    fontWeight: currentRoute == 'overdue' ? FontWeight.bold : FontWeight.normal
+                  )
+                ),
+                onTap: () => _navigateTo(context, 'overdue', '/overdue'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.hourglass_empty_rounded, color: Colors.orange),
+                title: Text(
+                  'Abandoned Orders', 
+                  style: TextStyle(
+                    color: Colors.orange,
+                    fontWeight: currentRoute == 'abandoned' ? FontWeight.bold : FontWeight.normal
+                  )
+                ),
+                onTap: () => _navigateTo(context, 'abandoned', '/abandoned'),
+              ),
+              ListTile(
+                leading: Icon(Icons.people_outline_rounded, color: Theme.of(context).iconTheme.color),
+                title: Text(
+                  'Customers', 
+                  style: TextStyle(
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
+                    fontWeight: currentRoute == 'customers' ? FontWeight.bold : FontWeight.normal
+                  )
+                ),
+                onTap: () => _navigateTo(context, 'customers', '/customers'),
+              ),
+              const Spacer(),
+              ListTile(
+                leading: const Icon(Icons.logout_rounded, color: Colors.redAccent),
+                title: const Text('Logout', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                onTap: () => _signOut(context),
+              ),
+              const SizedBox(height: 16),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
