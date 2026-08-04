@@ -12,7 +12,6 @@
       "distribution": "internal"
     },
     "production": {
-      "projectRoot": "apps/mobile",
       "autoIncrement": true,
       "android": {
         "buildType": "apk"
