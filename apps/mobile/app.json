@@ -30,17 +30,6 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": [
-      "expo-av",
-      [
-        "expo-notifications",
-        {
-          "icon": "./assets/icon.png",
-          "color": "#0f172a",
-          "sounds": ["./assets/notification.wav"]
-        }
-      ]
-    ],
     "extra": {
       "eas": {
         "projectId": "d4fb1b0b-c609-46b1-b9bc-553773f15696"

@@ -1,6 +1,7 @@
 {
   "build": {
     "production": {
+      "projectRoot": "apps/mobile",
       "android": {
         "buildType": "apk"
       }
