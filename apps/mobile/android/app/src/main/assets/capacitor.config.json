@@ -1,0 +1,9 @@
+{
+	"appId": "com.oluwapese.mufasalab",
+	"appName": "MufasaLab",
+	"webDir": "www",
+	"server": {
+		"url": "https://mufasa-lab.vercel.app",
+		"cleartext": true
+	}
+}
