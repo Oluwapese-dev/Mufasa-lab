@@ -11,6 +11,7 @@ import 'screens/overdue_orders_screen.dart';
 import 'screens/abandoned_orders_screen.dart';
 import 'screens/scheduled_orders_screen.dart';
 import 'screens/warehouse_screen.dart';
+import 'screens/partners_screen.dart';
 import 'providers/theme_provider.dart';
 import 'widgets/auth_guard.dart';
 
@@ -39,6 +40,7 @@ class MufasaApp extends ConsumerWidget {
         '/abandoned': (context) => const AuthGuard(child: AbandonedOrdersScreen()),
         '/scheduled': (context) => const AuthGuard(child: ScheduledOrdersScreen()),
         '/warehouse': (context) => const AuthGuard(child: WarehouseScreen()),
+        '/partners': (context) => const AuthGuard(child: PartnersScreen()),
                       },
     );
   }

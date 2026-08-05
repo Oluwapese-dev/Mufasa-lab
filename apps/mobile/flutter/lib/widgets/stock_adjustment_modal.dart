@@ -1,21 +1,19 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:uuid/uuid.dart';
-import '../models/inventory_item.dart';
-import '../models/stock_transaction.dart';
+import '../models/product.dart';
 import '../providers/inventory_provider.dart';
 import '../providers/theme_provider.dart';
 import 'glass_container.dart';
 
 class StockAdjustmentModal extends ConsumerStatefulWidget {
-  final InventoryItem item;
+  final Product product;
   final String transactionType; // 'IN' or 'OUT'
 
   const StockAdjustmentModal({
-    Key? key,
-    required this.item,
+    super.key,
+    required this.product,
     required this.transactionType,
-  }) : super(key: key);
+  });
 
   @override
   ConsumerState<StockAdjustmentModal> createState() => _StockAdjustmentModalState();
@@ -40,15 +38,14 @@ class _StockAdjustmentModalState extends ConsumerState<StockAdjustmentModal> {
     setState(() => _isLoading = true);
     try {
       final qty = int.parse(_quantityController.text.trim());
-      final transaction = StockTransaction(
-        id: const Uuid().v4(),
-        itemId: widget.item.id,
-        transactionType: widget.transactionType,
-        quantity: qty,
-        notes: _notesController.text.trim().isNotEmpty ? _notesController.text.trim() : null,
-      );
+      final notes = _notesController.text.trim().isNotEmpty ? _notesController.text.trim() : null;
       
-      await ref.read(inventoryProvider.notifier).recordStockTransaction(transaction);
+      await ref.read(warehouseActionsProvider.notifier).adjustStock(
+        widget.product.id,
+        widget.transactionType,
+        qty,
+        notes,
+      );
       
       if (!mounted) return;
       Navigator.pop(context, true);
@@ -79,7 +76,7 @@ class _StockAdjustmentModalState extends ConsumerState<StockAdjustmentModal> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              isRestock ? 'Restock: ${widget.item.name}' : 'Deduct Stock: ${widget.item.name}',
+              isRestock ? 'Restock: ${widget.product.name}' : 'Deduct Stock: ${widget.product.name}',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -88,7 +85,7 @@ class _StockAdjustmentModalState extends ConsumerState<StockAdjustmentModal> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Current Stock: ${widget.item.currentStock}',
+              'Current Stock: ${widget.product.stockQuantity}',
               style: TextStyle(color: textColor.withValues(alpha: 0.7)),
             ),
             const SizedBox(height: 24),
@@ -108,7 +105,7 @@ class _StockAdjustmentModalState extends ConsumerState<StockAdjustmentModal> {
               validator: (val) {
                 if (val == null || val.trim().isEmpty) return 'Required';
                 if (int.tryParse(val) == null || int.parse(val) <= 0) return 'Must be > 0';
-                if (!isRestock && int.parse(val) > widget.item.currentStock) {
+                if (!isRestock && int.parse(val) > widget.product.stockQuantity) {
                   return 'Cannot deduct more than current stock';
                 }
                 return null;
@@ -156,15 +153,14 @@ class _StockAdjustmentModalState extends ConsumerState<StockAdjustmentModal> {
   }
 }
 
-void showStockAdjustmentModal(BuildContext context, InventoryItem item, String type) {
+void showStockAdjustmentModal(BuildContext context, Product product, String type) {
   showDialog(
     context: context,
-    backgroundColor: Colors.transparent,
     builder: (context) => Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      child: StockAdjustmentModal(item: item, transactionType: type),
+      child: StockAdjustmentModal(product: product, transactionType: type),
     ),
   );
 }

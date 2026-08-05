@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../providers/theme_provider.dart';
+import '../providers/auth_provider.dart';
 import '../widgets/glass_container.dart';
 import '../screens/login_screen.dart';
 import '../screens/dashboard_screen.dart';
@@ -45,6 +46,8 @@ class DashboardDrawer extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeProvider);
     final isDark = themeMode == ThemeMode.dark;
+    final authProfile = ref.watch(authProfileProvider).valueOrNull;
+    final isAuthorizedForPartners = authProfile?.role == 'SUPER_ADMIN' || authProfile?.role == 'OPERATIONS_MANAGER';
 
     return Drawer(
       backgroundColor: Colors.transparent,
@@ -167,6 +170,18 @@ class DashboardDrawer extends ConsumerWidget {
                 ),
                 onTap: () => _navigateTo(context, 'warehouse', '/warehouse'),
               ),
+              if (isAuthorizedForPartners)
+                ListTile(
+                  leading: Icon(Icons.handshake_rounded, color: Theme.of(context).iconTheme.color),
+                  title: Text(
+                    'Partners & Hubs', 
+                    style: TextStyle(
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
+                      fontWeight: currentRoute == 'partners' ? FontWeight.bold : FontWeight.normal
+                    )
+                  ),
+                  onTap: () => _navigateTo(context, 'partners', '/partners'),
+                ),
               const Spacer(),
               ListTile(
                 leading: const Icon(Icons.logout_rounded, color: Colors.redAccent),

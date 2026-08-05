@@ -68,6 +68,62 @@ class LogisticsPartnersNotifier extends AsyncNotifier<List<LogisticsPartner>> {
         .map((json) => LogisticsPartner.fromJson(json))
         .toList();
   }
+
+  Future<void> addPartner(LogisticsPartner partner) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      final client = Supabase.instance.client;
+      final partnerJson = {
+        'company_name': partner.companyName,
+        'region': partner.region,
+        'contact_name': partner.contactName,
+        'contact_phone': partner.contactPhone,
+        'contact_email': partner.contactEmail,
+        'status': partner.status ?? 'ACTIVE',
+      };
+      await client.from('logistics_partners').insert(partnerJson);
+      return _fetchPartners();
+    });
+  }
+
+  Future<void> updatePartner(LogisticsPartner partner) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      final client = Supabase.instance.client;
+      final partnerJson = {
+        'company_name': partner.companyName,
+        'region': partner.region,
+        'contact_name': partner.contactName,
+        'contact_phone': partner.contactPhone,
+        'contact_email': partner.contactEmail,
+        'status': partner.status,
+      };
+      await client
+          .from('logistics_partners')
+          .update(partnerJson)
+          .eq('id', partner.id);
+      return _fetchPartners();
+    });
+  }
+
+  Future<void> deletePartner(String id) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      final client = Supabase.instance.client;
+      await client.from('logistics_partners').delete().eq('id', id);
+      return _fetchPartners();
+    });
+  }
+
+  Future<List<LogisticsPartner>> _fetchPartners() async {
+    final response = await Supabase.instance.client
+        .from('logistics_partners')
+        .select()
+        .order('company_name');
+    return (response as List)
+        .map((json) => LogisticsPartner.fromJson(json))
+        .toList();
+  }
 }
 
 final partnerInventoriesProvider = AsyncNotifierProvider<PartnerInventoriesNotifier, List<PartnerInventory>>(() {
