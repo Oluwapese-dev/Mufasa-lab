@@ -289,7 +289,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                                     partnersAsync.whenData((partners) {
                                       final p = partners.firstWhere(
                                         (p) => p.id == m.location, 
-                                        orElse: () => LogisticsPartner(id: '', companyName: m.location!, contactPerson: '', contactEmail: '', contactPhone: '')
+                                        orElse: () => LogisticsPartner(id: '', companyName: m.location!, contactName: '', contactEmail: '', contactPhone: '')
                                       );
                                       if (p.id.isNotEmpty) locationName = p.companyName;
                                     });
@@ -384,7 +384,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                                         partnersAsync.whenData((partners) {
                                           final p = partners.firstWhere(
                                             (p) => p.id == m.location, 
-                                            orElse: () => LogisticsPartner(id: '', companyName: m.location!, contactPerson: '', contactEmail: '', contactPhone: '')
+                                            orElse: () => LogisticsPartner(id: '', companyName: m.location!, contactName: '', contactEmail: '', contactPhone: '')
                                           );
                                           if (p.id.isNotEmpty) locationName = p.companyName;
                                         });

@@ -46,7 +46,7 @@ class DashboardDrawer extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeProvider);
     final isDark = themeMode == ThemeMode.dark;
-    final authProfile = ref.watch(authProfileProvider).valueOrNull;
+    final authProfile = ref.watch(authProfileProvider).asData?.value;
     final isAuthorizedForPartners = authProfile?.role == 'SUPER_ADMIN' || authProfile?.role == 'OPERATIONS_MANAGER';
 
     return Drawer(
