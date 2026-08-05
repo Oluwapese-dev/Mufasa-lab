@@ -1,11 +1,13 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/inventory_provider.dart';
+import '../providers/theme_provider.dart';
 import '../models/product.dart';
 import '../models/logistics_partner.dart';
 import '../models/partner_inventory.dart';
 import '../widgets/stock_transfer_modal.dart';
 import '../widgets/stock_adjustment_modal.dart';
+import '../widgets/glass_container.dart';
 
 class WarehouseScreen extends ConsumerStatefulWidget {
   const WarehouseScreen({super.key});
@@ -16,129 +18,203 @@ class WarehouseScreen extends ConsumerStatefulWidget {
 
 class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
   String? _selectedPartnerId;
+  String _searchQuery = '';
 
   @override
   Widget build(BuildContext context) {
     final productsAsync = ref.watch(productsProvider);
     final partnersAsync = ref.watch(logisticsPartnersProvider);
     final partnerInvAsync = ref.watch(partnerInventoriesProvider);
+    final isDark = ref.watch(themeProvider) == ThemeMode.dark;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF0F4F8), // Soft premium background
+      backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Filter Sidebar
+          // Elegant Glass Sidebar
           Container(
-            width: 250,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border(right: BorderSide(color: Colors.grey.withOpacity(0.2))),
-            ),
-            child: partnersAsync.when(
-              data: (partners) => ListView(
-                padding: const EdgeInsets.all(16),
+            width: 280,
+            margin: const EdgeInsets.all(16),
+            child: GlassContainer(
+              padding: const EdgeInsets.all(20),
+              borderRadius: BorderRadius.circular(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Location', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                  const SizedBox(height: 16),
-                  _FilterTile(
-                    title: 'Internal Warehouse (Hub)',
+                  Row(
+                    children: [
+                      Icon(Icons.inventory_2_rounded, 
+                           color: isDark ? Colors.blueAccent : Colors.blue.shade700, 
+                           size: 28),
+                      const SizedBox(width: 12),
+                      Text(
+                        'Locations',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: isDark ? Colors.white : Colors.black87,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 32),
+                  _buildSidebarItem(
+                    title: 'Internal Hub',
+                    icon: Icons.home_work_rounded,
                     isSelected: _selectedPartnerId == null,
+                    isDark: isDark,
                     onTap: () => setState(() => _selectedPartnerId = null),
                   ),
-                  const Divider(),
-                  const Text('Logistic Partners', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.grey)),
-                  const SizedBox(height: 8),
-                  ...partners.map((p) => _FilterTile(
-                    title: p.companyName,
-                    isSelected: _selectedPartnerId == p.id,
-                    onTap: () => setState(() => _selectedPartnerId = p.id),
-                  )),
+                  const SizedBox(height: 24),
+                  Text(
+                    'LOGISTICS PARTNERS',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.2,
+                      color: isDark ? Colors.white54 : Colors.black54,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Expanded(
+                    child: partnersAsync.when(
+                      data: (partners) => ListView.separated(
+                        itemCount: partners.length,
+                        separatorBuilder: (c, i) => const SizedBox(height: 8),
+                        itemBuilder: (context, index) {
+                          final p = partners[index];
+                          return _buildSidebarItem(
+                            title: p.companyName,
+                            icon: Icons.local_shipping_rounded,
+                            isSelected: _selectedPartnerId == p.id,
+                            isDark: isDark,
+                            onTap: () => setState(() => _selectedPartnerId = p.id),
+                          );
+                        },
+                      ),
+                      loading: () => const Center(child: CircularProgressIndicator()),
+                      error: (e, st) => Center(child: Text('Error: $e')),
+                    ),
+                  ),
                 ],
               ),
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, st) => Center(child: Text('Error: $e')),
             ),
           ),
           
-          // Main Content
+          // Main Content Area
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: productsAsync.when(
-                data: (products) {
-                  return partnerInvAsync.when(
-                    data: (partnerInventories) {
-                      // Filter items based on selected location
-                      List<dynamic> displayItems = [];
-                      if (_selectedPartnerId == null) {
-                        displayItems = products;
-                      } else {
-                        // Display partner inventory
-                        displayItems = partnerInventories
-                            .where((pi) => pi.logisticsPartnerId == _selectedPartnerId)
-                            .toList();
-                      }
-
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                _selectedPartnerId == null 
-                                    ? 'Hub Inventory' 
-                                    : 'Partner Inventory',
-                                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                              ),
-                              if (_selectedPartnerId == null)
-                                ElevatedButton.icon(
-                                  icon: const Icon(Icons.add),
-                                  label: const Text('Add Product'),
-                                  style: ElevatedButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                  ),
-                                  onPressed: () {
-                                    // TODO: Implement Add Product
-                                  },
-                                ),
-                            ],
+              padding: const EdgeInsets.fromLTRB(8, 16, 24, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Top Header & Search
+                  GlassContainer(
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                    borderRadius: BorderRadius.circular(24),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            onChanged: (val) => setState(() => _searchQuery = val),
+                            style: TextStyle(color: isDark ? Colors.white : Colors.black87),
+                            decoration: InputDecoration(
+                              hintText: 'Search products by name or SKU...',
+                              hintStyle: TextStyle(color: isDark ? Colors.white54 : Colors.black54),
+                              prefixIcon: Icon(Icons.search, color: isDark ? Colors.white54 : Colors.black54),
+                              border: InputBorder.none,
+                            ),
                           ),
-                          const SizedBox(height: 24),
-                          Expanded(
-                            child: GridView.builder(
-                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 3,
-                                childAspectRatio: 1.5,
-                                crossAxisSpacing: 16,
-                                mainAxisSpacing: 16,
+                        ),
+                        if (_selectedPartnerId == null)
+                          ElevatedButton.icon(
+                            icon: const Icon(Icons.add_rounded),
+                            label: const Text('Add Product'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.blueAccent,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            ),
+                            onPressed: () {
+                              // TODO: Implement Add Product
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  
+                  // Product Grid
+                  Expanded(
+                    child: productsAsync.when(
+                      data: (products) {
+                        return partnerInvAsync.when(
+                          data: (partnerInventories) {
+                            List<dynamic> displayItems = [];
+                            if (_selectedPartnerId == null) {
+                              displayItems = products;
+                            } else {
+                              displayItems = partnerInventories
+                                  .where((pi) => pi.logisticsPartnerId == _selectedPartnerId)
+                                  .toList();
+                            }
+
+                            // Apply Search
+                            if (_searchQuery.isNotEmpty) {
+                              displayItems = displayItems.where((item) {
+                                if (item is Product) {
+                                  return item.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+                                      (item.sku?.toLowerCase().contains(_searchQuery.toLowerCase()) ?? false);
+                                } else if (item is PartnerInventory) {
+                                  final p = products.firstWhere((prod) => prod.id == item.productId, orElse: () => Product(id: '', name: ''));
+                                  return p.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+                                      (p.sku?.toLowerCase().contains(_searchQuery.toLowerCase()) ?? false);
+                                }
+                                return false;
+                              }).toList();
+                            }
+
+                            if (displayItems.isEmpty) {
+                              return Center(
+                                child: Text('No products found.', 
+                                  style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 18)),
+                              );
+                            }
+
+                            return GridView.builder(
+                              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                                maxCrossAxisExtent: 400,
+                                childAspectRatio: 1.2,
+                                crossAxisSpacing: 20,
+                                mainAxisSpacing: 20,
                               ),
                               itemCount: displayItems.length,
                               itemBuilder: (context, index) {
                                 final item = displayItems[index];
                                 if (item is Product) {
-                                  return _HubItemCard(product: item);
+                                  return _HubItemCard(product: item, isDark: isDark);
                                 } else if (item is PartnerInventory) {
                                   final product = products.firstWhere(
                                       (p) => p.id == item.productId,
                                       orElse: () => Product(id: '', name: 'Unknown'));
-                                  return _PartnerItemCard(inventory: item, product: product);
+                                  return _PartnerItemCard(inventory: item, product: product, isDark: isDark);
                                 }
                                 return const SizedBox();
                               },
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                    loading: () => const Center(child: CircularProgressIndicator()),
-                    error: (e, st) => Center(child: Text('Error: $e')),
-                  );
-                },
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, st) => Center(child: Text('Error: $e')),
+                            );
+                          },
+                          loading: () => const Center(child: CircularProgressIndicator()),
+                          error: (e, st) => Center(child: Text('Error: $e')),
+                        );
+                      },
+                      loading: () => const Center(child: CircularProgressIndicator()),
+                      error: (e, st) => Center(child: Text('Error: $e')),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -146,31 +222,176 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
       ),
     );
   }
+
+  Widget _buildSidebarItem({
+    required String title,
+    required IconData icon,
+    required bool isSelected,
+    required bool isDark,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+        decoration: BoxDecoration(
+          color: isSelected 
+              ? (isDark ? Colors.blueAccent.withOpacity(0.2) : Colors.blue.withOpacity(0.1)) 
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isSelected 
+                ? (isDark ? Colors.blueAccent.withOpacity(0.5) : Colors.blue.withOpacity(0.3))
+                : Colors.transparent,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon, 
+              color: isSelected 
+                  ? (isDark ? Colors.blueAccent : Colors.blue.shade700) 
+                  : (isDark ? Colors.white54 : Colors.black54),
+              size: 20,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  color: isSelected 
+                      ? (isDark ? Colors.white : Colors.blue.shade800)
+                      : (isDark ? Colors.white70 : Colors.black87),
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  fontSize: 15,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
-class _FilterTile extends StatelessWidget {
-  final String title;
-  final bool isSelected;
-  final VoidCallback onTap;
+class _HubItemCard extends StatefulWidget {
+  final Product product;
+  final bool isDark;
 
-  const _FilterTile({required this.title, required this.isSelected, required this.onTap});
+  const _HubItemCard({required this.product, required this.isDark});
+
+  @override
+  State<_HubItemCard> createState() => _HubItemCardState();
+}
+
+class _HubItemCardState extends State<_HubItemCard> {
+  bool _isHovered = false;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.blue.withOpacity(0.1) : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(
-          title,
-          style: TextStyle(
-            color: isSelected ? Colors.blue[800] : Colors.black87,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+    final isLowStock = widget.product.stockQuantity < 10;
+    
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        transform: Matrix4.translationValues(0, _isHovered ? -5 : 0, 0),
+        child: GlassContainer(
+          padding: const EdgeInsets.all(20.0),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: widget.isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: isLowStock ? Colors.redAccent.withOpacity(0.2) : Colors.green.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      isLowStock ? 'Low Stock' : 'In Stock',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: isLowStock ? Colors.redAccent : Colors.green,
+                      ),
+                    ),
+                  ),
+                  if (widget.product.sku != null)
+                    Text('SKU: ${widget.product.sku}', 
+                        style: TextStyle(color: widget.isDark ? Colors.white54 : Colors.black54, fontSize: 12)),
+                ],
+              ),
+              const Spacer(),
+              Text(
+                widget.product.name, 
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 20, 
+                  fontWeight: FontWeight.w800,
+                  color: widget.isDark ? Colors.white : Colors.black87,
+                )
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('HUB STOCK', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1, color: widget.isDark ? Colors.white54 : Colors.black54)),
+                      Text(
+                        '${widget.product.stockQuantity}', 
+                        style: TextStyle(
+                          fontSize: 32, 
+                          fontWeight: FontWeight.w900,
+                          color: isLowStock ? Colors.redAccent : (widget.isDark ? Colors.white : Colors.black87),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.remove_circle_outline),
+                        color: Colors.orange,
+                        tooltip: 'Deduct Stock',
+                        onPressed: () => showStockAdjustmentModal(context, widget.product, 'OUT'),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.add_circle_outline),
+                        color: Colors.green,
+                        tooltip: 'Restock',
+                        onPressed: () => showStockAdjustmentModal(context, widget.product, 'IN'),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.send_rounded),
+                        color: Colors.blueAccent,
+                        tooltip: 'Transfer to Partner',
+                        style: IconButton.styleFrom(backgroundColor: Colors.blueAccent.withOpacity(0.1)),
+                        onPressed: () {
+                          showDialog(
+                            context: context,
+                            builder: (context) => StockTransferModal(product: widget.product),
+                          );
+                        },
+                      ),
+                    ],
+                  )
+                ],
+              ),
+            ],
           ),
         ),
       ),
@@ -178,100 +399,90 @@ class _FilterTile extends StatelessWidget {
   }
 }
 
-class _HubItemCard extends StatelessWidget {
-  final Product product;
-
-  const _HubItemCard({required this.product});
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(product.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 4),
-            Text('SKU: ${product.sku ?? "N/A"}', style: TextStyle(color: Colors.grey[600])),
-            const Spacer(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('In Hub', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                    Text(
-                      '${product.stockQuantity}', 
-                      style: TextStyle(
-                        fontSize: 24, 
-                        fontWeight: FontWeight.bold,
-                        color: product.stockQuantity < 10 ? Colors.red : Colors.green,
-                      ),
-                    ),
-                  ],
-                ),
-                ElevatedButton(
-                  onPressed: () {
-                    showDialog(
-                      context: context,
-                      builder: (context) => StockTransferModal(product: product),
-                    );
-                  },
-                  child: const Text('Transfer'),
-                )
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PartnerItemCard extends StatelessWidget {
+class _PartnerItemCard extends StatefulWidget {
   final PartnerInventory inventory;
   final Product product;
+  final bool isDark;
 
-  const _PartnerItemCard({required this.inventory, required this.product});
+  const _PartnerItemCard({required this.inventory, required this.product, required this.isDark});
+
+  @override
+  State<_PartnerItemCard> createState() => _PartnerItemCardState();
+}
+
+class _PartnerItemCardState extends State<_PartnerItemCard> {
+  bool _isHovered = false;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(product.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 4),
-            Text('SKU: ${product.sku ?? "N/A"}', style: TextStyle(color: Colors.grey[600])),
-            const Spacer(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('At Partner', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                    Text(
-                      '${inventory.stockQuantity}', 
+    final isLowStock = widget.inventory.stockQuantity < 10;
+    
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        transform: Matrix4.translationValues(0, _isHovered ? -5 : 0, 0),
+        child: GlassContainer(
+          padding: const EdgeInsets.all(20.0),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: widget.isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: isLowStock ? Colors.orange.withOpacity(0.2) : Colors.green.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      isLowStock ? 'Low Stock' : 'In Stock',
                       style: TextStyle(
-                        fontSize: 24, 
+                        fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: inventory.stockQuantity < 10 ? Colors.orange : Colors.green,
+                        color: isLowStock ? Colors.orange : Colors.green,
                       ),
                     ),
-                  ],
-                ),
-              ],
-            ),
-          ],
+                  ),
+                  if (widget.product.sku != null)
+                    Text('SKU: ${widget.product.sku}', 
+                        style: TextStyle(color: widget.isDark ? Colors.white54 : Colors.black54, fontSize: 12)),
+                ],
+              ),
+              const Spacer(),
+              Text(
+                widget.product.name, 
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 20, 
+                  fontWeight: FontWeight.w800,
+                  color: widget.isDark ? Colors.white : Colors.black87,
+                )
+              ),
+              const SizedBox(height: 16),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('PARTNER STOCK', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1, color: widget.isDark ? Colors.white54 : Colors.black54)),
+                  Text(
+                    '${widget.inventory.stockQuantity}', 
+                    style: TextStyle(
+                      fontSize: 32, 
+                      fontWeight: FontWeight.w900,
+                      color: isLowStock ? Colors.orange : (widget.isDark ? Colors.white : Colors.black87),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
