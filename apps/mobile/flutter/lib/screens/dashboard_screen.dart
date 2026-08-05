@@ -68,33 +68,41 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         final activeCustomers = ref.watch(
                           activeCustomersProvider,
                         );
+                        final width = MediaQuery.of(context).size.width;
+                        final crossAxisCount = width < 600 ? 2 : width < 900 ? 3 : 4;
+                        final childAspectRatio = width < 600 ? 1.2 : 1.5;
+
                         return GridView.count(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
-                          crossAxisCount: 2,
+                          crossAxisCount: crossAxisCount,
                           mainAxisSpacing: 16,
                           crossAxisSpacing: 16,
-                          childAspectRatio: 1.2,
+                          childAspectRatio: childAspectRatio,
                           children: [
                             _buildKpiCard(
                               'Total Orders',
                               totalOrders.toString(),
                               Icons.shopping_cart,
+                              isDark,
                             ),
                             _buildKpiCard(
                               'Revenue',
                               '₦${totalRevenue.toStringAsFixed(0)}',
                               Icons.attach_money,
+                              isDark,
                             ),
                             _buildKpiCard(
                               'Pending',
                               pendingOrders.toString(),
                               Icons.pending_actions,
+                              isDark,
                             ),
                             _buildKpiCard(
                               'Active Customers',
                               activeCustomers.toString(),
                               Icons.people,
+                              isDark,
                             ),
                           ],
                         );
@@ -122,7 +130,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  Widget _buildKpiCard(String title, String value, IconData icon) {
+  Widget _buildKpiCard(String title, String value, IconData icon, bool isDark) {
     return GlassContainer(
       padding: const EdgeInsets.all(16.0),
       borderRadius: BorderRadius.circular(20),
@@ -130,23 +138,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: const Color(0xFF10B981), size: 28),
+          Icon(icon, color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669), size: 28),
           const Spacer(),
           Text(
             value,
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: Theme.of(context).textTheme.bodyLarge?.color,
+              color: isDark ? Colors.white : Colors.black87,
             ),
           ),
           Text(
             title,
             style: TextStyle(
-              color: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.color?.withOpacity(0.7),
+              color: isDark ? Colors.white70 : Colors.black54,
               fontSize: 12,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
