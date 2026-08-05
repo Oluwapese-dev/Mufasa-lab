@@ -220,9 +220,9 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                             }
 
                             return GridView.builder(
-                              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                                maxCrossAxisExtent: isDesktop ? 400 : constraints.maxWidth,
-                                childAspectRatio: isDesktop ? 1.2 : 1.3,
+                              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                                maxCrossAxisExtent: 380, // Responsive width
+                                childAspectRatio: 1.25,
                                 crossAxisSpacing: 20,
                                 mainAxisSpacing: 20,
                               ),
@@ -289,46 +289,49 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
     required bool isDark,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
-        decoration: BoxDecoration(
-          color: isSelected 
-              ? (isDark ? Colors.blueAccent.withOpacity(0.2) : Colors.blue.withOpacity(0.1)) 
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+          decoration: BoxDecoration(
             color: isSelected 
-                ? (isDark ? Colors.blueAccent.withOpacity(0.5) : Colors.blue.withOpacity(0.3))
+                ? (isDark ? Colors.blueAccent.withOpacity(0.2) : Colors.blue.withOpacity(0.1)) 
                 : Colors.transparent,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon, 
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
               color: isSelected 
-                  ? (isDark ? Colors.blueAccent : Colors.blue.shade700) 
-                  : (isDark ? Colors.white54 : Colors.black54),
-              size: 20,
+                  ? (isDark ? Colors.blueAccent.withOpacity(0.5) : Colors.blue.withOpacity(0.3))
+                  : Colors.transparent,
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                title,
-                style: TextStyle(
-                  color: isSelected 
-                      ? (isDark ? Colors.white : Colors.blue.shade800)
-                      : (isDark ? Colors.white70 : Colors.black87),
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  fontSize: 15,
+          ),
+          child: Row(
+            children: [
+              Icon(
+                icon, 
+                color: isSelected 
+                    ? (isDark ? Colors.blueAccent : Colors.blue.shade700) 
+                    : (isDark ? Colors.white54 : Colors.black54),
+                size: 20,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: isSelected 
+                        ? (isDark ? Colors.white : Colors.blue.shade800)
+                        : (isDark ? Colors.white70 : Colors.black87),
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    fontSize: 15,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -341,44 +344,47 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
     required bool isDark,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-        decoration: BoxDecoration(
-          color: isSelected 
-              ? (isDark ? Colors.blueAccent.withOpacity(0.2) : Colors.blue.withOpacity(0.1)) 
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+          decoration: BoxDecoration(
             color: isSelected 
-                ? (isDark ? Colors.blueAccent.withOpacity(0.5) : Colors.blue.withOpacity(0.3))
-                : (isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05)),
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon, 
+                ? (isDark ? Colors.blueAccent.withOpacity(0.2) : Colors.blue.withOpacity(0.1)) 
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
               color: isSelected 
-                  ? (isDark ? Colors.blueAccent : Colors.blue.shade700) 
-                  : (isDark ? Colors.white54 : Colors.black54),
-              size: 16,
+                  ? (isDark ? Colors.blueAccent.withOpacity(0.5) : Colors.blue.withOpacity(0.3))
+                  : (isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05)),
             ),
-            const SizedBox(width: 8),
-            Text(
-              title,
-              style: TextStyle(
+          ),
+          child: Row(
+            children: [
+              Icon(
+                icon, 
                 color: isSelected 
-                    ? (isDark ? Colors.white : Colors.blue.shade800)
-                    : (isDark ? Colors.white70 : Colors.black87),
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                fontSize: 14,
+                    ? (isDark ? Colors.blueAccent : Colors.blue.shade700) 
+                    : (isDark ? Colors.white54 : Colors.black54),
+                size: 16,
               ),
-            ),
-          ],
+              const SizedBox(width: 8),
+              Text(
+                title,
+                style: TextStyle(
+                  color: isSelected 
+                      ? (isDark ? Colors.white : Colors.blue.shade800)
+                      : (isDark ? Colors.white70 : Colors.black87),
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
