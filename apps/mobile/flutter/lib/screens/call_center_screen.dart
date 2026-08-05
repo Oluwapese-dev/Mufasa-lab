@@ -558,10 +558,10 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
       if (assignedPartnerId != null) {
         await Supabase.instance.client.from('audit_logs').insert({
           'action_type': 'AUTO_ASSIGN',
-          'entity_type': 'ORDER',
-          'entity_id': order.id,
-          'details': {'assigned_to': assignedPartnerId, 'reason': 'Auto-assigned on confirmation based on state $customerState'},
-          'user_id': Supabase.instance.client.auth.currentUser?.id,
+          'entity': 'Order ${order.id}',
+          'description': 'Auto-assigned to partner $assignedPartnerId based on state $customerState',
+          'user_email': Supabase.instance.client.auth.currentUser?.email ?? 'System',
+          'role': 'CALL_CENTER',
         });
       }
       ref.invalidate(ordersProvider);

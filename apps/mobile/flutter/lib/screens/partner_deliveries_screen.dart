@@ -149,21 +149,14 @@ class _DeliveryCard extends ConsumerWidget {
     try {
       final res = await Supabase.instance.client
           .from('audit_logs')
-          .select('user_id')
-          .eq('entity_id', order.id)
+          .select('user_email')
+          .eq('entity', 'Order ${order.id}')
           .order('created_at', ascending: false)
           .limit(1)
           .maybeSingle();
       
-      if (res != null && res['user_id'] != null) {
-        final staffRes = await Supabase.instance.client
-            .from('staff_profiles')
-            .select('first_name, last_name')
-            .eq('id', res['user_id'])
-            .maybeSingle();
-        if (staffRes != null) {
-          return '${staffRes['first_name']} ${staffRes['last_name']}';
-        }
+      if (res != null && res['user_email'] != null) {
+        return res['user_email'] as String;
       }
     } catch (e) {
       // ignore

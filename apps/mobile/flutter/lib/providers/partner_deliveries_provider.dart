@@ -77,11 +77,11 @@ class DeliveryActionsNotifier extends Notifier<bool> {
 
       // Log action
       await Supabase.instance.client.from('audit_logs').insert({
-        'action_type': 'UPDATE',
-        'entity_type': 'DELIVERY',
-        'entity_id': orderId,
-        'details': {'new_status': status, 'reason': reason},
-        'user_id': Supabase.instance.client.auth.currentUser?.id,
+        'action_type': 'UPDATE_DELIVERY',
+        'entity': 'Order $orderId',
+        'description': 'Delivery status updated to $status. Reason: $reason',
+        'user_email': Supabase.instance.client.auth.currentUser?.email ?? 'System',
+        'role': 'PARTNER',
       });
 
       ref.invalidate(partnerDeliveriesProvider);
@@ -104,11 +104,11 @@ class DeliveryActionsNotifier extends Notifier<bool> {
           .eq('id', orderId);
 
       await Supabase.instance.client.from('audit_logs').insert({
-        'action_type': 'REASSIGN',
-        'entity_type': 'DELIVERY',
-        'entity_id': orderId,
-        'details': {'new_partner_id': newPartnerId, 'reason': 'Manual reassignment by Operations'},
-        'user_id': Supabase.instance.client.auth.currentUser?.id,
+        'action_type': 'REASSIGN_DELIVERY',
+        'entity': 'Order $orderId',
+        'description': 'Manually reassigned to partner $newPartnerId',
+        'user_email': Supabase.instance.client.auth.currentUser?.email ?? 'System',
+        'role': 'OPERATIONS',
       });
 
       ref.invalidate(partnerDeliveriesProvider);
