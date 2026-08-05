@@ -25,6 +25,8 @@ export default function SalesFunnelPage() {
         await submitLead({
           ...formData,
           productId: 'fake-product-id', // In a real scenario, this comes from URL or state
+          state: '',
+          customDiscount: 0,
           totalAmount: 299 * formData.quantity
         });
         setSubmitted(true);
@@ -60,7 +62,7 @@ export default function SalesFunnelPage() {
           <div className="space-y-6">
             <div className="aspect-square rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 border border-white/10 flex items-center justify-center p-8 shadow-2xl relative overflow-hidden group">
               <div className="w-48 h-48 rounded-full bg-gradient-to-tr from-blue-500 to-purple-600 flex items-center justify-center text-5xl font-extrabold shadow-2xl ring-4 ring-white/10">
-                ⌚
+                âŒš
               </div>
               <div className="absolute bottom-4 left-4 right-4 p-3 rounded-xl bg-black/60 backdrop-blur-md border border-white/10 flex justify-between items-center text-xs">
                 <span>Special Promo Price</span>

@@ -252,7 +252,7 @@ export function StaffTableClient({
 
   const copyCredentials = () => {
     if (!createdCredential) return;
-    const text = `🦁 Mufasa Botanics Platform Access\nName: ${createdCredential.full_name}\nEmail: ${createdCredential.email}\nPassword: ${createdCredential.password}\nRole: ${createdCredential.role}\nLogin URL: ${window.location.origin}/login`;
+    const text = `ðŸ¦ Mufasa Botanics Platform Access\nName: ${createdCredential.full_name}\nEmail: ${createdCredential.email}\nPassword: ${createdCredential.password}\nRole: ${createdCredential.role}\nLogin URL: ${window.location.origin}/login`;
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
@@ -722,7 +722,7 @@ export function StaffTableClient({
           </div>
         ) : (
           filteredStaff.map((member) => {
-            const assignedHub = hubs.find(h => h.id === member.hub_id);
+            const assignedHub = hubs.find(h => h.id === (member as any).hub_id);
             return (
               <div 
                 key={member.id} 

@@ -56,7 +56,7 @@ export default async function OverduePage() {
 
   // Filter for overdue orders in memory using threshold hours
   const now = new Date();
-  const overdueOrders = (orders || []).filter(order => {
+  const overdueOrders = (orders as any[]).filter(order => {
     const updatedAt = new Date(order.updated_at || order.created_at);
     const diffHours = (now.getTime() - updatedAt.getTime()) / (1000 * 60 * 60);
     return diffHours >= thresholdHours;

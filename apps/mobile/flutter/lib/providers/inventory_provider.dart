@@ -1,78 +1,125 @@
-import 'dart:async';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../models/inventory_item.dart';
-import '../models/stock_transaction.dart';
-import '../models/partner.dart';
+import '../models/product.dart';
+import '../models/logistics_partner.dart';
+import '../models/partner_inventory.dart';
 
-final partnersProvider = FutureProvider<List<Partner>>((ref) async {
-  final response = await Supabase.instance.client
-      .from('partners')
-      .select()
-      .order('name', ascending: true);
-  return (response as List).map((json) => Partner.fromJson(json)).toList();
+final productsProvider = AsyncNotifierProvider<ProductsNotifier, List<Product>>(() {
+  return ProductsNotifier();
 });
 
-final inventoryProvider = AsyncNotifierProvider<InventoryNotifier, List<InventoryItem>>(() {
-  return InventoryNotifier();
-});
-
-class InventoryNotifier extends AsyncNotifier<List<InventoryItem>> {
+class ProductsNotifier extends AsyncNotifier<List<Product>> {
   @override
-  FutureOr<List<InventoryItem>> build() async {
-    return _fetchInventory();
-  }
-
-  Future<List<InventoryItem>> _fetchInventory() async {
+  Future<List<Product>> build() async {
     final response = await Supabase.instance.client
-        .from('inventory_items')
+        .from('products')
         .select()
-        .order('name', ascending: true);
-        
-    return (response as List).map((e) => InventoryItem.fromJson(e)).toList();
+        .order('name');
+    return (response as List).map((json) => Product.fromJson(json)).toList();
   }
+}
 
-  Future<void> fetchInventory() async {
-    state = const AsyncValue.loading();
-    try {
-      final items = await _fetchInventory();
-      state = AsyncValue.data(items);
-    } catch (e, st) {
-      state = AsyncValue.error(e, st);
-    }
-  }
+final logisticsPartnersProvider = AsyncNotifierProvider<LogisticsPartnersNotifier, List<LogisticsPartner>>(() {
+  return LogisticsPartnersNotifier();
+});
 
-  Future<void> addInventoryItem(InventoryItem item) async {
-    await Supabase.instance.client.from('inventory_items').insert(item.toJson());
-    await fetchInventory();
+class LogisticsPartnersNotifier extends AsyncNotifier<List<LogisticsPartner>> {
+  @override
+  Future<List<LogisticsPartner>> build() async {
+    final response = await Supabase.instance.client
+        .from('logistics_partners')
+        .select()
+        .order('company_name');
+    return (response as List)
+        .map((json) => LogisticsPartner.fromJson(json))
+        .toList();
   }
-  
-  Future<void> updateInventoryItem(InventoryItem item) async {
-    await Supabase.instance.client
-        .from('inventory_items')
-        .update(item.toJson())
-        .eq('id', item.id);
-    await fetchInventory();
-  }
+}
 
-  Future<void> deleteInventoryItem(String id) async {
-    await Supabase.instance.client.from('inventory_items').delete().eq('id', id);
-    await fetchInventory();
-  }
+final partnerInventoriesProvider = AsyncNotifierProvider<PartnerInventoriesNotifier, List<PartnerInventory>>(() {
+  return PartnerInventoriesNotifier();
+});
 
-  Future<void> recordStockTransaction(StockTransaction transaction) async {
-    final user = Supabase.instance.client.auth.currentUser;
-    final t = StockTransaction(
-      id: transaction.id,
-      itemId: transaction.itemId,
-      transferToItemId: transaction.transferToItemId,
-      transactionType: transaction.transactionType,
-      quantity: transaction.quantity,
-      notes: transaction.notes,
-      createdBy: user?.id,
-    );
-    
-    await Supabase.instance.client.from('stock_transactions').insert(t.toJson());
-    await fetchInventory();
+class PartnerInventoriesNotifier extends AsyncNotifier<List<PartnerInventory>> {
+  @override
+  Future<List<PartnerInventory>> build() async {
+    final response = await Supabase.instance.client
+        .from('partner_inventory')
+        .select();
+    return (response as List)
+        .map((json) => PartnerInventory.fromJson(json))
+        .toList();
+  }
+}
+
+final warehouseActionsProvider = AsyncNotifierProvider<WarehouseActionsNotifier, void>(() {
+  return WarehouseActionsNotifier();
+});
+
+class WarehouseActionsNotifier extends AsyncNotifier<void> {
+  @override
+  Future<void> build() async {}
+
+  Future<void> transferStock(String productId, String partnerId, int quantity) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      final client = Supabase.instance.client;
+      
+      final productRes = await client
+          .from('products')
+          .select('stock_quantity')
+          .eq('id', productId)
+          .single();
+          
+      final hubStock = productRes['stock_quantity'] as int;
+      if (hubStock < quantity) {
+        throw Exception('Not enough stock in the Hub.');
+      }
+
+      await client
+          .from('products')
+          .update({'stock_quantity': hubStock - quantity})
+          .eq('id', productId);
+          
+      final partnerInvRes = await client
+          .from('partner_inventory')
+          .select()
+          .eq('logistics_partner_id', partnerId)
+          .eq('product_id', productId)
+          .maybeSingle();
+          
+      if (partnerInvRes == null) {
+        await client.from('partner_inventory').insert({
+          'logistics_partner_id': partnerId,
+          'product_id': productId,
+          'stock_quantity': quantity,
+        });
+      } else {
+        final currentPartnerStock = partnerInvRes['stock_quantity'] as int;
+        await client
+            .from('partner_inventory')
+            .update({'stock_quantity': currentPartnerStock + quantity})
+            .eq('id', partnerInvRes['id']);
+      }
+      
+      await client.from('stock_transfer_requests').insert({
+        'hub_id': partnerId, 
+        'product_id': productId,
+        'quantity': quantity,
+        'status': 'COMPLETED',
+        'notes': 'Manual UI Transfer'
+      });
+      
+      await client.from('inventory_movements').insert({
+        'product_id': productId,
+        'type': 'TRANSFER',
+        'quantity': quantity,
+        'location': partnerId,
+        'reference': 'Transfer to Partner'
+      });
+
+      ref.invalidate(productsProvider);
+      ref.invalidate(partnerInventoriesProvider);
+    });
   }
 }
