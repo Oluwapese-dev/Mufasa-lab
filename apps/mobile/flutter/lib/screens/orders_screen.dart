@@ -144,10 +144,25 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                       );
                     }
 
+                    final width = MediaQuery.of(context).size.width;
+                    if (width > 800) {
+                      return GridView.builder(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: width > 1200 ? 3 : 2,
+                          crossAxisSpacing: 16,
+                          mainAxisSpacing: 16,
+                          mainAxisExtent: 400, // Fixed height for order cards in grid
+                        ),
+                        itemCount: filtered.length,
+                        itemBuilder: (context, index) => _buildOrderCard(context, filtered[index], isDark, isGrid: true),
+                      );
+                    }
+
                     return ListView.builder(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       itemCount: filtered.length,
-                      itemBuilder: (context, index) => _buildOrderCard(context, filtered[index], isDark),
+                      itemBuilder: (context, index) => _buildOrderCard(context, filtered[index], isDark, isGrid: false),
                     );
                   },
                   loading: () => Center(child: CircularProgressIndicator(color: isDark ? Colors.white : Colors.black)),
@@ -161,7 +176,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     );
   }
 
-  Widget _buildOrderCard(BuildContext context, Order order, bool isDark) {
+  Widget _buildOrderCard(BuildContext context, Order order, bool isDark, {bool isGrid = false}) {
     final customer = order.customer;
     final name = customer?.fullName ?? 'Valued Customer';
     final rawPhone = customer?.phone ?? customer?.whatsapp ?? 'No phone';
@@ -171,7 +186,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     final dateStr = order.createdAt != null ? DateFormat('MMM dd, yyyy').format(order.createdAt!) : '—';
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: EdgeInsets.only(bottom: isGrid ? 0 : 16),
       child: GlassContainer(
         padding: EdgeInsets.zero,
         borderRadius: BorderRadius.circular(16),
