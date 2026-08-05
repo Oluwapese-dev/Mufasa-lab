@@ -10,9 +10,10 @@ import '../widgets/dashboard_app_bar.dart';
 import '../widgets/dashboard_drawer.dart';
 import '../widgets/app_background.dart';
 import '../widgets/stock_adjustment_modal.dart';
+import '../widgets/stock_transfer_modal.dart';
 
 class WarehouseScreen extends ConsumerStatefulWidget {
-  const WarehouseScreen({Key? key}) : super(key: key);
+  const WarehouseScreen({super.key});
 
   @override
   ConsumerState<WarehouseScreen> createState() => _WarehouseScreenState();
@@ -101,15 +102,15 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                           dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
                           icon: Icon(Icons.arrow_drop_down, color: textColor),
                           style: TextStyle(color: textColor, fontSize: 16, fontWeight: FontWeight.bold),
-                          hint: Text('All Partners (Global View)', style: TextStyle(color: textColor.withValues(alpha: 0.7))),
+                          hint: Text('Internal Warehouse (Hub)', style: TextStyle(color: textColor.withValues(alpha: 0.7))),
                           items: [
                             DropdownMenuItem<String>(
                               value: null,
-                              child: Text('All Partners (Global View)', style: TextStyle(color: textColor)),
+                              child: Text('Internal Warehouse (Hub)', style: TextStyle(color: textColor)),
                             ),
                             ...partners.map((p) => DropdownMenuItem(
                               value: p.id,
-                              child: Text(p.name, style: TextStyle(color: textColor)),
+                              child: Text('${p.name} (Spoke)', style: TextStyle(color: textColor)),
                             )),
                           ],
                           onChanged: (val) {
@@ -138,7 +139,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                     final filteredItems = items.where((i) {
                       final matchesSearch = i.name.toLowerCase().contains(_searchQuery) || 
                                             i.sku.toLowerCase().contains(_searchQuery);
-                      final matchesPartner = _selectedPartnerId == null || i.partnerId == _selectedPartnerId;
+                      final matchesPartner = i.partnerId == _selectedPartnerId;
                       return matchesSearch && matchesPartner;
                     }).toList();
                     
@@ -154,7 +155,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                       itemBuilder: (context, index) {
                         final item = filteredItems[index];
                         final partner = partnersAsync.value?.where((p) => p.id == item.partnerId).firstOrNull;
-                        return _buildInventoryCard(item, partner, isDark, textColor);
+                        return _buildInventoryCard(item, partner, partnersAsync.value ?? [], items, isDark, textColor);
                       },
                     );
                   },
@@ -167,7 +168,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
     );
   }
 
-  Widget _buildInventoryCard(InventoryItem item, Partner? partner, bool isDark, Color textColor) {
+  Widget _buildInventoryCard(InventoryItem item, Partner? partner, List<Partner> allPartners, List<InventoryItem> allItems, bool isDark, Color textColor) {
     final currencyFormat = NumberFormat.currency(symbol: '₦', decimalDigits: 0);
     final isLowStock = item.currentStock <= item.minimumStockLevel;
     final isOutOfStock = item.currentStock <= 0;
@@ -220,7 +221,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                 Text('SKU: ${item.sku}', style: TextStyle(color: textColor.withValues(alpha: 0.7), fontSize: 13)),
                 if (partner != null) ...[
                   const Spacer(),
-                  Icon(Icons.store, size: 14, color: textColor.withValues(alpha: 0.5)),
+                  Icon(Icons.local_shipping, size: 14, color: textColor.withValues(alpha: 0.5)),
                   const SizedBox(width: 4),
                   Text(partner.name, style: TextStyle(color: textColor.withValues(alpha: 0.8), fontSize: 12)),
                 ],
@@ -250,31 +251,36 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                 ),
                 Row(
                   children: [
-                    ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.redAccent.withValues(alpha: 0.2),
-                        foregroundColor: Colors.redAccent,
-                        elevation: 0,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    // Only show Deduct/Restock for internal warehouse (unless you want it everywhere)
+                    if (partner == null) ...[
+                       ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.blueAccent.withValues(alpha: 0.2),
+                          foregroundColor: Colors.blueAccent,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                        onPressed: isOutOfStock ? null : () => showStockTransferModal(context, item, allPartners, allItems),
+                        icon: const Icon(Icons.swap_horiz, size: 16),
+                        label: const Text('Transfer'),
                       ),
-                      onPressed: isOutOfStock ? null : () => showStockAdjustmentModal(context, item, 'OUT'),
-                      icon: const Icon(Icons.remove, size: 16),
-                      label: const Text('Deduct'),
-                    ),
-                    const SizedBox(width: 8),
-                    ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.2),
-                        foregroundColor: const Color(0xFF10B981),
-                        elevation: 0,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      const SizedBox(width: 8),
+                    ],
+                    if (partner == null || partner != null) ...[
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.2),
+                          foregroundColor: const Color(0xFF10B981),
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                        onPressed: () => showStockAdjustmentModal(context, item, 'IN'),
+                        icon: const Icon(Icons.add, size: 16),
+                        label: const Text('Restock'),
                       ),
-                      onPressed: () => showStockAdjustmentModal(context, item, 'IN'),
-                      icon: const Icon(Icons.add, size: 16),
-                      label: const Text('Restock'),
-                    ),
+                    ]
                   ],
                 ),
               ],

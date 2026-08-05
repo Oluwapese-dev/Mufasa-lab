@@ -1,6 +1,6 @@
 ﻿class InventoryItem {
   final String id;
-  final String partnerId;
+  final String? partnerId; // Null means internal warehouse
   final String name;
   final String sku;
   final String? description;
@@ -12,7 +12,7 @@
 
   InventoryItem({
     required this.id,
-    required this.partnerId,
+    this.partnerId,
     required this.name,
     required this.sku,
     this.description,

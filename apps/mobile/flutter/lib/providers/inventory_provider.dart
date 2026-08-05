@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/inventory_item.dart';
@@ -65,6 +65,7 @@ class InventoryNotifier extends AsyncNotifier<List<InventoryItem>> {
     final t = StockTransaction(
       id: transaction.id,
       itemId: transaction.itemId,
+      transferToItemId: transaction.transferToItemId,
       transactionType: transaction.transactionType,
       quantity: transaction.quantity,
       notes: transaction.notes,
