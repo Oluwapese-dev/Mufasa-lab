@@ -7,6 +7,8 @@ import '../widgets/glass_container.dart';
 import '../widgets/dashboard_app_bar.dart';
 import '../widgets/dashboard_drawer.dart';
 import '../widgets/app_background.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../providers/auth_provider.dart';
 
 class PartnerDeliveriesScreen extends ConsumerWidget {
   const PartnerDeliveriesScreen({super.key});
