@@ -11,7 +11,9 @@ import '../widgets/glass_container.dart';
 import '../providers/theme_provider.dart';
 import '../providers/orders_provider.dart';
 import '../providers/customers_provider.dart';
-
+import '../widgets/dashboard_app_bar.dart';
+import '../widgets/dashboard_drawer.dart';
+import '../widgets/app_background.dart';
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({Key? key}) : super(key: key);
 
@@ -34,194 +36,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final isDark = themeMode == ThemeMode.dark;
 
     return Scaffold(
-      appBar: AppBar(
-        iconTheme: IconThemeData(color: isDark ? Colors.white : Colors.black),
-        title: Text(
-          'Mufasa Dashboard',
-          style: TextStyle(color: isDark ? Colors.white : Colors.black, fontWeight: FontWeight.bold),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-            color: isDark ? Colors.white : Colors.black,
-            onPressed: () {
-              ref.read(themeProvider.notifier).toggle();
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            color: isDark ? Colors.white : Colors.black,
-            onPressed: _signOut,
-          ),
-        ],
-      ),
-      drawer: Drawer(
-        backgroundColor: Colors.transparent,
-        child: GlassContainer(
-          borderRadius: BorderRadius.zero,
-          child: SafeArea(
-            child: Column(
-              children: [
-                DrawerHeader(
-                  decoration: const BoxDecoration(
-                    border: Border(bottom: BorderSide(color: Colors.white24)),
-                  ),
-                  child: Center(
-                    child: Image.asset(
-                      isDark
-                          ? 'assets/logo_white.png'
-                          : 'assets/logo_green.png',
-                      height: 150,
-                    ),
-                  ),
-                ),
-                ListTile(
-                  leading: Icon(
-                    Icons.space_dashboard_rounded,
-                    color: Theme.of(context).iconTheme.color,
-                  ),
-                  title: Text(
-                    'Dashboard',
-                    style: TextStyle(
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  onTap: () => Navigator.pop(context),
-                ),
-                ListTile(
-                  leading: Icon(
-                    Icons.shopping_bag_outlined,
-                    color: Theme.of(context).iconTheme.color,
-                  ),
-                  title: Text(
-                    'Orders',
-                    style: TextStyle(
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    ),
-                  ),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const OrdersScreen()),
-                    );
-                  },
-                ),
-                ListTile(
-                  leading: Icon(
-                    Icons.phone_in_talk_rounded,
-                    color: Theme.of(context).iconTheme.color,
-                  ),
-                  title: Text(
-                    'Call Center',
-                    style: TextStyle(
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    ),
-                  ),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const CallCenterScreen(),
-                      ),
-                    );
-                  },
-                ),
-                ListTile(
-                  leading: Icon(
-                    Icons.event_note_rounded,
-                    color: Theme.of(context).iconTheme.color,
-                  ),
-                  title: Text(
-                    'Scheduled Orders',
-                    style: TextStyle(
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    ),
-                  ),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const ScheduledOrdersScreen(),
-                      ),
-                    );
-                  },
-                ),
-                ListTile(
-                  leading: Icon(
-                    Icons.warning_amber_rounded,
-                    color: Colors.redAccent,
-                  ),
-                  title: const Text(
-                    'Overdue Deliveries',
-                    style: TextStyle(color: Colors.redAccent),
-                  ),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const OverdueOrdersScreen(),
-                      ),
-                    );
-                  },
-                ),
-                ListTile(
-                  leading: Icon(
-                    Icons.people_outline_rounded,
-                    color: Theme.of(context).iconTheme.color,
-                  ),
-                  title: Text(
-                    'Customers',
-                    style: TextStyle(
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    ),
-                  ),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const CustomersScreen(),
-                      ),
-                    );
-                  },
-                ),
-                const Spacer(),
-                ListTile(
-                  leading: const Icon(
-                    Icons.logout_rounded,
-                    color: Colors.redAccent,
-                  ),
-                  title: const Text(
-                    'Logout',
-                    style: TextStyle(
-                      color: Colors.redAccent,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  onTap: _signOut,
-                ),
-                const SizedBox(height: 16),
-              ],
-            ),
-          ),
-        ),
-      ),
+      appBar: const DashboardAppBar(title: 'Mufasa Dashboard'),
+      drawer: const DashboardDrawer(currentRoute: 'dashboard'),
       extendBodyBehindAppBar: true,
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: const AssetImage('assets/splash.png'),
-            fit: BoxFit.cover,
-            colorFilter: ColorFilter.mode(
-              const Color(0xFF10B981).withOpacity(isDark ? 0.5 : 0.8),
-              BlendMode.color,
-            ),
-          ),
-        ),
+      body: AppBackground(
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16.0),

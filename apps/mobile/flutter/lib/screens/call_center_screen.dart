@@ -7,6 +7,9 @@ import '../widgets/glass_container.dart';
 import '../models/order.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../widgets/dashboard_app_bar.dart';
+import '../widgets/dashboard_drawer.dart';
+import '../widgets/app_background.dart';
 
 String _formatPhone(String phone) {
   String clean = phone.replaceAll(RegExp(r'[^0-9]'), '');
@@ -36,33 +39,10 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
     final ordersAsync = ref.watch(ordersProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: Text('📞 Call Center', style: TextStyle(color: isDark ? Colors.white : Colors.black, fontWeight: FontWeight.bold, fontSize: 20)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-            color: isDark ? Colors.white : Colors.black,
-            onPressed: () => ref.read(themeProvider.notifier).toggle(),
-          ),
-        ],
-      ),
+      appBar: const DashboardAppBar(title: '📞 Call Center'),
+      drawer: const DashboardDrawer(currentRoute: 'call_center'),
       extendBodyBehindAppBar: true,
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: const AssetImage('assets/splash.png'),
-            fit: BoxFit.cover,
-            colorFilter: ColorFilter.mode(
-              const Color(0xFF10B981).withOpacity(isDark ? 0.5 : 0.8),
-              BlendMode.color,
-            ),
-          ),
-        ),
+      body: AppBackground(
         child: SafeArea(
           child: Column(
             children: [
