@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/inventory_provider.dart';
 import '../providers/theme_provider.dart';
@@ -163,22 +163,56 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                           ),
                         ),
                         if (_selectedPartnerId == null)
-                          ElevatedButton.icon(
-                            icon: const Icon(Icons.add_rounded),
-                            label: isMobile ? const SizedBox.shrink() : const Text('Add Product'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.blueAccent,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24, vertical: 16),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          Container(
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Colors.blueAccent, Colors.lightBlueAccent],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.blueAccent.withOpacity(0.3),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
                             ),
-                            onPressed: () {
-                              showDialog(
-                                context: context,
-                                builder: (context) => const ProductManagementModal(),
-                              );
-                            },
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(16),
+                                onTap: () {
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) => const ProductManagementModal(),
+                                  );
+                                },
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: isMobile ? 16 : 24, 
+                                    vertical: isMobile ? 12 : 16,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.add_rounded, color: Colors.white),
+                                      if (!isMobile) ...[
+                                        const SizedBox(width: 8),
+                                        const Text(
+                                          'Add Product',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                       ],
                     ),
