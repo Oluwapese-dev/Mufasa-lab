@@ -34,20 +34,20 @@ class GlassContainer extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: defaultRadius,
         border: Border.all(
-          color: isDark ? Colors.white.withOpacity(0.15) : Colors.black.withOpacity(0.1),
+          color: isDark ? Colors.white.withOpacity(0.15) : Colors.black.withOpacity(0.15),
           width: 1.5,
         ),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            isDark ? Colors.white.withOpacity(0.1) : Colors.white.withOpacity(0.7),
-            isDark ? Colors.white.withOpacity(0.05) : Colors.white.withOpacity(0.4),
+            isDark ? Colors.white.withOpacity(0.1) : Colors.white.withOpacity(0.9),
+            isDark ? Colors.white.withOpacity(0.05) : Colors.white.withOpacity(0.6),
           ],
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
+            color: Colors.black.withOpacity(isDark ? 0.2 : 0.08),
             blurRadius: 20,
             spreadRadius: 0,
             offset: const Offset(0, 8),
