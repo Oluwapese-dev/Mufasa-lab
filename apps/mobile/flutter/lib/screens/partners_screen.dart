@@ -141,6 +141,29 @@ class PartnersScreen extends ConsumerWidget {
                                     Text(partner.contactPhone ?? 'No Phone'),
                                   ],
                                 ),
+                                if (partner.coveredLocations != null && partner.coveredLocations!.isNotEmpty) ...[
+                                  const SizedBox(height: 8),
+                                  const Text('Coverage Areas:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey)),
+                                  const SizedBox(height: 4),
+                                  Wrap(
+                                    spacing: 4,
+                                    runSpacing: 4,
+                                    children: partner.coveredLocations!.map((loc) {
+                                      return Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: Colors.blue.withOpacity(0.1),
+                                          borderRadius: BorderRadius.circular(4),
+                                          border: Border.all(color: Colors.blue.withOpacity(0.3)),
+                                        ),
+                                        child: Text(
+                                          loc,
+                                          style: const TextStyle(fontSize: 10, color: Colors.blue),
+                                        ),
+                                      );
+                                    }).toList(),
+                                  ),
+                                ],
                                 const SizedBox(height: 16),
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.end,

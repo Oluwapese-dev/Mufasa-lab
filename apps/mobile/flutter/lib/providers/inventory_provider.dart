@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/product.dart';
 import '../models/logistics_partner.dart';
+import '../models/location.dart';
 import '../models/partner_inventory.dart';
 import '../models/category.dart';
 import '../models/product_type.dart';
@@ -53,6 +54,21 @@ class ProductsNotifier extends AsyncNotifier<List<Product>> {
   }
 }
 
+final locationsProvider = AsyncNotifierProvider<LocationsNotifier, List<Location>>(() {
+  return LocationsNotifier();
+});
+
+class LocationsNotifier extends AsyncNotifier<List<Location>> {
+  @override
+  Future<List<Location>> build() async {
+    final response = await Supabase.instance.client
+        .from('locations')
+        .select()
+        .order('name');
+    return (response as List).map((json) => Location.fromJson(json)).toList();
+  }
+}
+
 final logisticsPartnersProvider = AsyncNotifierProvider<LogisticsPartnersNotifier, List<LogisticsPartner>>(() {
   return LogisticsPartnersNotifier();
 });
@@ -79,6 +95,7 @@ class LogisticsPartnersNotifier extends AsyncNotifier<List<LogisticsPartner>> {
         'contact_name': partner.contactName,
         'contact_phone': partner.contactPhone,
         'contact_email': partner.contactEmail,
+        'covered_locations': partner.coveredLocations ?? [],
         'status': partner.status ?? 'ACTIVE',
       };
       await client.from('logistics_partners').insert(partnerJson);
@@ -96,6 +113,7 @@ class LogisticsPartnersNotifier extends AsyncNotifier<List<LogisticsPartner>> {
         'contact_name': partner.contactName,
         'contact_phone': partner.contactPhone,
         'contact_email': partner.contactEmail,
+        'covered_locations': partner.coveredLocations ?? [],
         'status': partner.status,
       };
       await client

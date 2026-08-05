@@ -22,6 +22,7 @@ class _AddEditPartnerModalState extends ConsumerState<AddEditPartnerModal> {
   late TextEditingController _contactEmailController;
   bool _isActive = true;
   bool _isLoading = false;
+  List<String> _coveredLocations = [];
 
   @override
   void initState() {
@@ -32,6 +33,7 @@ class _AddEditPartnerModalState extends ConsumerState<AddEditPartnerModal> {
     _contactPhoneController = TextEditingController(text: widget.partner?.contactPhone ?? '');
     _contactEmailController = TextEditingController(text: widget.partner?.contactEmail ?? '');
     _isActive = widget.partner?.status == 'ACTIVE' || widget.partner == null;
+    _coveredLocations = List<String>.from(widget.partner?.coveredLocations ?? []);
   }
 
   @override
@@ -59,6 +61,7 @@ class _AddEditPartnerModalState extends ConsumerState<AddEditPartnerModal> {
         contactName: _contactNameController.text.trim(),
         contactPhone: _contactPhoneController.text.trim(),
         contactEmail: _contactEmailController.text.trim(),
+        coveredLocations: _coveredLocations,
         status: _isActive ? 'ACTIVE' : 'INACTIVE',
       );
 
@@ -91,6 +94,7 @@ class _AddEditPartnerModalState extends ConsumerState<AddEditPartnerModal> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final locationsState = ref.watch(locationsProvider);
     
     return Padding(
       padding: EdgeInsets.only(
@@ -166,6 +170,43 @@ class _AddEditPartnerModalState extends ConsumerState<AddEditPartnerModal> {
                   onChanged: (val) => setState(() => _isActive = val),
                   activeColor: const Color(0xFF10B981),
                   contentPadding: EdgeInsets.zero,
+                ),
+                const SizedBox(height: 16),
+                const Text('Coverage Areas', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                locationsState.when(
+                  data: (locations) {
+                    if (locations.isEmpty) {
+                      return const Text('No locations found.', style: TextStyle(color: Colors.grey));
+                    }
+                    return Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: locations.map((loc) {
+                        final isSelected = _coveredLocations.contains(loc.name);
+                        return ChoiceChip(
+                          label: Text(loc.name),
+                          selected: isSelected,
+                          onSelected: (selected) {
+                            setState(() {
+                              if (selected) {
+                                _coveredLocations.add(loc.name);
+                              } else {
+                                _coveredLocations.remove(loc.name);
+                              }
+                            });
+                          },
+                          selectedColor: const Color(0xFF3B82F6),
+                          labelStyle: TextStyle(
+                            color: isSelected ? Colors.white : (isDark ? Colors.white : Colors.black),
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          ),
+                        );
+                      }).toList(),
+                    );
+                  },
+                  loading: () => const Center(child: CircularProgressIndicator()),
+                  error: (error, _) => Text('Error loading locations: $error', style: const TextStyle(color: Colors.red)),
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton(
