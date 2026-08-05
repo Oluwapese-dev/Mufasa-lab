@@ -45,6 +45,10 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     await Future.delayed(const Duration(milliseconds: 2500));
     if (!mounted) return;
     
+    // If another route was pushed on top (e.g. deep link or web refresh to a specific URL), 
+    // don't hijack the navigation.
+    if (!ModalRoute.of(context)!.isCurrent) return;
+
     final session = Supabase.instance.client.auth.currentSession;
     if (session != null) {
       Navigator.of(context).pushReplacement(
