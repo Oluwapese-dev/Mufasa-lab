@@ -1,5 +1,8 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'dart:typed_data';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/product.dart';
 import '../providers/inventory_provider.dart';
 import '../providers/theme_provider.dart';
@@ -23,10 +26,14 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
   late TextEditingController _salePriceController;
   late TextEditingController _costPriceController;
   late TextEditingController _descriptionController;
-  late TextEditingController _imageUrlController;
 
   String? _selectedCategory;
   String? _selectedType;
+  
+  String? _imageUrl;
+  Uint8List? _imageBytes;
+  String? _imageFileName;
+  bool _isUploading = false;
 
   @override
   void initState() {
@@ -36,10 +43,10 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
     _salePriceController = TextEditingController(text: widget.product?.salePrice?.toString() ?? '');
     _costPriceController = TextEditingController(text: widget.product?.costPrice?.toString() ?? '');
     _descriptionController = TextEditingController(text: widget.product?.description ?? '');
-    _imageUrlController = TextEditingController(text: widget.product?.imageUrl ?? '');
 
     _selectedCategory = widget.product?.category;
     _selectedType = widget.product?.type;
+    _imageUrl = widget.product?.imageUrl;
   }
 
   @override
@@ -49,16 +56,68 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
     _salePriceController.dispose();
     _costPriceController.dispose();
     _descriptionController.dispose();
-    _imageUrlController.dispose();
     super.dispose();
   }
 
-  void _submit() {
-    if (_formKey.currentState!.validate()) {
-      final isNew = widget.product == null;
+  Future<void> _pickImage() async {
+    final ImagePicker picker = ImagePicker();
+    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+    
+    if (image != null) {
+      final bytes = await image.readAsBytes();
+      setState(() {
+        _imageBytes = bytes;
+        _imageFileName = image.name;
+        // Clear any existing URL since they picked a new file
+        _imageUrl = null;
+      });
+    }
+  }
+
+  Future<String?> _uploadImage(String productId) async {
+    if (_imageBytes == null || _imageFileName == null) return _imageUrl;
+
+    final client = Supabase.instance.client;
+    final fileExt = _imageFileName!.split('.').last;
+    final fileName = '${productId}_${DateTime.now().millisecondsSinceEpoch}.$fileExt';
+    final filePath = 'products/$fileName';
+
+    try {
+      await client.storage.from('product-images').uploadBinary(
+        filePath,
+        _imageBytes!,
+        fileOptions: FileOptions(contentType: 'image/$fileExt'),
+      );
       
+      final publicUrl = client.storage.from('product-images').getPublicUrl(filePath);
+      return publicUrl;
+    } catch (e) {
+      debugPrint('Error uploading image: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to upload image: $e')),
+        );
+      }
+      return null;
+    }
+  }
+
+  void _submit() async {
+    if (_formKey.currentState!.validate()) {
+      setState(() => _isUploading = true);
+      
+      final isNew = widget.product == null;
+      final productId = isNew ? const Uuid().v4() : widget.product!.id;
+      
+      String? finalImageUrl = _imageUrl;
+      if (_imageBytes != null) {
+        finalImageUrl = await _uploadImage(productId);
+      }
+      
+      if (!mounted) return;
+
       final newProduct = Product(
-        id: isNew ? const Uuid().v4() : widget.product!.id,
+        id: productId,
         name: _nameController.text.trim(),
         sku: _skuController.text.trim().isEmpty ? null : _skuController.text.trim(),
         salePrice: double.tryParse(_salePriceController.text.trim()),
@@ -66,7 +125,7 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
         category: _selectedCategory,
         type: _selectedType,
         description: _descriptionController.text.trim().isEmpty ? null : _descriptionController.text.trim(),
-        imageUrl: _imageUrlController.text.trim().isEmpty ? null : _imageUrlController.text.trim(),
+        imageUrl: finalImageUrl,
         stockQuantity: isNew ? 0 : widget.product!.stockQuantity,
         isActive: widget.product?.isActive ?? true,
       );
@@ -120,6 +179,33 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
+                ),
+                const SizedBox(height: 24),
+
+                // Image Upload Area
+                Center(
+                  child: GestureDetector(
+                    onTap: _pickImage,
+                    child: Container(
+                      height: 120,
+                      width: 120,
+                      decoration: BoxDecoration(
+                        color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.02),
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(color: isDark ? Colors.white12 : Colors.black12),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: _buildImagePreview(isDark),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: _pickImage,
+                    icon: Icon(Icons.upload_file, size: 16, color: Colors.blueAccent),
+                    label: Text('Upload Product Image', style: TextStyle(color: Colors.blueAccent)),
+                  ),
                 ),
                 const SizedBox(height: 24),
                 
@@ -222,14 +308,6 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
                 const SizedBox(height: 16),
 
                 _buildTextField(
-                  controller: _imageUrlController,
-                  label: 'Image URL (Optional)',
-                  icon: Icons.image_outlined,
-                  isDark: isDark,
-                ),
-                const SizedBox(height: 16),
-
-                _buildTextField(
                   controller: _descriptionController,
                   label: 'Description (Optional)',
                   icon: Icons.description_outlined,
@@ -239,7 +317,9 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
                 
                 const SizedBox(height: 32),
                 
-                ref.watch(warehouseActionsProvider).when(
+                _isUploading 
+                  ? const Center(child: CircularProgressIndicator())
+                  : ref.watch(warehouseActionsProvider).when(
                   data: (_) => Row(
                     children: [
                       Expanded(
@@ -280,6 +360,25 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
         ),
       ),
     );
+  }
+
+  Widget _buildImagePreview(bool isDark) {
+    if (_imageBytes != null) {
+      return Image.memory(_imageBytes!, fit: BoxFit.cover);
+    } else if (_imageUrl != null && _imageUrl!.isNotEmpty) {
+      return Image.network(_imageUrl!, fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => Icon(Icons.broken_image, size: 48, color: isDark ? Colors.white54 : Colors.black54),
+      );
+    } else {
+      return Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.add_photo_alternate_outlined, size: 40, color: isDark ? Colors.white54 : Colors.black54),
+          const SizedBox(height: 8),
+          Text('No Image', style: TextStyle(fontSize: 12, color: isDark ? Colors.white54 : Colors.black54)),
+        ],
+      );
+    }
   }
 
   Widget _buildDropdown({
