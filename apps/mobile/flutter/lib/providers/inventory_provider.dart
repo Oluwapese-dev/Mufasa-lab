@@ -7,6 +7,8 @@ import '../models/partner_inventory.dart';
 import '../models/category.dart';
 import '../models/product_type.dart';
 import '../models/inventory_movement.dart';
+import '../services/local_database_service.dart';
+import '../services/sync_service.dart';
 
 final categoriesProvider = AsyncNotifierProvider<CategoriesNotifier, List<Category>>(() {
   return CategoriesNotifier();
@@ -45,12 +47,36 @@ final productsProvider = AsyncNotifierProvider<ProductsNotifier, List<Product>>(
 class ProductsNotifier extends AsyncNotifier<List<Product>> {
   @override
   Future<List<Product>> build() async {
-    final response = await Supabase.instance.client
-        .from('products')
-        .select()
-        .eq('is_active', true)
-        .order('name');
-    return (response as List).map((json) => Product.fromJson(json)).toList();
+    final localDb = LocalDatabaseService();
+    final syncService = SyncService();
+    
+    // Attempt to load from cache first for fast offline access
+    List<Product> cachedProducts = await localDb.getCachedProducts();
+    
+    bool hasInternet = await syncService.hasInternet();
+    
+    if (!hasInternet && cachedProducts.isNotEmpty) {
+      return cachedProducts;
+    }
+
+    try {
+      final response = await Supabase.instance.client
+          .from('products')
+          .select()
+          .eq('is_active', true)
+          .order('name');
+          
+      final fetchedProducts = (response as List).map((json) => Product.fromJson(json)).toList();
+      
+      // Update cache
+      await localDb.cacheProducts(fetchedProducts);
+      
+      return fetchedProducts;
+    } catch (e) {
+      // Fallback to cache if request fails
+      if (cachedProducts.isNotEmpty) return cachedProducts;
+      rethrow;
+    }
   }
 }
 
@@ -374,6 +400,26 @@ class WarehouseActionsNotifier extends AsyncNotifier<void> {
   Future<void> adjustStock(String productId, String type, int quantity, String? notes) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
+      final syncService = SyncService();
+      final localDb = LocalDatabaseService();
+      
+      bool hasInternet = await syncService.hasInternet();
+      
+      if (!hasInternet) {
+        // Offline: Queue it and tentatively update cache
+        await localDb.queueAction('ADJUST_STOCK', {
+          'product_id': productId,
+          'type': type,
+          'quantity': quantity,
+          'notes': notes,
+        });
+        
+        // Very rudimentary local optimistic update
+        // In a full implementation, you'd calculate current local stock
+        return;
+      }
+      
+      // Online: Direct to Supabase
       final client = Supabase.instance.client;
       
       final productRes = await client

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,6 +8,7 @@ import 'services/notification_service.dart';
 import 'app.dart';
 import 'providers/notifications_provider.dart';
 import 'models/notification_item.dart';
+import 'services/sync_service.dart';
 
 late final ProviderContainer container;
 late final SharedPreferences sharedPrefs;
@@ -29,6 +30,9 @@ void main() async {
   
   // Initialize Local Notifications
   await NotificationService().initialize();
+  
+  // Initialize Offline Sync Service
+  SyncService().initialize();
 
   NotificationService().onNotificationReceived = (id, title, body, orderId) {
     container.read(notificationsProvider.notifier).addNotification(

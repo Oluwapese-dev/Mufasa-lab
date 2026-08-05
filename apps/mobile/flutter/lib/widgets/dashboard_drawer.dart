@@ -182,6 +182,29 @@ class DashboardDrawer extends ConsumerWidget {
                   ),
                   onTap: () => _navigateTo(context, 'partners', '/partners'),
                 ),
+              ListTile(
+                leading: Icon(Icons.analytics_rounded, color: Theme.of(context).iconTheme.color),
+                title: Text(
+                  'Analytics', 
+                  style: TextStyle(
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
+                    fontWeight: currentRoute == 'analytics' ? FontWeight.bold : FontWeight.normal
+                  )
+                ),
+                onTap: () => _navigateTo(context, 'analytics', '/analytics'),
+              ),
+              if (isAuthorizedForPartners)
+                ListTile(
+                  leading: Icon(Icons.security_rounded, color: Theme.of(context).iconTheme.color),
+                  title: Text(
+                    'Audit Logs', 
+                    style: TextStyle(
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
+                      fontWeight: currentRoute == 'audit_logs' ? FontWeight.bold : FontWeight.normal
+                    )
+                  ),
+                  onTap: () => _navigateTo(context, 'audit_logs', '/audit_logs'),
+                ),
               const Spacer(),
               ListTile(
                 leading: const Icon(Icons.logout_rounded, color: Colors.redAccent),

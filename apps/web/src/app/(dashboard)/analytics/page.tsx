@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BarChart3, TrendingUp, DollarSign, Users, Download, Calendar } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { InventoryCharts } from "@/components/analytics/inventory-charts";
 
 export const metadata = {
   title: 'Analytics | Mufasa CRM'
@@ -213,6 +214,8 @@ export default async function AnalyticsPage() {
           </CardContent>
         </Card>
       </div>
+
+      <InventoryCharts />
     </div>
   );
 }
