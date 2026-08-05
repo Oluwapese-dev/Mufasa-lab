@@ -114,8 +114,24 @@ class WarehouseActionsNotifier extends AsyncNotifier<void> {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       final client = Supabase.instance.client;
-      await client.from('products').insert(product.toJson());
+      
+      final productJson = product.toJson();
+      productJson.remove('id'); // Ensure no empty ID is sent
+      productJson.remove('created_at');
+      productJson.remove('updated_at');
+
+      final inserted = await client.from('products').insert(productJson).select().single();
+      
+      await client.from('inventory_movements').insert({
+        'product_id': inserted['id'],
+        'type': 'CREATE',
+        'quantity': inserted['stock_quantity'] ?? 0,
+        'location': 'HUB',
+        'reference': 'Product created'
+      });
+
       ref.invalidate(productsProvider);
+      ref.invalidate(inventoryMovementsProvider);
     });
   }
 
@@ -123,11 +139,27 @@ class WarehouseActionsNotifier extends AsyncNotifier<void> {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       final client = Supabase.instance.client;
+      
+      final updates = product.toJson();
+      updates.remove('created_at');
+      updates.remove('updated_at');
+      updates.remove('id');
+
       await client
           .from('products')
-          .update(product.toJson())
+          .update(updates)
           .eq('id', product.id);
+          
+      await client.from('inventory_movements').insert({
+        'product_id': product.id,
+        'type': 'EDIT',
+        'quantity': product.stockQuantity,
+        'location': 'HUB',
+        'reference': 'Product details updated'
+      });
+
       ref.invalidate(productsProvider);
+      ref.invalidate(inventoryMovementsProvider);
     });
   }
 
@@ -139,7 +171,17 @@ class WarehouseActionsNotifier extends AsyncNotifier<void> {
           .from('products')
           .update({'is_active': false})
           .eq('id', productId);
+          
+      await client.from('inventory_movements').insert({
+        'product_id': productId,
+        'type': 'ARCHIVE',
+        'quantity': 0,
+        'location': 'HUB',
+        'reference': 'Product archived'
+      });
+
       ref.invalidate(productsProvider);
+      ref.invalidate(inventoryMovementsProvider);
     });
   }
 

@@ -268,13 +268,89 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                                   style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 18)),
                               );
                             }
+                            if (isMobile) {
+                              return ListView.separated(
+                                padding: const EdgeInsets.all(16),
+                                itemCount: movements.length,
+                                separatorBuilder: (context, index) => const SizedBox(height: 12),
+                                itemBuilder: (context, index) {
+                                  final m = movements[index];
+                                  Color typeColor = Colors.grey;
+                                  if (m.type == 'IN') typeColor = Colors.green;
+                                  else if (m.type == 'OUT') typeColor = Colors.orange;
+                                  else if (m.type == 'TRANSFER') typeColor = Colors.blueAccent;
+                                  else if (m.type == 'CREATE') typeColor = Colors.purple;
+                                  else if (m.type == 'EDIT') typeColor = Colors.teal;
+                                  else if (m.type == 'ARCHIVE') typeColor = Colors.redAccent;
+
+                                  return Container(
+                                    padding: const EdgeInsets.all(16),
+                                    decoration: BoxDecoration(
+                                      color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.02),
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                m.productName,
+                                                style: TextStyle(
+                                                  color: isDark ? Colors.white : Colors.black87,
+                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: 16,
+                                                ),
+                                              ),
+                                            ),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                              decoration: BoxDecoration(
+                                                color: typeColor.withValues(alpha: 0.2),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              child: Text(m.type, style: TextStyle(color: typeColor, fontWeight: FontWeight.bold, fontSize: 12)),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text('Qty: ${m.quantity}', style: TextStyle(color: isDark ? Colors.white70 : Colors.black87, fontWeight: FontWeight.bold)),
+                                            Text(DateFormat('MMM d, yyyy HH:mm').format(m.createdAt), style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 12)),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Row(
+                                          children: [
+                                            const Icon(Icons.location_on_rounded, size: 14, color: Colors.grey),
+                                            const SizedBox(width: 4),
+                                            Text(m.location ?? 'N/A', style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 12)),
+                                            if (m.reference != null && m.reference!.isNotEmpty) ...[
+                                              const SizedBox(width: 12),
+                                              const Icon(Icons.receipt_long_rounded, size: 14, color: Colors.grey),
+                                              const SizedBox(width: 4),
+                                              Expanded(child: Text(m.reference!, style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 12), overflow: TextOverflow.ellipsis)),
+                                            ]
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              );
+                            }
+
                             return ClipRRect(
                               borderRadius: BorderRadius.circular(24),
                               child: SingleChildScrollView(
                                 child: SingleChildScrollView(
                                   scrollDirection: Axis.horizontal,
                                   child: DataTable(
-                                    headingRowColor: MaterialStateProperty.all(isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.02)),
+                                    headingRowColor: MaterialStateProperty.all(isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.02)),
                                     columns: [
                                       DataColumn(label: Text('Date', style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold))),
                                       DataColumn(label: Text('Product', style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold))),
@@ -287,6 +363,9 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                                       if (m.type == 'IN') typeColor = Colors.green;
                                       else if (m.type == 'OUT') typeColor = Colors.orange;
                                       else if (m.type == 'TRANSFER') typeColor = Colors.blueAccent;
+                                      else if (m.type == 'CREATE') typeColor = Colors.purple;
+                                      else if (m.type == 'EDIT') typeColor = Colors.teal;
+                                      else if (m.type == 'ARCHIVE') typeColor = Colors.redAccent;
 
                                       return DataRow(
                                         cells: [
@@ -296,7 +375,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                                             Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                               decoration: BoxDecoration(
-                                                color: typeColor.withOpacity(0.2),
+                                                color: typeColor.withValues(alpha: 0.2),
                                                 borderRadius: BorderRadius.circular(8),
                                               ),
                                               child: Text(m.type, style: TextStyle(color: typeColor, fontWeight: FontWeight.bold, fontSize: 12)),
