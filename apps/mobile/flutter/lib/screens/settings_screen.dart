@@ -73,7 +73,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     };
 
     try {
-      await ref.read(settingsUpdateProvider.notifier).updateSettings(newSettings, ref);
+      await ref.read(settingsUpdateProvider.notifier).updateSettings(newSettings);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Settings saved successfully', style: TextStyle(color: Colors.white)), backgroundColor: Colors.green),

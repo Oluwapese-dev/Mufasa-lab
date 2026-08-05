@@ -51,7 +51,7 @@ class SettingsUpdateNotifier extends Notifier<bool> {
   @override
   bool build() => false;
 
-  Future<void> updateSettings(Map<String, String> newSettings, Ref extRef) async {
+  Future<void> updateSettings(Map<String, String> newSettings) async {
     state = true;
     try {
       for (var entry in newSettings.entries) {
@@ -63,9 +63,9 @@ class SettingsUpdateNotifier extends Notifier<bool> {
               'updated_at': DateTime.now().toIso8601String()
             }, onConflict: 'key');
       }
-      extRef.invalidate(platformSettingsProvider);
-      extRef.invalidate(overdueThresholdProvider);
-      extRef.invalidate(abandonedThresholdProvider);
+      ref.invalidate(platformSettingsProvider);
+      ref.invalidate(overdueThresholdProvider);
+      ref.invalidate(abandonedThresholdProvider);
     } catch (e) {
       rethrow;
     } finally {
