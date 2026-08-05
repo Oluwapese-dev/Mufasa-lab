@@ -11,7 +11,7 @@ import '../screens/scheduled_orders_screen.dart';
 import '../screens/overdue_orders_screen.dart';
 import '../screens/customers_screen.dart';
 import '../screens/call_center_screen.dart';
-
+import '../screens/warehouse_screen.dart';
 class DashboardDrawer extends ConsumerWidget {
   final String currentRoute;
 
@@ -155,6 +155,17 @@ class DashboardDrawer extends ConsumerWidget {
                   )
                 ),
                 onTap: () => _navigateTo(context, 'customers', '/customers'),
+              ),
+              ListTile(
+                leading: Icon(Icons.inventory_2_rounded, color: Theme.of(context).iconTheme.color),
+                title: Text(
+                  'Warehouse', 
+                  style: TextStyle(
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
+                    fontWeight: currentRoute == 'warehouse' ? FontWeight.bold : FontWeight.normal
+                  )
+                ),
+                onTap: () => _navigateTo(context, 'warehouse', '/warehouse'),
               ),
               const Spacer(),
               ListTile(
