@@ -4,6 +4,9 @@ import 'package:intl/intl.dart';
 import '../providers/audit_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/glass_container.dart';
+import '../widgets/dashboard_drawer.dart';
+import '../widgets/dashboard_app_bar.dart';
+import '../widgets/app_background.dart';
 
 class AuditLogsScreen extends ConsumerWidget {
   const AuditLogsScreen({super.key});
@@ -14,13 +17,12 @@ class AuditLogsScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.background,
-      appBar: AppBar(
-        title: const Text('Audit Logs'),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
-      body: auditLogsState.when(
+      extendBodyBehindAppBar: true,
+      appBar: const DashboardAppBar(title: 'Audit Logs'),
+      drawer: const DashboardDrawer(currentRoute: 'audit_logs'),
+      body: AppBackground(
+        child: SafeArea(
+          child: auditLogsState.when(
         data: (logs) {
           if (logs.isEmpty) {
             return const Center(
@@ -108,6 +110,8 @@ class AuditLogsScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, stack) => Center(
           child: Text('Error: $err', style: const TextStyle(color: Colors.red)),
+        ),
+          ),
         ),
       ),
     );

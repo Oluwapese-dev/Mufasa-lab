@@ -4,6 +4,9 @@ import 'package:fl_chart/fl_chart.dart';
 import '../providers/inventory_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/glass_container.dart';
+import '../widgets/dashboard_drawer.dart';
+import '../widgets/dashboard_app_bar.dart';
+import '../widgets/app_background.dart';
 
 class AnalyticsScreen extends ConsumerStatefulWidget {
   const AnalyticsScreen({super.key});
@@ -19,13 +22,12 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.background,
-      appBar: AppBar(
-        title: const Text('Analytics'),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
-      body: productsState.when(
+      extendBodyBehindAppBar: true,
+      appBar: const DashboardAppBar(title: 'Analytics'),
+      drawer: const DashboardDrawer(currentRoute: 'analytics'),
+      body: AppBackground(
+        child: SafeArea(
+          child: productsState.when(
         data: (products) {
           int totalUnits = 0;
           double totalValue = 0;
@@ -125,6 +127,8 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
         },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, stack) => Center(child: Text('Error: $err', style: const TextStyle(color: Colors.red))),
+          ),
+        ),
       ),
     );
   }
