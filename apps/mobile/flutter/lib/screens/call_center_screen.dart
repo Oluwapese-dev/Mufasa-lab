@@ -132,22 +132,25 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                     return LayoutBuilder(
                       builder: (context, constraints) {
                         if (constraints.maxWidth > 800) {
-                          return GridView.builder(
+                          return SingleChildScrollView(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
-                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 16,
-                              mainAxisSpacing: 0,
-                              mainAxisExtent: 530,
+                            child: Wrap(
+                              spacing: 16,
+                              runSpacing: 16,
+                              children: pending.map((order) => SizedBox(
+                                width: (constraints.maxWidth - 32 - 16) / 2.01,
+                                child: _buildCallCenterCard(context, order, isDark),
+                              )).toList(),
                             ),
-                            itemCount: pending.length,
-                            itemBuilder: (context, index) => _buildCallCenterCard(context, pending[index], isDark),
                           );
                         }
                         return ListView.builder(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           itemCount: pending.length,
-                          itemBuilder: (context, index) => _buildCallCenterCard(context, pending[index], isDark),
+                          itemBuilder: (context, index) => Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: _buildCallCenterCard(context, pending[index], isDark),
+                          ),
                         );
                       },
                     );
@@ -173,12 +176,11 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
     final formattedPhone = rawPhone != 'No phone' ? _formatPhone(rawPhone) : rawPhone;
     final formattedWhatsapp = customer?.whatsapp != null ? _formatPhone(customer!.whatsapp!) : formattedPhone;
     final items = order.orderItems;
+    final dateStr = order.createdAt != null ? DateFormat('MMM dd, yyyy').format(order.createdAt!) : '—';
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: GlassContainer(
-        padding: EdgeInsets.zero,
-        borderRadius: BorderRadius.circular(16),
+    return GlassContainer(
+      padding: EdgeInsets.zero,
+      borderRadius: BorderRadius.circular(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -248,7 +250,7 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 18),
                   // WhatsApp row
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
