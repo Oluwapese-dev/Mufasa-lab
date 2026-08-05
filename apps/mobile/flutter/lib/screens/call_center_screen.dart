@@ -85,13 +85,13 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                       borderRadius: BorderRadius.circular(12),
                       child: TextField(
                         onChanged: (v) => setState(() => _searchQuery = v),
-                        style: const TextStyle(color: Colors.white),
+                        style: TextStyle(color: isDark ? Colors.white : Colors.black),
                         decoration: InputDecoration(
                           hintText: 'Search by name, phone, or order ID...',
                           hintStyle: TextStyle(color: isDark ? Colors.white.withValues(alpha: 0.4) : Colors.black.withValues(alpha: 0.4)),
                           prefixIcon: Icon(Icons.search_rounded, color: isDark ? Colors.white.withValues(alpha: 0.5) : Colors.black.withValues(alpha: 0.5)),
                           filled: true,
-                          fillColor: Colors.white.withOpacity(0.06),
+                          fillColor: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.06),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                         ),
@@ -121,7 +121,7 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                           children: [
                             Icon(Icons.check_circle_outline_rounded, size: 64, color: const Color(0xFF10B981).withOpacity(0.6)),
                             const SizedBox(height: 16),
-                            const Text('All Clear!', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
+                            Text('All Clear!', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black)),
                             const SizedBox(height: 6),
                             Text('No pending leads.', style: TextStyle(color: isDark ? Colors.white.withValues(alpha: 0.5) : Colors.black.withValues(alpha: 0.5), fontSize: 14)),
                           ],
@@ -135,7 +135,7 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                       itemBuilder: (context, index) => _buildCallCenterCard(context, pending[index], isDark),
                     );
                   },
-                  loading: () => const Center(child: CircularProgressIndicator(color: Colors.white)),
+                  loading: () => Center(child: CircularProgressIndicator(color: isDark ? Colors.white : Colors.black)),
                   error: (e, _) => Center(child: Text('Error: $e', style: const TextStyle(color: Colors.redAccent))),
                 ),
               ),
@@ -180,9 +180,9 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Colors.white)),
+                        Text(name, style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black)),
                         const SizedBox(height: 2),
-                        Text('Order #${order.id.substring(0, 8)}', style: TextStyle(fontSize: 11, fontFamily: 'monospace', color: Colors.white.withOpacity(0.45))),
+                        Text('Order #${order.id.substring(0, 8)}', style: TextStyle(fontSize: 11, fontFamily: 'monospace', color: isDark ? Colors.white.withOpacity(0.45) : Colors.black.withOpacity(0.45))),
                       ],
                     ),
                   ),
@@ -209,7 +209,7 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(formattedPhone, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
+                      Text(formattedPhone, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black)),
                       GestureDetector(
                         onTap: () => launchUrl(Uri.parse('tel:$formattedPhone')),
                         child: Container(
@@ -240,7 +240,7 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                         children: [
                           Text(formattedWhatsapp, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF10B981))),
                           const SizedBox(width: 6),
-                          Text('(WhatsApp)', style: TextStyle(fontSize: 11, color: Colors.white.withOpacity(0.4))),
+                          Text('(WhatsApp)', style: TextStyle(fontSize: 11, color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4))),
                         ],
                       ),
                       GestureDetector(
@@ -377,7 +377,7 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Total COD Amount:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.white.withOpacity(0.7))),
+                        Text('Total COD Amount:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: isDark ? Colors.white.withOpacity(0.7) : Colors.black.withOpacity(0.7))),
                         Text(
                           '₦${NumberFormat('#,###').format(order.totalAmount ?? 0)}',
                           style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF10B981)),
@@ -519,6 +519,7 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
   }
 
   void _showCancelDialog(Order order) {
+    final isDark = ref.read(themeProvider) == ThemeMode.dark;
     final reasonController = TextEditingController();
     showModalBottomSheet(
       context: context,
@@ -539,17 +540,17 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
             children: [
               const Text('Cancel Order', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.redAccent)),
               const SizedBox(height: 16),
-              const Text('Reason for Cancellation', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Colors.white70)),
+              Text('Reason for Cancellation', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: isDark ? Colors.white70 : Colors.black87)),
               const SizedBox(height: 8),
               TextField(
                 controller: reasonController,
                 maxLines: 3,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: isDark ? Colors.white : Colors.black),
                 decoration: InputDecoration(
                   hintText: 'e.g. Customer changed mind, unreachable...',
-                  hintStyle: TextStyle(color: Colors.white.withOpacity(0.3)),
+                  hintStyle: TextStyle(color: isDark ? Colors.white.withOpacity(0.3) : Colors.black.withOpacity(0.3)),
                   filled: true,
-                  fillColor: Colors.white.withOpacity(0.08),
+                  fillColor: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.08),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                 ),
               ),
@@ -604,6 +605,7 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
   }
 
   void _showScheduleDialog(Order order) {
+    final isDark = ref.read(themeProvider) == ThemeMode.dark;
     DateTime? selectedDate;
     final commentController = TextEditingController();
     showModalBottomSheet(
@@ -659,12 +661,12 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text('Comments (Optional)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Colors.white70)),
+                Text('Comments (Optional)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: isDark ? Colors.white70 : Colors.black87)),
                 const SizedBox(height: 8),
                 TextField(
                   controller: commentController,
                   maxLines: 2,
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: isDark ? Colors.white : Colors.black),
                   decoration: InputDecoration(
                     hintText: 'e.g. Call back after 2pm...',
                     hintStyle: TextStyle(color: Colors.white.withOpacity(0.3)),
