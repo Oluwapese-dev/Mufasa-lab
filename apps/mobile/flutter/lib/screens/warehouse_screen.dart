@@ -39,6 +39,8 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final isDesktop = constraints.maxWidth >= 900;
+              final isTablet = constraints.maxWidth >= 600 && constraints.maxWidth < 900;
+              final isMobile = constraints.maxWidth < 600;
               
               Widget locationFilter = GlassContainer(
                 padding: const EdgeInsets.all(20),
@@ -106,34 +108,29 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
               );
 
               Widget locationFilterMobile = GlassContainer(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 borderRadius: BorderRadius.circular(16),
                 margin: const EdgeInsets.only(bottom: 16),
                 child: partnersAsync.when(
-                  data: (partners) => SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        _buildMobileFilterChip(
-                          title: 'Internal Hub',
-                          icon: Icons.home_work_rounded,
-                          isSelected: _selectedPartnerId == null,
-                          isDark: isDark,
-                          onTap: () => setState(() => _selectedPartnerId = null),
-                        ),
-                        const SizedBox(width: 8),
-                        ...partners.map((p) => Padding(
-                          padding: const EdgeInsets.only(right: 8.0),
-                          child: _buildMobileFilterChip(
-                            title: p.companyName,
-                            icon: Icons.local_shipping_rounded,
-                            isSelected: _selectedPartnerId == p.id,
-                            isDark: isDark,
-                            onTap: () => setState(() => _selectedPartnerId = p.id),
-                          ),
-                        )).toList(),
-                      ],
-                    ),
+                  data: (partners) => Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _buildMobileFilterChip(
+                        title: 'Internal Hub',
+                        icon: Icons.home_work_rounded,
+                        isSelected: _selectedPartnerId == null,
+                        isDark: isDark,
+                        onTap: () => setState(() => _selectedPartnerId = null),
+                      ),
+                      ...partners.map((p) => _buildMobileFilterChip(
+                        title: p.companyName,
+                        icon: Icons.local_shipping_rounded,
+                        isSelected: _selectedPartnerId == p.id,
+                        isDark: isDark,
+                        onTap: () => setState(() => _selectedPartnerId = p.id),
+                      )).toList(),
+                    ],
                   ),
                   loading: () => const Center(child: CircularProgressIndicator()),
                   error: (e, st) => const Text('Error loading locations'),
@@ -146,7 +143,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                   if (!isDesktop) locationFilterMobile,
                   // Top Header & Search
                   GlassContainer(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                    padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24, vertical: 16),
                     borderRadius: BorderRadius.circular(24),
                     child: Row(
                       children: [
@@ -155,22 +152,24 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                             onChanged: (val) => setState(() => _searchQuery = val),
                             style: TextStyle(color: isDark ? Colors.white : Colors.black87),
                             decoration: InputDecoration(
-                              hintText: 'Search products by name or SKU...',
+                              hintText: isMobile ? 'Search...' : 'Search products by name or SKU...',
                               hintStyle: TextStyle(color: isDark ? Colors.white54 : Colors.black54),
                               prefixIcon: Icon(Icons.search, color: isDark ? Colors.white54 : Colors.black54),
                               border: InputBorder.none,
+                              isDense: true,
+                              contentPadding: const EdgeInsets.symmetric(vertical: 12),
                             ),
                           ),
                         ),
                         if (_selectedPartnerId == null)
                           ElevatedButton.icon(
                             icon: const Icon(Icons.add_rounded),
-                            label: isDesktop ? const Text('Add Product') : const SizedBox.shrink(),
+                            label: isMobile ? const SizedBox.shrink() : const Text('Add Product'),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.blueAccent,
                               foregroundColor: Colors.white,
                               elevation: 0,
-                              padding: EdgeInsets.symmetric(horizontal: isDesktop ? 24 : 16, vertical: 18),
+                              padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24, vertical: 16),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                             ),
                             onPressed: () {
@@ -180,7 +179,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
                   
                   // Product Grid
                   Expanded(
@@ -220,22 +219,22 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                             }
 
                             return GridView.builder(
-                              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                                maxCrossAxisExtent: 380, // Responsive width
-                                childAspectRatio: 1.25,
-                                crossAxisSpacing: 20,
-                                mainAxisSpacing: 20,
+                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: isDesktop ? 3 : (isTablet ? 2 : 1),
+                                childAspectRatio: isDesktop ? 1.2 : (isTablet ? 1.3 : 1.6),
+                                crossAxisSpacing: 16,
+                                mainAxisSpacing: 16,
                               ),
                               itemCount: displayItems.length,
                               itemBuilder: (context, index) {
                                 final item = displayItems[index];
                                 if (item is Product) {
-                                  return _HubItemCard(product: item, isDark: isDark);
+                                  return _HubItemCard(product: item, isDark: isDark, isMobile: isMobile);
                                 } else if (item is PartnerInventory) {
                                   final product = products.firstWhere(
                                       (p) => p.id == item.productId,
                                       orElse: () => Product(id: '', name: 'Unknown'));
-                                  return _PartnerItemCard(inventory: item, product: product, isDark: isDark);
+                                  return _PartnerItemCard(inventory: item, product: product, isDark: isDark, isMobile: isMobile);
                                 }
                                 return const SizedBox();
                               },
@@ -364,6 +363,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
             ),
           ),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
                 icon, 
@@ -372,7 +372,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                     : (isDark ? Colors.white54 : Colors.black54),
                 size: 16,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Text(
                 title,
                 style: TextStyle(
@@ -380,7 +380,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                       ? (isDark ? Colors.white : Colors.blue.shade800)
                       : (isDark ? Colors.white70 : Colors.black87),
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  fontSize: 14,
+                  fontSize: 13,
                 ),
               ),
             ],
@@ -394,8 +394,9 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
 class _HubItemCard extends StatefulWidget {
   final Product product;
   final bool isDark;
+  final bool isMobile;
 
-  const _HubItemCard({required this.product, required this.isDark});
+  const _HubItemCard({required this.product, required this.isDark, required this.isMobile});
 
   @override
   State<_HubItemCard> createState() => _HubItemCardState();
@@ -415,7 +416,7 @@ class _HubItemCardState extends State<_HubItemCard> {
         duration: const Duration(milliseconds: 200),
         transform: Matrix4.translationValues(0, _isHovered ? -5 : 0, 0),
         child: GlassContainer(
-          padding: const EdgeInsets.all(20.0),
+          padding: EdgeInsets.all(widget.isMobile ? 16.0 : 20.0),
           borderRadius: BorderRadius.circular(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -439,8 +440,14 @@ class _HubItemCardState extends State<_HubItemCard> {
                     ),
                   ),
                   if (widget.product.sku != null)
-                    Text('SKU: ${widget.product.sku}', 
-                        style: TextStyle(color: widget.isDark ? Colors.white54 : Colors.black54, fontSize: 12)),
+                    Expanded(
+                      child: Text(
+                        'SKU: ${widget.product.sku}', 
+                        textAlign: TextAlign.right,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: widget.isDark ? Colors.white54 : Colors.black54, fontSize: 12),
+                      ),
+                    ),
                 ],
               ),
               const Spacer(),
@@ -449,12 +456,12 @@ class _HubItemCardState extends State<_HubItemCard> {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 20, 
+                  fontSize: widget.isMobile ? 18 : 20, 
                   fontWeight: FontWeight.w800,
                   color: widget.isDark ? Colors.white : Colors.black87,
                 )
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: widget.isMobile ? 8 : 16),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -466,7 +473,7 @@ class _HubItemCardState extends State<_HubItemCard> {
                       Text(
                         '${widget.product.stockQuantity}', 
                         style: TextStyle(
-                          fontSize: 32, 
+                          fontSize: widget.isMobile ? 24 : 32, 
                           fontWeight: FontWeight.w900,
                           color: isLowStock ? Colors.redAccent : (widget.isDark ? Colors.white : Colors.black87),
                         ),
@@ -478,19 +485,30 @@ class _HubItemCardState extends State<_HubItemCard> {
                       IconButton(
                         icon: const Icon(Icons.remove_circle_outline),
                         color: Colors.orange,
-                        tooltip: 'Deduct Stock',
+                        tooltip: 'Deduct',
+                        iconSize: widget.isMobile ? 20 : 24,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
                         onPressed: () => showStockAdjustmentModal(context, widget.product, 'OUT'),
                       ),
+                      SizedBox(width: widget.isMobile ? 8 : 12),
                       IconButton(
                         icon: const Icon(Icons.add_circle_outline),
                         color: Colors.green,
                         tooltip: 'Restock',
+                        iconSize: widget.isMobile ? 20 : 24,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
                         onPressed: () => showStockAdjustmentModal(context, widget.product, 'IN'),
                       ),
+                      SizedBox(width: widget.isMobile ? 8 : 12),
                       IconButton(
                         icon: const Icon(Icons.send_rounded),
                         color: Colors.blueAccent,
-                        tooltip: 'Transfer to Partner',
+                        tooltip: 'Transfer',
+                        iconSize: widget.isMobile ? 20 : 24,
+                        padding: const EdgeInsets.all(4),
+                        constraints: const BoxConstraints(),
                         style: IconButton.styleFrom(backgroundColor: Colors.blueAccent.withOpacity(0.1)),
                         onPressed: () {
                           showDialog(
@@ -515,8 +533,9 @@ class _PartnerItemCard extends StatefulWidget {
   final PartnerInventory inventory;
   final Product product;
   final bool isDark;
+  final bool isMobile;
 
-  const _PartnerItemCard({required this.inventory, required this.product, required this.isDark});
+  const _PartnerItemCard({required this.inventory, required this.product, required this.isDark, required this.isMobile});
 
   @override
   State<_PartnerItemCard> createState() => _PartnerItemCardState();
@@ -536,7 +555,7 @@ class _PartnerItemCardState extends State<_PartnerItemCard> {
         duration: const Duration(milliseconds: 200),
         transform: Matrix4.translationValues(0, _isHovered ? -5 : 0, 0),
         child: GlassContainer(
-          padding: const EdgeInsets.all(20.0),
+          padding: EdgeInsets.all(widget.isMobile ? 16.0 : 20.0),
           borderRadius: BorderRadius.circular(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -560,8 +579,14 @@ class _PartnerItemCardState extends State<_PartnerItemCard> {
                     ),
                   ),
                   if (widget.product.sku != null)
-                    Text('SKU: ${widget.product.sku}', 
-                        style: TextStyle(color: widget.isDark ? Colors.white54 : Colors.black54, fontSize: 12)),
+                    Expanded(
+                      child: Text(
+                        'SKU: ${widget.product.sku}', 
+                        textAlign: TextAlign.right,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: widget.isDark ? Colors.white54 : Colors.black54, fontSize: 12),
+                      ),
+                    ),
                 ],
               ),
               const Spacer(),
@@ -570,12 +595,12 @@ class _PartnerItemCardState extends State<_PartnerItemCard> {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 20, 
+                  fontSize: widget.isMobile ? 18 : 20, 
                   fontWeight: FontWeight.w800,
                   color: widget.isDark ? Colors.white : Colors.black87,
                 )
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: widget.isMobile ? 8 : 16),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -583,7 +608,7 @@ class _PartnerItemCardState extends State<_PartnerItemCard> {
                   Text(
                     '${widget.inventory.stockQuantity}', 
                     style: TextStyle(
-                      fontSize: 32, 
+                      fontSize: widget.isMobile ? 24 : 32, 
                       fontWeight: FontWeight.w900,
                       color: isLowStock ? Colors.orange : (widget.isDark ? Colors.white : Colors.black87),
                     ),
