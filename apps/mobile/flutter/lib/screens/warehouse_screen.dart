@@ -7,6 +7,7 @@ import '../models/logistics_partner.dart';
 import '../models/partner_inventory.dart';
 import '../widgets/stock_transfer_modal.dart';
 import '../widgets/stock_adjustment_modal.dart';
+import '../widgets/product_management_modal.dart';
 import '../widgets/glass_container.dart';
 import '../widgets/dashboard_drawer.dart';
 import '../widgets/dashboard_app_bar.dart';
@@ -173,7 +174,10 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                             ),
                             onPressed: () {
-                              // TODO: Implement Add Product
+                              showDialog(
+                                context: context,
+                                builder: (context) => const ProductManagementModal(),
+                              );
                             },
                           ),
                       ],
@@ -391,7 +395,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
   }
 }
 
-class _HubItemCard extends StatefulWidget {
+class _HubItemCard extends ConsumerStatefulWidget {
   final Product product;
   final bool isDark;
   final bool isMobile;
@@ -399,11 +403,69 @@ class _HubItemCard extends StatefulWidget {
   const _HubItemCard({required this.product, required this.isDark, required this.isMobile});
 
   @override
-  State<_HubItemCard> createState() => _HubItemCardState();
+  ConsumerState<_HubItemCard> createState() => _HubItemCardState();
 }
 
-class _HubItemCardState extends State<_HubItemCard> {
+class _HubItemCardState extends ConsumerState<_HubItemCard> {
   bool _isHovered = false;
+
+  void _showDeleteDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        child: GlassContainer(
+          padding: const EdgeInsets.all(24),
+          borderRadius: BorderRadius.circular(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.warning_rounded, color: Colors.redAccent, size: 48),
+              const SizedBox(height: 16),
+              Text(
+                'Archive Product?',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: widget.isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Are you sure you want to archive "${widget.product.name}"? It will no longer appear in your active inventory.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: widget.isDark ? Colors.white70 : Colors.black54,
+                ),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text('Cancel', style: TextStyle(color: widget.isDark ? Colors.white54 : Colors.black54)),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.redAccent,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () {
+                      ref.read(warehouseActionsProvider.notifier).archiveProduct(widget.product.id);
+                      Navigator.of(context).pop();
+                    },
+                    child: const Text('Archive'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -439,15 +501,58 @@ class _HubItemCardState extends State<_HubItemCard> {
                       ),
                     ),
                   ),
-                  if (widget.product.sku != null)
-                    Expanded(
-                      child: Text(
-                        'SKU: ${widget.product.sku}', 
-                        textAlign: TextAlign.right,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: widget.isDark ? Colors.white54 : Colors.black54, fontSize: 12),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (widget.product.sku != null)
+                        Text(
+                          'SKU: ${widget.product.sku}', 
+                          style: TextStyle(color: widget.isDark ? Colors.white54 : Colors.black54, fontSize: 12),
+                        ),
+                      const SizedBox(width: 8),
+                      Theme(
+                        data: Theme.of(context).copyWith(
+                          cardColor: widget.isDark ? const Color(0xFF1E1E1E) : Colors.white,
+                        ),
+                        child: PopupMenuButton<String>(
+                          icon: Icon(Icons.more_vert, color: widget.isDark ? Colors.white54 : Colors.black54, size: 20),
+                          padding: EdgeInsets.zero,
+                          onSelected: (value) {
+                            if (value == 'edit') {
+                              showDialog(
+                                context: context,
+                                builder: (context) => ProductManagementModal(product: widget.product),
+                              );
+                            } else if (value == 'delete') {
+                              _showDeleteDialog(context);
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            PopupMenuItem(
+                              value: 'edit',
+                              child: Row(
+                                children: [
+                                  Icon(Icons.edit, color: widget.isDark ? Colors.white : Colors.black87, size: 18),
+                                  const SizedBox(width: 8),
+                                  Text('Edit', style: TextStyle(color: widget.isDark ? Colors.white : Colors.black87)),
+                                ],
+                              ),
+                            ),
+                            PopupMenuItem(
+                              value: 'delete',
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.delete_outline, color: Colors.redAccent, size: 18),
+                                  const SizedBox(width: 8),
+                                  const Text('Archive', style: TextStyle(color: Colors.redAccent)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                    ],
+                  ),
                 ],
               ),
               const Spacer(),

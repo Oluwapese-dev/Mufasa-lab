@@ -14,6 +14,7 @@ class ProductsNotifier extends AsyncNotifier<List<Product>> {
     final response = await Supabase.instance.client
         .from('products')
         .select()
+        .eq('is_active', true)
         .order('name');
     return (response as List).map((json) => Product.fromJson(json)).toList();
   }
@@ -59,6 +60,39 @@ final warehouseActionsProvider = AsyncNotifierProvider<WarehouseActionsNotifier,
 class WarehouseActionsNotifier extends AsyncNotifier<void> {
   @override
   Future<void> build() async {}
+
+  Future<void> createProduct(Product product) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      final client = Supabase.instance.client;
+      await client.from('products').insert(product.toJson());
+      ref.invalidate(productsProvider);
+    });
+  }
+
+  Future<void> updateProduct(Product product) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      final client = Supabase.instance.client;
+      await client
+          .from('products')
+          .update(product.toJson())
+          .eq('id', product.id);
+      ref.invalidate(productsProvider);
+    });
+  }
+
+  Future<void> archiveProduct(String productId) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      final client = Supabase.instance.client;
+      await client
+          .from('products')
+          .update({'is_active': false})
+          .eq('id', productId);
+      ref.invalidate(productsProvider);
+    });
+  }
 
   Future<void> transferStock(String productId, String partnerId, int quantity) async {
     state = const AsyncLoading();
@@ -120,6 +154,41 @@ class WarehouseActionsNotifier extends AsyncNotifier<void> {
 
       ref.invalidate(productsProvider);
       ref.invalidate(partnerInventoriesProvider);
+    });
+  }
+
+  Future<void> adjustStock(String productId, String type, int quantity, String? notes) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      final client = Supabase.instance.client;
+      
+      final productRes = await client
+          .from('products')
+          .select('stock_quantity')
+          .eq('id', productId)
+          .single();
+          
+      final hubStock = productRes['stock_quantity'] as int;
+      if (type == 'OUT' && hubStock < quantity) {
+        throw Exception('Not enough stock to deduct.');
+      }
+
+      final newStock = type == 'IN' ? hubStock + quantity : hubStock - quantity;
+
+      await client
+          .from('products')
+          .update({'stock_quantity': newStock})
+          .eq('id', productId);
+          
+      await client.from('inventory_movements').insert({
+        'product_id': productId,
+        'type': type,
+        'quantity': quantity,
+        'location': 'HUB',
+        'reference': notes ?? 'Manual UI Adjustment'
+      });
+
+      ref.invalidate(productsProvider);
     });
   }
 }
