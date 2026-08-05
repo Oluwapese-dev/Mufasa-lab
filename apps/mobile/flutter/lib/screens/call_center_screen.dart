@@ -129,10 +129,27 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                       );
                     }
 
-                    return ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemCount: pending.length,
-                      itemBuilder: (context, index) => _buildCallCenterCard(context, pending[index], isDark),
+                    return LayoutBuilder(
+                      builder: (context, constraints) {
+                        if (constraints.maxWidth > 800) {
+                          return GridView.builder(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 16,
+                              mainAxisSpacing: 0,
+                              mainAxisExtent: 530,
+                            ),
+                            itemCount: pending.length,
+                            itemBuilder: (context, index) => _buildCallCenterCard(context, pending[index], isDark),
+                          );
+                        }
+                        return ListView.builder(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          itemCount: pending.length,
+                          itemBuilder: (context, index) => _buildCallCenterCard(context, pending[index], isDark),
+                        );
+                      },
                     );
                   },
                   loading: () => Center(child: CircularProgressIndicator(color: isDark ? Colors.white : Colors.black)),
@@ -169,8 +186,8 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.05),
-                border: Border(bottom: BorderSide(color: Colors.white.withOpacity(0.08))),
+                color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.05),
+                border: Border(bottom: BorderSide(color: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.08))),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
