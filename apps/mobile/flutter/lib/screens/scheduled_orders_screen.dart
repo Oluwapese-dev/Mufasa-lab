@@ -148,10 +148,34 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                       );
                     }
 
-                    return ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemCount: filtered.length,
-                      itemBuilder: (context, index) => _buildOrderCard(context, filtered[index], isDark),
+                    return LayoutBuilder(
+                      builder: (context, constraints) {
+                        final width = constraints.maxWidth;
+                        if (width > 800) {
+                          int crossAxisCount = width > 1200 ? 3 : 2;
+                          double spacing = 16.0;
+                          double availableWidth = width - 32 - (spacing * (crossAxisCount - 1));
+                          double cardWidth = (availableWidth / crossAxisCount) - 0.5;
+
+                          return SingleChildScrollView(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            child: Wrap(
+                              spacing: spacing,
+                              runSpacing: spacing,
+                              children: filtered.map((order) => SizedBox(
+                                width: cardWidth,
+                                child: _buildOrderCard(context, order, isDark),
+                              )).toList(),
+                            ),
+                          );
+                        }
+
+                        return ListView.builder(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          itemCount: filtered.length,
+                          itemBuilder: (context, index) => _buildOrderCard(context, filtered[index], isDark),
+                        );
+                      }
                     );
                   },
                   loading: () => Center(child: CircularProgressIndicator(color: isDark ? Colors.white : Colors.black)),
@@ -225,7 +249,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                       ],
                     ),
                   ),
-                  _buildStatusBadge(order.status ?? 'UNKNOWN'),
+                  _buildStatusBadge(order),
                 ],
               ),
             ),
@@ -364,7 +388,9 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                               fontSize: 12,
                               fontWeight: order.callRepName != null ? FontWeight.w600 : FontWeight.normal,
                               fontStyle: order.callRepName != null ? FontStyle.normal : FontStyle.italic,
-                              color: order.callRepName != null ? Colors.white : Colors.white.withOpacity(0.4),
+                              color: order.callRepName != null 
+                                  ? (isDark ? Colors.white : Colors.black) 
+                                  : (isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
                             ),
                           ),
                         ),
@@ -404,11 +430,82 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                         Text('Discount: -₦${NumberFormat('#,###').format(order.discount ?? 0)}', style: const TextStyle(fontSize: 12, color: Colors.redAccent, fontWeight: FontWeight.w500)),
                       ]),
                     ),
-                     // ── No Action Buttons Here (View Only) ──
-            const SizedBox(height: 10),
-          ],
-        ),
-      ),
+                ],
+              ),
+            ),
+
+            // ── Action Buttons ──
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Column(
+                children: [
+                  // WhatsApp share
+                  _actionButton(
+                    icon: Icons.chat_rounded,
+                    label: 'Share Details via WhatsApp',
+                    color: const Color(0xFF10B981),
+                    onTap: () => _openWhatsApp(order, name, rawPhone),
+                  ),
+                  const SizedBox(height: 8),
+                  // 3-button row: Cancel | Schedule | Confirm
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _actionButton(
+                          icon: Icons.cancel_outlined,
+                          label: 'Cancel',
+                          color: const Color(0xFFEF4444),
+                          onTap: () => _showCancelDialog(order),
+                          compact: true,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _actionButton(
+                          icon: Icons.calendar_today_rounded,
+                          label: 'Reschedule',
+                          color: const Color(0xFF3B82F6),
+                          onTap: () => _showScheduleDialog(order),
+                          compact: true,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: _isLoading ? null : () => _confirmOrder(order),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF10B981),
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: [BoxShadow(color: const Color(0xFF10B981).withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 2))],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (_isLoading)
+                                  const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                                else
+                                  const Icon(Icons.check_circle_rounded, size: 14, color: Colors.white),
+                                const SizedBox(width: 4),
+                                const Flexible(
+                                  child: Text(
+                                    'Confirm',
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 1,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -446,6 +543,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
   Color _getStatusColor(String status) {
     switch (status.toUpperCase()) {
       case 'NEW': return const Color(0xFF3B82F6);
+      case 'SCHEDULED': return const Color(0xFF3B82F6); // Blue for scheduled
       case 'CONFIRMED': return const Color(0xFFF59E0B);
       case 'PACKED': return const Color(0xFF8B5CF6);
       case 'ASSIGNED': return const Color(0xFF06B6D4);
@@ -457,7 +555,12 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
     }
   }
 
-  Widget _buildStatusBadge(String status) {
+  Widget _buildStatusBadge(Order order) {
+    String status = order.status ?? 'UNKNOWN';
+    if (status == 'NEW' && order.scheduledDate != null) {
+      status = 'SCHEDULED';
+    }
+    
     Color badgeColor = _getStatusColor(status);
     String label = status.replaceAll('_', ' ');
     return Container(
@@ -465,5 +568,295 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
       decoration: BoxDecoration(color: badgeColor.withOpacity(0.2), borderRadius: BorderRadius.circular(20), border: Border.all(color: badgeColor.withOpacity(0.4))),
       child: Text(label, style: TextStyle(color: badgeColor, fontWeight: FontWeight.bold, fontSize: 10, letterSpacing: 0.5)),
     );
+  }
+
+  Widget _actionButton({required IconData icon, required String label, required Color color, required VoidCallback onTap, bool compact = false}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: compact ? null : double.infinity,
+        padding: EdgeInsets.symmetric(vertical: 10, horizontal: compact ? 0 : 0),
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: color.withOpacity(0.35)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 14, color: color),
+            SizedBox(width: compact ? 4 : 8),
+            Flexible(
+              child: Text(
+                label,
+                style: TextStyle(fontSize: compact ? 11 : 13, fontWeight: FontWeight.w600, color: color),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Actions ──
+  Future<void> _confirmOrder(Order order) async {
+    setState(() => _isLoading = true);
+    try {
+      await Supabase.instance.client
+          .from('orders')
+          .update({'status': 'CONFIRMED'})
+          .eq('id', order.id);
+      ref.invalidate(ordersProvider);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('✅ Order confirmed and moved to dispatch!'),
+            backgroundColor: const Color(0xFF10B981),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('❌ Failed: $e'),
+            backgroundColor: Colors.redAccent,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        );
+      }
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  void _showCancelDialog(Order order) {
+    final isDark = ref.read(themeProvider) == ThemeMode.dark;
+    final reasonController = TextEditingController();
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1A1A2E).withOpacity(0.95),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            border: Border.all(color: Colors.white.withOpacity(0.1)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Cancel Order', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.redAccent)),
+              const SizedBox(height: 16),
+              Text('Reason for Cancellation', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: isDark ? Colors.white70 : Colors.black87)),
+              const SizedBox(height: 8),
+              TextField(
+                controller: reasonController,
+                maxLines: 3,
+                style: TextStyle(color: isDark ? Colors.white : Colors.black),
+                decoration: InputDecoration(
+                  hintText: 'e.g. Customer changed mind, unreachable...',
+                  hintStyle: TextStyle(color: isDark ? Colors.white.withOpacity(0.3) : Colors.black.withOpacity(0.3)),
+                  filled: true,
+                  fillColor: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.08),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => Navigator.pop(ctx),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white.withOpacity(0.2))),
+                        child: const Center(child: Text('Close', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600))),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () async {
+                        if (reasonController.text.trim().isEmpty) return;
+                        Navigator.pop(ctx);
+                        try {
+                          await Supabase.instance.client.from('orders').update({
+                            'status': 'CANCELLED',
+                            'cancel_reason': reasonController.text.trim(),
+                          }).eq('id', order.id);
+                          ref.invalidate(ordersProvider);
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: const Text('Order cancelled.'), backgroundColor: Colors.redAccent, behavior: SnackBarBehavior.floating, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))));
+                          }
+                        } catch (e) {
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed: $e'), backgroundColor: Colors.redAccent));
+                          }
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        decoration: BoxDecoration(color: Colors.redAccent, borderRadius: BorderRadius.circular(10)),
+                        child: const Center(child: Text('Confirm Cancel', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showScheduleDialog(Order order) {
+    final isDark = ref.read(themeProvider) == ThemeMode.dark;
+    DateTime? selectedDate;
+    final commentController = TextEditingController();
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1A1A2E).withOpacity(0.95),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            border: Border.all(color: Colors.white.withOpacity(0.1)),
+          ),
+          child: StatefulBuilder(
+            builder: (ctx, setSheetState) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
+                  children: [
+                    Icon(Icons.calendar_today_rounded, size: 20, color: Color(0xFF3B82F6)),
+                    SizedBox(width: 8),
+                    Text('Reschedule Follow-up', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF3B82F6))),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                GestureDetector(
+                  onTap: () async {
+                    final date = await showDatePicker(context: ctx, firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 365)));
+                    if (date != null) {
+                      final time = await showTimePicker(context: ctx, initialTime: TimeOfDay.now());
+                      if (time != null) {
+                        setSheetState(() {
+                          selectedDate = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+                        });
+                      }
+                    }
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white.withOpacity(0.12)),
+                    ),
+                    child: Text(
+                      selectedDate != null ? DateFormat('MMM dd, yyyy – hh:mm a').format(selectedDate!) : 'Tap to select new date & time',
+                      style: TextStyle(color: selectedDate != null ? Colors.white : Colors.white.withOpacity(0.4), fontSize: 14),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text('Comments (Optional)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: isDark ? Colors.white70 : Colors.black87)),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: commentController,
+                  maxLines: 2,
+                  style: TextStyle(color: isDark ? Colors.white : Colors.black),
+                  decoration: InputDecoration(
+                    hintText: 'e.g. Call back after 2pm...',
+                    hintStyle: TextStyle(color: Colors.white.withOpacity(0.3)),
+                    filled: true,
+                    fillColor: Colors.white.withOpacity(0.08),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => Navigator.pop(ctx),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white.withOpacity(0.2))),
+                          child: const Center(child: Text('Close', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600))),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () async {
+                          if (selectedDate == null) return;
+                          Navigator.pop(ctx);
+                          try {
+                            await Supabase.instance.client.from('orders').update({
+                              'scheduled_date': selectedDate!.toIso8601String(),
+                              'follow_up_comment': commentController.text.trim().isNotEmpty ? commentController.text.trim() : null,
+                            }).eq('id', order.id);
+                            ref.invalidate(ordersProvider);
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: const Text('📅 Order rescheduled.'), backgroundColor: const Color(0xFF3B82F6), behavior: SnackBarBehavior.floating, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))));
+                            }
+                          } catch (e) {
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed: $e'), backgroundColor: Colors.redAccent));
+                            }
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          decoration: BoxDecoration(color: const Color(0xFF3B82F6), borderRadius: BorderRadius.circular(10)),
+                          child: const Center(child: Text('Save Schedule', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openWhatsApp(Order order, String customerName, String phone) {
+    if (phone == 'No phone') return;
+    final cleaned = _formatPhone(phone).replaceAll(RegExp(r'[^0-9]'), '');
+    final itemsText = order.orderItems.map((i) => '${i.productName}, ${i.quantity}Qty').join('\n');
+    final date = DateFormat('dd/MM/yyyy').format(DateTime.now());
+    final msg = Uri.encodeComponent(
+      'Order #${order.id.substring(0, 8)}\n'
+      '$date\n'
+      '$customerName\n'
+      '${_formatPhone(phone)}\n'
+      '${order.shippingAddress ?? ''}\n'
+      '$itemsText\n'
+      '₦${NumberFormat('#,###').format(order.totalAmount ?? 0)} (Payment on Delivery)',
+    );
+    launchUrl(Uri.parse('https://wa.me/$cleaned?text=$msg'), mode: LaunchMode.externalApplication);
   }
 }

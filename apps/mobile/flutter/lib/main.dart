@@ -27,12 +27,15 @@ void main() async {
     url: SupabaseConfig.url,
     anonKey: SupabaseConfig.anonKey,
   );
+  print('Supabase initialized successfully');
   
   // Initialize Local Notifications
   await NotificationService().initialize();
+  print('Local Notifications initialized successfully');
   
   // Initialize Offline Sync Service
   SyncService().initialize();
+  print('Sync Service initialized successfully');
 
   NotificationService().onNotificationReceived = (id, title, body, orderId) {
     container.read(notificationsProvider.notifier).addNotification(
@@ -50,6 +53,7 @@ void main() async {
     }
   });
 
+  print('Calling runApp now...');
   runApp(
     UncontrolledProviderScope(
       container: container,

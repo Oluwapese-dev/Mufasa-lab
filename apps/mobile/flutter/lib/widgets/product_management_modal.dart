@@ -1,4 +1,4 @@
-﻿import 'dart:typed_data';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -132,8 +132,14 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
 
       if (isNew) {
         ref.read(warehouseActionsProvider.notifier).createProduct(newProduct);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Product created successfully!'), backgroundColor: Colors.green),
+        );
       } else {
         ref.read(warehouseActionsProvider.notifier).updateProduct(newProduct);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Product edited successfully!'), backgroundColor: Colors.green),
+        );
       }
 
       Navigator.of(context).pop();

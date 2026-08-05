@@ -105,8 +105,8 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
               Expanded(
                 child: ordersAsync.when(
                   data: (allOrders) {
-                    // Filter to only NEW orders (call center queue)
-                    final pending = allOrders.where((o) => o.status == 'NEW').where((o) {
+                    // Filter to only NEW orders (call center queue) that are NOT scheduled
+                    final pending = allOrders.where((o) => o.status == 'NEW' && o.scheduledDate == null).where((o) {
                       if (_searchQuery.isEmpty) return true;
                       final q = _searchQuery.toLowerCase();
                       return o.id.toLowerCase().contains(q) ||
@@ -132,13 +132,19 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                     return LayoutBuilder(
                       builder: (context, constraints) {
                         if (constraints.maxWidth > 800) {
+                          int crossAxisCount = constraints.maxWidth > 1200 ? 3 : 2;
+                          double spacing = 16.0;
+                          double availableWidth = constraints.maxWidth - 32 - (spacing * (crossAxisCount - 1));
+                          double cardWidth = (availableWidth / crossAxisCount) - 0.5; // slight subtraction to prevent wrapping due to rounding
+
                           return SingleChildScrollView(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Wrap(
-                              spacing: 16,
-                              runSpacing: 16,
+                              spacing: spacing,
+                              runSpacing: spacing,
+                              alignment: WrapAlignment.start,
                               children: pending.map((order) => SizedBox(
-                                width: (constraints.maxWidth - 32 - 16) / 2.01,
+                                width: cardWidth,
                                 child: _buildCallCenterCard(context, order, isDark),
                               )).toList(),
                             ),

@@ -799,7 +799,24 @@ class _HubItemCardState extends ConsumerState<_HubItemCard> {
                   ),
                 ],
               ),
-              const Spacer(),
+              if (widget.product.imageUrl != null && widget.product.imageUrl!.isNotEmpty)
+                Expanded(
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.network(
+                          widget.product.imageUrl!,
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) => Icon(Icons.broken_image, size: 40, color: widget.isDark ? Colors.white24 : Colors.black26),
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                const Spacer(),
               Text(
                 widget.product.name, 
                 maxLines: 2,
@@ -938,7 +955,24 @@ class _PartnerItemCardState extends State<_PartnerItemCard> {
                     ),
                 ],
               ),
-              const Spacer(),
+              if (widget.product.imageUrl != null && widget.product.imageUrl!.isNotEmpty)
+                Expanded(
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.network(
+                          widget.product.imageUrl!,
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) => Icon(Icons.broken_image, size: 40, color: widget.isDark ? Colors.white24 : Colors.black26),
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                const Spacer(),
               Text(
                 widget.product.name, 
                 maxLines: 2,

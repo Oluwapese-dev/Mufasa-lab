@@ -1,6 +1,9 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
+import 'ffi_stub.dart' if (dart.library.io) 'ffi_desktop.dart';
 import '../models/product.dart';
 
 class LocalDatabaseService {
@@ -17,8 +20,22 @@ class LocalDatabaseService {
   }
 
   Future<Database> _initDb() async {
-    final dbPath = await getDatabasesPath();
-    final path = join(dbPath, 'mufasa_offline.db');
+    if (kIsWeb) {
+      databaseFactory = databaseFactoryFfiWeb;
+    } else if (defaultTargetPlatform == TargetPlatform.windows || 
+               defaultTargetPlatform == TargetPlatform.linux || 
+               defaultTargetPlatform == TargetPlatform.macOS) {
+      sqfliteFfiInit();
+      databaseFactory = databaseFactoryFfi;
+    }
+
+    String path;
+    if (kIsWeb) {
+      path = 'mufasa_offline.db';
+    } else {
+      final dbPath = await getDatabasesPath();
+      path = join(dbPath, 'mufasa_offline.db');
+    }
 
     return await openDatabase(
       path,

@@ -146,23 +146,31 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
 
                     final width = MediaQuery.of(context).size.width;
                     if (width > 800) {
-                      return GridView.builder(
+                      int crossAxisCount = width > 1200 ? 3 : 2;
+                      double spacing = 16.0;
+                      double availableWidth = width - 32 - (spacing * (crossAxisCount - 1));
+                      double cardWidth = (availableWidth / crossAxisCount) - 0.5;
+
+                      return SingleChildScrollView(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: width > 1200 ? 3 : 2,
-                          crossAxisSpacing: 16,
-                          mainAxisSpacing: 16,
-                          mainAxisExtent: 400, // Fixed height for order cards in grid
+                        child: Wrap(
+                          spacing: spacing,
+                          runSpacing: spacing,
+                          children: filtered.map((order) => SizedBox(
+                            width: cardWidth,
+                            child: _buildOrderCard(context, order, isDark),
+                          )).toList(),
                         ),
-                        itemCount: filtered.length,
-                        itemBuilder: (context, index) => _buildOrderCard(context, filtered[index], isDark, isGrid: true),
                       );
                     }
 
                     return ListView.builder(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       itemCount: filtered.length,
-                      itemBuilder: (context, index) => _buildOrderCard(context, filtered[index], isDark, isGrid: false),
+                      itemBuilder: (context, index) => Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: _buildOrderCard(context, filtered[index], isDark),
+                      ),
                     );
                   },
                   loading: () => Center(child: CircularProgressIndicator(color: isDark ? Colors.white : Colors.black)),
@@ -176,7 +184,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     );
   }
 
-  Widget _buildOrderCard(BuildContext context, Order order, bool isDark, {bool isGrid = false}) {
+  Widget _buildOrderCard(BuildContext context, Order order, bool isDark) {
     final customer = order.customer;
     final name = customer?.fullName ?? 'Valued Customer';
     final rawPhone = customer?.phone ?? customer?.whatsapp ?? 'No phone';
@@ -185,11 +193,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     final items = order.orderItems;
     final dateStr = order.createdAt != null ? DateFormat('MMM dd, yyyy').format(order.createdAt!) : '—';
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: isGrid ? 0 : 16),
-      child: GlassContainer(
-        padding: EdgeInsets.zero,
-        borderRadius: BorderRadius.circular(16),
+    return GlassContainer(
+      padding: EdgeInsets.zero,
+      borderRadius: BorderRadius.circular(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -214,7 +220,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                       ],
                     ),
                   ),
-                  _buildStatusBadge(order.status ?? 'UNKNOWN'),
+                  _buildStatusBadge(context, order),
                 ],
               ),
             ),
@@ -402,7 +408,6 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       ),
           ],
         ),
-      ),
     );
   }
 
@@ -437,6 +442,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   Color _getStatusColor(String status) {
     switch (status.toUpperCase()) {
       case 'NEW': return const Color(0xFF3B82F6);
+      case 'SCHEDULED': return const Color(0xFF3B82F6); // Blue for scheduled
       case 'CONFIRMED': return const Color(0xFFF59E0B);
       case 'PACKED': return const Color(0xFF8B5CF6);
       case 'ASSIGNED': return const Color(0xFF06B6D4);
@@ -448,7 +454,12 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     }
   }
 
-  Widget _buildStatusBadge(String status) {
+  Widget _buildStatusBadge(BuildContext context, Order order) {
+    String status = order.status ?? 'UNKNOWN';
+    if (status == 'NEW' && order.scheduledDate != null) {
+      status = 'SCHEDULED';
+    }
+    
     Color badgeColor = _getStatusColor(status);
     String label = status.replaceAll('_', ' ');
     return Container(
