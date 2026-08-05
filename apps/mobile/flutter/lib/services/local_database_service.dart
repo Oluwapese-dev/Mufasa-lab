@@ -34,9 +34,10 @@ class LocalDatabaseService {
             cost_price REAL,
             sale_price REAL,
             stock_quantity INTEGER,
-            reorder_point INTEGER,
             is_active INTEGER,
-            tags TEXT
+            type TEXT,
+            content_quantity INTEGER,
+            image_url TEXT
           )
         ''');
 
@@ -70,9 +71,10 @@ class LocalDatabaseService {
           'cost_price': product.costPrice,
           'sale_price': product.salePrice,
           'stock_quantity': product.stockQuantity,
-          'reorder_point': product.reorderPoint,
-          'is_active': product.isActive ? 1 : 0,
-          'tags': jsonEncode(product.tags),
+          'is_active': (product.isActive ?? true) ? 1 : 0,
+          'type': product.type,
+          'content_quantity': product.contentQuantity,
+          'image_url': product.imageUrl,
         },
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
@@ -94,9 +96,10 @@ class LocalDatabaseService {
         costPrice: maps[i]['cost_price'],
         salePrice: maps[i]['sale_price'],
         stockQuantity: maps[i]['stock_quantity'],
-        reorderPoint: maps[i]['reorder_point'],
         isActive: maps[i]['is_active'] == 1,
-        tags: maps[i]['tags'] != null ? List<String>.from(jsonDecode(maps[i]['tags'])) : [],
+        type: maps[i]['type'],
+        contentQuantity: maps[i]['content_quantity'],
+        imageUrl: maps[i]['image_url'],
       );
     });
   }
