@@ -20,8 +20,11 @@ final partnerDeliveriesProvider = FutureProvider<List<Order>>((ref) async {
   return (response as List).map((json) => Order.fromJson(json)).toList();
 });
 
-class DeliveryActionsNotifier extends StateNotifier<bool> {
-  DeliveryActionsNotifier() : super(false);
+class DeliveryActionsNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    return false;
+  }
 
   Future<void> updateDeliveryStatus(String orderId, String status, String? reason, Ref ref) async {
     state = true;
@@ -87,6 +90,6 @@ class DeliveryActionsNotifier extends StateNotifier<bool> {
   }
 }
 
-final deliveryActionsProvider = StateNotifierProvider<DeliveryActionsNotifier, bool>((ref) {
+final deliveryActionsProvider = NotifierProvider<DeliveryActionsNotifier, bool>(() {
   return DeliveryActionsNotifier();
 });
