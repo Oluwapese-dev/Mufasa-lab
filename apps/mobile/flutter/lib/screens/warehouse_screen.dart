@@ -8,6 +8,9 @@ import '../models/partner_inventory.dart';
 import '../widgets/stock_transfer_modal.dart';
 import '../widgets/stock_adjustment_modal.dart';
 import '../widgets/glass_container.dart';
+import '../widgets/dashboard_drawer.dart';
+import '../widgets/dashboard_app_bar.dart';
+import '../widgets/app_background.dart';
 
 class WarehouseScreen extends ConsumerStatefulWidget {
   const WarehouseScreen({super.key});
@@ -28,87 +31,119 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
     final isDark = ref.watch(themeProvider) == ThemeMode.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
-      body: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Elegant Glass Sidebar
-          Container(
-            width: 280,
-            margin: const EdgeInsets.all(16),
-            child: GlassContainer(
-              padding: const EdgeInsets.all(20),
-              borderRadius: BorderRadius.circular(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.inventory_2_rounded, 
-                           color: isDark ? Colors.blueAccent : Colors.blue.shade700, 
-                           size: 28),
-                      const SizedBox(width: 12),
-                      Text(
-                        'Locations',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: isDark ? Colors.white : Colors.black87,
+      appBar: const DashboardAppBar(title: 'Warehouse & Inventory'),
+      drawer: const DashboardDrawer(currentRoute: 'warehouse'),
+      extendBodyBehindAppBar: true,
+      body: AppBackground(
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isDesktop = constraints.maxWidth >= 900;
+              
+              Widget locationFilter = GlassContainer(
+                padding: const EdgeInsets.all(20),
+                borderRadius: BorderRadius.circular(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.inventory_2_rounded, 
+                             color: isDark ? Colors.blueAccent : Colors.blue.shade700, 
+                             size: 28),
+                        const SizedBox(width: 12),
+                        Text(
+                          'Locations',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: isDark ? Colors.white : Colors.black87,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 32),
-                  _buildSidebarItem(
-                    title: 'Internal Hub',
-                    icon: Icons.home_work_rounded,
-                    isSelected: _selectedPartnerId == null,
-                    isDark: isDark,
-                    onTap: () => setState(() => _selectedPartnerId = null),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    'LOGISTICS PARTNERS',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.2,
-                      color: isDark ? Colors.white54 : Colors.black54,
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  Expanded(
-                    child: partnersAsync.when(
-                      data: (partners) => ListView.separated(
-                        itemCount: partners.length,
-                        separatorBuilder: (c, i) => const SizedBox(height: 8),
-                        itemBuilder: (context, index) {
-                          final p = partners[index];
-                          return _buildSidebarItem(
+                    const SizedBox(height: 32),
+                    _buildSidebarItem(
+                      title: 'Internal Hub',
+                      icon: Icons.home_work_rounded,
+                      isSelected: _selectedPartnerId == null,
+                      isDark: isDark,
+                      onTap: () => setState(() => _selectedPartnerId = null),
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      'LOGISTICS PARTNERS',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.2,
+                        color: isDark ? Colors.white54 : Colors.black54,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Expanded(
+                      child: partnersAsync.when(
+                        data: (partners) => ListView.separated(
+                          itemCount: partners.length,
+                          separatorBuilder: (c, i) => const SizedBox(height: 8),
+                          itemBuilder: (context, index) {
+                            final p = partners[index];
+                            return _buildSidebarItem(
+                              title: p.companyName,
+                              icon: Icons.local_shipping_rounded,
+                              isSelected: _selectedPartnerId == p.id,
+                              isDark: isDark,
+                              onTap: () => setState(() => _selectedPartnerId = p.id),
+                            );
+                          },
+                        ),
+                        loading: () => const Center(child: CircularProgressIndicator()),
+                        error: (e, st) => Center(child: Text('Error: $e')),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+
+              Widget locationFilterMobile = GlassContainer(
+                padding: const EdgeInsets.all(12),
+                borderRadius: BorderRadius.circular(16),
+                margin: const EdgeInsets.only(bottom: 16),
+                child: partnersAsync.when(
+                  data: (partners) => SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _buildMobileFilterChip(
+                          title: 'Internal Hub',
+                          icon: Icons.home_work_rounded,
+                          isSelected: _selectedPartnerId == null,
+                          isDark: isDark,
+                          onTap: () => setState(() => _selectedPartnerId = null),
+                        ),
+                        const SizedBox(width: 8),
+                        ...partners.map((p) => Padding(
+                          padding: const EdgeInsets.only(right: 8.0),
+                          child: _buildMobileFilterChip(
                             title: p.companyName,
                             icon: Icons.local_shipping_rounded,
                             isSelected: _selectedPartnerId == p.id,
                             isDark: isDark,
                             onTap: () => setState(() => _selectedPartnerId = p.id),
-                          );
-                        },
-                      ),
-                      loading: () => const Center(child: CircularProgressIndicator()),
-                      error: (e, st) => Center(child: Text('Error: $e')),
+                          ),
+                        )).toList(),
+                      ],
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-          
-          // Main Content Area
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 16, 24, 16),
-              child: Column(
+                  loading: () => const Center(child: CircularProgressIndicator()),
+                  error: (e, st) => const Text('Error loading locations'),
+                ),
+              );
+
+              Widget mainContent = Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (!isDesktop) locationFilterMobile,
                   // Top Header & Search
                   GlassContainer(
                     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -130,12 +165,12 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                         if (_selectedPartnerId == null)
                           ElevatedButton.icon(
                             icon: const Icon(Icons.add_rounded),
-                            label: const Text('Add Product'),
+                            label: isDesktop ? const Text('Add Product') : const SizedBox.shrink(),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.blueAccent,
                               foregroundColor: Colors.white,
                               elevation: 0,
-                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+                              padding: EdgeInsets.symmetric(horizontal: isDesktop ? 24 : 16, vertical: 18),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                             ),
                             onPressed: () {
@@ -185,9 +220,9 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                             }
 
                             return GridView.builder(
-                              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                                maxCrossAxisExtent: 400,
-                                childAspectRatio: 1.2,
+                              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                                maxCrossAxisExtent: isDesktop ? 400 : constraints.maxWidth,
+                                childAspectRatio: isDesktop ? 1.2 : 1.3,
                                 crossAxisSpacing: 20,
                                 mainAxisSpacing: 20,
                               ),
@@ -215,10 +250,34 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                     ),
                   ),
                 ],
-              ),
-            ),
+              );
+
+              if (isDesktop) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 280,
+                      margin: const EdgeInsets.all(16),
+                      child: locationFilter,
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 16, 24, 16),
+                        child: mainContent,
+                      ),
+                    ),
+                  ],
+                );
+              } else {
+                return Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: mainContent,
+                );
+              }
+            },
           ),
-        ],
+        ),
       ),
     );
   }
@@ -274,6 +333,56 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
       ),
     );
   }
+
+  Widget _buildMobileFilterChip({
+    required String title,
+    required IconData icon,
+    required bool isSelected,
+    required bool isDark,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+        decoration: BoxDecoration(
+          color: isSelected 
+              ? (isDark ? Colors.blueAccent.withOpacity(0.2) : Colors.blue.withOpacity(0.1)) 
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected 
+                ? (isDark ? Colors.blueAccent.withOpacity(0.5) : Colors.blue.withOpacity(0.3))
+                : (isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05)),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon, 
+              color: isSelected 
+                  ? (isDark ? Colors.blueAccent : Colors.blue.shade700) 
+                  : (isDark ? Colors.white54 : Colors.black54),
+              size: 16,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              title,
+              style: TextStyle(
+                color: isSelected 
+                    ? (isDark ? Colors.white : Colors.blue.shade800)
+                    : (isDark ? Colors.white70 : Colors.black87),
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _HubItemCard extends StatefulWidget {
@@ -302,9 +411,6 @@ class _HubItemCardState extends State<_HubItemCard> {
         child: GlassContainer(
           padding: const EdgeInsets.all(20.0),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: widget.isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05),
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -426,9 +532,6 @@ class _PartnerItemCardState extends State<_PartnerItemCard> {
         child: GlassContainer(
           padding: const EdgeInsets.all(20.0),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: widget.isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05),
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
