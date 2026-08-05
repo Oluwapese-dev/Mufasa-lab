@@ -67,6 +67,7 @@ class DashboardDrawer extends ConsumerWidget {
     final isDark = themeMode == ThemeMode.dark;
     final authProfile = ref.watch(authProfileProvider).asData?.value;
     final isAuthorizedForPartners = authProfile?.role == 'SUPER_ADMIN' || authProfile?.role == 'OPERATIONS_MANAGER';
+    final isSuperAdmin = authProfile?.role == 'SUPER_ADMIN';
     final isPartner = authProfile?.role == 'PARTNER_USER' || authProfile?.logisticsPartnerId != null;
 
     return Drawer(
@@ -251,6 +252,18 @@ class DashboardDrawer extends ConsumerWidget {
                           )
                         ),
                         onTap: () => _navigateTo(context, 'audit_logs', '/audit_logs'),
+                      ),
+                    if (isSuperAdmin)
+                      ListTile(
+                        leading: Icon(Icons.settings_rounded, color: Theme.of(context).iconTheme.color),
+                        title: Text(
+                          'Platform Settings', 
+                          style: TextStyle(
+                            color: Theme.of(context).textTheme.bodyLarge?.color,
+                            fontWeight: currentRoute == 'settings' ? FontWeight.bold : FontWeight.normal
+                          )
+                        ),
+                        onTap: () => _navigateTo(context, 'settings', '/settings'),
                       ),
                   ],
                 ),
