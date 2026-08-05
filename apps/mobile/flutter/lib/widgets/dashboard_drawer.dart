@@ -163,6 +163,17 @@ class DashboardDrawer extends ConsumerWidget {
                       ),
                       onTap: () => _navigateTo(context, 'call_center', '/call-center'),
                     ),
+                    ListTile(
+                      leading: Icon(Icons.event_note_rounded, color: Theme.of(context).iconTheme.color),
+                      title: Text(
+                        'Scheduled Orders', 
+                        style: TextStyle(
+                          color: Theme.of(context).textTheme.bodyLarge?.color,
+                          fontWeight: currentRoute == 'scheduled' ? FontWeight.bold : FontWeight.normal
+                        )
+                      ),
+                      onTap: () => _navigateTo(context, 'scheduled', '/scheduled'),
+                    ),
 
                     _buildSectionHeader('Operations & Logistics', isDark),
                     ListTile(
@@ -175,17 +186,6 @@ class DashboardDrawer extends ConsumerWidget {
                         )
                       ),
                       onTap: () => _navigateTo(context, 'warehouse', '/warehouse'),
-                    ),
-                    ListTile(
-                      leading: Icon(Icons.event_note_rounded, color: Theme.of(context).iconTheme.color),
-                      title: Text(
-                        'Scheduled Orders', 
-                        style: TextStyle(
-                          color: Theme.of(context).textTheme.bodyLarge?.color,
-                          fontWeight: currentRoute == 'scheduled' ? FontWeight.bold : FontWeight.normal
-                        )
-                      ),
-                      onTap: () => _navigateTo(context, 'scheduled', '/scheduled'),
                     ),
                     ListTile(
                       leading: const Icon(Icons.warning_amber_rounded, color: Colors.redAccent),
