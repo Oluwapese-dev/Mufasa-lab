@@ -353,7 +353,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                               fontSize: 12,
                               fontWeight: order.callRepName != null ? FontWeight.w600 : FontWeight.normal,
                               fontStyle: order.callRepName != null ? FontStyle.normal : FontStyle.italic,
-                              color: order.callRepName != null ? Colors.white : Colors.white.withOpacity(0.4),
+                              color: order.callRepName != null 
+                                  ? (isDark ? Colors.white : Colors.black) 
+                                  : (isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
                             ),
                           ),
                         ),
