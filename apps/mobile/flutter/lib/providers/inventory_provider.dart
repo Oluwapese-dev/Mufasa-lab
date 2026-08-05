@@ -249,6 +249,54 @@ class WarehouseActionsNotifier extends AsyncNotifier<void> {
     });
   }
 
+  Future<void> recallStock(String productId, String partnerId, int quantity) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      final client = Supabase.instance.client;
+      
+      final partnerInvRes = await client
+          .from('partner_inventory')
+          .select()
+          .eq('logistics_partner_id', partnerId)
+          .eq('product_id', productId)
+          .maybeSingle();
+          
+      if (partnerInvRes == null || partnerInvRes['stock_quantity'] < quantity) {
+        throw Exception('Not enough stock at Partner.');
+      }
+      
+      final currentPartnerStock = partnerInvRes['stock_quantity'] as int;
+      await client
+          .from('partner_inventory')
+          .update({'stock_quantity': currentPartnerStock - quantity})
+          .eq('id', partnerInvRes['id']);
+
+      final productRes = await client
+          .from('products')
+          .select('stock_quantity')
+          .eq('id', productId)
+          .single();
+          
+      final hubStock = productRes['stock_quantity'] as int;
+      await client
+          .from('products')
+          .update({'stock_quantity': hubStock + quantity})
+          .eq('id', productId);
+      
+      await client.from('inventory_movements').insert({
+        'product_id': productId,
+        'type': 'RECALL',
+        'quantity': quantity,
+        'location': partnerId,
+        'reference': 'Recalled from Partner to Hub'
+      });
+
+      ref.invalidate(productsProvider);
+      ref.invalidate(partnerInventoriesProvider);
+      ref.invalidate(inventoryMovementsProvider);
+    });
+  }
+
   Future<void> adjustStock(String productId, String type, int quantity, String? notes) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {

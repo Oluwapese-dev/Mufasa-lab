@@ -6,6 +6,7 @@ import '../models/product.dart';
 import '../models/logistics_partner.dart';
 import '../models/partner_inventory.dart';
 import '../widgets/stock_transfer_modal.dart';
+import '../widgets/stock_recall_modal.dart';
 import '../widgets/stock_adjustment_modal.dart';
 import '../widgets/product_management_modal.dart';
 import '../widgets/glass_container.dart';
@@ -283,6 +284,17 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                                   else if (m.type == 'EDIT') typeColor = Colors.teal;
                                   else if (m.type == 'ARCHIVE') typeColor = Colors.redAccent;
 
+                                  String locationName = m.location ?? 'N/A';
+                                  if (m.location != 'HUB' && m.location != null) {
+                                    partnersAsync.whenData((partners) {
+                                      final p = partners.firstWhere(
+                                        (p) => p.id == m.location, 
+                                        orElse: () => LogisticsPartner(id: '', companyName: m.location!, contactPerson: '', contactEmail: '', contactPhone: '')
+                                      );
+                                      if (p.id.isNotEmpty) locationName = p.companyName;
+                                    });
+                                  }
+
                                   return Container(
                                     padding: const EdgeInsets.all(16),
                                     decoration: BoxDecoration(
@@ -328,7 +340,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                                           children: [
                                             const Icon(Icons.location_on_rounded, size: 14, color: Colors.grey),
                                             const SizedBox(width: 4),
-                                            Text(m.location ?? 'N/A', style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 12)),
+                                            Text(locationName, style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 12)),
                                             if (m.reference != null && m.reference!.isNotEmpty) ...[
                                               const SizedBox(width: 12),
                                               const Icon(Icons.receipt_long_rounded, size: 14, color: Colors.grey),
@@ -367,6 +379,17 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                                       else if (m.type == 'EDIT') typeColor = Colors.teal;
                                       else if (m.type == 'ARCHIVE') typeColor = Colors.redAccent;
 
+                                      String locationName = m.location ?? 'N/A';
+                                      if (m.location != 'HUB' && m.location != null) {
+                                        partnersAsync.whenData((partners) {
+                                          final p = partners.firstWhere(
+                                            (p) => p.id == m.location, 
+                                            orElse: () => LogisticsPartner(id: '', companyName: m.location!, contactPerson: '', contactEmail: '', contactPhone: '')
+                                          );
+                                          if (p.id.isNotEmpty) locationName = p.companyName;
+                                        });
+                                      }
+
                                       return DataRow(
                                         cells: [
                                           DataCell(Text(DateFormat('MMM d, yyyy HH:mm').format(m.createdAt), style: TextStyle(color: isDark ? Colors.white70 : Colors.black87))),
@@ -387,7 +410,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               mainAxisAlignment: MainAxisAlignment.center,
                                               children: [
-                                                Text(m.location ?? 'N/A', style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 13)),
+                                                Text(locationName, style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 13)),
                                                 if (m.reference != null && m.reference!.isNotEmpty)
                                                   Text(m.reference!, style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 11)),
                                               ],
@@ -927,20 +950,41 @@ class _PartnerItemCardState extends State<_PartnerItemCard> {
                 )
               ),
               SizedBox(height: widget.isMobile ? 8 : 16),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('PARTNER STOCK', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1, color: widget.isDark ? Colors.white54 : Colors.black54)),
-                  Text(
-                    '${widget.inventory.stockQuantity}', 
-                    style: TextStyle(
-                      fontSize: widget.isMobile ? 24 : 32, 
-                      fontWeight: FontWeight.w900,
-                      color: isLowStock ? Colors.orange : (widget.isDark ? Colors.white : Colors.black87),
-                    ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('PARTNER STOCK', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1, color: widget.isDark ? Colors.white54 : Colors.black54)),
+                          Text(
+                            '${widget.inventory.stockQuantity}', 
+                            style: TextStyle(
+                              fontSize: widget.isMobile ? 24 : 32, 
+                              fontWeight: FontWeight.w900,
+                              color: isLowStock ? Colors.orange : (widget.isDark ? Colors.white : Colors.black87),
+                            ),
+                          ),
+                        ],
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.call_received_rounded),
+                        color: Colors.purpleAccent,
+                        tooltip: 'Recall Stock',
+                        iconSize: widget.isMobile ? 20 : 24,
+                        padding: const EdgeInsets.all(4),
+                        constraints: const BoxConstraints(),
+                        style: IconButton.styleFrom(backgroundColor: Colors.purpleAccent.withValues(alpha: 0.1)),
+                        onPressed: () {
+                          showDialog(
+                            context: context,
+                            builder: (context) => StockRecallModal(product: widget.product, inventory: widget.inventory),
+                          );
+                        },
+                      ),
+                    ],
                   ),
-                ],
-              ),
             ],
           ),
         ),
