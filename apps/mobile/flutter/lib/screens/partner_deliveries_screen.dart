@@ -13,7 +13,8 @@ class PartnerDeliveriesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final deliveriesState = ref.watch(partnerDeliveriesProvider);
+    final partnerId = ModalRoute.of(context)?.settings.arguments as String?;
+    final deliveriesState = ref.watch(partnerDeliveriesProvider(partnerId));
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -29,13 +30,13 @@ class PartnerDeliveriesScreen extends ConsumerWidget {
               }
 
               return RefreshIndicator(
-                onRefresh: () async => ref.refresh(partnerDeliveriesProvider),
+                onRefresh: () async => ref.refresh(partnerDeliveriesProvider(partnerId)),
                 child: ListView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: orders.length,
                   itemBuilder: (context, index) {
                     final order = orders[index];
-                    return _DeliveryCard(order: order);
+                    return _DeliveryCard(order: order, selectedPartnerId: partnerId);
                   },
                 ),
               );
@@ -51,7 +52,8 @@ class PartnerDeliveriesScreen extends ConsumerWidget {
 
 class _DeliveryCard extends ConsumerWidget {
   final Order order;
-  const _DeliveryCard({required this.order});
+  final String? selectedPartnerId;
+  const _DeliveryCard({required this.order, this.selectedPartnerId});
 
   void _updateStatus(BuildContext context, WidgetRef ref, String newStatus, {String? reason}) async {
     try {
@@ -93,9 +95,85 @@ class _DeliveryCard extends ConsumerWidget {
     );
   }
 
+  void _showReassignDialog(BuildContext context, WidgetRef ref) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Theme.of(context).cardColor,
+        title: const Text('Reassign Order'),
+        content: FutureBuilder(
+          future: Supabase.instance.client.from('logistics_partners').select('id, company_name').eq('status', 'ACTIVE'),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const SizedBox(height: 50, child: Center(child: CircularProgressIndicator()));
+            }
+            if (!snapshot.hasData || (snapshot.data as List).isEmpty) {
+              return const Text('No active partners found.');
+            }
+            final partners = snapshot.data as List;
+            return DropdownButtonFormField<String>(
+              decoration: const InputDecoration(labelText: 'Select Partner'),
+              dropdownColor: Theme.of(context).cardColor,
+              items: partners.map((p) => DropdownMenuItem<String>(
+                value: p['id'].toString(),
+                child: Text(p['company_name'].toString(), style: const TextStyle(color: Colors.white)),
+              )).toList(),
+              onChanged: (val) async {
+                if (val != null) {
+                  Navigator.pop(ctx);
+                  try {
+                    await ref.read(deliveryActionsProvider.notifier).reassignOrder(order.id, val);
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Order reassigned.', style: TextStyle(color: Colors.white)), backgroundColor: Colors.green));
+                    }
+                  } catch(e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e', style: const TextStyle(color: Colors.white)), backgroundColor: Colors.red));
+                    }
+                  }
+                }
+              },
+            );
+          },
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        ],
+      ),
+    );
+  }
+
+  Future<String?> _getLastActionAuthor() async {
+    try {
+      final res = await Supabase.instance.client
+          .from('audit_logs')
+          .select('user_id')
+          .eq('entity_id', order.id)
+          .order('created_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+      
+      if (res != null && res['user_id'] != null) {
+        final staffRes = await Supabase.instance.client
+            .from('staff_profiles')
+            .select('first_name, last_name')
+            .eq('id', res['user_id'])
+            .maybeSingle();
+        if (staffRes != null) {
+          return '${staffRes['first_name']} ${staffRes['last_name']}';
+        }
+      }
+    } catch (e) {
+      // ignore
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isWorking = ref.watch(deliveryActionsProvider);
+    final authProfile = ref.watch(authProfileProvider).asData?.value;
+    final isOpsManager = authProfile?.role == 'SUPER_ADMIN' || authProfile?.role == 'OPERATIONS_MANAGER';
 
     Color statusColor;
     switch (order.status) {
@@ -140,6 +218,22 @@ class _DeliveryCard extends ConsumerWidget {
                 const SizedBox(width: 8),
                 Expanded(child: Text(order.shippingAddress ?? 'No address provided', style: const TextStyle(color: Colors.white70))),
               ]),
+              const SizedBox(height: 8),
+              FutureBuilder<String?>(
+                future: _getLastActionAuthor(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasData && snapshot.data != null) {
+                    return Row(
+                      children: [
+                        const Icon(Icons.security, color: Colors.orangeAccent, size: 16),
+                        const SizedBox(width: 8),
+                        Text('Authorized by: ${snapshot.data}', style: const TextStyle(color: Colors.orangeAccent, fontSize: 12, fontWeight: FontWeight.bold)),
+                      ],
+                    );
+                  }
+                  return const SizedBox();
+                }
+              ),
               const SizedBox(height: 16),
               
               if (isWorking)
@@ -185,7 +279,20 @@ class _DeliveryCard extends ConsumerWidget {
                     )),
                   ],
                 ),
-              ]
+              ],
+              
+              if (isOpsManager && order.status != 'DELIVERED' && order.status != 'CANCELLED' && order.status != 'RETURNED') ...[
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(side: const BorderSide(color: Colors.orangeAccent)),
+                    onPressed: () => _showReassignDialog(context, ref),
+                    icon: const Icon(Icons.swap_horiz, color: Colors.orangeAccent),
+                    label: const Text('Reassign Partner (Ops)', style: TextStyle(color: Colors.orangeAccent)),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

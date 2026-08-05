@@ -165,8 +165,10 @@ class PartnersScreen extends ConsumerWidget {
                                   ),
                                 ],
                                 const SizedBox(height: 16),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  alignment: WrapAlignment.end,
                                   children: [
                                     TextButton.icon(
                                       onPressed: () => _showAddEditModal(context, partner),
@@ -177,6 +179,22 @@ class PartnersScreen extends ConsumerWidget {
                                       onPressed: () => _deletePartner(context, ref, partner),
                                       icon: const Icon(Icons.delete, size: 16, color: Colors.red),
                                       label: const Text('Delete', style: TextStyle(color: Colors.red)),
+                                    ),
+                                    ElevatedButton.icon(
+                                      onPressed: () {
+                                        Navigator.pushNamed(
+                                          context, 
+                                          '/my_deliveries',
+                                          arguments: partner.id,
+                                        );
+                                      },
+                                      icon: const Icon(Icons.local_shipping, size: 16),
+                                      label: const Text('Deliveries'),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.blueAccent,
+                                        foregroundColor: Colors.white,
+                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                      ),
                                     ),
                                   ],
                                 ),

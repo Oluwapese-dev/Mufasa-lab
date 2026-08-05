@@ -3,9 +3,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/order.dart';
 import 'auth_provider.dart';
 
-final partnerDeliveriesProvider = FutureProvider<List<Order>>((ref) async {
+final partnerDeliveriesProvider = FutureProvider.family<List<Order>, String?>((ref, specificPartnerId) async {
   final authProfile = await ref.watch(authProfileProvider.future);
-  final partnerId = authProfile.logisticsPartnerId;
+  
+  // If specificPartnerId is provided (e.g. by Ops Manager), use it.
+  // Otherwise, fallback to the logged-in user's partner ID.
+  final partnerId = specificPartnerId ?? authProfile.logisticsPartnerId;
 
   if (partnerId == null) {
     return [];
@@ -78,6 +81,33 @@ class DeliveryActionsNotifier extends Notifier<bool> {
         'entity_type': 'DELIVERY',
         'entity_id': orderId,
         'details': {'new_status': status, 'reason': reason},
+        'user_id': Supabase.instance.client.auth.currentUser?.id,
+      });
+
+      ref.invalidate(partnerDeliveriesProvider);
+    } catch (e) {
+      rethrow;
+    } finally {
+      state = false;
+    }
+  }
+
+  Future<void> reassignOrder(String orderId, String newPartnerId) async {
+    state = true;
+    try {
+      await Supabase.instance.client
+          .from('orders')
+          .update({
+            'status': 'ASSIGNED',
+            'assigned_partner_id': newPartnerId
+          })
+          .eq('id', orderId);
+
+      await Supabase.instance.client.from('audit_logs').insert({
+        'action_type': 'REASSIGN',
+        'entity_type': 'DELIVERY',
+        'entity_id': orderId,
+        'details': {'new_partner_id': newPartnerId, 'reason': 'Manual reassignment by Operations'},
         'user_id': Supabase.instance.client.auth.currentUser?.id,
       });
 

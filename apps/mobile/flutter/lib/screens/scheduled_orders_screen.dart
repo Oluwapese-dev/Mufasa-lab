@@ -604,10 +604,45 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
   Future<void> _confirmOrder(Order order) async {
     setState(() => _isLoading = true);
     try {
+      String? assignedPartnerId;
+      final customerState = order.customer?.state?.toLowerCase();
+      
+      if (customerState != null) {
+        final partnersRes = await Supabase.instance.client
+            .from('logistics_partners')
+            .select('id, region, covered_locations')
+            .eq('status', 'ACTIVE');
+            
+        for (var p in (partnersRes as List)) {
+          final region = p['region']?.toString().toLowerCase() ?? '';
+          final covered = List<String>.from(p['covered_locations'] ?? []).map((e) => e.toLowerCase()).toList();
+          
+          if (region.contains(customerState) || covered.contains(customerState)) {
+            assignedPartnerId = p['id'];
+            break;
+          }
+        }
+      }
+
+      final updateData = <String, dynamic>{'status': 'CONFIRMED'};
+      if (assignedPartnerId != null) {
+        updateData['assigned_partner_id'] = assignedPartnerId;
+      }
+
       await Supabase.instance.client
           .from('orders')
-          .update({'status': 'CONFIRMED'})
+          .update(updateData)
           .eq('id', order.id);
+
+      if (assignedPartnerId != null) {
+        await Supabase.instance.client.from('audit_logs').insert({
+          'action_type': 'AUTO_ASSIGN',
+          'entity_type': 'ORDER',
+          'entity_id': order.id,
+          'details': {'assigned_to': assignedPartnerId, 'reason': 'Auto-assigned on confirmation based on state $customerState'},
+          'user_id': Supabase.instance.client.auth.currentUser?.id,
+        });
+      }
       ref.invalidate(ordersProvider);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
