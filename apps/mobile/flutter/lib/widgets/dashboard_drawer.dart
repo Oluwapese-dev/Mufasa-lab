@@ -13,6 +13,10 @@ import '../screens/overdue_orders_screen.dart';
 import '../screens/customers_screen.dart';
 import '../screens/call_center_screen.dart';
 import '../screens/warehouse_screen.dart';
+import '../screens/analytics_screen.dart';
+import '../screens/audit_logs_screen.dart';
+import '../screens/partners_screen.dart';
+
 class DashboardDrawer extends ConsumerWidget {
   final String currentRoute;
 
@@ -40,6 +44,21 @@ class DashboardDrawer extends ConsumerWidget {
     }
     Navigator.pop(context);
     Navigator.of(context).pushReplacementNamed(routePath);
+  }
+
+  Widget _buildSectionHeader(String title, bool isDark) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 16, top: 24, bottom: 8),
+      child: Text(
+        title.toUpperCase(),
+        style: TextStyle(
+          color: isDark ? Colors.white54 : Colors.black54,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          letterSpacing: 1.2,
+        ),
+      ),
+    );
   }
 
   @override
@@ -82,136 +101,150 @@ class DashboardDrawer extends ConsumerWidget {
                   ],
                 ),
               ),
-              ListTile(
-                leading: Icon(Icons.space_dashboard_rounded, color: Theme.of(context).iconTheme.color),
-                title: Text(
-                  'Dashboard', 
-                  style: TextStyle(
-                    color: Theme.of(context).textTheme.bodyLarge?.color, 
-                    fontWeight: currentRoute == 'dashboard' ? FontWeight.bold : FontWeight.normal
-                  )
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.zero,
+                  children: [
+                    _buildSectionHeader('Overview', isDark),
+                    ListTile(
+                      leading: Icon(Icons.space_dashboard_rounded, color: Theme.of(context).iconTheme.color),
+                      title: Text(
+                        'Dashboard', 
+                        style: TextStyle(
+                          color: Theme.of(context).textTheme.bodyLarge?.color, 
+                          fontWeight: currentRoute == 'dashboard' ? FontWeight.bold : FontWeight.normal
+                        )
+                      ),
+                      onTap: () => _navigateTo(context, 'dashboard', '/dashboard'),
+                    ),
+                    ListTile(
+                      leading: Icon(Icons.analytics_rounded, color: Theme.of(context).iconTheme.color),
+                      title: Text(
+                        'Analytics', 
+                        style: TextStyle(
+                          color: Theme.of(context).textTheme.bodyLarge?.color,
+                          fontWeight: currentRoute == 'analytics' ? FontWeight.bold : FontWeight.normal
+                        )
+                      ),
+                      onTap: () => _navigateTo(context, 'analytics', '/analytics'),
+                    ),
+
+                    _buildSectionHeader('Sales & Support', isDark),
+                    ListTile(
+                      leading: Icon(Icons.shopping_bag_outlined, color: Theme.of(context).iconTheme.color),
+                      title: Text(
+                        'Orders', 
+                        style: TextStyle(
+                          color: Theme.of(context).textTheme.bodyLarge?.color,
+                          fontWeight: currentRoute == 'orders' ? FontWeight.bold : FontWeight.normal
+                        )
+                      ),
+                      onTap: () => _navigateTo(context, 'orders', '/orders'),
+                    ),
+                    ListTile(
+                      leading: Icon(Icons.people_outline_rounded, color: Theme.of(context).iconTheme.color),
+                      title: Text(
+                        'Customers', 
+                        style: TextStyle(
+                          color: Theme.of(context).textTheme.bodyLarge?.color,
+                          fontWeight: currentRoute == 'customers' ? FontWeight.bold : FontWeight.normal
+                        )
+                      ),
+                      onTap: () => _navigateTo(context, 'customers', '/customers'),
+                    ),
+                    ListTile(
+                      leading: Icon(Icons.phone_in_talk_rounded, color: Theme.of(context).iconTheme.color),
+                      title: Text(
+                        'Call Center', 
+                        style: TextStyle(
+                          color: Theme.of(context).textTheme.bodyLarge?.color,
+                          fontWeight: currentRoute == 'call_center' ? FontWeight.bold : FontWeight.normal
+                        )
+                      ),
+                      onTap: () => _navigateTo(context, 'call_center', '/call-center'),
+                    ),
+
+                    _buildSectionHeader('Operations & Logistics', isDark),
+                    ListTile(
+                      leading: Icon(Icons.inventory_2_rounded, color: Theme.of(context).iconTheme.color),
+                      title: Text(
+                        'Warehouse', 
+                        style: TextStyle(
+                          color: Theme.of(context).textTheme.bodyLarge?.color,
+                          fontWeight: currentRoute == 'warehouse' ? FontWeight.bold : FontWeight.normal
+                        )
+                      ),
+                      onTap: () => _navigateTo(context, 'warehouse', '/warehouse'),
+                    ),
+                    ListTile(
+                      leading: Icon(Icons.event_note_rounded, color: Theme.of(context).iconTheme.color),
+                      title: Text(
+                        'Scheduled Orders', 
+                        style: TextStyle(
+                          color: Theme.of(context).textTheme.bodyLarge?.color,
+                          fontWeight: currentRoute == 'scheduled' ? FontWeight.bold : FontWeight.normal
+                        )
+                      ),
+                      onTap: () => _navigateTo(context, 'scheduled', '/scheduled'),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.warning_amber_rounded, color: Colors.redAccent),
+                      title: Text(
+                        'Overdue Deliveries', 
+                        style: TextStyle(
+                          color: Colors.redAccent,
+                          fontWeight: currentRoute == 'overdue' ? FontWeight.bold : FontWeight.normal
+                        )
+                      ),
+                      onTap: () => _navigateTo(context, 'overdue', '/overdue'),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.hourglass_empty_rounded, color: Colors.orange),
+                      title: Text(
+                        'Abandoned Orders', 
+                        style: TextStyle(
+                          color: Colors.orange,
+                          fontWeight: currentRoute == 'abandoned' ? FontWeight.bold : FontWeight.normal
+                        )
+                      ),
+                      onTap: () => _navigateTo(context, 'abandoned', '/abandoned'),
+                    ),
+                    if (isAuthorizedForPartners)
+                      ListTile(
+                        leading: Icon(Icons.handshake_rounded, color: Theme.of(context).iconTheme.color),
+                        title: Text(
+                          'Partners & Hubs', 
+                          style: TextStyle(
+                            color: Theme.of(context).textTheme.bodyLarge?.color,
+                            fontWeight: currentRoute == 'partners' ? FontWeight.bold : FontWeight.normal
+                          )
+                        ),
+                        onTap: () => _navigateTo(context, 'partners', '/partners'),
+                      ),
+
+                    if (isAuthorizedForPartners)
+                      _buildSectionHeader('System & Admin', isDark),
+                    if (isAuthorizedForPartners)
+                      ListTile(
+                        leading: Icon(Icons.security_rounded, color: Theme.of(context).iconTheme.color),
+                        title: Text(
+                          'Audit Logs', 
+                          style: TextStyle(
+                            color: Theme.of(context).textTheme.bodyLarge?.color,
+                            fontWeight: currentRoute == 'audit_logs' ? FontWeight.bold : FontWeight.normal
+                          )
+                        ),
+                        onTap: () => _navigateTo(context, 'audit_logs', '/audit_logs'),
+                      ),
+                  ],
                 ),
-                onTap: () => _navigateTo(context, 'dashboard', '/dashboard'),
               ),
-              ListTile(
-                leading: Icon(Icons.shopping_bag_outlined, color: Theme.of(context).iconTheme.color),
-                title: Text(
-                  'Orders', 
-                  style: TextStyle(
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                    fontWeight: currentRoute == 'orders' ? FontWeight.bold : FontWeight.normal
-                  )
-                ),
-                onTap: () => _navigateTo(context, 'orders', '/orders'),
-              ),
-              ListTile(
-                leading: Icon(Icons.phone_in_talk_rounded, color: Theme.of(context).iconTheme.color),
-                title: Text(
-                  'Call Center', 
-                  style: TextStyle(
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                    fontWeight: currentRoute == 'call_center' ? FontWeight.bold : FontWeight.normal
-                  )
-                ),
-                onTap: () => _navigateTo(context, 'call_center', '/call-center'),
-              ),
-              ListTile(
-                leading: Icon(Icons.event_note_rounded, color: Theme.of(context).iconTheme.color),
-                title: Text(
-                  'Scheduled Orders', 
-                  style: TextStyle(
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                    fontWeight: currentRoute == 'scheduled' ? FontWeight.bold : FontWeight.normal
-                  )
-                ),
-                onTap: () => _navigateTo(context, 'scheduled', '/scheduled'),
-              ),
-              ListTile(
-                leading: const Icon(Icons.warning_amber_rounded, color: Colors.redAccent),
-                title: Text(
-                  'Overdue Deliveries', 
-                  style: TextStyle(
-                    color: Colors.redAccent,
-                    fontWeight: currentRoute == 'overdue' ? FontWeight.bold : FontWeight.normal
-                  )
-                ),
-                onTap: () => _navigateTo(context, 'overdue', '/overdue'),
-              ),
-              ListTile(
-                leading: const Icon(Icons.hourglass_empty_rounded, color: Colors.orange),
-                title: Text(
-                  'Abandoned Orders', 
-                  style: TextStyle(
-                    color: Colors.orange,
-                    fontWeight: currentRoute == 'abandoned' ? FontWeight.bold : FontWeight.normal
-                  )
-                ),
-                onTap: () => _navigateTo(context, 'abandoned', '/abandoned'),
-              ),
-              ListTile(
-                leading: Icon(Icons.people_outline_rounded, color: Theme.of(context).iconTheme.color),
-                title: Text(
-                  'Customers', 
-                  style: TextStyle(
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                    fontWeight: currentRoute == 'customers' ? FontWeight.bold : FontWeight.normal
-                  )
-                ),
-                onTap: () => _navigateTo(context, 'customers', '/customers'),
-              ),
-              ListTile(
-                leading: Icon(Icons.inventory_2_rounded, color: Theme.of(context).iconTheme.color),
-                title: Text(
-                  'Warehouse', 
-                  style: TextStyle(
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                    fontWeight: currentRoute == 'warehouse' ? FontWeight.bold : FontWeight.normal
-                  )
-                ),
-                onTap: () => _navigateTo(context, 'warehouse', '/warehouse'),
-              ),
-              if (isAuthorizedForPartners)
-                ListTile(
-                  leading: Icon(Icons.handshake_rounded, color: Theme.of(context).iconTheme.color),
-                  title: Text(
-                    'Partners & Hubs', 
-                    style: TextStyle(
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                      fontWeight: currentRoute == 'partners' ? FontWeight.bold : FontWeight.normal
-                    )
-                  ),
-                  onTap: () => _navigateTo(context, 'partners', '/partners'),
-                ),
-              ListTile(
-                leading: Icon(Icons.analytics_rounded, color: Theme.of(context).iconTheme.color),
-                title: Text(
-                  'Analytics', 
-                  style: TextStyle(
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                    fontWeight: currentRoute == 'analytics' ? FontWeight.bold : FontWeight.normal
-                  )
-                ),
-                onTap: () => _navigateTo(context, 'analytics', '/analytics'),
-              ),
-              if (isAuthorizedForPartners)
-                ListTile(
-                  leading: Icon(Icons.security_rounded, color: Theme.of(context).iconTheme.color),
-                  title: Text(
-                    'Audit Logs', 
-                    style: TextStyle(
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                      fontWeight: currentRoute == 'audit_logs' ? FontWeight.bold : FontWeight.normal
-                    )
-                  ),
-                  onTap: () => _navigateTo(context, 'audit_logs', '/audit_logs'),
-                ),
-              const Spacer(),
+              Divider(color: isDark ? Colors.white24 : Colors.black12, height: 1),
               ListTile(
                 leading: const Icon(Icons.logout_rounded, color: Colors.redAccent),
                 title: const Text('Logout', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
                 onTap: () => _signOut(context),
               ),
-              const SizedBox(height: 16),
             ],
           ),
         ),
