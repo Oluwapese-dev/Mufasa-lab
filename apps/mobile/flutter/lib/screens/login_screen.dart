@@ -25,17 +25,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
+      final session = Supabase.instance.client.auth.currentSession;
+      bool isInternal = true;
+      if (session != null) {
+        try {
+          final profileRes = await Supabase.instance.client
+              .from('staff_profiles')
+              .select('role, logistics_partner_id')
+              .eq('id', session.user.id)
+              .maybeSingle();
+          if (profileRes != null) {
+            final role = profileRes['role'];
+            final partnerId = profileRes['logistics_partner_id'];
+            if (role == 'PARTNER_USER' || role == 'HUB_MANAGER' || partnerId != null) {
+              isInternal = false;
+            }
+          }
+        } catch (_) {}
+      }
+
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        PageRouteBuilder(
-          pageBuilder: (_, __, ___) => const DashboardScreen(),
-          transitionsBuilder: (_, animation, __, child) => FadeTransition(
-            opacity: animation,
-            child: child,
+      
+      if (isInternal) {
+        Navigator.of(context).pushReplacement(
+          PageRouteBuilder(
+            pageBuilder: (_, __, ___) => const DashboardScreen(),
+            transitionsBuilder: (_, animation, __, child) => FadeTransition(
+              opacity: animation,
+              child: child,
+            ),
+            transitionDuration: const Duration(milliseconds: 500),
           ),
-          transitionDuration: const Duration(milliseconds: 500),
-        ),
-      );
+        );
+      } else {
+        Navigator.of(context).pushReplacementNamed('/my_deliveries');
+      }
     } on AuthException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
