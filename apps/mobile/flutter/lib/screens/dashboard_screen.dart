@@ -23,9 +23,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   Future<void> _signOut() async {
     await Supabase.instance.client.auth.signOut();
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-    );
+    Navigator.of(
+      context,
+    ).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
   }
 
   @override
@@ -35,24 +35,24 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        iconTheme: const IconThemeData(color: Colors.white), // Ensures hamburger menu is white
-        title: const Text(
-          'Dashboard',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        iconTheme: IconThemeData(color: isDark ? Colors.white : Colors.black),
+        title: Text(
+          'Mufasa Dashboard',
+          style: TextStyle(color: isDark ? Colors.white : Colors.black, fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
           IconButton(
             icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-            color: Colors.white,
+            color: isDark ? Colors.white : Colors.black,
             onPressed: () {
               ref.read(themeProvider.notifier).toggle();
             },
           ),
           IconButton(
             icon: const Icon(Icons.logout),
-            color: Colors.white,
+            color: isDark ? Colors.white : Colors.black,
             onPressed: _signOut,
           ),
         ],
@@ -70,70 +70,136 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   ),
                   child: Center(
                     child: Image.asset(
-                      isDark ? 'assets/logo_white.png' : 'assets/logo_green.png',
+                      isDark
+                          ? 'assets/logo_white.png'
+                          : 'assets/logo_green.png',
                       height: 150,
                     ),
                   ),
                 ),
                 ListTile(
-                  leading: Icon(Icons.space_dashboard_rounded, color: Theme.of(context).iconTheme.color),
-                  title: Text('Dashboard', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: FontWeight.bold)),
+                  leading: Icon(
+                    Icons.space_dashboard_rounded,
+                    color: Theme.of(context).iconTheme.color,
+                  ),
+                  title: Text(
+                    'Dashboard',
+                    style: TextStyle(
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   onTap: () => Navigator.pop(context),
                 ),
                 ListTile(
-                  leading: Icon(Icons.shopping_bag_outlined, color: Theme.of(context).iconTheme.color),
-                  title: Text('Orders', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color)),
+                  leading: Icon(
+                    Icons.shopping_bag_outlined,
+                    color: Theme.of(context).iconTheme.color,
+                  ),
+                  title: Text(
+                    'Orders',
+                    style: TextStyle(
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
+                    ),
+                  ),
                   onTap: () {
-                    Navigator.pop(context); 
+                    Navigator.pop(context);
                     Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const OrdersScreen()),
                     );
                   },
                 ),
                 ListTile(
-                  leading: Icon(Icons.phone_in_talk_rounded, color: Theme.of(context).iconTheme.color),
-                  title: Text('Call Center', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color)),
+                  leading: Icon(
+                    Icons.phone_in_talk_rounded,
+                    color: Theme.of(context).iconTheme.color,
+                  ),
+                  title: Text(
+                    'Call Center',
+                    style: TextStyle(
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
+                    ),
+                  ),
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const CallCenterScreen()),
+                      MaterialPageRoute(
+                        builder: (_) => const CallCenterScreen(),
+                      ),
                     );
                   },
                 ),
                 ListTile(
-                  leading: Icon(Icons.event_note_rounded, color: Theme.of(context).iconTheme.color),
-                  title: Text('Scheduled Orders', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color)),
+                  leading: Icon(
+                    Icons.event_note_rounded,
+                    color: Theme.of(context).iconTheme.color,
+                  ),
+                  title: Text(
+                    'Scheduled Orders',
+                    style: TextStyle(
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
+                    ),
+                  ),
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const ScheduledOrdersScreen()),
+                      MaterialPageRoute(
+                        builder: (_) => const ScheduledOrdersScreen(),
+                      ),
                     );
                   },
                 ),
                 ListTile(
-                  leading: Icon(Icons.warning_amber_rounded, color: Colors.redAccent),
-                  title: const Text('Overdue Deliveries', style: TextStyle(color: Colors.redAccent)),
+                  leading: Icon(
+                    Icons.warning_amber_rounded,
+                    color: Colors.redAccent,
+                  ),
+                  title: const Text(
+                    'Overdue Deliveries',
+                    style: TextStyle(color: Colors.redAccent),
+                  ),
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const OverdueOrdersScreen()),
+                      MaterialPageRoute(
+                        builder: (_) => const OverdueOrdersScreen(),
+                      ),
                     );
                   },
                 ),
                 ListTile(
-                  leading: Icon(Icons.people_outline_rounded, color: Theme.of(context).iconTheme.color),
-                  title: Text('Customers', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color)),
+                  leading: Icon(
+                    Icons.people_outline_rounded,
+                    color: Theme.of(context).iconTheme.color,
+                  ),
+                  title: Text(
+                    'Customers',
+                    style: TextStyle(
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
+                    ),
+                  ),
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const CustomersScreen()),
+                      MaterialPageRoute(
+                        builder: (_) => const CustomersScreen(),
+                      ),
                     );
                   },
                 ),
                 const Spacer(),
                 ListTile(
-                  leading: const Icon(Icons.logout_rounded, color: Colors.redAccent),
-                  title: const Text('Logout', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                  leading: const Icon(
+                    Icons.logout_rounded,
+                    color: Colors.redAccent,
+                  ),
+                  title: const Text(
+                    'Logout',
+                    style: TextStyle(
+                      color: Colors.redAccent,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   onTap: _signOut,
                 ),
                 const SizedBox(height: 16),
@@ -165,10 +231,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 const SizedBox(height: 16),
                 Text(
                   'KPI Overview',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: isDark ? Colors.white : Colors.black,
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -181,7 +247,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
                     return ordersAsync.when(
                       data: (_) {
-                        final activeCustomers = ref.watch(activeCustomersProvider);
+                        final activeCustomers = ref.watch(
+                          activeCustomersProvider,
+                        );
                         return GridView.count(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
@@ -190,22 +258,41 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           crossAxisSpacing: 16,
                           childAspectRatio: 1.2,
                           children: [
-                            _buildKpiCard('Total Orders', totalOrders.toString(), Icons.shopping_cart),
-                            _buildKpiCard('Revenue', '₦${totalRevenue.toStringAsFixed(0)}', Icons.attach_money),
-                            _buildKpiCard('Pending', pendingOrders.toString(), Icons.pending_actions),
-                            _buildKpiCard('Active Customers', activeCustomers.toString(), Icons.people),
+                            _buildKpiCard(
+                              'Total Orders',
+                              totalOrders.toString(),
+                              Icons.shopping_cart,
+                            ),
+                            _buildKpiCard(
+                              'Revenue',
+                              '₦${totalRevenue.toStringAsFixed(0)}',
+                              Icons.attach_money,
+                            ),
+                            _buildKpiCard(
+                              'Pending',
+                              pendingOrders.toString(),
+                              Icons.pending_actions,
+                            ),
+                            _buildKpiCard(
+                              'Active Customers',
+                              activeCustomers.toString(),
+                              Icons.people,
+                            ),
                           ],
                         );
                       },
-                      loading: () => const Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(32.0),
-                          child: CircularProgressIndicator(color: Colors.white),
+                      loading: () => Center(
+                        child: CircularProgressIndicator(
+                          color: isDark ? Colors.white : Colors.black,
                         ),
                       ),
-                      error: (error, stack) => Center(
-                        child: Text('Error loading data: $error', style: const TextStyle(color: Colors.redAccent)),
-                      ),
+                      error:
+                          (error, stack) => Center(
+                            child: Text(
+                              'Error loading data: $error',
+                              style: const TextStyle(color: Colors.redAccent),
+                            ),
+                          ),
                     );
                   },
                 ),
@@ -238,7 +325,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           Text(
             title,
             style: TextStyle(
-              color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.7),
+              color: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.color?.withOpacity(0.7),
               fontSize: 12,
             ),
           ),

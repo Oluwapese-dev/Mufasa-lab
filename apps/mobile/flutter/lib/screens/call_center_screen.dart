@@ -38,13 +38,13 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
     return Scaffold(
       appBar: AppBar(
         iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text('📞 Call Center', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
+        title: Text('📞 Call Center', style: TextStyle(color: isDark ? Colors.white : Colors.black, fontWeight: FontWeight.bold, fontSize: 20)),
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
           IconButton(
             icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-            color: Colors.white,
+            color: isDark ? Colors.white : Colors.black,
             onPressed: () => ref.read(themeProvider.notifier).toggle(),
           ),
         ],
@@ -97,7 +97,7 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                       error: (_, __) => const SizedBox(),
                     ),
                     const SizedBox(height: 10),
-                    Text('Priority lead confirmation queue', style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.5))),
+                    Text('Priority lead confirmation queue', style: TextStyle(fontSize: 12, color: isDark ? Colors.white.withValues(alpha: 0.5) : Colors.black.withValues(alpha: 0.5))),
                     const SizedBox(height: 12),
                     // Search
                     GlassContainer(
@@ -108,8 +108,8 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                         style: const TextStyle(color: Colors.white),
                         decoration: InputDecoration(
                           hintText: 'Search by name, phone, or order ID...',
-                          hintStyle: TextStyle(color: Colors.white.withOpacity(0.4)),
-                          prefixIcon: Icon(Icons.search_rounded, color: Colors.white.withOpacity(0.5)),
+                          hintStyle: TextStyle(color: isDark ? Colors.white.withValues(alpha: 0.4) : Colors.black.withValues(alpha: 0.4)),
+                          prefixIcon: Icon(Icons.search_rounded, color: isDark ? Colors.white.withValues(alpha: 0.5) : Colors.black.withValues(alpha: 0.5)),
                           filled: true,
                           fillColor: Colors.white.withOpacity(0.06),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
@@ -143,7 +143,7 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                             const SizedBox(height: 16),
                             const Text('All Clear!', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
                             const SizedBox(height: 6),
-                            Text('No pending leads.', style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 14)),
+                            Text('No pending leads.', style: TextStyle(color: isDark ? Colors.white.withValues(alpha: 0.5) : Colors.black.withValues(alpha: 0.5), fontSize: 14)),
                           ],
                         ),
                       );

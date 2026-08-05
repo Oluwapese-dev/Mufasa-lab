@@ -2,11 +2,7 @@
 
 void main() {
   final files = [
-    'lib/screens/customers_screen.dart',
-    'lib/screens/orders_screen.dart',
-    'lib/screens/overdue_orders_screen.dart',
-    'lib/screens/scheduled_orders_screen.dart',
-    'lib/screens/abandoned_orders_screen.dart',
+    'lib/screens/dashboard_screen.dart',
     'lib/screens/call_center_screen.dart',
   ];
 
@@ -26,6 +22,8 @@ void main() {
         lines[i] = lines[i].replaceAll('const Center(', 'Center(');
         lines[i] = lines[i].replaceAll('const CircularProgressIndicator(', 'CircularProgressIndicator(');
         lines[i] = lines[i].replaceAll('const Icon(', 'Icon(');
+        lines[i] = lines[i].replaceAll('const Row(', 'Row(');
+        lines[i] = lines[i].replaceAll('const Column(', 'Column(');
         if (lines[i] != original) changed = true;
       }
     }
