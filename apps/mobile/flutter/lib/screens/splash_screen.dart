@@ -51,16 +51,37 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
     final session = Supabase.instance.client.auth.currentSession;
     if (session != null) {
-      Navigator.of(context).pushReplacement(
-        PageRouteBuilder(
-          pageBuilder: (_, __, ___) => const DashboardScreen(),
-          transitionsBuilder: (_, animation, __, child) => FadeTransition(
-            opacity: animation,
-            child: child,
+      bool isInternal = true;
+      try {
+        final profileRes = await Supabase.instance.client
+            .from('staff_profiles')
+            .select('role, logistics_partner_id')
+            .eq('id', session.user.id)
+            .maybeSingle();
+        if (profileRes != null) {
+          final role = profileRes['role'];
+          final partnerId = profileRes['logistics_partner_id'];
+          if (role == 'PARTNER_USER' || role == 'HUB_MANAGER' || partnerId != null) {
+            isInternal = false;
+          }
+        }
+      } catch (_) {}
+
+      if (!mounted) return;
+      if (isInternal) {
+        Navigator.of(context).pushReplacement(
+          PageRouteBuilder(
+            pageBuilder: (_, __, ___) => const DashboardScreen(),
+            transitionsBuilder: (_, animation, __, child) => FadeTransition(
+              opacity: animation,
+              child: child,
+            ),
+            transitionDuration: const Duration(milliseconds: 800),
           ),
-          transitionDuration: const Duration(milliseconds: 800),
-        ),
-      );
+        );
+      } else {
+        Navigator.of(context).pushReplacementNamed('/my_deliveries');
+      }
     } else {
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
