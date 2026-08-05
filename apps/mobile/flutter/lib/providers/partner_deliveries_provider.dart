@@ -26,7 +26,7 @@ class DeliveryActionsNotifier extends Notifier<bool> {
     return false;
   }
 
-  Future<void> updateDeliveryStatus(String orderId, String status, String? reason, Ref ref) async {
+  Future<void> updateDeliveryStatus(String orderId, String status, String? reason) async {
     state = true;
     try {
       final updates = <String, dynamic>{'status': status};

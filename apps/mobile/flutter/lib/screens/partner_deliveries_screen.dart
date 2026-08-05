@@ -55,7 +55,7 @@ class _DeliveryCard extends ConsumerWidget {
 
   void _updateStatus(BuildContext context, WidgetRef ref, String newStatus, {String? reason}) async {
     try {
-      await ref.read(deliveryActionsProvider.notifier).updateDeliveryStatus(order.id, newStatus, reason, ref);
+      await ref.read(deliveryActionsProvider.notifier).updateDeliveryStatus(order.id, newStatus, reason);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Order marked as $newStatus')));
       }
