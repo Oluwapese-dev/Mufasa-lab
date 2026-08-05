@@ -12,6 +12,8 @@ import '../widgets/glass_container.dart';
 import '../widgets/dashboard_drawer.dart';
 import '../widgets/dashboard_app_bar.dart';
 import '../widgets/app_background.dart';
+import '../models/inventory_movement.dart';
+import 'package:intl/intl.dart';
 
 class WarehouseScreen extends ConsumerStatefulWidget {
   const WarehouseScreen({super.key});
@@ -23,12 +25,14 @@ class WarehouseScreen extends ConsumerStatefulWidget {
 class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
   String? _selectedPartnerId;
   String _searchQuery = '';
+  bool _showHistory = false;
 
   @override
   Widget build(BuildContext context) {
     final productsAsync = ref.watch(productsProvider);
     final partnersAsync = ref.watch(logisticsPartnersProvider);
     final partnerInvAsync = ref.watch(partnerInventoriesProvider);
+    final movementsAsync = ref.watch(inventoryMovementsProvider);
     final isDark = ref.watch(themeProvider) == ThemeMode.dark;
 
     return Scaffold(
@@ -69,9 +73,22 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                     _buildSidebarItem(
                       title: 'Internal Hub',
                       icon: Icons.home_work_rounded,
-                      isSelected: _selectedPartnerId == null,
+                      isSelected: _selectedPartnerId == null && !_showHistory,
                       isDark: isDark,
-                      onTap: () => setState(() => _selectedPartnerId = null),
+                      onTap: () => setState(() {
+                        _selectedPartnerId = null;
+                        _showHistory = false;
+                      }),
+                    ),
+                    const SizedBox(height: 8),
+                    _buildSidebarItem(
+                      title: 'Audit & History Log',
+                      icon: Icons.history_rounded,
+                      isSelected: _showHistory,
+                      isDark: isDark,
+                      onTap: () => setState(() {
+                        _showHistory = true;
+                      }),
                     ),
                     const SizedBox(height: 24),
                     Text(
@@ -94,9 +111,12 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                             return _buildSidebarItem(
                               title: p.companyName,
                               icon: Icons.local_shipping_rounded,
-                              isSelected: _selectedPartnerId == p.id,
+                              isSelected: _selectedPartnerId == p.id && !_showHistory,
                               isDark: isDark,
-                              onTap: () => setState(() => _selectedPartnerId = p.id),
+                              onTap: () => setState(() {
+                                _selectedPartnerId = p.id;
+                                _showHistory = false;
+                              }),
                             );
                           },
                         ),
@@ -120,16 +140,31 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                       _buildMobileFilterChip(
                         title: 'Internal Hub',
                         icon: Icons.home_work_rounded,
-                        isSelected: _selectedPartnerId == null,
+                        isSelected: _selectedPartnerId == null && !_showHistory,
                         isDark: isDark,
-                        onTap: () => setState(() => _selectedPartnerId = null),
+                        onTap: () => setState(() {
+                          _selectedPartnerId = null;
+                          _showHistory = false;
+                        }),
+                      ),
+                      _buildMobileFilterChip(
+                        title: 'History Log',
+                        icon: Icons.history_rounded,
+                        isSelected: _showHistory,
+                        isDark: isDark,
+                        onTap: () => setState(() {
+                          _showHistory = true;
+                        }),
                       ),
                       ...partners.map((p) => _buildMobileFilterChip(
                         title: p.companyName,
                         icon: Icons.local_shipping_rounded,
-                        isSelected: _selectedPartnerId == p.id,
+                        isSelected: _selectedPartnerId == p.id && !_showHistory,
                         isDark: isDark,
-                        onTap: () => setState(() => _selectedPartnerId = p.id),
+                        onTap: () => setState(() {
+                          _selectedPartnerId = p.id;
+                          _showHistory = false;
+                        }),
                       )).toList(),
                     ],
                   ),
@@ -219,73 +254,146 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                   ),
                   const SizedBox(height: 16),
                   
-                  // Product Grid
-                  Expanded(
-                    child: productsAsync.when(
-                      data: (products) {
-                        return partnerInvAsync.when(
-                          data: (partnerInventories) {
-                            List<dynamic> displayItems = [];
-                            if (_selectedPartnerId == null) {
-                              displayItems = products;
-                            } else {
-                              displayItems = partnerInventories
-                                  .where((pi) => pi.logisticsPartnerId == _selectedPartnerId)
-                                  .toList();
-                            }
-
-                            // Apply Search
-                            if (_searchQuery.isNotEmpty) {
-                              displayItems = displayItems.where((item) {
-                                if (item is Product) {
-                                  return item.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-                                      (item.sku?.toLowerCase().contains(_searchQuery.toLowerCase()) ?? false);
-                                } else if (item is PartnerInventory) {
-                                  final p = products.firstWhere((prod) => prod.id == item.productId, orElse: () => Product(id: '', name: ''));
-                                  return p.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-                                      (p.sku?.toLowerCase().contains(_searchQuery.toLowerCase()) ?? false);
-                                }
-                                return false;
-                              }).toList();
-                            }
-
-                            if (displayItems.isEmpty) {
+                  // Main Area (History or Grid)
+                  if (_showHistory)
+                    Expanded(
+                      child: GlassContainer(
+                        padding: const EdgeInsets.all(0),
+                        borderRadius: BorderRadius.circular(24),
+                        child: movementsAsync.when(
+                          data: (movements) {
+                            if (movements.isEmpty) {
                               return Center(
-                                child: Text('No products found.', 
+                                child: Text('No history found.', 
                                   style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 18)),
                               );
                             }
+                            return ClipRRect(
+                              borderRadius: BorderRadius.circular(24),
+                              child: SingleChildScrollView(
+                                child: SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: DataTable(
+                                    headingRowColor: MaterialStateProperty.all(isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.02)),
+                                    columns: [
+                                      DataColumn(label: Text('Date', style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold))),
+                                      DataColumn(label: Text('Product', style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold))),
+                                      DataColumn(label: Text('Type', style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold))),
+                                      DataColumn(label: Text('Quantity', style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold))),
+                                      DataColumn(label: Text('Location/Ref', style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold))),
+                                    ],
+                                    rows: movements.map((m) {
+                                      Color typeColor = Colors.grey;
+                                      if (m.type == 'IN') typeColor = Colors.green;
+                                      else if (m.type == 'OUT') typeColor = Colors.orange;
+                                      else if (m.type == 'TRANSFER') typeColor = Colors.blueAccent;
 
-                            return GridView.builder(
-                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: isDesktop ? 3 : (isTablet ? 2 : 1),
-                                childAspectRatio: isDesktop ? 1.2 : (isTablet ? 1.3 : 1.6),
-                                crossAxisSpacing: 16,
-                                mainAxisSpacing: 16,
+                                      return DataRow(
+                                        cells: [
+                                          DataCell(Text(DateFormat('MMM d, yyyy HH:mm').format(m.createdAt), style: TextStyle(color: isDark ? Colors.white70 : Colors.black87))),
+                                          DataCell(Text(m.productName, style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.w600))),
+                                          DataCell(
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                              decoration: BoxDecoration(
+                                                color: typeColor.withOpacity(0.2),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              child: Text(m.type, style: TextStyle(color: typeColor, fontWeight: FontWeight.bold, fontSize: 12)),
+                                            ),
+                                          ),
+                                          DataCell(Text(m.quantity.toString(), style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold))),
+                                          DataCell(
+                                            Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Text(m.location ?? 'N/A', style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 13)),
+                                                if (m.reference != null && m.reference!.isNotEmpty)
+                                                  Text(m.reference!, style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 11)),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    }).toList(),
+                                  ),
+                                ),
                               ),
-                              itemCount: displayItems.length,
-                              itemBuilder: (context, index) {
-                                final item = displayItems[index];
-                                if (item is Product) {
-                                  return _HubItemCard(product: item, isDark: isDark, isMobile: isMobile);
-                                } else if (item is PartnerInventory) {
-                                  final product = products.firstWhere(
-                                      (p) => p.id == item.productId,
-                                      orElse: () => Product(id: '', name: 'Unknown'));
-                                  return _PartnerItemCard(inventory: item, product: product, isDark: isDark, isMobile: isMobile);
-                                }
-                                return const SizedBox();
-                              },
                             );
                           },
                           loading: () => const Center(child: CircularProgressIndicator()),
                           error: (e, st) => Center(child: Text('Error: $e')),
-                        );
-                      },
-                      loading: () => const Center(child: CircularProgressIndicator()),
-                      error: (e, st) => Center(child: Text('Error: $e')),
+                        ),
+                      ),
+                    )
+                  else
+                    Expanded(
+                      child: productsAsync.when(
+                        data: (products) {
+                          return partnerInvAsync.when(
+                            data: (partnerInventories) {
+                              List<dynamic> displayItems = [];
+                              if (_selectedPartnerId == null) {
+                                displayItems = products;
+                              } else {
+                                displayItems = partnerInventories
+                                    .where((pi) => pi.logisticsPartnerId == _selectedPartnerId)
+                                    .toList();
+                              }
+
+                              // Apply Search
+                              if (_searchQuery.isNotEmpty) {
+                                displayItems = displayItems.where((item) {
+                                  if (item is Product) {
+                                    return item.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+                                        (item.sku?.toLowerCase().contains(_searchQuery.toLowerCase()) ?? false);
+                                  } else if (item is PartnerInventory) {
+                                    final p = products.firstWhere((prod) => prod.id == item.productId, orElse: () => Product(id: '', name: ''));
+                                    return p.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+                                        (p.sku?.toLowerCase().contains(_searchQuery.toLowerCase()) ?? false);
+                                  }
+                                  return false;
+                                }).toList();
+                              }
+
+                              if (displayItems.isEmpty) {
+                                return Center(
+                                  child: Text('No products found.', 
+                                    style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 18)),
+                                );
+                              }
+
+                              return GridView.builder(
+                                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: isDesktop ? 3 : (isTablet ? 2 : 1),
+                                  childAspectRatio: isDesktop ? 1.2 : (isTablet ? 1.3 : 1.6),
+                                  crossAxisSpacing: 16,
+                                  mainAxisSpacing: 16,
+                                ),
+                                itemCount: displayItems.length,
+                                itemBuilder: (context, index) {
+                                  final item = displayItems[index];
+                                  if (item is Product) {
+                                    return _HubItemCard(product: item, isDark: isDark, isMobile: isMobile);
+                                  } else if (item is PartnerInventory) {
+                                    final product = products.firstWhere(
+                                        (p) => p.id == item.productId,
+                                        orElse: () => Product(id: '', name: 'Unknown'));
+                                    return _PartnerItemCard(inventory: item, product: product, isDark: isDark, isMobile: isMobile);
+                                  }
+                                  return const SizedBox();
+                                },
+                              );
+                            },
+                            loading: () => const Center(child: CircularProgressIndicator()),
+                            error: (e, st) => Center(child: Text('Error: $e')),
+                          );
+                        },
+                        loading: () => const Center(child: CircularProgressIndicator()),
+                        error: (e, st) => Center(child: Text('Error: $e')),
+                      ),
                     ),
-                  ),
                 ],
               );
 
