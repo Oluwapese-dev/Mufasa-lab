@@ -67,6 +67,7 @@ class DashboardDrawer extends ConsumerWidget {
     final isDark = themeMode == ThemeMode.dark;
     final authProfile = ref.watch(authProfileProvider).asData?.value;
     final isAuthorizedForPartners = authProfile?.role == 'SUPER_ADMIN' || authProfile?.role == 'OPERATIONS_MANAGER';
+    final isPartner = authProfile?.role == 'PARTNER_USER' || authProfile?.logisticsPartnerId != null;
 
     return Drawer(
       backgroundColor: Colors.transparent,
@@ -105,6 +106,21 @@ class DashboardDrawer extends ConsumerWidget {
                 child: ListView(
                   padding: EdgeInsets.zero,
                   children: [
+                    if (isPartner)
+                      _buildSectionHeader('Partner Portal', isDark),
+                    if (isPartner)
+                      ListTile(
+                        leading: Icon(Icons.local_shipping_rounded, color: Theme.of(context).iconTheme.color),
+                        title: Text(
+                          'My Deliveries', 
+                          style: TextStyle(
+                            color: Theme.of(context).textTheme.bodyLarge?.color,
+                            fontWeight: currentRoute == 'my_deliveries' ? FontWeight.bold : FontWeight.normal
+                          )
+                        ),
+                        onTap: () => _navigateTo(context, 'my_deliveries', '/my_deliveries'),
+                      ),
+
                     _buildSectionHeader('Overview', isDark),
                     ListTile(
                       leading: Icon(Icons.space_dashboard_rounded, color: Theme.of(context).iconTheme.color),

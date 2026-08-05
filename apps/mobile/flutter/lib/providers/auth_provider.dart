@@ -4,9 +4,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class UserAuthProfile {
   final String? role;
   final String? callRepId;
+  final String? logisticsPartnerId;
   final bool isAllAccess;
 
-  UserAuthProfile({this.role, this.callRepId, this.isAllAccess = false});
+  UserAuthProfile({this.role, this.callRepId, this.logisticsPartnerId, this.isAllAccess = false});
 }
 
 final authProfileProvider = FutureProvider<UserAuthProfile>((ref) async {
@@ -15,7 +16,7 @@ final authProfileProvider = FutureProvider<UserAuthProfile>((ref) async {
 
   final profileRes = await Supabase.instance.client
       .from('staff_profiles')
-      .select('role')
+      .select('role, logistics_partner_id')
       .eq('id', user.id)
       .maybeSingle();
 
@@ -34,9 +35,12 @@ final authProfileProvider = FutureProvider<UserAuthProfile>((ref) async {
     callRepId = repRes?['id'] as String?;
   }
 
+  final logisticsPartnerId = profileRes?['logistics_partner_id'] as String?;
+
   return UserAuthProfile(
     role: role,
     callRepId: callRepId,
+    logisticsPartnerId: logisticsPartnerId,
     isAllAccess: isAllAccess,
   );
 });

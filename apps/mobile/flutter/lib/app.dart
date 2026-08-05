@@ -14,6 +14,7 @@ import 'screens/warehouse_screen.dart';
 import 'screens/partners_screen.dart';
 import 'screens/analytics_screen.dart';
 import 'screens/audit_logs_screen.dart';
+import 'screens/partner_deliveries_screen.dart';
 import 'providers/theme_provider.dart';
 import 'widgets/auth_guard.dart';
 
@@ -45,6 +46,7 @@ class MufasaApp extends ConsumerWidget {
         '/partners': (context) => const AuthGuard(child: PartnersScreen()),
         '/analytics': (context) => const AuthGuard(child: AnalyticsScreen()),
         '/audit_logs': (context) => const AuthGuard(child: AuditLogsScreen()),
+        '/my_deliveries': (context) => const AuthGuard(child: PartnerDeliveriesScreen()),
                       },
     );
   }

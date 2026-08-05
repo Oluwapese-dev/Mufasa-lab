@@ -3,12 +3,14 @@ class StaffProfile {
   final String? fullName;
   final String? role;
   final String? email;
+  final String? logisticsPartnerId;
 
   StaffProfile({
     required this.id,
     this.fullName,
     this.role,
     this.email,
+    this.logisticsPartnerId,
   });
 
   factory StaffProfile.fromJson(Map<String, dynamic> json) {
@@ -17,6 +19,7 @@ class StaffProfile {
       fullName: json['full_name'],
       role: json['role'],
       email: json['email'],
+      logisticsPartnerId: json['logistics_partner_id'],
     );
   }
 

@@ -11,6 +11,7 @@ class Order {
   final String? cancelReason;
   final String? followUpComment;
   final String? callRepName;
+  final String? logisticsPartnerId;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final Customer? customer;
@@ -26,6 +27,7 @@ class Order {
     this.cancelReason,
     this.followUpComment,
     this.callRepName,
+    this.logisticsPartnerId,
     this.createdAt,
     this.updatedAt,
     this.customer,
@@ -43,6 +45,7 @@ class Order {
       cancelReason: json['cancel_reason'],
       followUpComment: json['follow_up_comment'],
       callRepName: json['call_reps'] != null ? json['call_reps']['name'] : null,
+      logisticsPartnerId: json['logistics_partner_id'],
       createdAt: json['created_at'] != null ? DateTime.parse(json['created_at']) : null,
       updatedAt: json['updated_at'] != null ? DateTime.parse(json['updated_at']) : null,
       customer: json['customers'] != null ? Customer.fromJson(json['customers']) : null,
