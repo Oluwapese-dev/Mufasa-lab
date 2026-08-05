@@ -28,24 +28,6 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
   String? _selectedCategory;
   String? _selectedType;
 
-  final List<String> _categories = [
-    'Electronics',
-    'Clothing',
-    'Home & Garden',
-    'Beauty & Health',
-    'Sports',
-    'Toys',
-    'Automotive',
-    'Other'
-  ];
-
-  final List<String> _types = [
-    'Physical',
-    'Digital',
-    'Service',
-    'Subscription'
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -57,14 +39,7 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
     _imageUrlController = TextEditingController(text: widget.product?.imageUrl ?? '');
 
     _selectedCategory = widget.product?.category;
-    if (_selectedCategory != null && !_categories.contains(_selectedCategory)) {
-      _categories.add(_selectedCategory!);
-    }
-    
     _selectedType = widget.product?.type;
-    if (_selectedType != null && !_types.contains(_selectedType)) {
-      _types.add(_selectedType!);
-    }
   }
 
   @override
@@ -110,6 +85,9 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
   Widget build(BuildContext context) {
     final isDark = ref.watch(themeProvider) == ThemeMode.dark;
     final isNew = widget.product == null;
+
+    final categoriesAsync = ref.watch(categoriesProvider);
+    final productTypesAsync = ref.watch(productTypesProvider);
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -166,26 +144,46 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
                     ),
                     const SizedBox(width: 16),
                     Expanded(
-                      child: _buildDropdown(
-                        value: _selectedType,
-                        items: _types,
-                        label: 'Type (Optional)',
-                        icon: Icons.merge_type,
-                        isDark: isDark,
-                        onChanged: (val) => setState(() => _selectedType = val),
+                      child: productTypesAsync.when(
+                        data: (types) {
+                          List<String> typeNames = types.map((t) => t.name).toList();
+                          if (_selectedType != null && !typeNames.contains(_selectedType)) {
+                            typeNames.add(_selectedType!);
+                          }
+                          return _buildDropdown(
+                            value: _selectedType,
+                            items: typeNames,
+                            label: 'Type (Optional)',
+                            icon: Icons.merge_type,
+                            isDark: isDark,
+                            onChanged: (val) => setState(() => _selectedType = val),
+                          );
+                        },
+                        loading: () => const Center(child: CircularProgressIndicator()),
+                        error: (e, st) => const Text('Error loading types'),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
 
-                _buildDropdown(
-                  value: _selectedCategory,
-                  items: _categories,
-                  label: 'Category (Optional)',
-                  icon: Icons.category_outlined,
-                  isDark: isDark,
-                  onChanged: (val) => setState(() => _selectedCategory = val),
+                categoriesAsync.when(
+                  data: (categories) {
+                    List<String> catNames = categories.map((c) => c.name).toList();
+                    if (_selectedCategory != null && !catNames.contains(_selectedCategory)) {
+                      catNames.add(_selectedCategory!);
+                    }
+                    return _buildDropdown(
+                      value: _selectedCategory,
+                      items: catNames,
+                      label: 'Category (Optional)',
+                      icon: Icons.category_outlined,
+                      isDark: isDark,
+                      onChanged: (val) => setState(() => _selectedCategory = val),
+                    );
+                  },
+                  loading: () => const Center(child: CircularProgressIndicator()),
+                  error: (e, st) => const Text('Error loading categories'),
                 ),
                 const SizedBox(height: 16),
                 

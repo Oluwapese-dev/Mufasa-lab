@@ -1,8 +1,40 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/product.dart';
 import '../models/logistics_partner.dart';
 import '../models/partner_inventory.dart';
+import '../models/category.dart';
+import '../models/product_type.dart';
+
+final categoriesProvider = AsyncNotifierProvider<CategoriesNotifier, List<Category>>(() {
+  return CategoriesNotifier();
+});
+
+class CategoriesNotifier extends AsyncNotifier<List<Category>> {
+  @override
+  Future<List<Category>> build() async {
+    final response = await Supabase.instance.client
+        .from('categories')
+        .select()
+        .order('name');
+    return (response as List).map((json) => Category.fromJson(json)).toList();
+  }
+}
+
+final productTypesProvider = AsyncNotifierProvider<ProductTypesNotifier, List<ProductType>>(() {
+  return ProductTypesNotifier();
+});
+
+class ProductTypesNotifier extends AsyncNotifier<List<ProductType>> {
+  @override
+  Future<List<ProductType>> build() async {
+    final response = await Supabase.instance.client
+        .from('product_types')
+        .select()
+        .order('name');
+    return (response as List).map((json) => ProductType.fromJson(json)).toList();
+  }
+}
 
 final productsProvider = AsyncNotifierProvider<ProductsNotifier, List<Product>>(() {
   return ProductsNotifier();
