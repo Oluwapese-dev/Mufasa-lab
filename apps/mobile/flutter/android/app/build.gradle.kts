@@ -46,4 +46,12 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    constraints {
+        implementation("androidx.core:core-ktx:1.13.1") {
+            because("androidx.core:core-ktx:1.18.0 requires compileSdk 36")
+        }
+        implementation("androidx.core:core:1.13.1") {
+            because("androidx.core:core:1.18.0 requires compileSdk 36")
+        }
+    }
 }
