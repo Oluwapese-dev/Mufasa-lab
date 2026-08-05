@@ -482,7 +482,6 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
             ),
           ],
         ),
-      ),
     );
   }
 
