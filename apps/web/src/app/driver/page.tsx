@@ -18,7 +18,7 @@ export default async function DriverPage() {
 
   const { data: profile } = await supabase
     .from('staff_profiles')
-    .select('full_name, role, hub_id')
+    .select('full_name, role, logistics_partner_id')
     .eq('id', user.id)
     .single();
 
@@ -42,8 +42,8 @@ export default async function DriverPage() {
     .in("status", ["ASSIGNED", "IN_TRANSIT"])
     .order("created_at", { ascending: false });
 
-  if (profile?.hub_id) {
-    query = query.eq("assigned_hub_id", profile.hub_id);
+  if (profile?.logistics_partner_id) {
+    query = query.eq("assigned_hub_id", profile.logistics_partner_id);
   }
 
   const { data: orders } = await query;

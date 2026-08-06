@@ -163,7 +163,7 @@ export function ProfileClient({ user, profile }: { user: any, profile: any }) {
                   </div>
                 </div>
                 
-                {profile.hub_id && profile.logistics_partners && (
+                {(profile.logistics_partner_id || profile.hub_id) && profile.logistics_partners && (
                   <div>
                     <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-1">Assigned Hub</p>
                     <p className="text-sm font-semibold text-emerald-400">

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/theme_provider.dart';
+import '../providers/auth_provider.dart';
 import '../widgets/glass_container.dart';
 import 'dashboard_screen.dart';
 
@@ -25,24 +26,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
-      final session = Supabase.instance.client.auth.currentSession;
-      bool isInternal = true;
-      if (session != null) {
-        try {
-          final profileRes = await Supabase.instance.client
-              .from('staff_profiles')
-              .select('role, logistics_partner_id')
-              .eq('id', session.user.id)
-              .maybeSingle();
-          if (profileRes != null) {
-            final role = profileRes['role'];
-            final partnerId = profileRes['logistics_partner_id'];
-            if (role == 'PARTNER_USER' || role == 'HUB_MANAGER' || partnerId != null) {
-              isInternal = false;
-            }
-          }
-        } catch (_) {}
-      }
+      ref.invalidate(authProfileProvider);
+      final authProfile = await ref.read(authProfileProvider.future);
+      bool isInternal = authProfile.role != 'PARTNER_USER' && authProfile.role != 'HUB_MANAGER' && authProfile.logisticsPartnerId == null;
 
       if (!mounted) return;
       

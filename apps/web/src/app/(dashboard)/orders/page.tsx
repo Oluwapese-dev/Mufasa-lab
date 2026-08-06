@@ -60,7 +60,7 @@ export default async function OrdersPage() {
     `);
 
   if (user) {
-    const { data: profile } = await supabase.from('staff_profiles').select('role, hub_id').eq('id', user.id).single();
+    const { data: profile } = await supabase.from('staff_profiles').select('role, logistics_partner_id').eq('id', user.id).single();
     if (profile) {
       const role = profile.role || 'CALL_CENTER_AGENT';
       const allAccessRoles = ['SUPER_ADMIN', 'SALES_MANAGER', 'CALL_CENTER_SUPERVISOR', 'LOGISTICS_COORDINATOR'];
@@ -76,8 +76,8 @@ export default async function OrdersPage() {
           }
         } else if (role === 'DRIVER') {
           query = query.eq('driver_id', user.id);
-        } else if (role === 'PARTNER_USER' && profile.hub_id) {
-          query = query.eq('assigned_hub_id', profile.hub_id);
+        } else if (role === 'PARTNER_USER' && profile.logistics_partner_id) {
+          query = query.eq('assigned_hub_id', profile.logistics_partner_id);
         } else {
           // Unknown restricted role gets nothing
           query = query.eq('id', '00000000-0000-0000-0000-000000000000');

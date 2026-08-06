@@ -65,11 +65,13 @@ class DashboardDrawer extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeProvider);
     final isDark = themeMode == ThemeMode.dark;
-    final authProfile = ref.watch(authProfileProvider).asData?.value;
-    final isAuthorizedForPartners = authProfile?.role == 'SUPER_ADMIN' || authProfile?.role == 'OPERATIONS_MANAGER';
-    final isSuperAdmin = authProfile?.role == 'SUPER_ADMIN';
-    final isPartner = authProfile?.role == 'PARTNER_USER' || authProfile?.role == 'HUB_MANAGER' || authProfile?.logisticsPartnerId != null;
-    final isInternal = authProfile?.role != 'PARTNER_USER' && authProfile?.role != 'HUB_MANAGER' && authProfile?.logisticsPartnerId == null;
+    final authProfileAsync = ref.watch(authProfileProvider);
+    final authProfile = authProfileAsync.value;
+    final role = authProfile?.role?.toUpperCase();
+    final isAuthorizedForPartners = role == 'SUPER_ADMIN' || role == 'OPERATIONS_MANAGER';
+    final isSuperAdmin = role == 'SUPER_ADMIN';
+    final isPartner = role == 'PARTNER_USER' || role == 'HUB_MANAGER' || authProfile?.logisticsPartnerId != null;
+    final isInternal = !isPartner;
 
     return Drawer(
       backgroundColor: Colors.transparent,

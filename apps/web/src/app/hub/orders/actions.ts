@@ -24,11 +24,11 @@ export async function updateHubOrderStatus(
 
   const { data: profile } = await supabase
     .from('staff_profiles')
-    .select('hub_id')
+    .select('logistics_partner_id')
     .eq('id', user.id)
     .single();
 
-  if (!profile?.hub_id) return { success: false, error: "No hub assigned to your account." };
+  if (!profile?.logistics_partner_id) return { success: false, error: "No hub assigned to your account." };
 
   // Fetch current order info to check OTP if marking DELIVERED
   const { data: currentOrder } = await supabase
@@ -37,7 +37,7 @@ export async function updateHubOrderStatus(
     .eq('id', orderId)
     .single();
 
-  if (currentOrder?.assigned_hub_id !== profile.hub_id) {
+  if (currentOrder?.assigned_hub_id !== profile.logistics_partner_id) {
     return { success: false, error: "Order is not assigned to your hub." };
   }
 
@@ -89,11 +89,11 @@ export async function reportNDR(
 
   const { data: profile } = await supabase
     .from('staff_profiles')
-    .select('hub_id')
+    .select('logistics_partner_id')
     .eq('id', user.id)
     .single();
 
-  if (!profile?.hub_id) return { success: false, error: "No hub assigned." };
+  if (!profile?.logistics_partner_id) return { success: false, error: "No hub assigned." };
 
   const { data: order } = await supabase
     .from('orders')
@@ -126,7 +126,7 @@ export async function reportNDR(
     .from('ndr_logs')
     .insert({
       order_id: orderId,
-      hub_id: profile.hub_id,
+      hub_id: profile.logistics_partner_id,
       driver_id: order?.assigned_driver_id || user.id,
       reason_code: reasonCode,
       notes: notes || null,

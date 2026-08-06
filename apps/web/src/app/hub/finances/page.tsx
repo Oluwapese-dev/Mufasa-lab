@@ -1,4 +1,4 @@
-﻿import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { HubFinancesClient } from "@/components/hub/finances-client";
 import { redirect } from "next/navigation";
 
@@ -17,11 +17,11 @@ export default async function HubFinancesPage() {
 
   const { data: profile } = await supabase
     .from('staff_profiles')
-    .select('hub_id')
+    .select('logistics_partner_id')
     .eq('id', user.id)
     .single();
 
-  const hubId = profile?.hub_id || "00000000-0000-0000-0000-000000000000";
+  const hubId = profile?.logistics_partner_id || "00000000-0000-0000-0000-000000000000";
 
   // 1. Fetch all DELIVERED orders for this hub with total_amount
   const { data: deliveredOrders } = await supabase

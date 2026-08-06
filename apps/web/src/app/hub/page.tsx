@@ -12,11 +12,11 @@ export default async function HubDashboard() {
 
   const { data: profile } = await supabase
     .from('staff_profiles')
-    .select('hub_id, full_name')
+    .select('logistics_partner_id, full_name')
     .eq('id', user.id)
     .single();
     
-  const hubId = profile?.hub_id || "00000000-0000-0000-0000-000000000000";
+  const hubId = profile?.logistics_partner_id || "00000000-0000-0000-0000-000000000000";
 
   // Fetch the hub's own details
   const { data: hubDetails } = await supabase

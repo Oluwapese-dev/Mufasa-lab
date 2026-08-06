@@ -1,4 +1,4 @@
-﻿import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { HubAnalyticsClient } from "@/components/hub/hub-analytics-client";
 import { redirect } from "next/navigation";
 
@@ -17,11 +17,11 @@ export default async function HubAnalyticsPage() {
 
   const { data: profile } = await supabase
     .from('staff_profiles')
-    .select('hub_id')
+    .select('logistics_partner_id')
     .eq('id', user.id)
     .single();
 
-  const hubId = profile?.hub_id || "00000000-0000-0000-0000-000000000000";
+  const hubId = profile?.logistics_partner_id || "00000000-0000-0000-0000-000000000000";
 
   // Fetch all orders for this hub
   const { data: orders } = await supabase
@@ -41,7 +41,7 @@ export default async function HubAnalyticsPage() {
   const { data: staffDrivers } = await supabase
     .from("staff_profiles")
     .select("id, full_name")
-    .eq("hub_id", hubId);
+    .eq("logistics_partner_id", hubId);
 
   const driverMap = new Map<string, { id: string; name: string; deliveredCount: number; totalCOD: number }>();
   (staffDrivers || []).forEach(d => {

@@ -19,11 +19,11 @@ export default async function HubInventoryPage() {
 
   const { data: profile } = await supabase
     .from('staff_profiles')
-    .select('hub_id')
+    .select('logistics_partner_id')
     .eq('id', user.id)
     .single();
     
-  const hubId = profile?.hub_id || "00000000-0000-0000-0000-000000000000";
+  const hubId = profile?.logistics_partner_id || "00000000-0000-0000-0000-000000000000";
 
   // Fetch inventory stock for this hub
   const { data: stockItems, error } = await supabase

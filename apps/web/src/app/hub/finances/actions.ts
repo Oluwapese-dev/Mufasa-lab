@@ -1,4 +1,4 @@
-﻿'use server';
+'use server';
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
@@ -11,11 +11,11 @@ export async function submitRemittance(formData: FormData) {
 
   const { data: profile } = await supabase
     .from('staff_profiles')
-    .select('hub_id')
+    .select('logistics_partner_id')
     .eq('id', user.id)
     .single();
 
-  if (!profile?.hub_id) return { success: false, error: "No hub assigned to account." };
+  if (!profile?.logistics_partner_id) return { success: false, error: "No hub assigned to account." };
 
   const amount = parseFloat(formData.get('amount') as string);
   const bankReference = (formData.get('bankReference') as string || '').trim();
@@ -28,7 +28,7 @@ export async function submitRemittance(formData: FormData) {
   const { error } = await supabase
     .from('hub_remittances')
     .insert({
-      hub_id: profile.hub_id,
+      hub_id: profile.logistics_partner_id,
       amount,
       bank_reference: bankReference,
       notes: notes || null,

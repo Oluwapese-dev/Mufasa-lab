@@ -221,7 +221,7 @@ export async function createHubAccount(formData: FormData) {
         email: email,
         full_name: 'Hub Manager',
         role: 'HUB_MANAGER',
-        hub_id: partnerId
+        logistics_partner_id: partnerId
       });
 
     if (profileError) {
