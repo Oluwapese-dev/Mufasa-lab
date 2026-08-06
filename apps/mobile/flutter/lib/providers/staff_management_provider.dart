@@ -5,27 +5,32 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:http/http.dart' as http;
 import '../models/staff_profile.dart';
 
-final staffManagementProvider = StateNotifierProvider<StaffManagementNotifier, AsyncValue<List<StaffProfile>>>((ref) {
+final staffManagementProvider = AsyncNotifierProvider<StaffManagementNotifier, List<StaffProfile>>(() {
   return StaffManagementNotifier();
 });
 
-class StaffManagementNotifier extends StateNotifier<AsyncValue<List<StaffProfile>>> {
-  StaffManagementNotifier() : super(const AsyncValue.loading()) {
-    fetchStaff();
+class StaffManagementNotifier extends AsyncNotifier<List<StaffProfile>> {
+  @override
+  Future<List<StaffProfile>> build() async {
+    return _fetchStaff();
+  }
+
+  Future<List<StaffProfile>> _fetchStaff() async {
+    final response = await Supabase.instance.client
+        .from('staff_profiles')
+        .select('*, logistics_partners(company_name)')
+        .order('full_name', ascending: true);
+    
+    return (response as List).map((json) => StaffProfile.fromJson(json)).toList();
   }
 
   Future<void> fetchStaff() async {
-    state = const AsyncValue.loading();
+    state = const AsyncLoading();
     try {
-      final response = await Supabase.instance.client
-          .from('staff_profiles')
-          .select('*, logistics_partners(company_name)')
-          .order('full_name', ascending: true);
-      
-      final staff = (response as List).map((json) => StaffProfile.fromJson(json)).toList();
-      state = AsyncValue.data(staff);
+      final staff = await _fetchStaff();
+      state = AsyncData(staff);
     } catch (e, stack) {
-      state = AsyncValue.error(e, stack);
+      state = AsyncError(e, stack);
     }
   }
 
