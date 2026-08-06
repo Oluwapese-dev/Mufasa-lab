@@ -233,7 +233,7 @@ class _DeliveryCard extends ConsumerWidget {
               
               if (isWorking)
                 const Center(child: LinearProgressIndicator())
-              else if (order.status == 'ASSIGNED_TO_PARTNER' || order.status == 'ASSIGNED') ...[
+              else if (order.status == 'CONFIRMED' || order.status == 'ASSIGNED_TO_PARTNER' || order.status == 'ASSIGNED') ...[
                 Row(
                   children: [
                     Expanded(child: ElevatedButton(
