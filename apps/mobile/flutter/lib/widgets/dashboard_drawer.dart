@@ -123,6 +123,21 @@ class DashboardDrawer extends ConsumerWidget {
                         onTap: () => _navigateTo(context, 'my_deliveries', '/my_deliveries'),
                       ),
 
+                    if (isSuperAdmin) ...[
+                      _buildSectionHeader('Administration', isDark),
+                      ListTile(
+                        leading: Icon(Icons.manage_accounts_rounded, color: Theme.of(context).iconTheme.color),
+                        title: Text(
+                          'Staff Management', 
+                          style: TextStyle(
+                            color: Theme.of(context).textTheme.bodyLarge?.color,
+                            fontWeight: currentRoute == 'staff_management' ? FontWeight.bold : FontWeight.normal
+                          )
+                        ),
+                        onTap: () => _navigateTo(context, 'staff_management', '/staff_management'),
+                      ),
+                    ],
+
                     if (isInternal) ...[
                       _buildSectionHeader('Overview', isDark),
                       ListTile(
