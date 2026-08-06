@@ -146,7 +146,7 @@ export async function createStaffMember(input: z.infer<typeof createStaffSchema>
       role: parsed.role,
       phone: parsed.phone || null,
       department: parsed.department || null,
-      hub_id: parsed.hub_id || null,
+      logistics_partner_id: parsed.hub_id || null,
       updated_at: new Date().toISOString()
     }
 
@@ -201,7 +201,7 @@ export async function updateStaffMember(input: z.infer<typeof updateStaffSchema>
     if (parsed.role !== undefined) updateData.role = parsed.role
     if (parsed.phone !== undefined) updateData.phone = parsed.phone || null
     if (parsed.department !== undefined) updateData.department = parsed.department || null
-    if (parsed.hub_id !== undefined) updateData.hub_id = parsed.hub_id || null
+    if (parsed.hub_id !== undefined) updateData.logistics_partner_id = parsed.hub_id || null
 
     const { error: updateError } = await supabaseAdmin
       .from("staff_profiles")

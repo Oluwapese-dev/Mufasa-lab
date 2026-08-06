@@ -79,10 +79,9 @@ export function StaffTableClient({
     full_name: '',
     email: '',
     password: '',
-    role: 'CALL_CENTER_AGENT',
     phone: '',
     department: 'Sales & Support',
-    hub_id: 'NONE',
+    logistics_partner_id: 'NONE',
   });
   const [showPassword, setShowPassword] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
@@ -105,7 +104,7 @@ export function StaffTableClient({
     role: 'CALL_CENTER_AGENT',
     phone: '',
     department: '',
-    hub_id: 'NONE',
+    logistics_partner_id: 'NONE',
     new_password: '',
   });
   const [editError, setEditError] = useState<string | null>(null);
@@ -140,7 +139,7 @@ export function StaffTableClient({
       role: 'CALL_CENTER_AGENT',
       phone: '',
       department: 'Sales & Support',
-      hub_id: 'NONE',
+      logistics_partner_id: 'NONE',
     });
     setCreateError(null);
     setShowPassword(true);
@@ -159,7 +158,7 @@ export function StaffTableClient({
           role: createFormData.role as any,
           phone: createFormData.phone || null,
           department: createFormData.department || null,
-          hub_id: createFormData.hub_id && createFormData.hub_id !== 'NONE' ? createFormData.hub_id : null,
+          hub_id: createFormData.logistics_partner_id && createFormData.logistics_partner_id !== 'NONE' ? createFormData.logistics_partner_id : null,
         });
 
         if (!result.success) {
@@ -190,7 +189,7 @@ export function StaffTableClient({
       role: member.role || 'CALL_CENTER_AGENT',
       phone: member.phone || '',
       department: member.department || '',
-      hub_id: member.hub_id || 'NONE',
+      logistics_partner_id: member.logistics_partner_id || 'NONE',
       new_password: '',
     });
     setEditError(null);
@@ -209,7 +208,7 @@ export function StaffTableClient({
           role: editFormData.role as any,
           phone: editFormData.phone || null,
           department: editFormData.department || null,
-          hub_id: editFormData.hub_id && editFormData.hub_id !== 'NONE' ? editFormData.hub_id : null,
+          hub_id: editFormData.logistics_partner_id && editFormData.logistics_partner_id !== 'NONE' ? editFormData.logistics_partner_id : null,
           password: editFormData.new_password || undefined,
         });
 
@@ -451,8 +450,8 @@ export function StaffTableClient({
                   <MapPin className="h-3.5 w-3.5" /> Assigned Regional Hub / Logistics Partner
                 </Label>
                 <Select 
-                  value={createFormData.hub_id} 
-                  onValueChange={(val: any) => setCreateFormData({...createFormData, hub_id: val || 'NONE'})}
+                  value={createFormData.logistics_partner_id} 
+                  onValueChange={(val: any) => setCreateFormData({...createFormData, logistics_partner_id: val || 'NONE'})}
                 >
                   <SelectTrigger className="bg-white/60 dark:bg-black/40 border-purple-300 dark:border-white/10 rounded-xl text-xs font-semibold">
                     <SelectValue placeholder="Select regional hub" />
@@ -641,8 +640,8 @@ export function StaffTableClient({
                   <MapPin className="h-3.5 w-3.5" /> Assigned Regional Hub / Logistics Partner
                 </Label>
                 <Select 
-                  value={editFormData.hub_id} 
-                  onValueChange={(val: any) => setEditFormData({...editFormData, hub_id: val || 'NONE'})}
+                  value={editFormData.logistics_partner_id} 
+                  onValueChange={(val: any) => setEditFormData({...editFormData, logistics_partner_id: val || 'NONE'})}
                 >
                   <SelectTrigger className="bg-white/60 dark:bg-black/40 border-purple-300 dark:border-white/10 rounded-xl text-xs font-semibold">
                     <SelectValue placeholder="Select regional hub" />
@@ -722,7 +721,7 @@ export function StaffTableClient({
           </div>
         ) : (
           filteredStaff.map((member) => {
-            const assignedHub = hubs.find(h => h.id === (member as any).hub_id);
+            const assignedHub = hubs.find(h => h.id === (member as any).logistics_partner_id);
             return (
               <div 
                 key={member.id} 
