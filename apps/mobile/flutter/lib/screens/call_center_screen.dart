@@ -295,33 +295,13 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                   const SizedBox(height: 12),
 
                   // Delivery Address
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.04),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white.withOpacity(0.06)),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(Icons.location_on_outlined, size: 16, color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Delivery Address:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: isDark ? Colors.white : Colors.black87)),
-                              const SizedBox(height: 2),
-                              Text(order.shippingAddress ?? 'Address not specified', style: TextStyle(fontSize: 12, color: isDark ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6), height: 1.4)),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  _infoBlock(Icons.location_on_outlined, 'Delivery Address:', order.shippingAddress ?? 'Address not specified'),
                   const SizedBox(height: 10),
+
+                  if (order.assignedPartnerName != null) ...[
+                    _infoBlock(Icons.handshake_rounded, 'Assigned Partner:', order.assignedPartnerName!),
+                    const SizedBox(height: 10),
+                  ],
 
                   // Product Details
                   if (items.isNotEmpty)

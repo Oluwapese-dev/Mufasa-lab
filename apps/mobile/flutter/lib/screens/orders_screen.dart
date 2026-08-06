@@ -302,6 +302,11 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                   // Delivery Address
                   _infoBlock(Icons.location_on_outlined, 'Delivery Address:', order.shippingAddress ?? 'Address not specified'),
                   const SizedBox(height: 10),
+                  
+                  if (order.assignedPartnerName != null) ...[
+                    _infoBlock(Icons.handshake_rounded, 'Assigned Partner:', order.assignedPartnerName!),
+                    const SizedBox(height: 10),
+                  ],
 
                   // Product Details
                   if (items.isNotEmpty)
