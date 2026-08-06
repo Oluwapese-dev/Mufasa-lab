@@ -16,7 +16,7 @@ final partnerDeliveriesProvider = FutureProvider.family<List<Order>, String?>((r
 
   final response = await Supabase.instance.client
       .from('orders')
-      .select('*, customers(*), order_items(*), logistics_partners(company_name)')
+      .select('*, customers(*), order_items(*), logistics_partners!orders_assigned_partner_id_fkey(company_name)')
       .eq('assigned_partner_id', partnerId)
       .order('updated_at', ascending: false);
 

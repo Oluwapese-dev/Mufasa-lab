@@ -8,7 +8,7 @@ final ordersProvider = FutureProvider<List<Order>>((ref) async {
   
   var query = Supabase.instance.client
       .from('orders')
-      .select('*, customers(*), order_items(*), call_reps(name), logistics_partners(company_name)');
+      .select('*, customers(*), order_items(*), call_reps(name), logistics_partners!orders_assigned_partner_id_fkey(company_name)');
 
   if (!authProfile.isAllAccess) {
     if (authProfile.role == 'CALL_CENTER_AGENT') {
