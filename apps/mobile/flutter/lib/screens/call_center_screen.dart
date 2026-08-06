@@ -503,6 +503,7 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
 
   // ── Actions ──
   Future<void> _confirmOrder(Order order) async {
+    if (order.status == 'CONFIRMED') return;
     setState(() => _isLoading = true);
     try {
       String? assignedPartnerId;

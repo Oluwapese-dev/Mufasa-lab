@@ -115,6 +115,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                           (o.customer?.fullName.toLowerCase().contains(_searchQuery.toLowerCase()) ?? false);
                       
                       if (o.scheduledDate == null) return false;
+                      if (o.status == 'CONFIRMED' || o.status == 'DELIVERED' || o.status == 'CANCELLED') return false;
                       final date = DateTime.tryParse(o.scheduledDate!);
                       if (date == null) return false;
                       
@@ -607,6 +608,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
 
   // ── Actions ──
   Future<void> _confirmOrder(Order order) async {
+    if (order.status == 'CONFIRMED') return;
     setState(() => _isLoading = true);
     try {
       String? assignedPartnerId;
