@@ -79,6 +79,7 @@ export function StaffTableClient({
     full_name: '',
     email: '',
     password: '',
+    role: 'CALL_CENTER_AGENT',
     phone: '',
     department: 'Sales & Support',
     logistics_partner_id: 'NONE',

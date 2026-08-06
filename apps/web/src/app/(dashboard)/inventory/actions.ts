@@ -19,7 +19,7 @@ export async function addInventoryMovement(data: z.infer<typeof inventoryMovemen
   await logAuditAction(
     'TRANSFER',
     'Inventory',
-    `Transferred ${parsed.quantity} units of product ${parsed.product_id} from ${parsed.from_location_id || 'Supplier'} to ${parsed.to_location_id || 'Customer'}`
+    `Transferred ${parsed.quantity} units of product ${parsed.product_id} for location ${parsed.location}`
   );
 
   revalidatePath("/inventory")
