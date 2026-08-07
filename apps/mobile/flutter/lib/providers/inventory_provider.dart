@@ -10,10 +10,9 @@ import '../models/inventory_movement.dart';
 import '../services/local_database_service.dart';
 import '../services/sync_service.dart';
 
-final categoriesProvider =
-    AsyncNotifierProvider<CategoriesNotifier, List<Category>>(() {
-      return CategoriesNotifier();
-    });
+final categoriesProvider = AsyncNotifierProvider<CategoriesNotifier, List<Category>>(() {
+  return CategoriesNotifier();
+});
 
 class CategoriesNotifier extends AsyncNotifier<List<Category>> {
   @override
@@ -26,10 +25,9 @@ class CategoriesNotifier extends AsyncNotifier<List<Category>> {
   }
 }
 
-final productTypesProvider =
-    AsyncNotifierProvider<ProductTypesNotifier, List<ProductType>>(() {
-      return ProductTypesNotifier();
-    });
+final productTypesProvider = AsyncNotifierProvider<ProductTypesNotifier, List<ProductType>>(() {
+  return ProductTypesNotifier();
+});
 
 class ProductTypesNotifier extends AsyncNotifier<List<ProductType>> {
   @override
@@ -38,29 +36,25 @@ class ProductTypesNotifier extends AsyncNotifier<List<ProductType>> {
         .from('product_types')
         .select()
         .order('name');
-    return (response as List)
-        .map((json) => ProductType.fromJson(json))
-        .toList();
+    return (response as List).map((json) => ProductType.fromJson(json)).toList();
   }
 }
 
-final productsProvider = AsyncNotifierProvider<ProductsNotifier, List<Product>>(
-  () {
-    return ProductsNotifier();
-  },
-);
+final productsProvider = AsyncNotifierProvider<ProductsNotifier, List<Product>>(() {
+  return ProductsNotifier();
+});
 
 class ProductsNotifier extends AsyncNotifier<List<Product>> {
   @override
   Future<List<Product>> build() async {
     final localDb = LocalDatabaseService();
     final syncService = SyncService();
-
+    
     // Attempt to load from cache first for fast offline access
     List<Product> cachedProducts = await localDb.getCachedProducts();
-
+    
     bool hasInternet = await syncService.hasInternet();
-
+    
     if (!hasInternet && cachedProducts.isNotEmpty) {
       return cachedProducts;
     }
@@ -71,13 +65,12 @@ class ProductsNotifier extends AsyncNotifier<List<Product>> {
           .select()
           .eq('is_active', true)
           .order('name');
-
-      final fetchedProducts =
-          (response as List).map((json) => Product.fromJson(json)).toList();
-
+          
+      final fetchedProducts = (response as List).map((json) => Product.fromJson(json)).toList();
+      
       // Update cache
       await localDb.cacheProducts(fetchedProducts);
-
+      
       return fetchedProducts;
     } catch (e) {
       // Fallback to cache if request fails
@@ -87,10 +80,9 @@ class ProductsNotifier extends AsyncNotifier<List<Product>> {
   }
 }
 
-final locationsProvider =
-    AsyncNotifierProvider<LocationsNotifier, List<Location>>(() {
-      return LocationsNotifier();
-    });
+final locationsProvider = AsyncNotifierProvider<LocationsNotifier, List<Location>>(() {
+  return LocationsNotifier();
+});
 
 class LocationsNotifier extends AsyncNotifier<List<Location>> {
   @override
@@ -103,12 +95,9 @@ class LocationsNotifier extends AsyncNotifier<List<Location>> {
   }
 }
 
-final logisticsPartnersProvider =
-    AsyncNotifierProvider<LogisticsPartnersNotifier, List<LogisticsPartner>>(
-      () {
-        return LogisticsPartnersNotifier();
-      },
-    );
+final logisticsPartnersProvider = AsyncNotifierProvider<LogisticsPartnersNotifier, List<LogisticsPartner>>(() {
+  return LogisticsPartnersNotifier();
+});
 
 class LogisticsPartnersNotifier extends AsyncNotifier<List<LogisticsPartner>> {
   @override
@@ -181,50 +170,41 @@ class LogisticsPartnersNotifier extends AsyncNotifier<List<LogisticsPartner>> {
   }
 }
 
-final partnerInventoriesProvider =
-    AsyncNotifierProvider<PartnerInventoriesNotifier, List<PartnerInventory>>(
-      () {
-        return PartnerInventoriesNotifier();
-      },
-    );
+final partnerInventoriesProvider = AsyncNotifierProvider<PartnerInventoriesNotifier, List<PartnerInventory>>(() {
+  return PartnerInventoriesNotifier();
+});
 
 class PartnerInventoriesNotifier extends AsyncNotifier<List<PartnerInventory>> {
   @override
   Future<List<PartnerInventory>> build() async {
-    final response =
-        await Supabase.instance.client.from('partner_inventory').select();
+    final response = await Supabase.instance.client
+        .from('partner_inventory')
+        .select();
     return (response as List)
         .map((json) => PartnerInventory.fromJson(json))
         .toList();
   }
 }
 
-final inventoryMovementsProvider =
-    AsyncNotifierProvider<InventoryMovementsNotifier, List<InventoryMovement>>(
-      () {
-        return InventoryMovementsNotifier();
-      },
-    );
+final inventoryMovementsProvider = AsyncNotifierProvider<InventoryMovementsNotifier, List<InventoryMovement>>(() {
+  return InventoryMovementsNotifier();
+});
 
-class InventoryMovementsNotifier
-    extends AsyncNotifier<List<InventoryMovement>> {
+class InventoryMovementsNotifier extends AsyncNotifier<List<InventoryMovement>> {
   @override
   Future<List<InventoryMovement>> build() async {
     final response = await Supabase.instance.client
         .from('inventory_movements')
         .select('*, products(name)')
         .order('created_at', ascending: false);
-
-    return (response as List)
-        .map((json) => InventoryMovement.fromJson(json))
-        .toList();
+        
+    return (response as List).map((json) => InventoryMovement.fromJson(json)).toList();
   }
 }
 
-final warehouseActionsProvider =
-    AsyncNotifierProvider<WarehouseActionsNotifier, void>(() {
-      return WarehouseActionsNotifier();
-    });
+final warehouseActionsProvider = AsyncNotifierProvider<WarehouseActionsNotifier, void>(() {
+  return WarehouseActionsNotifier();
+});
 
 class WarehouseActionsNotifier extends AsyncNotifier<void> {
   @override
@@ -234,21 +214,20 @@ class WarehouseActionsNotifier extends AsyncNotifier<void> {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       final client = Supabase.instance.client;
-
+      
       final productJson = product.toJson();
       productJson.remove('id'); // Ensure no empty ID is sent
       productJson.remove('created_at');
       productJson.remove('updated_at');
 
-      final inserted =
-          await client.from('products').insert(productJson).select().single();
-
+      final inserted = await client.from('products').insert(productJson).select().single();
+      
       await client.from('inventory_movements').insert({
         'product_id': inserted['id'],
         'type': 'CREATE',
         'quantity': inserted['stock_quantity'] ?? 0,
         'location': 'HUB',
-        'reference': 'Product created',
+        'reference': 'Product created'
       });
 
       ref.invalidate(productsProvider);
@@ -260,20 +239,23 @@ class WarehouseActionsNotifier extends AsyncNotifier<void> {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       final client = Supabase.instance.client;
-
+      
       final updates = product.toJson();
       updates.remove('created_at');
       updates.remove('updated_at');
       updates.remove('id');
 
-      await client.from('products').update(updates).eq('id', product.id);
-
+      await client
+          .from('products')
+          .update(updates)
+          .eq('id', product.id);
+          
       await client.from('inventory_movements').insert({
         'product_id': product.id,
         'type': 'EDIT',
         'quantity': product.stockQuantity,
         'location': 'HUB',
-        'reference': 'Product details updated',
+        'reference': 'Product details updated'
       });
 
       ref.invalidate(productsProvider);
@@ -289,13 +271,13 @@ class WarehouseActionsNotifier extends AsyncNotifier<void> {
           .from('products')
           .update({'is_active': false})
           .eq('id', productId);
-
+          
       await client.from('inventory_movements').insert({
         'product_id': productId,
         'type': 'ARCHIVE',
         'quantity': 0,
         'location': 'HUB',
-        'reference': 'Product archived',
+        'reference': 'Product archived'
       });
 
       ref.invalidate(productsProvider);
@@ -303,22 +285,17 @@ class WarehouseActionsNotifier extends AsyncNotifier<void> {
     });
   }
 
-  Future<void> transferStock(
-    String productId,
-    String partnerId,
-    int quantity,
-  ) async {
+  Future<void> transferStock(String productId, String partnerId, int quantity) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       final client = Supabase.instance.client;
-
-      final productRes =
-          await client
-              .from('products')
-              .select('stock_quantity')
-              .eq('id', productId)
-              .single();
-
+      
+      final productRes = await client
+          .from('products')
+          .select('stock_quantity')
+          .eq('id', productId)
+          .single();
+          
       final hubStock = productRes['stock_quantity'] as int;
       if (hubStock < quantity) {
         throw Exception('Not enough stock in the Hub.');
@@ -328,15 +305,14 @@ class WarehouseActionsNotifier extends AsyncNotifier<void> {
           .from('products')
           .update({'stock_quantity': hubStock - quantity})
           .eq('id', productId);
-
-      final partnerInvRes =
-          await client
-              .from('partner_inventory')
-              .select()
-              .eq('logistics_partner_id', partnerId)
-              .eq('product_id', productId)
-              .maybeSingle();
-
+          
+      final partnerInvRes = await client
+          .from('partner_inventory')
+          .select()
+          .eq('logistics_partner_id', partnerId)
+          .eq('product_id', productId)
+          .maybeSingle();
+          
       if (partnerInvRes == null) {
         await client.from('partner_inventory').insert({
           'logistics_partner_id': partnerId,
@@ -350,21 +326,21 @@ class WarehouseActionsNotifier extends AsyncNotifier<void> {
             .update({'stock_quantity': currentPartnerStock + quantity})
             .eq('id', partnerInvRes['id']);
       }
-
+      
       await client.from('stock_transfer_requests').insert({
-        'hub_id': partnerId,
+        'hub_id': partnerId, 
         'product_id': productId,
         'quantity': quantity,
         'status': 'COMPLETED',
-        'notes': 'Manual UI Transfer',
+        'notes': 'Manual UI Transfer'
       });
-
+      
       await client.from('inventory_movements').insert({
         'product_id': productId,
         'type': 'TRANSFER',
         'quantity': quantity,
         'location': partnerId,
-        'reference': 'Transfer to Partner',
+        'reference': 'Transfer to Partner'
       });
 
       ref.invalidate(productsProvider);
@@ -373,52 +349,46 @@ class WarehouseActionsNotifier extends AsyncNotifier<void> {
     });
   }
 
-  Future<void> recallStock(
-    String productId,
-    String partnerId,
-    int quantity,
-  ) async {
+  Future<void> recallStock(String productId, String partnerId, int quantity) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       final client = Supabase.instance.client;
-
-      final partnerInvRes =
-          await client
-              .from('partner_inventory')
-              .select()
-              .eq('logistics_partner_id', partnerId)
-              .eq('product_id', productId)
-              .maybeSingle();
-
+      
+      final partnerInvRes = await client
+          .from('partner_inventory')
+          .select()
+          .eq('logistics_partner_id', partnerId)
+          .eq('product_id', productId)
+          .maybeSingle();
+          
       if (partnerInvRes == null || partnerInvRes['stock_quantity'] < quantity) {
         throw Exception('Not enough stock at Partner.');
       }
-
+      
       final currentPartnerStock = partnerInvRes['stock_quantity'] as int;
       await client
           .from('partner_inventory')
           .update({'stock_quantity': currentPartnerStock - quantity})
           .eq('id', partnerInvRes['id']);
 
-      final productRes =
-          await client
-              .from('products')
-              .select('stock_quantity')
-              .eq('id', productId)
-              .single();
-
+      final productRes = await client
+          .from('products')
+          .select('stock_quantity')
+          .eq('id', productId)
+          .single();
+          
       final hubStock = productRes['stock_quantity'] as int;
       await client
           .from('products')
           .update({'stock_quantity': hubStock + quantity})
           .eq('id', productId);
-
+      
       await client.from('inventory_movements').insert({
         'product_id': productId,
         'type': 'RECALL',
         'quantity': quantity,
         'location': partnerId,
-        'reference': 'Recalled from Partner to Hub',
+        'reference': 'Recalled from Partner to Hub'
       });
 
       ref.invalidate(productsProvider);
@@ -427,19 +397,14 @@ class WarehouseActionsNotifier extends AsyncNotifier<void> {
     });
   }
 
-  Future<void> adjustStock(
-    String productId,
-    String type,
-    int quantity,
-    String? notes,
-  ) async {
+  Future<void> adjustStock(String productId, String type, int quantity, String? notes) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       final syncService = SyncService();
       final localDb = LocalDatabaseService();
-
+      
       bool hasInternet = await syncService.hasInternet();
-
+      
       if (!hasInternet) {
         // Offline: Queue it and tentatively update cache
         await localDb.queueAction('ADJUST_STOCK', {
@@ -448,22 +413,21 @@ class WarehouseActionsNotifier extends AsyncNotifier<void> {
           'quantity': quantity,
           'notes': notes,
         });
-
+        
         // Very rudimentary local optimistic update
         // In a full implementation, you'd calculate current local stock
         return;
       }
-
+      
       // Online: Direct to Supabase
       final client = Supabase.instance.client;
-
-      final productRes =
-          await client
-              .from('products')
-              .select('stock_quantity')
-              .eq('id', productId)
-              .single();
-
+      
+      final productRes = await client
+          .from('products')
+          .select('stock_quantity')
+          .eq('id', productId)
+          .single();
+          
       final hubStock = productRes['stock_quantity'] as int;
       if (type == 'OUT' && hubStock < quantity) {
         throw Exception('Not enough stock to deduct.');
@@ -475,13 +439,13 @@ class WarehouseActionsNotifier extends AsyncNotifier<void> {
           .from('products')
           .update({'stock_quantity': newStock})
           .eq('id', productId);
-
+          
       await client.from('inventory_movements').insert({
         'product_id': productId,
         'type': type,
         'quantity': quantity,
         'location': 'HUB',
-        'reference': notes ?? 'Manual UI Adjustment',
+        'reference': notes ?? 'Manual UI Adjustment'
       });
 
       ref.invalidate(productsProvider);

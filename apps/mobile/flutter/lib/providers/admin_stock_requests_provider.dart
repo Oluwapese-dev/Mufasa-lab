@@ -27,15 +27,9 @@ class AdminStockRequest {
     return AdminStockRequest(
       id: json['id'],
       partnerId: json['partner_id'],
-      partnerName:
-          json['logistics_partners'] != null
-              ? json['logistics_partners']['company_name'] ?? 'Unknown'
-              : 'Unknown',
+      partnerName: json['logistics_partners'] != null ? json['logistics_partners']['company_name'] ?? 'Unknown' : 'Unknown',
       productId: json['product_id'],
-      productName:
-          json['products'] != null
-              ? json['products']['name'] ?? 'Unknown Product'
-              : 'Unknown Product',
+      productName: json['products'] != null ? json['products']['name'] ?? 'Unknown Product' : 'Unknown Product',
       quantity: json['quantity'],
       status: json['status'],
       createdAt: DateTime.parse(json['created_at']),
@@ -43,49 +37,34 @@ class AdminStockRequest {
   }
 }
 
-final adminStockRequestsProvider = FutureProvider<List<AdminStockRequest>>((
-  ref,
-) async {
+final adminStockRequestsProvider = FutureProvider<List<AdminStockRequest>>((ref) async {
   final response = await Supabase.instance.client
       .from('stock_requests')
       .select('*, logistics_partners(company_name), products(name)')
       .order('created_at', ascending: false);
 
-  return (response as List)
-      .map((json) => AdminStockRequest.fromJson(json))
-      .toList();
+  return (response as List).map((json) => AdminStockRequest.fromJson(json)).toList();
 });
 
 class AdminStockRequestActionNotifier extends Notifier<bool> {
   @override
   bool build() => false;
 
-  Future<void> updateRequestStatus(
-    String requestId,
-    String newStatus, {
-    String? partnerId,
-    String? productId,
-    int? quantity,
-  }) async {
+  Future<void> updateRequestStatus(String requestId, String newStatus, {String? partnerId, String? productId, int? quantity}) async {
     state = true;
     try {
       if (newStatus == 'APPROVED') {
         if (partnerId == null || productId == null || quantity == null) {
           throw Exception("Missing data to approve request.");
         }
-
+        
         // 1. Deduct from main warehouse (products table)
         // Note: For a robust app, we'd use a Postgres Function (RPC) to ensure transaction safety,
         // but for now, we'll do sequential updates or just ignore main warehouse deduction if it's infinite stock.
         // Assuming we DO deduct from main warehouse if 'stock_quantity' exists.
-        final productRes =
-            await Supabase.instance.client
-                .from('products')
-                .select('stock_quantity')
-                .eq('id', productId)
-                .single();
+        final productRes = await Supabase.instance.client.from('products').select('stock_quantity').eq('id', productId).single();
         final currentStock = productRes['stock_quantity'] as int? ?? 0;
-
+        
         if (currentStock < quantity) {
           throw Exception("Insufficient stock in main warehouse.");
         }
@@ -96,13 +75,12 @@ class AdminStockRequestActionNotifier extends Notifier<bool> {
             .eq('id', productId);
 
         // 2. Add to partner inventory
-        final partnerInventoryRes =
-            await Supabase.instance.client
-                .from('partner_inventory')
-                .select()
-                .eq('partner_id', partnerId)
-                .eq('product_id', productId)
-                .maybeSingle();
+        final partnerInventoryRes = await Supabase.instance.client
+            .from('partner_inventory')
+            .select()
+            .eq('partner_id', partnerId)
+            .eq('product_id', productId)
+            .maybeSingle();
 
         if (partnerInventoryRes != null) {
           final existingQty = partnerInventoryRes['quantity'] as int;
@@ -134,7 +112,4 @@ class AdminStockRequestActionNotifier extends Notifier<bool> {
   }
 }
 
-final adminStockRequestActionProvider =
-    NotifierProvider<AdminStockRequestActionNotifier, bool>(
-      AdminStockRequestActionNotifier.new,
-    );
+final adminStockRequestActionProvider = NotifierProvider<AdminStockRequestActionNotifier, bool>(AdminStockRequestActionNotifier.new);

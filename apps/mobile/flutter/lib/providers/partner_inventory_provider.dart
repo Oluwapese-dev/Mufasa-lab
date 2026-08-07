@@ -19,18 +19,13 @@ class PartnerInventoryItem {
     return PartnerInventoryItem(
       id: json['id'],
       productId: json['product_id'],
-      productName:
-          json['products'] != null
-              ? json['products']['name']
-              : 'Unknown Product',
+      productName: json['products'] != null ? json['products']['name'] : 'Unknown Product',
       stockQuantity: json['stock_quantity'] ?? 0,
     );
   }
 }
 
-final partnerInventoryProvider = FutureProvider<List<PartnerInventoryItem>>((
-  ref,
-) async {
+final partnerInventoryProvider = FutureProvider<List<PartnerInventoryItem>>((ref) async {
   final authProfile = await ref.watch(authProfileProvider.future);
   final partnerId = authProfile.logisticsPartnerId;
 
@@ -43,9 +38,7 @@ final partnerInventoryProvider = FutureProvider<List<PartnerInventoryItem>>((
       .select('id, product_id, stock_quantity, products(name)')
       .eq('logistics_partner_id', partnerId);
 
-  return (response as List)
-      .map((json) => PartnerInventoryItem.fromJson(json))
-      .toList();
+  return (response as List).map((json) => PartnerInventoryItem.fromJson(json)).toList();
 });
 
 class RestockRequestNotifier extends Notifier<bool> {
@@ -64,17 +57,17 @@ class RestockRequestNotifier extends Notifier<bool> {
         'partner_id': partnerId,
         'product_id': productId,
         'quantity': quantity,
-        'status': 'PENDING',
+        'status': 'PENDING'
       });
 
       await Supabase.instance.client.from('audit_logs').insert({
         'action_type': 'RESTOCK_REQUEST',
         'entity': 'Partner $partnerId',
         'description': 'Requested $quantity units of product $productId',
-        'user_email':
-            Supabase.instance.client.auth.currentUser?.email ?? 'System',
+        'user_email': Supabase.instance.client.auth.currentUser?.email ?? 'System',
         'role': 'PARTNER',
       });
+      
     } catch (e) {
       rethrow;
     } finally {
@@ -83,8 +76,6 @@ class RestockRequestNotifier extends Notifier<bool> {
   }
 }
 
-final restockRequestProvider = NotifierProvider<RestockRequestNotifier, bool>(
-  () {
-    return RestockRequestNotifier();
-  },
-);
+final restockRequestProvider = NotifierProvider<RestockRequestNotifier, bool>(() {
+  return RestockRequestNotifier();
+});

@@ -15,14 +15,12 @@ class ProductManagementModal extends ConsumerStatefulWidget {
   const ProductManagementModal({super.key, this.product});
 
   @override
-  ConsumerState<ProductManagementModal> createState() =>
-      _ProductManagementModalState();
+  ConsumerState<ProductManagementModal> createState() => _ProductManagementModalState();
 }
 
-class _ProductManagementModalState
-    extends ConsumerState<ProductManagementModal> {
+class _ProductManagementModalState extends ConsumerState<ProductManagementModal> {
   final _formKey = GlobalKey<FormState>();
-
+  
   late TextEditingController _nameController;
   late TextEditingController _skuController;
   late TextEditingController _salePriceController;
@@ -31,7 +29,7 @@ class _ProductManagementModalState
 
   String? _selectedCategory;
   String? _selectedType;
-
+  
   String? _imageUrl;
   Uint8List? _imageBytes;
   String? _imageFileName;
@@ -42,15 +40,9 @@ class _ProductManagementModalState
     super.initState();
     _nameController = TextEditingController(text: widget.product?.name ?? '');
     _skuController = TextEditingController(text: widget.product?.sku ?? '');
-    _salePriceController = TextEditingController(
-      text: widget.product?.salePrice?.toString() ?? '',
-    );
-    _costPriceController = TextEditingController(
-      text: widget.product?.costPrice?.toString() ?? '',
-    );
-    _descriptionController = TextEditingController(
-      text: widget.product?.description ?? '',
-    );
+    _salePriceController = TextEditingController(text: widget.product?.salePrice?.toString() ?? '');
+    _costPriceController = TextEditingController(text: widget.product?.costPrice?.toString() ?? '');
+    _descriptionController = TextEditingController(text: widget.product?.description ?? '');
 
     _selectedCategory = widget.product?.category;
     _selectedType = widget.product?.type;
@@ -70,7 +62,7 @@ class _ProductManagementModalState
   Future<void> _pickImage() async {
     final ImagePicker picker = ImagePicker();
     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-
+    
     if (image != null) {
       final bytes = await image.readAsBytes();
       setState(() {
@@ -87,29 +79,24 @@ class _ProductManagementModalState
 
     final client = Supabase.instance.client;
     final fileExt = _imageFileName!.split('.').last;
-    final fileName =
-        '${productId}_${DateTime.now().millisecondsSinceEpoch}.$fileExt';
+    final fileName = '${productId}_${DateTime.now().millisecondsSinceEpoch}.$fileExt';
     final filePath = 'products/$fileName';
 
     try {
-      await client.storage
-          .from('product-images')
-          .uploadBinary(
-            filePath,
-            _imageBytes!,
-            fileOptions: FileOptions(contentType: 'image/$fileExt'),
-          );
-
-      final publicUrl = client.storage
-          .from('product-images')
-          .getPublicUrl(filePath);
+      await client.storage.from('product-images').uploadBinary(
+        filePath,
+        _imageBytes!,
+        fileOptions: FileOptions(contentType: 'image/$fileExt'),
+      );
+      
+      final publicUrl = client.storage.from('product-images').getPublicUrl(filePath);
       return publicUrl;
     } catch (e) {
       debugPrint('Error uploading image: $e');
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Failed to upload image: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to upload image: $e')),
+        );
       }
       return null;
     }
@@ -118,32 +105,26 @@ class _ProductManagementModalState
   void _submit() async {
     if (_formKey.currentState!.validate()) {
       setState(() => _isUploading = true);
-
+      
       final isNew = widget.product == null;
       final productId = isNew ? const Uuid().v4() : widget.product!.id;
-
+      
       String? finalImageUrl = _imageUrl;
       if (_imageBytes != null) {
         finalImageUrl = await _uploadImage(productId);
       }
-
+      
       if (!mounted) return;
 
       final newProduct = Product(
         id: productId,
         name: _nameController.text.trim(),
-        sku:
-            _skuController.text.trim().isEmpty
-                ? null
-                : _skuController.text.trim(),
+        sku: _skuController.text.trim().isEmpty ? null : _skuController.text.trim(),
         salePrice: double.tryParse(_salePriceController.text.trim()),
         costPrice: double.tryParse(_costPriceController.text.trim()),
         category: _selectedCategory,
         type: _selectedType,
-        description:
-            _descriptionController.text.trim().isEmpty
-                ? null
-                : _descriptionController.text.trim(),
+        description: _descriptionController.text.trim().isEmpty ? null : _descriptionController.text.trim(),
         imageUrl: finalImageUrl,
         stockQuantity: isNew ? 0 : widget.product!.stockQuantity,
         isActive: widget.product?.isActive ?? true,
@@ -152,18 +133,12 @@ class _ProductManagementModalState
       if (isNew) {
         ref.read(warehouseActionsProvider.notifier).createProduct(newProduct);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Product created successfully!'),
-            backgroundColor: Colors.green,
-          ),
+          const SnackBar(content: Text('Product created successfully!'), backgroundColor: Colors.green),
         );
       } else {
         ref.read(warehouseActionsProvider.notifier).updateProduct(newProduct);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Product edited successfully!'),
-            backgroundColor: Colors.green,
-          ),
+          const SnackBar(content: Text('Product edited successfully!'), backgroundColor: Colors.green),
         );
       }
 
@@ -200,8 +175,7 @@ class _ProductManagementModalState
                       isNew ? 'Add New Product' : 'Edit Product',
                       style: TextStyle(
                         fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                      ),
+                        fontWeight: FontWeight.w800),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close),
@@ -219,10 +193,7 @@ class _ProductManagementModalState
                       height: 120,
                       width: 120,
                       decoration: BoxDecoration(
-                        color:
-                            isDark
-                                ? Colors.white.withOpacity(0.05)
-                                : Colors.black.withOpacity(0.02),
+                        color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.02),
                         borderRadius: BorderRadius.circular(24),
                         border: Border.all(),
                       ),
@@ -235,29 +206,21 @@ class _ProductManagementModalState
                 Center(
                   child: TextButton.icon(
                     onPressed: _pickImage,
-                    icon: Icon(
-                      Icons.upload_file,
-                      size: 16,
-                      color: Colors.blueAccent,
-                    ),
-                    label: Text(
-                      'Upload Product Image',
-                      style: TextStyle(color: Colors.blueAccent),
-                    ),
+                    icon: Icon(Icons.upload_file, size: 16, color: Colors.blueAccent),
+                    label: Text('Upload Product Image', style: TextStyle(color: Colors.blueAccent)),
                   ),
                 ),
                 const SizedBox(height: 24),
-
+                
                 _buildTextField(
                   controller: _nameController,
                   label: 'Product Name',
                   icon: Icons.inventory_2_outlined,
                   isDark: isDark,
-                  validator:
-                      (v) => v == null || v.isEmpty ? 'Name is required' : null,
+                  validator: (v) => v == null || v.isEmpty ? 'Name is required' : null,
                 ),
                 const SizedBox(height: 16),
-
+                
                 Row(
                   children: [
                     Expanded(
@@ -272,10 +235,8 @@ class _ProductManagementModalState
                     Expanded(
                       child: productTypesAsync.when(
                         data: (types) {
-                          List<String> typeNames =
-                              types.map((t) => t.name).toList();
-                          if (_selectedType != null &&
-                              !typeNames.contains(_selectedType)) {
+                          List<String> typeNames = types.map((t) => t.name).toList();
+                          if (_selectedType != null && !typeNames.contains(_selectedType)) {
                             typeNames.add(_selectedType!);
                           }
                           return _buildDropdown(
@@ -284,14 +245,10 @@ class _ProductManagementModalState
                             label: 'Type (Optional)',
                             icon: Icons.merge_type,
                             isDark: isDark,
-                            onChanged:
-                                (val) => setState(() => _selectedType = val),
+                            onChanged: (val) => setState(() => _selectedType = val),
                           );
                         },
-                        loading:
-                            () => const Center(
-                              child: CircularProgressIndicator(),
-                            ),
+                        loading: () => const Center(child: CircularProgressIndicator()),
                         error: (e, st) => const Text('Error loading types'),
                       ),
                     ),
@@ -301,10 +258,8 @@ class _ProductManagementModalState
 
                 categoriesAsync.when(
                   data: (categories) {
-                    List<String> catNames =
-                        categories.map((c) => c.name).toList();
-                    if (_selectedCategory != null &&
-                        !catNames.contains(_selectedCategory)) {
+                    List<String> catNames = categories.map((c) => c.name).toList();
+                    if (_selectedCategory != null && !catNames.contains(_selectedCategory)) {
                       catNames.add(_selectedCategory!);
                     }
                     return _buildDropdown(
@@ -313,16 +268,14 @@ class _ProductManagementModalState
                       label: 'Category (Optional)',
                       icon: Icons.category_outlined,
                       isDark: isDark,
-                      onChanged:
-                          (val) => setState(() => _selectedCategory = val),
+                      onChanged: (val) => setState(() => _selectedCategory = val),
                     );
                   },
-                  loading:
-                      () => const Center(child: CircularProgressIndicator()),
+                  loading: () => const Center(child: CircularProgressIndicator()),
                   error: (e, st) => const Text('Error loading categories'),
                 ),
                 const SizedBox(height: 16),
-
+                
                 Row(
                   children: [
                     Expanded(
@@ -330,14 +283,11 @@ class _ProductManagementModalState
                         controller: _salePriceController,
                         label: 'Sale Price',
                         icon: Icons.attach_money,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         isDark: isDark,
                         validator: (v) {
                           if (v == null || v.isEmpty) return 'Required';
-                          if (double.tryParse(v) == null)
-                            return 'Invalid number';
+                          if (double.tryParse(v) == null) return 'Invalid number';
                           return null;
                         },
                       ),
@@ -348,15 +298,10 @@ class _ProductManagementModalState
                         controller: _costPriceController,
                         label: 'Cost Price (Optional)',
                         icon: Icons.money_off,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         isDark: isDark,
                         validator: (v) {
-                          if (v != null &&
-                              v.isNotEmpty &&
-                              double.tryParse(v) == null)
-                            return 'Invalid number';
+                          if (v != null && v.isNotEmpty && double.tryParse(v) == null) return 'Invalid number';
                           return null;
                         },
                       ),
@@ -372,85 +317,46 @@ class _ProductManagementModalState
                   isDark: isDark,
                   maxLines: 3,
                 ),
-
+                
                 const SizedBox(height: 32),
-
-                _isUploading
-                    ? const Center(child: CircularProgressIndicator())
-                    : ref
-                        .watch(warehouseActionsProvider)
-                        .when(
-                          data:
-                              (_) => Row(
-                                children: [
-                                  Expanded(
-                                    child: OutlinedButton(
-                                      onPressed:
-                                          () => Navigator.of(context).pop(),
-                                      style: OutlinedButton.styleFrom(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 16,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            16,
-                                          ),
-                                        ),
-                                        side: BorderSide(),
-                                        foregroundColor:
-                                            isDark
-                                                ? Colors.white
-                                                : Colors.black87,
-                                      ),
-                                      child: const Text(
-                                        'Cancel',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: ElevatedButton(
-                                      onPressed: _submit,
-                                      style: ElevatedButton.styleFrom(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 16,
-                                        ),
-                                        backgroundColor: Colors.blueAccent,
-                                        foregroundColor: Colors.white,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            16,
-                                          ),
-                                        ),
-                                        elevation: 0,
-                                      ),
-                                      child: Text(
-                                        isNew
-                                            ? 'Create Product'
-                                            : 'Save Changes',
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                          loading:
-                              () => const Center(
-                                child: CircularProgressIndicator(),
-                              ),
-                          error:
-                              (e, st) => Center(
-                                child: Text(
-                                  'Error: $e',
-                                  style: const TextStyle(color: Colors.red),
-                                ),
-                              ),
+                
+                _isUploading 
+                  ? const Center(child: CircularProgressIndicator())
+                  : ref.watch(warehouseActionsProvider).when(
+                  data: (_) => Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            side: BorderSide(),
+                            foregroundColor: isDark ? Colors.white : Colors.black87,
+                          ),
+                          child: const Text('Cancel', style: TextStyle(fontWeight: FontWeight.bold)),
                         ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: _submit,
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            backgroundColor: Colors.blueAccent,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            elevation: 0,
+                          ),
+                          child: Text(isNew ? 'Create Product' : 'Save Changes', 
+                            style: const TextStyle(fontWeight: FontWeight.bold)),
+                        ),
+                      ),
+                    ],
+                  ),
+                  loading: () => const Center(child: CircularProgressIndicator()),
+                  error: (e, st) => Center(child: Text('Error: $e', style: const TextStyle(color: Colors.red))),
+                ),
               ],
             ),
           ),
@@ -463,17 +369,14 @@ class _ProductManagementModalState
     if (_imageBytes != null) {
       return Image.memory(_imageBytes!, fit: BoxFit.cover);
     } else if (_imageUrl != null && _imageUrl!.isNotEmpty) {
-      return Image.network(
-        _imageUrl!,
-        fit: BoxFit.cover,
-        errorBuilder:
-            (context, error, stackTrace) => Icon(Icons.broken_image, size: 48),
+      return Image.network(_imageUrl!, fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => Icon(Icons.broken_image, size: 48, ),
       );
     } else {
       return Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.add_photo_alternate_outlined, size: 40),
+          Icon(Icons.add_photo_alternate_outlined, size: 40, ),
           const SizedBox(height: 8),
           Text('No Image', style: TextStyle(fontSize: 12)),
         ],
@@ -492,16 +395,13 @@ class _ProductManagementModalState
     return DropdownButtonFormField<String>(
       value: value,
       dropdownColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-
+      
       decoration: InputDecoration(
         labelText: label,
         labelStyle: TextStyle(),
-        prefixIcon: Icon(icon),
+        prefixIcon: Icon(icon, ),
         filled: true,
-        fillColor:
-            isDark
-                ? Colors.white.withOpacity(0.05)
-                : Colors.black.withOpacity(0.02),
+        fillColor: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.02),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
@@ -515,10 +415,10 @@ class _ProductManagementModalState
           borderSide: const BorderSide(color: Colors.blueAccent),
         ),
       ),
-      items:
-          items
-              .map((item) => DropdownMenuItem(value: item, child: Text(item)))
-              .toList(),
+      items: items.map((item) => DropdownMenuItem(
+        value: item,
+        child: Text(item),
+      )).toList(),
       onChanged: onChanged,
     );
   }
@@ -537,16 +437,13 @@ class _ProductManagementModalState
       keyboardType: keyboardType,
       maxLines: maxLines,
       validator: validator,
-
+      
       decoration: InputDecoration(
         labelText: label,
         labelStyle: TextStyle(),
-        prefixIcon: maxLines == 1 ? Icon(icon) : null,
+        prefixIcon: maxLines == 1 ? Icon(icon, ) : null,
         filled: true,
-        fillColor:
-            isDark
-                ? Colors.white.withOpacity(0.05)
-                : Colors.black.withOpacity(0.02),
+        fillColor: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.02),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,

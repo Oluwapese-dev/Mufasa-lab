@@ -55,7 +55,7 @@ class RiderActionNotifier extends Notifier<bool> {
         'partner_id': partnerId,
         'name': name,
         'phone': phone,
-        'status': 'ACTIVE',
+        'status': 'ACTIVE'
       });
 
       ref.invalidate(partnerRidersProvider);

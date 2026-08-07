@@ -7,12 +7,7 @@ class UserAuthProfile {
   final String? logisticsPartnerId;
   final bool isAllAccess;
 
-  UserAuthProfile({
-    this.role,
-    this.callRepId,
-    this.logisticsPartnerId,
-    this.isAllAccess = false,
-  });
+  UserAuthProfile({this.role, this.callRepId, this.logisticsPartnerId, this.isAllAccess = false});
 }
 
 final authProfileProvider = FutureProvider<UserAuthProfile>((ref) async {
@@ -20,32 +15,24 @@ final authProfileProvider = FutureProvider<UserAuthProfile>((ref) async {
   if (user == null) return UserAuthProfile();
 
   try {
-    final profileRes =
-        await Supabase.instance.client
-            .from('staff_profiles')
-            .select('role, logistics_partner_id')
-            .eq('id', user.id)
-            .maybeSingle();
+    final profileRes = await Supabase.instance.client
+        .from('staff_profiles')
+        .select('role, logistics_partner_id')
+        .eq('id', user.id)
+        .maybeSingle();
 
-    final role =
-        profileRes?['role']?.toString().toUpperCase() ?? 'CALL_CENTER_AGENT';
-
-    final allAccessRoles = [
-      'SUPER_ADMIN',
-      'SALES_MANAGER',
-      'CALL_CENTER_SUPERVISOR',
-      'LOGISTICS_COORDINATOR',
-    ];
+    final role = profileRes?['role']?.toString().toUpperCase() ?? 'CALL_CENTER_AGENT';
+    
+    final allAccessRoles = ['SUPER_ADMIN', 'SALES_MANAGER', 'CALL_CENTER_SUPERVISOR', 'LOGISTICS_COORDINATOR'];
     final isAllAccess = allAccessRoles.contains(role);
 
     String? callRepId;
     if (role == 'CALL_CENTER_AGENT') {
-      final repRes =
-          await Supabase.instance.client
-              .from('call_reps')
-              .select('id')
-              .eq('auth_user_id', user.id)
-              .maybeSingle();
+      final repRes = await Supabase.instance.client
+          .from('call_reps')
+          .select('id')
+          .eq('auth_user_id', user.id)
+          .maybeSingle();
       callRepId = repRes?['id'] as String?;
     }
 

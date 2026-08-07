@@ -28,134 +28,105 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
       body: AppBackground(
         child: SafeArea(
           child: productsState.when(
-            data: (products) {
-              int totalUnits = 0;
-              double totalValue = 0;
-              Map<String, int> categoryCount = {};
+        data: (products) {
+          int totalUnits = 0;
+          double totalValue = 0;
+          Map<String, int> categoryCount = {};
 
-              for (var p in products) {
-                totalUnits += p.stockQuantity ?? 0;
-                totalValue += (p.salePrice ?? 0) * (p.stockQuantity ?? 0);
+          for (var p in products) {
+            totalUnits += p.stockQuantity ?? 0;
+            totalValue += (p.salePrice ?? 0) * (p.stockQuantity ?? 0);
+            
+            final cat = p.category ?? 'Uncategorized';
+            categoryCount[cat] = (categoryCount[cat] ?? 0) + (p.stockQuantity ?? 0);
+          }
 
-                final cat = p.category ?? 'Uncategorized';
-                categoryCount[cat] =
-                    (categoryCount[cat] ?? 0) + (p.stockQuantity ?? 0);
-              }
+          final List<Color> colors = [
+            Colors.blue,
+            Colors.green,
+            Colors.orange,
+            Colors.purple,
+            Colors.red,
+          ];
 
-              final List<Color> colors = [
-                Colors.blue,
-                Colors.green,
-                Colors.orange,
-                Colors.purple,
-                Colors.red,
-              ];
-
-              List<PieChartSectionData> pieSections = [];
-              int i = 0;
-              categoryCount.forEach((key, value) {
-                if (value > 0) {
-                  pieSections.add(
-                    PieChartSectionData(
-                      color: colors[i % colors.length],
-                      value: value.toDouble(),
-                      title: key,
-                      radius: 50,
-                      titleStyle: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  );
-                  i++;
-                }
-              });
-
-              return RefreshIndicator(
-                onRefresh: () async {
-                  ref.invalidate(productsProvider);
-                },
-                child: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: GlassContainer(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text('Total Value'),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '₦${totalValue.toStringAsFixed(0)}',
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: GlassContainer(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text('Total Units'),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '$totalUnits',
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    const Text(
-                      'Inventory Distribution',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    GlassContainer(
-                      child: SizedBox(
-                        height: 250,
-                        child:
-                            pieSections.isNotEmpty
-                                ? PieChart(
-                                  PieChartData(
-                                    sections: pieSections,
-                                    centerSpaceRadius: 40,
-                                    sectionsSpace: 2,
-                                  ),
-                                )
-                                : const Center(child: Text('No data')),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    // Monthly turnover chart could be implemented similarly by fetching movements
-                  ],
+          List<PieChartSectionData> pieSections = [];
+          int i = 0;
+          categoryCount.forEach((key, value) {
+            if (value > 0) {
+              pieSections.add(
+                PieChartSectionData(
+                  color: colors[i % colors.length],
+                  value: value.toDouble(),
+                  title: key,
+                  radius: 50,
+                  titleStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
                 ),
               );
+              i++;
+            }
+          });
+
+          return RefreshIndicator(
+            onRefresh: () async {
+              ref.invalidate(productsProvider);
             },
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error:
-                (err, stack) => Center(
-                  child: Text(
-                    'Error: $err',
-                    style: const TextStyle(color: Colors.red),
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: GlassContainer(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Total Value', style: TextStyle()),
+                            const SizedBox(height: 4),
+                            Text('₦${totalValue.toStringAsFixed(0)}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: GlassContainer(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Total Units', style: TextStyle()),
+                            const SizedBox(height: 4),
+                            Text('$totalUnits', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                const Text('Inventory Distribution', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 16),
+                GlassContainer(
+                  child: SizedBox(
+                    height: 250,
+                    child: pieSections.isNotEmpty 
+                      ? PieChart(
+                          PieChartData(
+                            sections: pieSections,
+                            centerSpaceRadius: 40,
+                            sectionsSpace: 2,
+                          ),
+                        )
+                      : const Center(child: Text('No data', style: TextStyle())),
                   ),
                 ),
+                const SizedBox(height: 24),
+                // Monthly turnover chart could be implemented similarly by fetching movements
+              ],
+            ),
+          );
+        },
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (err, stack) => Center(child: Text('Error: $err', style: const TextStyle(color: Colors.red))),
           ),
         ),
       ),

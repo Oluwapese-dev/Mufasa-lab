@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/product.dart';
 import '../providers/inventory_provider.dart';
@@ -16,8 +16,7 @@ class StockAdjustmentModal extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<StockAdjustmentModal> createState() =>
-      _StockAdjustmentModalState();
+  ConsumerState<StockAdjustmentModal> createState() => _StockAdjustmentModalState();
 }
 
 class _StockAdjustmentModalState extends ConsumerState<StockAdjustmentModal> {
@@ -35,19 +34,19 @@ class _StockAdjustmentModalState extends ConsumerState<StockAdjustmentModal> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-
+    
     setState(() => _isLoading = true);
     try {
       final qty = int.parse(_quantityController.text.trim());
-      final notes =
-          _notesController.text.trim().isNotEmpty
-              ? _notesController.text.trim()
-              : null;
-
-      await ref
-          .read(warehouseActionsProvider.notifier)
-          .adjustStock(widget.product.id, widget.transactionType, qty, notes);
-
+      final notes = _notesController.text.trim().isNotEmpty ? _notesController.text.trim() : null;
+      
+      await ref.read(warehouseActionsProvider.notifier).adjustStock(
+        widget.product.id,
+        widget.transactionType,
+        qty,
+        notes,
+      );
+      
       if (!mounted) return;
       Navigator.pop(context, true);
     } catch (e) {
@@ -66,7 +65,7 @@ class _StockAdjustmentModalState extends ConsumerState<StockAdjustmentModal> {
     final isDark = themeMode == ThemeMode.dark;
     final textColor = isDark ? Colors.white : Colors.black;
     final isRestock = widget.transactionType == 'IN';
-
+    
     return GlassContainer(
       padding: const EdgeInsets.all(24.0),
       borderRadius: BorderRadius.circular(20),
@@ -77,14 +76,11 @@ class _StockAdjustmentModalState extends ConsumerState<StockAdjustmentModal> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              isRestock
-                  ? 'Restock: ${widget.product.name}'
-                  : 'Deduct Stock: ${widget.product.name}',
+              isRestock ? 'Restock: ${widget.product.name}' : 'Deduct Stock: ${widget.product.name}',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: textColor,
-              ),
+                color: textColor),
             ),
             const SizedBox(height: 8),
             Text(
@@ -99,22 +95,16 @@ class _StockAdjustmentModalState extends ConsumerState<StockAdjustmentModal> {
               decoration: InputDecoration(
                 labelText: 'Quantity to ${isRestock ? 'Add' : 'Remove'}',
                 labelStyle: TextStyle(color: textColor.withValues(alpha: 0.6)),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(
-                    color: textColor.withValues(alpha: 0.2),
-                  ),
+                  borderSide: BorderSide(color: textColor.withValues(alpha: 0.2)),
                 ),
               ),
               validator: (val) {
                 if (val == null || val.trim().isEmpty) return 'Required';
-                if (int.tryParse(val) == null || int.parse(val) <= 0)
-                  return 'Must be > 0';
-                if (!isRestock &&
-                    int.parse(val) > widget.product.stockQuantity) {
+                if (int.tryParse(val) == null || int.parse(val) <= 0) return 'Must be > 0';
+                if (!isRestock && int.parse(val) > widget.product.stockQuantity) {
                   return 'Cannot deduct more than current stock';
                 }
                 return null;
@@ -127,14 +117,10 @@ class _StockAdjustmentModalState extends ConsumerState<StockAdjustmentModal> {
               decoration: InputDecoration(
                 labelText: 'Notes (Optional)',
                 labelStyle: TextStyle(color: textColor.withValues(alpha: 0.6)),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(
-                    color: textColor.withValues(alpha: 0.2),
-                  ),
+                  borderSide: BorderSide(color: textColor.withValues(alpha: 0.2)),
                 ),
               ),
             ),
@@ -144,32 +130,18 @@ class _StockAdjustmentModalState extends ConsumerState<StockAdjustmentModal> {
               children: [
                 TextButton(
                   onPressed: _isLoading ? null : () => Navigator.pop(context),
-                  child: Text(
-                    'Cancel',
-                    style: TextStyle(color: textColor.withValues(alpha: 0.6)),
-                  ),
+                  child: Text('Cancel', style: TextStyle(color: textColor.withValues(alpha: 0.6))),
                 ),
                 const SizedBox(width: 16),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor:
-                        isRestock ? const Color(0xFF10B981) : Colors.redAccent,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
+                    backgroundColor: isRestock ? const Color(0xFF10B981) : Colors.redAccent,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
                   onPressed: _isLoading ? null : _submit,
-                  child:
-                      _isLoading
-                          ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
-                            ),
-                          )
-                          : Text('Confirm'),
+                  child: _isLoading 
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                      : Text('Confirm', style: const TextStyle()),
                 ),
               ],
             ),
@@ -180,22 +152,14 @@ class _StockAdjustmentModalState extends ConsumerState<StockAdjustmentModal> {
   }
 }
 
-void showStockAdjustmentModal(
-  BuildContext context,
-  Product product,
-  String type,
-) {
+void showStockAdjustmentModal(BuildContext context, Product product, String type) {
   showDialog(
     context: context,
-    builder:
-        (context) => Dialog(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          insetPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 24,
-          ),
-          child: StockAdjustmentModal(product: product, transactionType: type),
-        ),
+    builder: (context) => Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      child: StockAdjustmentModal(product: product, transactionType: type),
+    ),
   );
 }
