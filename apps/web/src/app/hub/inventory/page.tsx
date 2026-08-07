@@ -19,35 +19,60 @@ export default async function HubInventoryPage() {
 
   const { data: profile } = await supabase
     .from('staff_profiles')
-    .select('logistics_partner_id')
+    .select('role, logistics_partner_id')
     .eq('id', user.id)
     .single();
-    
-  const hubId = profile?.logistics_partner_id || "00000000-0000-0000-0000-000000000000";
 
-  // Fetch inventory stock for this hub
-  const { data: stockItems, error } = await supabase
-    .from("inventory_stock")
+  const isManagement = ['SUPER_ADMIN', 'ADMIN', 'OPERATIONS_MANAGER', 'OPERATIONAL_MANAGER', 'WAREHOUSE_MANAGER'].includes(
+    profile?.role?.toUpperCase() || ''
+  );
+
+  let query = supabase
+    .from("partner_inventory")
     .select(`
       id,
       product_id,
-      quantity,
-      reorder_point,
+      logistics_partner_id,
+      stock_quantity,
       products (
         id,
         sku,
         name,
-        category
+        category,
+        image_url,
+        sale_price
+      ),
+      logistics_partners (
+        id,
+        company_name,
+        region
       )
     `)
-    .eq("location_id", hubId)
-    .order("quantity", { ascending: true }); // Show lowest stock first
+    .order("stock_quantity", { ascending: true });
+
+  // If user is assigned to a specific hub and is not executive management, filter to their hub
+  if (!isManagement && profile?.logistics_partner_id) {
+    query = query.eq("logistics_partner_id", profile.logistics_partner_id);
+  }
+
+  const { data: stockItems, error } = await query;
 
   if (error) {
     console.error("Error fetching hub inventory:", error);
   }
 
+  // Also fetch all active products for the restock/transfer modal dropdown
+  const { data: allProducts } = await supabase
+    .from("products")
+    .select("id, name, sku, category, stock_quantity")
+    .eq("is_active", true)
+    .order("name");
+
   return (
-    <InventoryClient items={(stockItems as any) || []} />
+    <InventoryClient 
+      items={(stockItems as any) || []} 
+      allProducts={(allProducts as any) || []}
+      isManagement={isManagement}
+    />
   );
 }

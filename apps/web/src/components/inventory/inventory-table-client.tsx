@@ -10,35 +10,54 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Search, Plus, Loader2, ArrowDownCircle, ArrowUpCircle } from "lucide-react";
+import { Search, Plus, Loader2, Boxes, Building2, Warehouse } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { addInventoryMovement } from '@/app/(dashboard)/inventory/actions';
 import { Badge } from "@/components/ui/badge";
 
-export function InventoryTableClient({ products, movements }: { products: any[], movements: any[] }) {
+export function InventoryTableClient({ 
+  products = [], 
+  partnerInventory = [],
+  movements = [] 
+}: { 
+  products: any[];
+  partnerInventory?: any[];
+  movements: any[];
+}) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [searchQuery, setSearchQuery] = useState("");
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [formData, setFormData] = useState({
-    product_id: products[0]?.id || '', quantity: 1, type: 'INBOUND', location: '', reference: ''
+    product_id: products[0]?.id || '', 
+    quantity: 1, 
+    type: 'INBOUND', 
+    location: 'Main Warehouse', 
+    reference: ''
   });
 
   // Calculate stock levels per product
-  const stockLevels = products.map(product => {
-    const productMovements = movements.filter(m => m.product_id === product.id);
-    const stock = productMovements.reduce((acc, m) => {
-      if (m.type === 'INBOUND' || m.type === 'ADJUSTMENT' && m.quantity > 0) return acc + m.quantity;
-      if (m.type === 'OUTBOUND' || m.type === 'TRANSFER' || (m.type === 'ADJUSTMENT' && m.quantity < 0)) return acc - Math.abs(m.quantity);
-      return acc;
-    }, 0);
-    return { ...product, stock };
+  const stockSummary = products.map((product) => {
+    const warehouseStock = product.stock_quantity ?? 0;
+    
+    // Find all partner inventory allocations for this product
+    const partnerHoldings = partnerInventory.filter((pi) => pi.product_id === product.id);
+    const partnerTotal = partnerHoldings.reduce((sum, pi) => sum + (pi.stock_quantity ?? 0), 0);
+    const totalCompanyStock = warehouseStock + partnerTotal;
+
+    return {
+      ...product,
+      warehouseStock,
+      partnerTotal,
+      totalCompanyStock,
+      partnerHoldings
+    };
   });
 
-  const filteredStock = stockLevels.filter((p) => {
-    const searchString = `${p.name} ${p.sku}`.toLowerCase();
+  const filteredStock = stockSummary.filter((p) => {
+    const searchString = `${p.name} ${p.sku || ''} ${p.category || ''}`.toLowerCase();
     return searchString.includes(searchQuery.toLowerCase());
   });
 
@@ -64,40 +83,62 @@ export function InventoryTableClient({ products, movements }: { products: any[],
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white drop-shadow-sm">Inventory</h2>
-        <Button onClick={() => setIsAddOpen(true)} className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-500/20 backdrop-blur-md transition-all">
-          <Plus className="mr-2 h-4 w-4" /> Log Movement
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white drop-shadow-sm flex items-center gap-3">
+            <Boxes className="h-8 w-8 text-blue-500" />
+            Inventory Overview
+          </h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Tracking Main Warehouse and Regional Partner Hub stock distributions.
+          </p>
+        </div>
+        
+        <Button 
+          onClick={() => setIsAddOpen(true)} 
+          className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-500/20 rounded-2xl transition-all"
+        >
+          <Plus className="mr-2 h-4 w-4" /> Log Movement / Adjustment
         </Button>
       </div>
 
       <div className="flex items-center gap-4">
         <div className="relative w-full max-w-sm shadow-sm rounded-md">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input 
             type="search" 
-            placeholder="Search inventory..." 
-            className="pl-8 glass-card backdrop-blur-3xl border-white/60 dark:border-white/10 focus-visible:ring-blue-500/50 transition-all" 
+            placeholder="Search products or SKU..." 
+            className="pl-9 glass-card backdrop-blur-3xl border-white/60 dark:border-white/10 rounded-2xl focus-visible:ring-blue-500/50 transition-all" 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
       </div>
 
-      <div className="glass-panel overflow-x-auto">
+      <div className="glass-panel overflow-x-auto rounded-3xl border border-white/20">
         <Table>
           <TableHeader className="bg-slate-100/50 dark:bg-slate-800/30">
             <TableRow className="border-b border-white/20 hover:bg-transparent">
               <TableHead className="w-[100px] text-slate-600 dark:text-slate-300">SKU</TableHead>
               <TableHead className="text-slate-600 dark:text-slate-300">Product</TableHead>
-              <TableHead className="text-right text-slate-600 dark:text-slate-300">Stock Level</TableHead>
+              <TableHead className="text-right text-slate-600 dark:text-slate-300">
+                <span className="flex items-center justify-end gap-1.5">
+                  <Warehouse className="h-3.5 w-3.5 text-blue-500" /> HQ Warehouse
+                </span>
+              </TableHead>
+              <TableHead className="text-right text-slate-600 dark:text-slate-300">
+                <span className="flex items-center justify-end gap-1.5">
+                  <Building2 className="h-3.5 w-3.5 text-emerald-500" /> Partner Hubs
+                </span>
+              </TableHead>
+              <TableHead className="text-right text-slate-600 dark:text-slate-300">Total System Stock</TableHead>
               <TableHead className="text-right text-slate-600 dark:text-slate-300">Status</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {!filteredStock || filteredStock.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+                <TableCell colSpan={6} className="text-center py-12 text-slate-500">
                   No inventory records found.
                 </TableCell>
               </TableRow>
@@ -107,20 +148,40 @@ export function InventoryTableClient({ products, movements }: { products: any[],
                   key={p.id} 
                   className="group hover:bg-white/50 dark:hover:bg-slate-800/40 border-b border-slate-100 dark:border-white/5 transition-all"
                 >
-                  <TableCell className="font-medium text-slate-500 dark:text-slate-400">
+                  <TableCell className="font-mono text-xs text-slate-500 dark:text-slate-400">
                     {p.sku || "N/A"}
                   </TableCell>
-                  <TableCell className="text-slate-700 dark:text-slate-200 font-medium">
-                    {p.name}
+                  <TableCell>
+                    <div className="text-slate-800 dark:text-slate-100 font-bold text-sm">
+                      {p.name}
+                    </div>
+                    {p.partnerHoldings && p.partnerHoldings.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mt-1.5">
+                        {p.partnerHoldings.map((ph: any) => (
+                          <span 
+                            key={ph.id} 
+                            className="inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+                          >
+                            {ph.logistics_partners?.company_name || 'Hub'}: {ph.stock_quantity}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </TableCell>
-                  <TableCell className="text-right font-medium text-slate-700 dark:text-slate-300">
-                    {p.stock}
+                  <TableCell className="text-right font-bold text-slate-700 dark:text-slate-300 font-mono">
+                    {p.warehouseStock}
+                  </TableCell>
+                  <TableCell className="text-right font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+                    {p.partnerTotal}
+                  </TableCell>
+                  <TableCell className="text-right font-black text-slate-900 dark:text-white font-mono text-base">
+                    {p.totalCompanyStock}
                   </TableCell>
                   <TableCell className="text-right">
-                     {p.stock <= 5 ? (
-                       <Badge variant="destructive" className="bg-red-500/20 text-red-700 border-red-500/30">Low Stock</Badge>
+                     {p.totalCompanyStock <= 5 ? (
+                       <Badge variant="destructive" className="bg-red-500/20 text-red-700 dark:text-red-400 border-red-500/30">Low Stock</Badge>
                      ) : (
-                       <Badge variant="secondary" className="bg-green-500/20 text-green-700 border-green-500/30">In Stock</Badge>
+                       <Badge variant="secondary" className="bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30">In Stock</Badge>
                      )}
                   </TableCell>
                 </TableRow>
@@ -135,7 +196,7 @@ export function InventoryTableClient({ products, movements }: { products: any[],
           <DialogHeader>
             <DialogTitle className="text-2xl text-slate-900 dark:text-white">Log Movement</DialogTitle>
             <DialogDescription className="text-slate-500 dark:text-slate-400">
-              Record incoming stock or manual adjustments.
+              Record incoming stock or manual adjustments for Main Warehouse.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAddSubmit} className="space-y-4 pt-4">
@@ -144,23 +205,27 @@ export function InventoryTableClient({ products, movements }: { products: any[],
                 <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Product</label>
                 <select 
                   required 
-                  className="w-full bg-white/40 dark:bg-black/20 border border-white/20 rounded-md p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-white" 
+                  className="w-full bg-white/40 dark:bg-black/40 border border-white/20 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-white" 
                   value={formData.product_id} 
                   onChange={e => setFormData({...formData, product_id: e.target.value})} 
                 >
-                  {products.map(p => <option key={p.id} value={p.id} className="text-slate-900 dark:text-white glass-card">{p.name} ({p.sku})</option>)}
+                  {products.map(p => (
+                    <option key={p.id} value={p.id} className="text-slate-900 dark:text-white bg-slate-900">
+                      {p.name} ({p.sku || 'No SKU'})
+                    </option>
+                  ))}
                 </select>
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Type</label>
                 <select 
-                  className="w-full bg-white/40 dark:bg-black/20 border border-white/20 rounded-md p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-white" 
+                  className="w-full bg-white/40 dark:bg-black/40 border border-white/20 rounded-xl p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 dark:text-white" 
                   value={formData.type} 
                   onChange={e => setFormData({...formData, type: e.target.value})} 
                 >
-                  <option value="INBOUND" className="text-slate-900 dark:text-white glass-card">Inbound</option>
-                  <option value="OUTBOUND" className="text-slate-900 dark:text-white glass-card">Outbound</option>
-                  <option value="ADJUSTMENT" className="text-slate-900 dark:text-white glass-card">Adjustment</option>
+                  <option value="INBOUND" className="text-slate-900 dark:text-white bg-slate-900">Inbound</option>
+                  <option value="OUTBOUND" className="text-slate-900 dark:text-white bg-slate-900">Outbound</option>
+                  <option value="ADJUSTMENT" className="text-slate-900 dark:text-white bg-slate-900">Adjustment</option>
                 </select>
               </div>
               <div className="space-y-2">
@@ -169,7 +234,7 @@ export function InventoryTableClient({ products, movements }: { products: any[],
                   type="number" 
                   required 
                   min="1" 
-                  className="bg-white/40 dark:bg-black/20" 
+                  className="bg-white/40 dark:bg-black/20 font-mono font-bold" 
                   value={formData.quantity} 
                   onChange={e => setFormData({...formData, quantity: Number(e.target.value)})} 
                 />
