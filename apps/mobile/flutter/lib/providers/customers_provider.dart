@@ -3,14 +3,28 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/customer.dart';
 import 'realtime_provider.dart';
 
-final customersProvider = FutureProvider<List<Customer>>((ref) async {
-  ref.watch(customersRealtimeProvider);
-  final response = await Supabase.instance.client
-      .from('customers')
-      .select('*')
-      .order('created_at', ascending: false);
+final customersProvider = StreamProvider<List<Customer>>((ref) async* {
+  final client = Supabase.instance.client;
 
-  return (response as List).map((json) => Customer.fromJson(json)).toList();
+  Future<List<Customer>> fetch() async {
+    final response = await client
+        .from('customers')
+        .select('*')
+        .order('created_at', ascending: false);
+    return (response as List).map((json) => Customer.fromJson(json)).toList();
+  }
+
+  yield await fetch();
+
+  final realtimeStream = client
+      .from('customers')
+      .stream(primaryKey: ['id']);
+
+  await for (final _ in realtimeStream) {
+    try {
+      yield await fetch();
+    } catch (_) {}
+  }
 });
 
 final totalCustomersProvider = Provider<int>((ref) {

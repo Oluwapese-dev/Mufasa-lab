@@ -38,14 +38,28 @@ class AdminStockRequest {
   }
 }
 
-final adminStockRequestsProvider = FutureProvider<List<AdminStockRequest>>((ref) async {
-  ref.watch(stockRequestsRealtimeProvider);
-  final response = await Supabase.instance.client
-      .from('stock_requests')
-      .select('*, logistics_partners(company_name), products(name)')
-      .order('created_at', ascending: false);
+final adminStockRequestsProvider = StreamProvider<List<AdminStockRequest>>((ref) async* {
+  final client = Supabase.instance.client;
 
-  return (response as List).map((json) => AdminStockRequest.fromJson(json)).toList();
+  Future<List<AdminStockRequest>> fetch() async {
+    final response = await client
+        .from('stock_requests')
+        .select('*, logistics_partners(company_name), products(name)')
+        .order('created_at', ascending: false);
+    return (response as List).map((json) => AdminStockRequest.fromJson(json)).toList();
+  }
+
+  yield await fetch();
+
+  final realtimeStream = client
+      .from('stock_requests')
+      .stream(primaryKey: ['id']);
+
+  await for (final _ in realtimeStream) {
+    try {
+      yield await fetch();
+    } catch (_) {}
+  }
 });
 
 class AdminStockRequestActionNotifier extends Notifier<bool> {

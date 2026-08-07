@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'auth_provider.dart';
@@ -43,67 +44,103 @@ class PartnerRemittance {
   }
 }
 
-final partnerRemittancesProvider = FutureProvider<List<PartnerRemittance>>((ref) async {
-  ref.watch(remittanceBatchesRealtimeProvider);
-  final authProfile = await ref.watch(authProfileProvider.future);
-  final partnerId = authProfile.logisticsPartnerId;
+final partnerRemittancesProvider = StreamProvider<List<PartnerRemittance>>((ref) async* {
+  final client = Supabase.instance.client;
 
-  if (partnerId == null) return [];
+  Future<List<PartnerRemittance>> fetch() async {
+    final authProfile = await ref.read(authProfileProvider.future);
+    final partnerId = authProfile.logisticsPartnerId;
 
-  final response = await Supabase.instance.client
+    if (partnerId == null) return [];
+
+    final response = await client
+        .from('remittance_batches')
+        .select()
+        .eq('partner_id', partnerId)
+        .order('created_at', ascending: false);
+
+    return (response as List).map((json) => PartnerRemittance.fromJson(json)).toList();
+  }
+
+  yield await fetch();
+
+  final realtimeStream = client
       .from('remittance_batches')
-      .select()
-      .eq('partner_id', partnerId)
-      .order('created_at', ascending: false);
+      .stream(primaryKey: ['id']);
 
-  return (response as List).map((json) => PartnerRemittance.fromJson(json)).toList();
+  await for (final _ in realtimeStream) {
+    try {
+      yield await fetch();
+    } catch (_) {}
+  }
 });
 
-final partnerWalletSummaryProvider = FutureProvider<WalletSummary>((ref) async {
-  ref.watch(ordersRealtimeProvider);
-  ref.watch(remittanceBatchesRealtimeProvider);
-  final authProfile = await ref.watch(authProfileProvider.future);
-  final partnerId = authProfile.logisticsPartnerId;
+final partnerWalletSummaryProvider = StreamProvider<WalletSummary>((ref) {
+  final controller = StreamController<WalletSummary>();
+  final client = Supabase.instance.client;
 
-  if (partnerId == null) {
-    return WalletSummary(totalCollected: 0, totalEarnings: 0, netPayable: 0, totalRemitted: 0);
+  Future<void> fetchAndYield() async {
+    try {
+      final authProfile = await ref.read(authProfileProvider.future);
+      final partnerId = authProfile.logisticsPartnerId;
+
+      if (partnerId == null) {
+        controller.add(WalletSummary(totalCollected: 0, totalEarnings: 0, netPayable: 0, totalRemitted: 0));
+        return;
+      }
+
+      // Calculate unremitted DELIVERED orders
+      final unremittedOrdersRes = await client
+          .from('orders')
+          .select('total_amount, delivery_fee')
+          .eq('assigned_partner_id', partnerId)
+          .eq('status', 'DELIVERED')
+          .isFilter('remittance_batch_id', null);
+
+      double collected = 0;
+      double earnings = 0;
+      for (var order in (unremittedOrdersRes as List)) {
+        collected += (order['total_amount'] ?? 0).toDouble();
+        earnings += (order['delivery_fee'] ?? 0).toDouble();
+      }
+      
+      double netPayable = collected - earnings;
+
+      // Calculate Total Remitted (APPROVED batches)
+      final remittedBatchesRes = await client
+          .from('remittance_batches')
+          .select('total_amount')
+          .eq('partner_id', partnerId)
+          .eq('status', 'APPROVED');
+
+      double totalRemitted = 0;
+      for (var batch in (remittedBatchesRes as List)) {
+        totalRemitted += (batch['total_amount'] ?? 0).toDouble();
+      }
+
+      controller.add(WalletSummary(
+        totalCollected: collected,
+        totalEarnings: earnings,
+        netPayable: netPayable > 0 ? netPayable : 0,
+        totalRemitted: totalRemitted,
+      ));
+    } catch (_) {}
   }
 
-  // Calculate unremitted DELIVERED orders
-  final unremittedOrdersRes = await Supabase.instance.client
-      .from('orders')
-      .select('total_amount, delivery_fee')
-      .eq('assigned_partner_id', partnerId)
-      .eq('status', 'DELIVERED')
-      .isFilter('remittance_batch_id', null);
+  // Initial fetch
+  fetchAndYield();
 
-  double collected = 0;
-  double earnings = 0;
-  for (var order in (unremittedOrdersRes as List)) {
-    collected += (order['total_amount'] ?? 0).toDouble();
-    earnings += (order['delivery_fee'] ?? 0).toDouble();
-  }
-  
-  double netPayable = collected - earnings;
+  // Listen to both tables inline
+  final ordersSub = client.from('orders').stream(primaryKey: ['id']).listen((_) => fetchAndYield());
+  final remittanceSub = client.from('remittance_batches').stream(primaryKey: ['id']).listen((_) => fetchAndYield());
 
-  // Calculate Total Remitted (APPROVED batches)
-  final remittedBatchesRes = await Supabase.instance.client
-      .from('remittance_batches')
-      .select('total_amount')
-      .eq('partner_id', partnerId)
-      .eq('status', 'APPROVED');
+  ref.onDispose(() {
+    ordersSub.cancel();
+    remittanceSub.cancel();
+    controller.close();
+  });
 
-  double totalRemitted = 0;
-  for (var batch in (remittedBatchesRes as List)) {
-    totalRemitted += (batch['total_amount'] ?? 0).toDouble();
-  }
-
-  return WalletSummary(
-    totalCollected: collected,
-    totalEarnings: earnings,
-    netPayable: netPayable > 0 ? netPayable : 0,
-    totalRemitted: totalRemitted,
-  );
+  return controller.stream;
 });
 
 class RemittanceNotifier extends Notifier<bool> {

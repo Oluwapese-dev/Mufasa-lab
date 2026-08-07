@@ -26,20 +26,35 @@ class Rider {
   }
 }
 
-final partnerRidersProvider = FutureProvider<List<Rider>>((ref) async {
-  ref.watch(ridersRealtimeProvider);
-  final authProfile = await ref.watch(authProfileProvider.future);
-  final partnerId = authProfile.logisticsPartnerId;
+final partnerRidersProvider = StreamProvider<List<Rider>>((ref) async* {
+  final client = Supabase.instance.client;
 
-  if (partnerId == null) return [];
+  Future<List<Rider>> fetch() async {
+    final authProfile = await ref.read(authProfileProvider.future);
+    final partnerId = authProfile.logisticsPartnerId;
 
-  final response = await Supabase.instance.client
+    if (partnerId == null) return [];
+
+    final response = await client
+        .from('riders')
+        .select()
+        .eq('partner_id', partnerId)
+        .order('created_at', ascending: false);
+
+    return (response as List).map((json) => Rider.fromJson(json)).toList();
+  }
+
+  yield await fetch();
+
+  final realtimeStream = client
       .from('riders')
-      .select()
-      .eq('partner_id', partnerId)
-      .order('created_at', ascending: false);
+      .stream(primaryKey: ['id']);
 
-  return (response as List).map((json) => Rider.fromJson(json)).toList();
+  await for (final _ in realtimeStream) {
+    try {
+      yield await fetch();
+    } catch (_) {}
+  }
 });
 
 class RiderActionNotifier extends Notifier<bool> {

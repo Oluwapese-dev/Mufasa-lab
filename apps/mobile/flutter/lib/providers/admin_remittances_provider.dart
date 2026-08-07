@@ -35,14 +35,28 @@ class AdminRemittanceBatch {
   }
 }
 
-final adminRemittancesProvider = FutureProvider<List<AdminRemittanceBatch>>((ref) async {
-  ref.watch(remittanceBatchesRealtimeProvider);
-  final response = await Supabase.instance.client
-      .from('remittance_batches')
-      .select('*, logistics_partners(company_name)')
-      .order('created_at', ascending: false);
+final adminRemittancesProvider = StreamProvider<List<AdminRemittanceBatch>>((ref) async* {
+  final client = Supabase.instance.client;
 
-  return (response as List).map((json) => AdminRemittanceBatch.fromJson(json)).toList();
+  Future<List<AdminRemittanceBatch>> fetch() async {
+    final response = await client
+        .from('remittance_batches')
+        .select('*, logistics_partners(company_name)')
+        .order('created_at', ascending: false);
+    return (response as List).map((json) => AdminRemittanceBatch.fromJson(json)).toList();
+  }
+
+  yield await fetch();
+
+  final realtimeStream = client
+      .from('remittance_batches')
+      .stream(primaryKey: ['id']);
+
+  await for (final _ in realtimeStream) {
+    try {
+      yield await fetch();
+    } catch (_) {}
+  }
 });
 
 class AdminRemittanceActionNotifier extends Notifier<bool> {

@@ -26,21 +26,36 @@ class PartnerInventoryItem {
   }
 }
 
-final partnerInventoryProvider = FutureProvider<List<PartnerInventoryItem>>((ref) async {
-  ref.watch(partnerInventoryRealtimeProvider);
-  final authProfile = await ref.watch(authProfileProvider.future);
-  final partnerId = authProfile.logisticsPartnerId;
+final partnerInventoryProvider = StreamProvider<List<PartnerInventoryItem>>((ref) async* {
+  final client = Supabase.instance.client;
 
-  if (partnerId == null) {
-    return [];
+  Future<List<PartnerInventoryItem>> fetch() async {
+    final authProfile = await ref.read(authProfileProvider.future);
+    final partnerId = authProfile.logisticsPartnerId;
+
+    if (partnerId == null) {
+      return [];
+    }
+
+    final response = await client
+        .from('partner_inventory')
+        .select('id, product_id, stock_quantity, products(name)')
+        .eq('logistics_partner_id', partnerId);
+
+    return (response as List).map((json) => PartnerInventoryItem.fromJson(json)).toList();
   }
 
-  final response = await Supabase.instance.client
-      .from('partner_inventory')
-      .select('id, product_id, stock_quantity, products(name)')
-      .eq('logistics_partner_id', partnerId);
+  yield await fetch();
 
-  return (response as List).map((json) => PartnerInventoryItem.fromJson(json)).toList();
+  final realtimeStream = client
+      .from('partner_inventory')
+      .stream(primaryKey: ['id']);
+
+  await for (final _ in realtimeStream) {
+    try {
+      yield await fetch();
+    } catch (_) {}
+  }
 });
 
 class RestockRequestNotifier extends Notifier<bool> {

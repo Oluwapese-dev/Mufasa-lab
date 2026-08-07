@@ -4,25 +4,37 @@ import '../models/order.dart';
 import 'auth_provider.dart';
 import 'realtime_provider.dart';
 
-final partnerDeliveriesProvider = FutureProvider.family<List<Order>, String?>((ref, specificPartnerId) async {
-  ref.watch(ordersRealtimeProvider);
-  final authProfile = await ref.watch(authProfileProvider.future);
-  
-  // If specificPartnerId is provided (e.g. by Ops Manager), use it.
-  // Otherwise, fallback to the logged-in user's partner ID.
-  final partnerId = specificPartnerId ?? authProfile.logisticsPartnerId;
+final partnerDeliveriesProvider = StreamProvider.family<List<Order>, String?>((ref, specificPartnerId) async* {
+  final client = Supabase.instance.client;
 
-  if (partnerId == null) {
-    return [];
+  Future<List<Order>> fetch() async {
+    final authProfile = await ref.read(authProfileProvider.future);
+    final partnerId = specificPartnerId ?? authProfile.logisticsPartnerId;
+
+    if (partnerId == null) {
+      return [];
+    }
+
+    final response = await client
+        .from('orders')
+        .select('*, customers(*), order_items(*), logistics_partners!orders_assigned_partner_id_fkey(company_name), riders(name)')
+        .eq('assigned_partner_id', partnerId)
+        .order('updated_at', ascending: false);
+
+    return (response as List).map((json) => Order.fromJson(json)).toList();
   }
 
-  final response = await Supabase.instance.client
-      .from('orders')
-      .select('*, customers(*), order_items(*), logistics_partners!orders_assigned_partner_id_fkey(company_name), riders(name)')
-      .eq('assigned_partner_id', partnerId)
-      .order('updated_at', ascending: false);
+  yield await fetch();
 
-  return (response as List).map((json) => Order.fromJson(json)).toList();
+  final realtimeStream = client
+      .from('orders')
+      .stream(primaryKey: ['id']);
+
+  await for (final _ in realtimeStream) {
+    try {
+      yield await fetch();
+    } catch (_) {}
+  }
 });
 
 class DeliveryActionsNotifier extends Notifier<bool> {
