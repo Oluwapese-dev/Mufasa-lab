@@ -18,17 +18,15 @@ class WalletSummary {
 
 class PartnerRemittance {
   final String id;
-  final double amountRemitted;
-  final double deliveryChargesDeducted;
-  final String? reference;
+  final double totalAmount;
+  final String? batchReference;
   final String? status;
   final DateTime? createdAt;
 
   PartnerRemittance({
     required this.id,
-    required this.amountRemitted,
-    required this.deliveryChargesDeducted,
-    this.reference,
+    required this.totalAmount,
+    this.batchReference,
     this.status,
     this.createdAt,
   });
@@ -36,9 +34,8 @@ class PartnerRemittance {
   factory PartnerRemittance.fromJson(Map<String, dynamic> json) {
     return PartnerRemittance(
       id: json['id'],
-      amountRemitted: json['amount_remitted']?.toDouble() ?? 0.0,
-      deliveryChargesDeducted: json['delivery_charges_deducted']?.toDouble() ?? 0.0,
-      reference: json['reference'],
+      totalAmount: double.tryParse(json['total_amount'].toString()) ?? 0.0,
+      batchReference: json['batch_reference'],
       status: json['status'],
       createdAt: json['created_at'] != null ? DateTime.parse(json['created_at']) : null,
     );
@@ -52,7 +49,7 @@ final partnerRemittancesProvider = FutureProvider<List<PartnerRemittance>>((ref)
   if (partnerId == null) return [];
 
   final response = await Supabase.instance.client
-      .from('partner_remittances')
+      .from('remittance_batches')
       .select()
       .eq('partner_id', partnerId)
       .order('created_at', ascending: false);
@@ -68,43 +65,40 @@ final partnerWalletSummaryProvider = FutureProvider<WalletSummary>((ref) async {
     return WalletSummary(totalCollected: 0, totalEarnings: 0, netPayable: 0, totalRemitted: 0);
   }
 
-  // 1. Calculate Total Collected and Total Earnings from DELIVERED orders
-  final ordersRes = await Supabase.instance.client
+  // Calculate unremitted DELIVERED orders
+  final unremittedOrdersRes = await Supabase.instance.client
       .from('orders')
       .select('total_amount, delivery_fee')
       .eq('assigned_partner_id', partnerId)
-      .eq('status', 'DELIVERED');
+      .eq('status', 'DELIVERED')
+      .is_('remittance_batch_id', null);
 
   double collected = 0;
   double earnings = 0;
-  for (var order in (ordersRes as List)) {
+  for (var order in (unremittedOrdersRes as List)) {
     collected += (order['total_amount'] ?? 0).toDouble();
     earnings += (order['delivery_fee'] ?? 0).toDouble();
   }
+  
+  double netPayable = collected - earnings;
 
-  // 2. Calculate Total Remitted
-  final remittancesRes = await Supabase.instance.client
-      .from('partner_remittances')
-      .select('amount_remitted, delivery_charges_deducted')
+  // Calculate Total Remitted (APPROVED batches)
+  final remittedBatchesRes = await Supabase.instance.client
+      .from('remittance_batches')
+      .select('total_amount')
       .eq('partner_id', partnerId)
-      .eq('status', 'VERIFIED'); // Only count verified remittances
+      .eq('status', 'APPROVED');
 
-  double remitted = 0;
-  double deductedFromRemittances = 0;
-  for (var rem in (remittancesRes as List)) {
-    remitted += (rem['amount_remitted'] ?? 0).toDouble();
-    deductedFromRemittances += (rem['delivery_charges_deducted'] ?? 0).toDouble();
+  double totalRemitted = 0;
+  for (var batch in (remittedBatchesRes as List)) {
+    totalRemitted += (batch['total_amount'] ?? 0).toDouble();
   }
-
-  // The net payable is what they have collected MINUS what they have earned, MINUS what they already remitted.
-  // Wait, if they remitted "amount_remitted", that reduces the net payable.
-  double netPayable = collected - earnings - remitted;
 
   return WalletSummary(
     totalCollected: collected,
     totalEarnings: earnings,
     netPayable: netPayable > 0 ? netPayable : 0,
-    totalRemitted: remitted,
+    totalRemitted: totalRemitted,
   );
 });
 
@@ -112,20 +106,33 @@ class RemittanceNotifier extends Notifier<bool> {
   @override
   bool build() => false;
 
-  Future<void> submitRemittance(double amount, double deductedEarnings, String reference) async {
+  Future<void> submitRemittance(double amount, String reference) async {
     state = true;
     try {
       final authProfile = await ref.read(authProfileProvider.future);
       final partnerId = authProfile.logisticsPartnerId;
       if (partnerId == null) throw Exception("Not a partner");
 
-      await Supabase.instance.client.from('partner_remittances').insert({
+      // 1. Create the batch
+      final batchRes = await Supabase.instance.client.from('remittance_batches').insert({
         'partner_id': partnerId,
-        'amount_remitted': amount,
-        'delivery_charges_deducted': deductedEarnings,
-        'reference': reference,
+        'total_amount': amount,
+        'batch_reference': reference,
         'status': 'PENDING'
-      });
+      }).select().single();
+
+      final batchId = batchRes['id'];
+
+      // 2. Link unremitted orders to this batch
+      await Supabase.instance.client
+          .from('orders')
+          .update({
+            'remittance_batch_id': batchId,
+            'remittance_status': 'PENDING'
+          })
+          .eq('assigned_partner_id', partnerId)
+          .eq('status', 'DELIVERED')
+          .is_('remittance_batch_id', null);
 
       ref.invalidate(partnerRemittancesProvider);
       ref.invalidate(partnerWalletSummaryProvider);
@@ -137,6 +144,4 @@ class RemittanceNotifier extends Notifier<bool> {
   }
 }
 
-final remittanceActionProvider = NotifierProvider<RemittanceNotifier, bool>(() {
-  return RemittanceNotifier();
-});
+final remittanceActionProvider = NotifierProvider<RemittanceNotifier, bool>(RemittanceNotifier.new);

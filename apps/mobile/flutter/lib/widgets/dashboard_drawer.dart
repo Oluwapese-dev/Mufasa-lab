@@ -276,6 +276,18 @@ class DashboardDrawer extends ConsumerWidget {
                         ),
                         onTap: () => _navigateTo(context, 'partners', '/partners'),
                       ),
+                    if (isAuthorizedForPartners)
+                      ListTile(
+                        leading: Icon(Icons.account_balance_wallet_rounded, color: Theme.of(context).iconTheme.color),
+                        title: Text(
+                          'Partner Remittances', 
+                          style: TextStyle(
+                            color: Theme.of(context).textTheme.bodyLarge?.color,
+                            fontWeight: currentRoute == 'admin_remittances' ? FontWeight.bold : FontWeight.normal
+                          )
+                        ),
+                        onTap: () => _navigateTo(context, 'admin_remittances', '/admin_remittances'),
+                      ),
 
                     if (isAuthorizedForPartners)
                       _buildSectionHeader('System & Admin', isDark),

@@ -55,8 +55,7 @@ class PartnerWalletScreen extends ConsumerWidget {
               if (amount > 0 && reference.isNotEmpty) {
                 Navigator.pop(ctx);
                 try {
-                  // Pass 0 for deductedEarnings here, logic can be adjusted later if needed
-                  await ref.read(remittanceActionProvider.notifier).submitRemittance(amount, 0, reference);
+                  await ref.read(remittanceActionProvider.notifier).submitRemittance(amount, reference);
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Remittance logged successfully!')));
                   }
@@ -155,16 +154,16 @@ class PartnerWalletScreen extends ConsumerWidget {
                                   child: GlassContainer(
                                     child: ListTile(
                                       leading: const Icon(Icons.receipt, color: Colors.white54),
-                                      title: Text('₦${rem.amountRemitted.toStringAsFixed(0)}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                                      subtitle: Text('Ref: ${rem.reference ?? 'N/A'}', style: const TextStyle(color: Colors.white70)),
+                                      title: Text('₦${rem.totalAmount.toStringAsFixed(0)}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                                      subtitle: Text('Ref: ${rem.batchReference ?? 'N/A'}', style: const TextStyle(color: Colors.white70)),
                                       trailing: Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                         decoration: BoxDecoration(
-                                          color: rem.status == 'VERIFIED' ? Colors.green.withOpacity(0.2) : Colors.orange.withOpacity(0.2),
+                                          color: rem.status == 'APPROVED' ? Colors.green.withOpacity(0.2) : Colors.orange.withOpacity(0.2),
                                           borderRadius: BorderRadius.circular(8),
-                                          border: Border.all(color: rem.status == 'VERIFIED' ? Colors.green : Colors.orange),
+                                          border: Border.all(color: rem.status == 'APPROVED' ? Colors.green : Colors.orange),
                                         ),
-                                        child: Text(rem.status ?? 'PENDING', style: TextStyle(color: rem.status == 'VERIFIED' ? Colors.green : Colors.orange, fontSize: 10, fontWeight: FontWeight.bold)),
+                                        child: Text(rem.status ?? 'PENDING', style: TextStyle(color: rem.status == 'APPROVED' ? Colors.green : Colors.orange, fontSize: 10, fontWeight: FontWeight.bold)),
                                       ),
                                     ),
                                   ),

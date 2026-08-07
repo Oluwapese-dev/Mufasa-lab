@@ -15,6 +15,7 @@ import '../widgets/dashboard_app_bar.dart';
 import '../widgets/app_background.dart';
 import '../models/inventory_movement.dart';
 import 'package:intl/intl.dart';
+import '../providers/admin_stock_requests_provider.dart';
 
 class WarehouseScreen extends ConsumerStatefulWidget {
   const WarehouseScreen({super.key});
@@ -27,6 +28,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
   String? _selectedPartnerId;
   String _searchQuery = '';
   bool _showHistory = false;
+  bool _showRequests = false;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +81,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                       onTap: () => setState(() {
                         _selectedPartnerId = null;
                         _showHistory = false;
+                        _showRequests = false;
                       }),
                     ),
                     const SizedBox(height: 8),
@@ -89,6 +92,20 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                       isDark: isDark,
                       onTap: () => setState(() {
                         _showHistory = true;
+                        _showRequests = false;
+                        _selectedPartnerId = null;
+                      }),
+                    ),
+                    const SizedBox(height: 8),
+                    _buildSidebarItem(
+                      title: 'Partner Requests',
+                      icon: Icons.assignment_rounded,
+                      isSelected: _showRequests,
+                      isDark: isDark,
+                      onTap: () => setState(() {
+                        _showRequests = true;
+                        _showHistory = false;
+                        _selectedPartnerId = null;
                       }),
                     ),
                     const SizedBox(height: 24),
@@ -117,6 +134,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                               onTap: () => setState(() {
                                 _selectedPartnerId = p.id;
                                 _showHistory = false;
+                                _showRequests = false;
                               }),
                             );
                           },
@@ -146,6 +164,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                         onTap: () => setState(() {
                           _selectedPartnerId = null;
                           _showHistory = false;
+                          _showRequests = false;
                         }),
                       ),
                       _buildMobileFilterChip(
@@ -155,6 +174,19 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                         isDark: isDark,
                         onTap: () => setState(() {
                           _showHistory = true;
+                          _showRequests = false;
+                          _selectedPartnerId = null;
+                        }),
+                      ),
+                      _buildMobileFilterChip(
+                        title: 'Partner Requests',
+                        icon: Icons.assignment_rounded,
+                        isSelected: _showRequests,
+                        isDark: isDark,
+                        onTap: () => setState(() {
+                          _showRequests = true;
+                          _showHistory = false;
+                          _selectedPartnerId = null;
                         }),
                       ),
                       ...partners.map((p) => _buildMobileFilterChip(
@@ -165,6 +197,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                         onTap: () => setState(() {
                           _selectedPartnerId = p.id;
                           _showHistory = false;
+                          _showRequests = false;
                         }),
                       )).toList(),
                     ],
@@ -428,6 +461,94 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                           error: (e, st) => Center(child: Text('Error: $e')),
                         ),
                       ),
+                    )
+                  else if (_showRequests)
+                    Expanded(
+                      child: ref.watch(adminStockRequestsProvider).when(
+                        data: (requests) {
+                          if (requests.isEmpty) {
+                            return Center(
+                              child: Text('No stock requests found.', style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 18)),
+                            );
+                          }
+                          return RefreshIndicator(
+                            onRefresh: () async => ref.refresh(adminStockRequestsProvider),
+                            child: ListView.separated(
+                              padding: const EdgeInsets.all(16),
+                              itemCount: requests.length,
+                              separatorBuilder: (c, i) => const SizedBox(height: 12),
+                              itemBuilder: (context, index) {
+                                final req = requests[index];
+                                Color statusColor = Colors.orange;
+                                if (req.status == 'APPROVED') statusColor = Colors.green;
+                                else if (req.status == 'REJECTED') statusColor = Colors.red;
+
+                                return GlassContainer(
+                                  padding: const EdgeInsets.all(16),
+                                  borderRadius: BorderRadius.circular(16),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(req.partnerName, style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold, fontSize: 16)),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            decoration: BoxDecoration(color: statusColor.withOpacity(0.2), borderRadius: BorderRadius.circular(8)),
+                                            child: Text(req.status, style: TextStyle(color: statusColor, fontWeight: FontWeight.bold, fontSize: 12)),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text('Product: ${req.productName}', style: TextStyle(color: isDark ? Colors.white70 : Colors.black87, fontSize: 14)),
+                                      Text('Quantity: ${req.quantity}', style: TextStyle(color: isDark ? Colors.white70 : Colors.black87, fontSize: 14, fontWeight: FontWeight.bold)),
+                                      Text('Requested: ${DateFormat.yMMMd().add_jm().format(req.createdAt)}', style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 12)),
+                                      if (req.status == 'PENDING') ...[
+                                        const SizedBox(height: 16),
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          children: [
+                                            TextButton(
+                                              onPressed: () async {
+                                                try {
+                                                  await ref.read(adminStockRequestActionProvider.notifier).updateRequestStatus(req.id, 'REJECTED');
+                                                  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Request Rejected', style: TextStyle(color: Colors.white)), backgroundColor: Colors.red));
+                                                } catch(e) {
+                                                  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+                                                }
+                                              },
+                                              child: const Text('Reject', style: TextStyle(color: Colors.redAccent)),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            ElevatedButton(
+                                              onPressed: () async {
+                                                try {
+                                                  await ref.read(adminStockRequestActionProvider.notifier).updateRequestStatus(
+                                                    req.id, 'APPROVED',
+                                                    partnerId: req.partnerId, productId: req.productId, quantity: req.quantity,
+                                                  );
+                                                  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Request Approved! Stock transferred.', style: TextStyle(color: Colors.white)), backgroundColor: Colors.green));
+                                                } catch(e) {
+                                                  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+                                                }
+                                              },
+                                              style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+                                              child: const Text('Approve & Transfer', style: TextStyle(color: Colors.white)),
+                                            ),
+                                          ],
+                                        )
+                                      ]
+                                    ],
+                                  ),
+                                );
+                              }
+                            )
+                          );
+                        },
+                        loading: () => const Center(child: CircularProgressIndicator()),
+                        error: (e, st) => Center(child: Text('Error: $e')),
+                      )
                     )
                   else
                     Expanded(

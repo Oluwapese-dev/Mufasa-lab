@@ -21,6 +21,7 @@ import 'screens/partner_wallet_screen.dart';
 import 'screens/partner_riders_screen.dart';
 import 'screens/staff_management_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/admin_remittances_screen.dart';
 import 'providers/theme_provider.dart';
 import 'widgets/auth_guard.dart';
 
@@ -58,6 +59,7 @@ class MufasaApp extends ConsumerWidget {
         '/partner_wallet': (context) => const AuthGuard(child: PartnerWalletScreen()),
         '/partner_riders': (context) => const AuthGuard(child: PartnerRidersScreen()),
         '/staff_management': (context) => const AuthGuard(adminOnly: true, child: StaffManagementScreen()),
+        '/admin_remittances': (context) => const AuthGuard(internalOnly: true, child: AdminRemittancesScreen()),
         '/settings': (context) => const AuthGuard(adminOnly: true, child: SettingsScreen()),
       },
     );

@@ -53,10 +53,10 @@ class RestockRequestNotifier extends Notifier<bool> {
 
       if (partnerId == null) throw Exception("Not a partner");
 
-      await Supabase.instance.client.from('partner_restock_requests').insert({
+      await Supabase.instance.client.from('stock_requests').insert({
         'partner_id': partnerId,
         'product_id': productId,
-        'requested_quantity': quantity,
+        'quantity': quantity,
         'status': 'PENDING'
       });
 
