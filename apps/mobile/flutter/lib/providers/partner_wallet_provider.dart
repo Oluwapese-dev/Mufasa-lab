@@ -71,7 +71,7 @@ final partnerWalletSummaryProvider = FutureProvider<WalletSummary>((ref) async {
       .select('total_amount, delivery_fee')
       .eq('assigned_partner_id', partnerId)
       .eq('status', 'DELIVERED')
-      .is_('remittance_batch_id', null);
+      .isFilter('remittance_batch_id', null);
 
   double collected = 0;
   double earnings = 0;
@@ -132,7 +132,7 @@ class RemittanceNotifier extends Notifier<bool> {
           })
           .eq('assigned_partner_id', partnerId)
           .eq('status', 'DELIVERED')
-          .is_('remittance_batch_id', null);
+          .isFilter('remittance_batch_id', null);
 
       ref.invalidate(partnerRemittancesProvider);
       ref.invalidate(partnerWalletSummaryProvider);
