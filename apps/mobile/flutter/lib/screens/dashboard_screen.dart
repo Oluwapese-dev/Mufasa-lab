@@ -148,6 +148,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   Widget _buildRevenueLineChart(WidgetRef ref) {
     final dailyRevenue = ref.watch(dailyRevenueProvider);
+    final filter = ref.watch(analyticsFilterProvider);
     if (dailyRevenue.isEmpty) return const Center(child: Text('No data'));
 
     final sortedKeys = dailyRevenue.keys.toList()..sort();
@@ -162,8 +163,28 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
     if (maxRevenue == 0) maxRevenue = 1000;
 
+    final isMonthly = filter == '6 Months' || filter == '1 Year' || filter == 'Overall';
+    final dateFormat = isMonthly ? DateFormat('MMM yy') : DateFormat('MM/dd');
+    // Only show max ~7 labels to avoid crowding
+    final labelInterval = (sortedKeys.length / 6).ceilToDouble().clamp(1.0, double.infinity);
+
     return LineChart(
       LineChartData(
+        lineTouchData: LineTouchData(
+          touchTooltipData: LineTouchTooltipData(
+            getTooltipItems: (touchedSpots) {
+              return touchedSpots.map((spot) {
+                final idx = spot.x.toInt();
+                final date = idx >= 0 && idx < sortedKeys.length ? sortedKeys[idx] : null;
+                final dateLabel = date != null ? dateFormat.format(date) : '';
+                return LineTooltipItem(
+                  '$dateLabel\n₦${NumberFormat.compact().format(spot.y)}',
+                  const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                );
+              }).toList();
+            },
+          ),
+        ),
         gridData: FlGridData(
           show: true,
           drawVerticalLine: false,
@@ -177,12 +198,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           leftTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
-              reservedSize: 42,
+              reservedSize: 48,
               getTitlesWidget: (value, meta) {
                 if (value == 0) return const SizedBox.shrink();
                 return Padding(
                   padding: const EdgeInsets.only(right: 8.0),
-                  child: Text(NumberFormat.compact().format(value), style: const TextStyle(fontSize: 10, color: Colors.white54)),
+                  child: Text(
+                    '₦${NumberFormat.compact().format(value)}',
+                    style: const TextStyle(fontSize: 9, color: Colors.white54),
+                  ),
                 );
               },
             ),
@@ -191,14 +215,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 30,
-              interval: 1,
+              interval: labelInterval,
               getTitlesWidget: (value, meta) {
                 final int index = value.toInt();
                 if (index < 0 || index >= sortedKeys.length) return const SizedBox.shrink();
+                if (value % labelInterval != 0 && index != 0 && index != sortedKeys.length - 1) {
+                  return const SizedBox.shrink();
+                }
                 final date = sortedKeys[index];
                 return Padding(
                   padding: const EdgeInsets.only(top: 8.0),
-                  child: Text(DateFormat('MM/dd').format(date), style: const TextStyle(fontSize: 10, color: Colors.white54)),
+                  child: Text(
+                    dateFormat.format(date),
+                    style: const TextStyle(fontSize: 9, color: Colors.white54),
+                  ),
                 );
               },
             ),
@@ -213,13 +243,30 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           LineChartBarData(
             spots: spots,
             isCurved: true,
-            color: Colors.blueAccent,
+            gradient: const LinearGradient(
+              colors: [Color(0xFF3B82F6), Color(0xFF8B5CF6)],
+            ),
             barWidth: 3,
             isStrokeCapRound: true,
-            dotData: const FlDotData(show: true),
+            dotData: FlDotData(
+              show: true,
+              getDotPainter: (spot, percent, bar, index) => FlDotCirclePainter(
+                radius: 4,
+                color: const Color(0xFF8B5CF6),
+                strokeWidth: 2,
+                strokeColor: Colors.white,
+              ),
+            ),
             belowBarData: BarAreaData(
               show: true,
-              color: Colors.blueAccent.withOpacity(0.2),
+              gradient: LinearGradient(
+                colors: [
+                  const Color(0xFF3B82F6).withOpacity(0.35),
+                  const Color(0xFF8B5CF6).withOpacity(0.05),
+                ],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
             ),
           ),
         ],
