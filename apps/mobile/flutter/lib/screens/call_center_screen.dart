@@ -723,7 +723,7 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                   
                   decoration: InputDecoration(
                     hintText: 'e.g. Call back after 2pm...',
-                    hintStyle: TextStyle(.withOpacity(0.3)),
+                    hintStyle: TextStyle(color: isDark ? Colors.white30 : Colors.black38),
                     filled: true,
                     fillColor: Colors.white.withOpacity(0.08),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
