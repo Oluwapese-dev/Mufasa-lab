@@ -14,7 +14,11 @@ import 'screens/warehouse_screen.dart';
 import 'screens/partners_screen.dart';
 import 'screens/analytics_screen.dart';
 import 'screens/audit_logs_screen.dart';
+import 'screens/partner_dashboard_screen.dart';
 import 'screens/partner_deliveries_screen.dart';
+import 'screens/partner_inventory_screen.dart';
+import 'screens/partner_wallet_screen.dart';
+import 'screens/partner_riders_screen.dart';
 import 'screens/staff_management_screen.dart';
 import 'screens/settings_screen.dart';
 import 'providers/theme_provider.dart';
@@ -37,20 +41,24 @@ class MufasaApp extends ConsumerWidget {
       routes: {
         '/': (context) => const SplashScreen(),
         '/login': (context) => const LoginScreen(),
-        '/dashboard': (context) => const AuthGuard(child: DashboardScreen()),
-        '/orders': (context) => const AuthGuard(child: OrdersScreen()),
-        '/customers': (context) => const AuthGuard(child: CustomersScreen()),
-        '/call-center': (context) => const AuthGuard(child: CallCenterScreen()),
-        '/overdue': (context) => const AuthGuard(child: OverdueOrdersScreen()),
-        '/abandoned': (context) => const AuthGuard(child: AbandonedOrdersScreen()),
-        '/scheduled': (context) => const AuthGuard(child: ScheduledOrdersScreen()),
-        '/warehouse': (context) => const AuthGuard(child: WarehouseScreen()),
-        '/partners': (context) => const AuthGuard(child: PartnersScreen()),
-        '/analytics': (context) => const AuthGuard(child: AnalyticsScreen()),
-        '/audit_logs': (context) => const AuthGuard(child: AuditLogsScreen()),
+        '/dashboard': (context) => const AuthGuard(internalOnly: true, child: DashboardScreen()),
+        '/orders': (context) => const AuthGuard(internalOnly: true, child: OrdersScreen()),
+        '/customers': (context) => const AuthGuard(internalOnly: true, child: CustomersScreen()),
+        '/call-center': (context) => const AuthGuard(internalOnly: true, child: CallCenterScreen()),
+        '/overdue': (context) => const AuthGuard(internalOnly: true, child: OverdueOrdersScreen()),
+        '/abandoned': (context) => const AuthGuard(internalOnly: true, child: AbandonedOrdersScreen()),
+        '/scheduled': (context) => const AuthGuard(internalOnly: true, child: ScheduledOrdersScreen()),
+        '/warehouse': (context) => const AuthGuard(internalOnly: true, child: WarehouseScreen()),
+        '/partners': (context) => const AuthGuard(internalOnly: true, child: PartnersScreen()),
+        '/analytics': (context) => const AuthGuard(internalOnly: true, child: AnalyticsScreen()),
+        '/audit_logs': (context) => const AuthGuard(internalOnly: true, child: AuditLogsScreen()),
+        '/partner_dashboard': (context) => const AuthGuard(child: PartnerDashboardScreen()),
         '/my_deliveries': (context) => const AuthGuard(child: PartnerDeliveriesScreen()),
-        '/staff_management': (context) => const AuthGuard(child: StaffManagementScreen()),
-        '/settings': (context) => const AuthGuard(child: SettingsScreen()),
+        '/partner_inventory': (context) => const AuthGuard(child: PartnerInventoryScreen()),
+        '/partner_wallet': (context) => const AuthGuard(child: PartnerWalletScreen()),
+        '/partner_riders': (context) => const AuthGuard(child: PartnerRidersScreen()),
+        '/staff_management': (context) => const AuthGuard(adminOnly: true, child: StaffManagementScreen()),
+        '/settings': (context) => const AuthGuard(adminOnly: true, child: SettingsScreen()),
       },
     );
   }

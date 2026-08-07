@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/partner_deliveries_provider.dart';
+import '../providers/partner_riders_provider.dart';
 import '../models/order.dart';
 import '../theme/app_theme.dart';
 import '../widgets/glass_container.dart';
@@ -10,6 +11,11 @@ import '../widgets/app_background.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../providers/auth_provider.dart';
 
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
+final _searchQueryProvider = StateProvider<String>((ref) => '');
+final _statusFilterProvider = StateProvider<String>((ref) => 'All');
+
 class PartnerDeliveriesScreen extends ConsumerWidget {
   const PartnerDeliveriesScreen({super.key});
 
@@ -17,6 +23,8 @@ class PartnerDeliveriesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final partnerId = ModalRoute.of(context)?.settings.arguments as String?;
     final deliveriesState = ref.watch(partnerDeliveriesProvider(partnerId));
+    final searchQuery = ref.watch(_searchQueryProvider);
+    final statusFilter = ref.watch(_statusFilterProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -25,26 +33,102 @@ class PartnerDeliveriesScreen extends ConsumerWidget {
       drawer: const DashboardDrawer(currentRoute: 'my_deliveries'),
       body: AppBackground(
         child: SafeArea(
-          child: deliveriesState.when(
-            data: (orders) {
-              if (orders.isEmpty) {
-                return const Center(child: Text('No assigned deliveries found', style: TextStyle(color: Colors.white)));
-              }
-
-              return RefreshIndicator(
-                onRefresh: () async => ref.refresh(partnerDeliveriesProvider(partnerId)),
-                child: ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: orders.length,
-                  itemBuilder: (context, index) {
-                    final order = orders[index];
-                    return _DeliveryCard(order: order, selectedPartnerId: partnerId);
-                  },
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: GlassContainer(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TextField(
+                          style: const TextStyle(color: Colors.white),
+                          decoration: InputDecoration(
+                            hintText: 'Search by Order ID, Name or Phone...',
+                            hintStyle: const TextStyle(color: Colors.white54),
+                            prefixIcon: const Icon(Icons.search, color: Colors.white54),
+                            filled: true,
+                            fillColor: Colors.white10,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                          onChanged: (val) => ref.read(_searchQueryProvider.notifier).state = val,
+                        ),
+                        const SizedBox(height: 12),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: ['All', 'Pending', 'Accepted', 'In Transit', 'Completed'].map((filter) {
+                              final isSelected = statusFilter == filter;
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 8.0),
+                                child: ChoiceChip(
+                                  label: Text(filter, style: TextStyle(color: isSelected ? Colors.white : Colors.white70)),
+                                  selected: isSelected,
+                                  selectedColor: Colors.green,
+                                  backgroundColor: Colors.white10,
+                                  onSelected: (val) {
+                                    if (val) ref.read(_statusFilterProvider.notifier).state = filter;
+                                  },
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              );
-            },
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (err, stack) => Center(child: Text('Error: $err', style: const TextStyle(color: Colors.red))),
+              ),
+              Expanded(
+                child: deliveriesState.when(
+                  data: (orders) {
+                    var filteredOrders = orders.where((order) {
+                      // Apply Status Filter
+                      if (statusFilter != 'All') {
+                        if (statusFilter == 'Pending' && order.status != 'ASSIGNED_TO_PARTNER' && order.status != 'ASSIGNED' && order.status != 'CONFIRMED') return false;
+                        if (statusFilter == 'Accepted' && order.status != 'ACCEPTED_BY_PARTNER') return false;
+                        if (statusFilter == 'In Transit' && order.status != 'OUT_FOR_DELIVERY') return false;
+                        if (statusFilter == 'Completed' && order.status != 'DELIVERED' && order.status != 'FAILED_DELIVERY') return false;
+                      }
+
+                      // Apply Search Query
+                      if (searchQuery.isNotEmpty) {
+                        final query = searchQuery.toLowerCase();
+                        final matchesId = order.id.toLowerCase().contains(query);
+                        final matchesName = order.customer?.fullName.toLowerCase().contains(query) ?? false;
+                        final matchesPhone = order.customer?.phone?.toLowerCase().contains(query) ?? false;
+                        if (!matchesId && !matchesName && !matchesPhone) return false;
+                      }
+                      
+                      return true;
+                    }).toList();
+
+                    if (filteredOrders.isEmpty) {
+                      return const Center(child: Text('No deliveries match your search/filters', style: TextStyle(color: Colors.white)));
+                    }
+
+                    return RefreshIndicator(
+                      onRefresh: () async => ref.refresh(partnerDeliveriesProvider(partnerId)),
+                      child: ListView.builder(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        itemCount: filteredOrders.length,
+                        itemBuilder: (context, index) {
+                          final order = filteredOrders[index];
+                          return _DeliveryCard(order: order, selectedPartnerId: partnerId);
+                        },
+                      ),
+                    );
+                  },
+                  loading: () => const Center(child: CircularProgressIndicator()),
+                  error: (err, stack) => Center(child: Text('Error: $err', style: const TextStyle(color: Colors.red))),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -68,6 +152,78 @@ class _DeliveryCard extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
       }
     }
+  }
+
+  void _showAcceptWithFeeDialog(BuildContext context, WidgetRef ref) {
+    final controller = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Theme.of(context).cardColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: Colors.white24, width: 1),
+        ),
+        title: const Text('Enter Delivery Fee', style: TextStyle(color: Colors.white)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Please enter the agreed delivery fee for this location. This amount will be credited to your wallet upon successful delivery.',
+              style: TextStyle(color: Colors.white70, fontSize: 13),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: controller,
+              keyboardType: TextInputType.number,
+              style: const TextStyle(color: Colors.white),
+              decoration: InputDecoration(
+                labelText: 'Delivery Fee (₦)',
+                labelStyle: const TextStyle(color: Colors.white54),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: Colors.white24),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: Colors.greenAccent),
+                ),
+                filled: true,
+                fillColor: Colors.white10,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx), 
+            child: const Text('Cancel', style: TextStyle(color: Colors.white54))
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final feeStr = controller.text.trim();
+              if (feeStr.isEmpty) return;
+              final fee = double.tryParse(feeStr);
+              if (fee == null || fee < 0) return;
+              
+              Navigator.pop(ctx);
+              try {
+                await ref.read(deliveryActionsProvider.notifier).acceptOrderWithFee(order.id, fee);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Order accepted with delivery fee.', style: TextStyle(color: Colors.white)), backgroundColor: Colors.green));
+                }
+              } catch(e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e', style: const TextStyle(color: Colors.white)), backgroundColor: Colors.red));
+                }
+              }
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+            child: const Text('Confirm Acceptance', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showFailureDialog(BuildContext context, WidgetRef ref) {
@@ -145,6 +301,57 @@ class _DeliveryCard extends ConsumerWidget {
     );
   }
 
+  void _showAssignRiderDialog(BuildContext context, WidgetRef ref) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Theme.of(context).cardColor,
+        title: const Text('Assign to Rider'),
+        content: FutureBuilder(
+          future: Supabase.instance.client.from('riders').select('id, name').eq('partner_id', Supabase.instance.client.auth.currentUser!.id).eq('status', 'ACTIVE'),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const SizedBox(height: 50, child: Center(child: CircularProgressIndicator()));
+            }
+            if (!snapshot.hasData || (snapshot.data as List).isEmpty) {
+              return const Text('No active riders found. Add riders in the Riders Hub.');
+            }
+            final riders = snapshot.data as List;
+            return DropdownButtonFormField<String>(
+              decoration: const InputDecoration(labelText: 'Select Rider'),
+              dropdownColor: Theme.of(context).cardColor,
+              items: riders.map((r) => DropdownMenuItem<String>(
+                value: r['id'].toString(),
+                child: Text(r['name'].toString(), style: const TextStyle(color: Colors.white)),
+              )).toList(),
+              onChanged: (val) async {
+                if (val != null) {
+                  Navigator.pop(ctx);
+                  try {
+                    await ref.read(riderActionProvider.notifier).assignOrderToRider(order.id, val);
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Rider assigned successfully.', style: TextStyle(color: Colors.white)), backgroundColor: Colors.green));
+                      // We should also refresh deliveries
+                      final pId = ref.read(authProfileProvider).asData?.value.logisticsPartnerId;
+                      ref.refresh(partnerDeliveriesProvider(pId));
+                    }
+                  } catch(e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e', style: const TextStyle(color: Colors.white)), backgroundColor: Colors.red));
+                    }
+                  }
+                }
+              },
+            );
+          },
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        ],
+      ),
+    );
+  }
+
   Future<String?> _getLastActionAuthor() async {
     try {
       final res = await Supabase.instance.client
@@ -204,16 +411,95 @@ class _DeliveryCard extends ConsumerWidget {
                 Row(children: [
                   const Icon(Icons.person, color: Colors.white54, size: 16),
                   const SizedBox(width: 8),
-                  Text('${order.customer!.firstName} ${order.customer!.lastName}', style: const TextStyle(color: Colors.white70)),
+                  Text(order.customer!.fullName, style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.bold)),
                 ]),
                 const SizedBox(height: 4),
+                if (order.customer!.phone != null && order.customer!.phone!.isNotEmpty) ...[
+                  Row(children: [
+                    const Icon(Icons.phone, color: Colors.white54, size: 16),
+                    const SizedBox(width: 8),
+                    Text(order.customer!.phone!, style: const TextStyle(color: Colors.white70)),
+                  ]),
+                  const SizedBox(height: 4),
+                ],
+                if (order.customer!.whatsapp != null && order.customer!.whatsapp!.isNotEmpty) ...[
+                  Row(children: [
+                    const FaIcon(FontAwesomeIcons.whatsapp, color: Color(0xFF25D366), size: 16), // Using authentic WhatsApp icon and green color
+                    const SizedBox(width: 8),
+                    Text(order.customer!.whatsapp!, style: const TextStyle(color: Colors.white70)),
+                  ]),
+                  const SizedBox(height: 4),
+                ],
               ],
-              Row(children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Icon(Icons.location_on, color: Colors.white54, size: 16),
                 const SizedBox(width: 8),
                 Expanded(child: Text(order.shippingAddress ?? 'No address provided', style: const TextStyle(color: Colors.white70))),
               ]),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
+              if (order.riderName != null) ...[
+                Row(children: [
+                  const Icon(Icons.motorcycle, color: Colors.purpleAccent, size: 16),
+                  const SizedBox(width: 8),
+                  Text('Rider: ${order.riderName}', style: const TextStyle(color: Colors.purpleAccent, fontWeight: FontWeight.bold)),
+                ]),
+                const SizedBox(height: 12),
+              ],
+              
+              if (order.orderItems.isNotEmpty) ...[
+                const Text('Products', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.black26,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Column(
+                    children: order.orderItems.map((item) => Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(child: Text('${item.quantity}x ${item.productName ?? 'Unknown Product'}', style: const TextStyle(color: Colors.white70, fontSize: 13))),
+                          if (item.totalPrice != null)
+                            Text('₦${item.totalPrice!.toStringAsFixed(0)}', style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                        ],
+                      ),
+                    )).toList(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (order.discount != null && order.discount! > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Discount', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.bold)),
+                        Text('-₦${order.discount!.toStringAsFixed(0)}', style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold, fontSize: 14)),
+                      ],
+                    ),
+                  ),
+                if (order.totalAmount != null)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Total Amount', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                      Text('₦${order.totalAmount!.toStringAsFixed(0)}', style: const TextStyle(color: Colors.greenAccent, fontWeight: FontWeight.bold, fontSize: 16)),
+                    ],
+                  ),
+                if (order.deliveryFee != null && order.deliveryFee! > 0) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Delivery Fee', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                      Text('₦${order.deliveryFee!.toStringAsFixed(0)}', style: const TextStyle(color: Colors.orangeAccent, fontWeight: FontWeight.bold, fontSize: 14)),
+                    ],
+                  ),
+                ],
+              ],
               FutureBuilder<String?>(
                 future: _getLastActionAuthor(),
                 builder: (context, snapshot) {
@@ -244,21 +530,35 @@ class _DeliveryCard extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(child: ElevatedButton(
                       style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-                      onPressed: () => _updateStatus(context, ref, 'ACCEPTED_BY_PARTNER'),
+                      onPressed: () => _showAcceptWithFeeDialog(context, ref),
                       child: const Text('Accept', style: TextStyle(color: Colors.white)),
                     )),
                   ],
                 ),
-              ] else if (order.status == 'ACCEPTED_BY_PARTNER') ...[
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
-                    onPressed: () => _updateStatus(context, ref, 'OUT_FOR_DELIVERY'),
-                    child: const Text('Start Delivery (Out for Delivery)', style: TextStyle(color: Colors.white)),
+              ] else if (order.status == 'ACCEPTED_BY_PARTNER' || order.status == 'OUT_FOR_DELIVERY') ...[
+                if (order.riderName == null) ...[
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(side: const BorderSide(color: Colors.purpleAccent)),
+                      onPressed: () => _showAssignRiderDialog(context, ref),
+                      icon: const Icon(Icons.motorcycle, color: Colors.purpleAccent),
+                      label: const Text('Assign Rider', style: TextStyle(color: Colors.purpleAccent)),
+                    ),
                   ),
-                ),
-              ] else if (order.status == 'OUT_FOR_DELIVERY') ...[
+                  const SizedBox(height: 8),
+                ],
+                if (order.status == 'ACCEPTED_BY_PARTNER')
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
+                      onPressed: () => _updateStatus(context, ref, 'OUT_FOR_DELIVERY'),
+                      child: const Text('Start Delivery (Out for Delivery)', style: TextStyle(color: Colors.white)),
+                    ),
+                  ),
+              ],
+              if (order.status == 'OUT_FOR_DELIVERY') ...[
                 Row(
                   children: [
                     Expanded(child: ElevatedButton(

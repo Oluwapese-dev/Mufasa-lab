@@ -110,20 +110,34 @@ class DashboardDrawer extends ConsumerWidget {
                 child: ListView(
                   padding: EdgeInsets.zero,
                   children: [
-                    if (isPartner)
+                    if (isPartner) ...[
                       _buildSectionHeader('Partner Portal', isDark),
-                    if (isPartner)
+                      ListTile(
+                        leading: Icon(Icons.dashboard_rounded, color: Theme.of(context).iconTheme.color),
+                        title: Text('Dashboard', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: currentRoute == 'partner_dashboard' ? FontWeight.bold : FontWeight.normal)),
+                        onTap: () => _navigateTo(context, 'partner_dashboard', '/partner_dashboard'),
+                      ),
                       ListTile(
                         leading: Icon(Icons.local_shipping_rounded, color: Theme.of(context).iconTheme.color),
-                        title: Text(
-                          'My Deliveries', 
-                          style: TextStyle(
-                            color: Theme.of(context).textTheme.bodyLarge?.color,
-                            fontWeight: currentRoute == 'my_deliveries' ? FontWeight.bold : FontWeight.normal
-                          )
-                        ),
+                        title: Text('My Deliveries', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: currentRoute == 'my_deliveries' ? FontWeight.bold : FontWeight.normal)),
                         onTap: () => _navigateTo(context, 'my_deliveries', '/my_deliveries'),
                       ),
+                      ListTile(
+                        leading: Icon(Icons.inventory_2_rounded, color: Theme.of(context).iconTheme.color),
+                        title: Text('Inventory', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: currentRoute == 'partner_inventory' ? FontWeight.bold : FontWeight.normal)),
+                        onTap: () => _navigateTo(context, 'partner_inventory', '/partner_inventory'),
+                      ),
+                      ListTile(
+                        leading: Icon(Icons.account_balance_wallet_rounded, color: Theme.of(context).iconTheme.color),
+                        title: Text('Wallet', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: currentRoute == 'partner_wallet' ? FontWeight.bold : FontWeight.normal)),
+                        onTap: () => _navigateTo(context, 'partner_wallet', '/partner_wallet'),
+                      ),
+                      ListTile(
+                        leading: Icon(Icons.motorcycle_rounded, color: Theme.of(context).iconTheme.color),
+                        title: Text('Riders', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: currentRoute == 'partner_riders' ? FontWeight.bold : FontWeight.normal)),
+                        onTap: () => _navigateTo(context, 'partner_riders', '/partner_riders'),
+                      ),
+                    ],
 
                     if (isSuperAdmin) ...[
                       _buildSectionHeader('Administration', isDark),

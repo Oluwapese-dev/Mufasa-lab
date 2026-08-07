@@ -1,0 +1,90 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'auth_provider.dart';
+
+class Rider {
+  final String id;
+  final String name;
+  final String? phone;
+  final String status;
+
+  Rider({
+    required this.id,
+    required this.name,
+    this.phone,
+    required this.status,
+  });
+
+  factory Rider.fromJson(Map<String, dynamic> json) {
+    return Rider(
+      id: json['id'],
+      name: json['name'],
+      phone: json['phone'],
+      status: json['status'] ?? 'ACTIVE',
+    );
+  }
+}
+
+final partnerRidersProvider = FutureProvider<List<Rider>>((ref) async {
+  final authProfile = await ref.watch(authProfileProvider.future);
+  final partnerId = authProfile.logisticsPartnerId;
+
+  if (partnerId == null) return [];
+
+  final response = await Supabase.instance.client
+      .from('riders')
+      .select()
+      .eq('partner_id', partnerId)
+      .eq('status', 'ACTIVE')
+      .order('created_at', ascending: false);
+
+  return (response as List).map((json) => Rider.fromJson(json)).toList();
+});
+
+class RiderActionNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  Future<void> addRider(String name, String phone) async {
+    state = true;
+    try {
+      final authProfile = await ref.read(authProfileProvider.future);
+      final partnerId = authProfile.logisticsPartnerId;
+      if (partnerId == null) throw Exception("Not a partner");
+
+      await Supabase.instance.client.from('riders').insert({
+        'partner_id': partnerId,
+        'name': name,
+        'phone': phone,
+        'status': 'ACTIVE'
+      });
+
+      ref.invalidate(partnerRidersProvider);
+    } catch (e) {
+      rethrow;
+    } finally {
+      state = false;
+    }
+  }
+
+  Future<void> assignOrderToRider(String orderId, String riderId) async {
+    state = true;
+    try {
+      await Supabase.instance.client
+          .from('orders')
+          .update({'rider_id': riderId})
+          .eq('id', orderId);
+
+      // Invalidate the deliveries provider to reflect changes on the card
+      // We will need to invalidate the correct provider in the UI.
+    } catch (e) {
+      rethrow;
+    } finally {
+      state = false;
+    }
+  }
+}
+
+final riderActionProvider = NotifierProvider<RiderActionNotifier, bool>(() {
+  return RiderActionNotifier();
+});
