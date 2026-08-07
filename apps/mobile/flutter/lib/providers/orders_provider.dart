@@ -91,14 +91,14 @@ final filteredOrdersProvider = Provider<List<Order>>((ref) {
   }).toList();
 });
 
-// Derived provider for Dashboard KPIs
+// Dashboard KPI providers — always show ALL-TIME totals regardless of chart filter
 final totalOrdersProvider = Provider<int>((ref) {
-  final orders = ref.watch(filteredOrdersProvider);
+  final orders = ref.watch(ordersProvider).value ?? [];
   return orders.length;
 });
 
 final totalRevenueProvider = Provider<double>((ref) {
-  final orders = ref.watch(filteredOrdersProvider);
+  final orders = ref.watch(ordersProvider).value ?? [];
   return orders.fold(0.0, (sum, order) {
     if (order.status != 'CANCELLED') {
       return sum + (order.totalAmount ?? 0);
@@ -108,8 +108,13 @@ final totalRevenueProvider = Provider<double>((ref) {
 });
 
 final pendingOrdersProvider = Provider<int>((ref) {
-  final orders = ref.watch(filteredOrdersProvider);
+  final orders = ref.watch(ordersProvider).value ?? [];
   return orders.where((o) => o.status == 'NEW' || o.status == 'PENDING').length;
+});
+
+final deliveredOrdersProvider = Provider<int>((ref) {
+  final orders = ref.watch(ordersProvider).value ?? [];
+  return orders.where((o) => o.status == 'DELIVERED').length;
 });
 
 final dailyRevenueProvider = Provider<Map<DateTime, double>>((ref) {

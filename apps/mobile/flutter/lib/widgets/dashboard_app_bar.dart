@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/theme_provider.dart';
 import '../providers/notifications_provider.dart';
-import '../screens/orders_screen.dart';
 import 'package:intl/intl.dart';
 import 'glass_container.dart';
 
@@ -18,53 +17,51 @@ class DashboardAppBar extends ConsumerWidget implements PreferredSizeWidget {
     final isDark = themeMode == ThemeMode.dark;
     final notifications = ref.watch(notificationsProvider);
     
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        AppBar(
-          iconTheme: IconThemeData(), 
-          leading: Builder(
-            builder: (context) => IconButton(
-              icon: const Icon(Icons.menu_rounded),
-              onPressed: () => Scaffold.of(context).openDrawer(),
-              tooltip: 'Open menu',
-            ),
-          ),
-          title: Text(
-            title,
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          actions: [
-            if (actions != null) ...actions!,
-            IconButton(
-              icon: Badge(
-                isLabelVisible: notifications.isNotEmpty,
-                label: Text(notifications.length.toString()),
-                child: const Icon(Icons.notifications_rounded),
-              ),
-              onPressed: () => _showNotifications(context, ref, isDark),
-            ),
-          const SizedBox(width: 16),
-          ],
+    // Use Scaffold.of() via Builder so we are correctly inside the Scaffold's context
+    return AppBar(
+      iconTheme: const IconThemeData(),
+      leading: Builder(
+        builder: (innerCtx) => IconButton(
+          icon: const Icon(Icons.menu_rounded),
+          tooltip: 'Open menu',
+          onPressed: () {
+            final scaffold = Scaffold.maybeOf(innerCtx);
+            if (scaffold != null && scaffold.hasDrawer) {
+              scaffold.openDrawer();
+            }
+          },
         ),
-        Container(
-          height: 16, // Padding at the bottom
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                width: 1.0,
-              ),
-            ),
-          ),
+      ),
+      title: Text(
+        title,
+        style: const TextStyle(fontWeight: FontWeight.bold),
+      ),
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(1.0),
+        child: Container(
+          height: 1.0,
+          color: Colors.white12,
         ),
+      ),
+      actions: [
+        if (actions != null) ...actions!,
+        IconButton(
+          icon: Badge(
+            isLabelVisible: notifications.isNotEmpty,
+            label: Text(notifications.length.toString()),
+            child: const Icon(Icons.notifications_rounded),
+          ),
+          onPressed: () => _showNotifications(context, ref, isDark),
+        ),
+        const SizedBox(width: 8),
       ],
     );
   }
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight + 16.0);
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight + 1.0);
 
   void _showNotifications(BuildContext context, WidgetRef ref, bool isDark) {
     showDialog(
@@ -88,7 +85,7 @@ class DashboardAppBar extends ConsumerWidget implements PreferredSizeWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Notifications', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                          const Text('Notifications', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                           TextButton(
                             onPressed: () {
                               ref.read(notificationsProvider.notifier).clearAll();
@@ -100,7 +97,7 @@ class DashboardAppBar extends ConsumerWidget implements PreferredSizeWidget {
                       const SizedBox(height: 16),
                       Expanded(
                         child: notifs.isEmpty
-                            ? Center(child: Text('No new notifications', ))
+                            ? const Center(child: Text('No new notifications'))
                             : ListView.builder(
                                 itemCount: notifs.length,
                                 itemBuilder: (context, index) {
@@ -108,12 +105,12 @@ class DashboardAppBar extends ConsumerWidget implements PreferredSizeWidget {
                                   return ListTile(
                                     contentPadding: EdgeInsets.zero,
                                     leading: const Icon(Icons.notifications_active, color: Color(0xFF10B981)),
-                                    title: Text(n.title, style: TextStyle(fontWeight: FontWeight.w600)),
+                                    title: Text(n.title, style: const TextStyle(fontWeight: FontWeight.w600)),
                                     subtitle: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(n.body, ),
-                                        Text(DateFormat('MMM d, hh:mm a').format(n.timestamp), style: TextStyle(fontSize: 10)),
+                                        Text(n.body),
+                                        Text(DateFormat('MMM d, hh:mm a').format(n.timestamp), style: const TextStyle(fontSize: 10)),
                                       ],
                                     ),
                                     onTap: () {

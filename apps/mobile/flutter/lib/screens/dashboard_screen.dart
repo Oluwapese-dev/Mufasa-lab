@@ -80,7 +80,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
                     return ordersAsync.when(
                       data: (_) {
-                        final activeCustomers = ref.watch(activeCustomersProvider);
                         final width = MediaQuery.of(context).size.width;
                         final crossAxisCount = width < 600 ? 2 : width < 900 ? 3 : 4;
                         final childAspectRatio = width < 600 ? 1.2 : 1.5;
@@ -96,17 +95,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               crossAxisSpacing: 16,
                               childAspectRatio: childAspectRatio,
                               children: [
-                                _buildKpiCard('Total Orders', totalOrders.toString(), Icons.shopping_cart, isDark),
-                                _buildKpiCard('Revenue', '₦${totalRevenue.toStringAsFixed(0)}', Icons.attach_money, isDark),
-                                _buildKpiCard('Pending', pendingOrders.toString(), Icons.pending_actions, isDark),
-                                _buildKpiCard('Active Customers', activeCustomers.toString(), Icons.people, isDark),
+                                _buildKpiCard('Total Orders', totalOrders.toString(), Icons.shopping_cart, isDark, subtitle: 'All Time'),
+                                _buildKpiCard('Total Revenue', '₦${NumberFormat.compact().format(totalRevenue)}', Icons.attach_money, isDark, subtitle: 'All Time'),
+                                _buildKpiCard('Pending', pendingOrders.toString(), Icons.pending_actions, isDark, subtitle: 'Active'),
+                                _buildKpiCard('Delivered', ref.watch(deliveredOrdersProvider).toString(), Icons.check_circle_outline_rounded, isDark, subtitle: 'All Time'),
                               ],
                             ),
                             const SizedBox(height: 32),
                             Consumer(
                               builder: (context, ref, _) {
                                 final filter = ref.watch(analyticsFilterProvider);
-                                return Text('Earnings Trend ($filter)', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold));
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('Earnings Trend', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                                    Text('Showing delivered orders — $filter', style: const TextStyle(fontSize: 12, color: Colors.white54)),
+                                  ],
+                                );
                               },
                             ),
                             const SizedBox(height: 16),
@@ -343,7 +348,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  Widget _buildKpiCard(String title, String value, IconData icon, bool isDark) {
+  Widget _buildKpiCard(String title, String value, IconData icon, bool isDark, {String? subtitle}) {
     return GlassContainer(
       padding: const EdgeInsets.all(16.0),
       borderRadius: BorderRadius.circular(20),
@@ -355,12 +360,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           const Spacer(),
           Text(
             value,
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
+          const SizedBox(height: 2),
           Text(
             title,
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
           ),
+          if (subtitle != null)
+            Text(
+              subtitle,
+              style: const TextStyle(fontSize: 10, color: Colors.white38),
+            ),
         ],
       ),
     );
