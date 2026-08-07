@@ -37,7 +37,7 @@ class StaffManagementNotifier extends AsyncNotifier<List<StaffProfile>> {
   String get _apiBaseUrl {
     if (kIsWeb) {
       if (Uri.base.host == 'localhost') {
-        return 'http://localhost:3001';
+        return 'https://mufasa-lab.vercel.app'; // Point to production backend for local testing
       }
       return Uri.base.origin;
     }
