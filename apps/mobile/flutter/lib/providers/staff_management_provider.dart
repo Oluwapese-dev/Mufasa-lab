@@ -5,9 +5,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:http/http.dart' as http;
 import '../models/staff_profile.dart';
 
-final staffManagementProvider = AsyncNotifierProvider<StaffManagementNotifier, List<StaffProfile>>(() {
-  return StaffManagementNotifier();
-});
+final staffManagementProvider =
+    AsyncNotifierProvider<StaffManagementNotifier, List<StaffProfile>>(() {
+      return StaffManagementNotifier();
+    });
 
 class StaffManagementNotifier extends AsyncNotifier<List<StaffProfile>> {
   @override
@@ -20,8 +21,10 @@ class StaffManagementNotifier extends AsyncNotifier<List<StaffProfile>> {
         .from('staff_profiles')
         .select('*, logistics_partners!logistics_partner_id(company_name)')
         .order('full_name', ascending: true);
-    
-    return (response as List).map((json) => StaffProfile.fromJson(json)).toList();
+
+    return (response as List)
+        .map((json) => StaffProfile.fromJson(json))
+        .toList();
   }
 
   Future<void> fetchStaff() async {
@@ -68,20 +71,21 @@ class StaffManagementNotifier extends AsyncNotifier<List<StaffProfile>> {
       final body = jsonDecode(response.body);
       throw Exception(body['error'] ?? 'Failed to create staff account');
     }
-    
+
     // Refresh the list
     await fetchStaff();
   }
 
-  Future<void> updateRoleAndHub(String id, String role, String? partnerId) async {
+  Future<void> updateRoleAndHub(
+    String id,
+    String role,
+    String? partnerId,
+  ) async {
     await Supabase.instance.client
         .from('staff_profiles')
-        .update({
-          'role': role,
-          'logistics_partner_id': partnerId,
-        })
+        .update({'role': role, 'logistics_partner_id': partnerId})
         .eq('id', id);
-    
+
     // Refresh the list
     await fetchStaff();
   }
@@ -93,7 +97,7 @@ class StaffManagementNotifier extends AsyncNotifier<List<StaffProfile>> {
         .from('staff_profiles')
         .update({'role': null})
         .eq('id', id);
-    
+
     await fetchStaff();
   }
 }

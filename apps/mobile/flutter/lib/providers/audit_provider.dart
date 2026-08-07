@@ -33,9 +33,10 @@ class AuditLog {
   }
 }
 
-final auditLogsProvider = AsyncNotifierProvider<AuditLogsNotifier, List<AuditLog>>(() {
-  return AuditLogsNotifier();
-});
+final auditLogsProvider =
+    AsyncNotifierProvider<AuditLogsNotifier, List<AuditLog>>(() {
+      return AuditLogsNotifier();
+    });
 
 class AuditLogsNotifier extends AsyncNotifier<List<AuditLog>> {
   @override
@@ -45,7 +46,7 @@ class AuditLogsNotifier extends AsyncNotifier<List<AuditLog>> {
         .select()
         .order('created_at', ascending: false)
         .limit(100);
-        
+
     return (response as List).map((json) => AuditLog.fromJson(json)).toList();
   }
 }

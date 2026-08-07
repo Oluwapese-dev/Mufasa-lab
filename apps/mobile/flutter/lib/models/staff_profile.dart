@@ -26,7 +26,7 @@ class StaffProfile {
   // RBAC Helpers based on web app logic
   bool hasAccess(String route) {
     if (role == 'SUPER_ADMIN' || role == 'ADMIN') return true;
-    
+
     // Simplistic port of the web RBAC logic for phase 1
     switch (role) {
       case 'OPERATIONS_MANAGER':

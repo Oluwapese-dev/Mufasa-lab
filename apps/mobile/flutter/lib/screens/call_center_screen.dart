@@ -446,12 +446,12 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                                 if (_isLoading)
                                   const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                                 else
-                                  const Icon(Icons.check_circle_rounded, size: 14, color: Colors.white),
+                                  const Icon(Icons.check_circle_rounded, size: 14, ),
                                 const SizedBox(width: 4),
                                 const Flexible(
                                   child: Text(
                                     'Confirm',
-                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, ),
                                     overflow: TextOverflow.ellipsis,
                                     maxLines: 1,
                                   ),
@@ -617,7 +617,7 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white.withOpacity(0.2))),
-                        child: const Center(child: Text('Close', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600))),
+                        child: const Center(child: Text('Close', style: TextStyle( fontWeight: FontWeight.w600))),
                       ),
                     ),
                   ),
@@ -645,7 +645,7 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         decoration: BoxDecoration(color: Colors.redAccent, borderRadius: BorderRadius.circular(10)),
-                        child: const Center(child: Text('Confirm Cancel', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+                        child: const Center(child: Text('Confirm Cancel', style: TextStyle( fontWeight: FontWeight.bold))),
                       ),
                     ),
                   ),
@@ -723,7 +723,7 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                   
                   decoration: InputDecoration(
                     hintText: 'e.g. Call back after 2pm...',
-                    hintStyle: TextStyle(color: Colors.white.withOpacity(0.3)),
+                    hintStyle: TextStyle(.withOpacity(0.3)),
                     filled: true,
                     fillColor: Colors.white.withOpacity(0.08),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -738,7 +738,7 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white.withOpacity(0.2))),
-                          child: const Center(child: Text('Close', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600))),
+                          child: const Center(child: Text('Close', style: TextStyle( fontWeight: FontWeight.w600))),
                         ),
                       ),
                     ),
@@ -766,7 +766,7 @@ class _CallCenterScreenState extends ConsumerState<CallCenterScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(color: const Color(0xFF3B82F6), borderRadius: BorderRadius.circular(10)),
-                          child: const Center(child: Text('Save Schedule', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+                          child: const Center(child: Text('Save Schedule', style: TextStyle( fontWeight: FontWeight.bold))),
                         ),
                       ),
                     ),

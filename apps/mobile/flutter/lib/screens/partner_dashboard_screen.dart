@@ -28,19 +28,34 @@ class PartnerDashboardScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Overview', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 16),
-                  
-                  analyticsState.when(
-                    data: (analytics) => _AnalyticsDashboard(analytics: analytics),
-                    loading: () => const Center(child: CircularProgressIndicator()),
-                    error: (e, s) => Center(child: Text('Error: $e', style: const TextStyle(color: Colors.red))),
+                  const Text(
+                    'Overview',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                   ),
-                  
-                  const SizedBox(height: 24),
-                  const Text('Quick Links', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 16),
-                  
+
+                  analyticsState.when(
+                    data:
+                        (analytics) =>
+                            _AnalyticsDashboard(analytics: analytics),
+                    loading:
+                        () => const Center(child: CircularProgressIndicator()),
+                    error:
+                        (e, s) => Center(
+                          child: Text(
+                            'Error: $e',
+                            style: const TextStyle(color: Colors.red),
+                          ),
+                        ),
+                  ),
+
+                  const SizedBox(height: 24),
+                  const Text(
+                    'Quick Links',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 16),
+
                   GridView.count(
                     crossAxisCount: 2,
                     shrinkWrap: true,
@@ -53,25 +68,41 @@ class PartnerDashboardScreen extends ConsumerWidget {
                         title: 'Deliveries',
                         icon: Icons.local_shipping,
                         color: Colors.blue,
-                        onTap: () => Navigator.pushReplacementNamed(context, '/my_deliveries'),
+                        onTap:
+                            () => Navigator.pushReplacementNamed(
+                              context,
+                              '/my_deliveries',
+                            ),
                       ),
                       _QuickLinkCard(
                         title: 'Inventory',
                         icon: Icons.inventory_2,
                         color: Colors.orange,
-                        onTap: () => Navigator.pushReplacementNamed(context, '/partner_inventory'),
+                        onTap:
+                            () => Navigator.pushReplacementNamed(
+                              context,
+                              '/partner_inventory',
+                            ),
                       ),
                       _QuickLinkCard(
                         title: 'Wallet',
                         icon: Icons.account_balance_wallet,
                         color: Colors.green,
-                        onTap: () => Navigator.pushReplacementNamed(context, '/partner_wallet'),
+                        onTap:
+                            () => Navigator.pushReplacementNamed(
+                              context,
+                              '/partner_wallet',
+                            ),
                       ),
                       _QuickLinkCard(
                         title: 'Riders',
                         icon: Icons.motorcycle,
                         color: Colors.purple,
-                        onTap: () => Navigator.pushReplacementNamed(context, '/partner_riders'),
+                        onTap:
+                            () => Navigator.pushReplacementNamed(
+                              context,
+                              '/partner_riders',
+                            ),
                       ),
                     ],
                   ),
@@ -127,8 +158,15 @@ class _AnalyticsDashboard extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Est. Earnings', style: TextStyle(color: Colors.white70, fontSize: 16)),
-                  Text('₦${analytics.estimatedEarnings.toStringAsFixed(0)}', style: const TextStyle(color: Colors.greenAccent, fontSize: 20, fontWeight: FontWeight.bold)),
+                  const Text('Est. Earnings', style: TextStyle(fontSize: 16)),
+                  Text(
+                    '₦${analytics.estimatedEarnings.toStringAsFixed(0)}',
+                    style: const TextStyle(
+                      color: Colors.greenAccent,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -145,7 +183,12 @@ class _StatBox extends StatelessWidget {
   final IconData icon;
   final Color color;
 
-  const _StatBox({required this.label, required this.value, required this.icon, required this.color});
+  const _StatBox({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -160,9 +203,12 @@ class _StatBox extends StatelessWidget {
         children: [
           Icon(icon, color: color, size: 24),
           const SizedBox(height: 8),
-          Text(value, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 4),
-          Text(label, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+          Text(label, style: const TextStyle(fontSize: 12)),
         ],
       ),
     );
@@ -175,7 +221,12 @@ class _QuickLinkCard extends StatelessWidget {
   final Color color;
   final VoidCallback onTap;
 
-  const _QuickLinkCard({required this.title, required this.icon, required this.color, required this.onTap});
+  const _QuickLinkCard({
+    required this.title,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -196,7 +247,7 @@ class _QuickLinkCard extends StatelessWidget {
                 child: Icon(icon, color: color, size: 32),
               ),
               const SizedBox(height: 12),
-              Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
             ],
           ),
         ),

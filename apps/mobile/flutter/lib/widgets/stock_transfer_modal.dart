@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/product.dart';
 import '../providers/inventory_provider.dart';
@@ -30,22 +30,31 @@ class _StockTransferModalState extends ConsumerState<StockTransferModal> {
           children: [
             const Text('Move stock from Internal Hub to a Logistic Partner.'),
             const SizedBox(height: 16),
-            Text('Available in Hub: ${widget.product.stockQuantity}', 
-                style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text(
+              'Available in Hub: ${widget.product.stockQuantity}',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             partnersAsync.when(
-              data: (partners) => DropdownButtonFormField<String>(
-                decoration: const InputDecoration(
-                  labelText: 'Select Partner',
-                  border: OutlineInputBorder(),
-                ),
-                value: _selectedPartnerId,
-                items: partners.map((p) => DropdownMenuItem(
-                  value: p.id,
-                  child: Text(p.companyName),
-                )).toList(),
-                onChanged: (val) => setState(() => _selectedPartnerId = val),
-              ),
+              data:
+                  (partners) => DropdownButtonFormField<String>(
+                    decoration: const InputDecoration(
+                      labelText: 'Select Partner',
+                      border: OutlineInputBorder(),
+                    ),
+                    value: _selectedPartnerId,
+                    items:
+                        partners
+                            .map(
+                              (p) => DropdownMenuItem(
+                                value: p.id,
+                                child: Text(p.companyName),
+                              ),
+                            )
+                            .toList(),
+                    onChanged:
+                        (val) => setState(() => _selectedPartnerId = val),
+                  ),
               loading: () => const CircularProgressIndicator(),
               error: (e, st) => Text('Error loading partners: $e'),
             ),
@@ -67,34 +76,47 @@ class _StockTransferModalState extends ConsumerState<StockTransferModal> {
           child: const Text('Cancel'),
         ),
         ElevatedButton(
-          onPressed: _isLoading ? null : () async {
-            if (_selectedPartnerId == null) return;
-            final qty = int.tryParse(_quantityController.text) ?? 0;
-            if (qty <= 0 || qty > widget.product.stockQuantity) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Invalid quantity')),
-              );
-              return;
-            }
+          onPressed:
+              _isLoading
+                  ? null
+                  : () async {
+                    if (_selectedPartnerId == null) return;
+                    final qty = int.tryParse(_quantityController.text) ?? 0;
+                    if (qty <= 0 || qty > widget.product.stockQuantity) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Invalid quantity')),
+                      );
+                      return;
+                    }
 
-            setState(() => _isLoading = true);
-            try {
-              await ref.read(warehouseActionsProvider.notifier)
-                  .transferStock(widget.product.id, _selectedPartnerId!, qty);
-              if (context.mounted) Navigator.pop(context);
-            } catch (e) {
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(e.toString())),
-                );
-              }
-            } finally {
-              if (context.mounted) setState(() => _isLoading = false);
-            }
-          },
-          child: _isLoading 
-              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Text('Transfer Stock'),
+                    setState(() => _isLoading = true);
+                    try {
+                      await ref
+                          .read(warehouseActionsProvider.notifier)
+                          .transferStock(
+                            widget.product.id,
+                            _selectedPartnerId!,
+                            qty,
+                          );
+                      if (context.mounted) Navigator.pop(context);
+                    } catch (e) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text(e.toString())));
+                      }
+                    } finally {
+                      if (context.mounted) setState(() => _isLoading = false);
+                    }
+                  },
+          child:
+              _isLoading
+                  ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                  : const Text('Transfer Stock'),
         ),
       ],
     );

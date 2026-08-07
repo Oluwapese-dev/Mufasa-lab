@@ -5,10 +5,12 @@ import 'auth_provider.dart';
 
 final ordersProvider = FutureProvider<List<Order>>((ref) async {
   final authProfile = await ref.watch(authProfileProvider.future);
-  
+
   var query = Supabase.instance.client
       .from('orders')
-      .select('*, customers(*), order_items(*), call_reps(name), logistics_partners!orders_assigned_partner_id_fkey(company_name)');
+      .select(
+        '*, customers(*), order_items(*), call_reps(name), logistics_partners!orders_assigned_partner_id_fkey(company_name)',
+      );
 
   if (!authProfile.isAllAccess) {
     if (authProfile.role == 'CALL_CENTER_AGENT') {
@@ -19,7 +21,7 @@ final ordersProvider = FutureProvider<List<Order>>((ref) async {
         query = query.eq('id', '00000000-0000-0000-0000-000000000000');
       }
     } else {
-       query = query.eq('id', '00000000-0000-0000-0000-000000000000');
+      query = query.eq('id', '00000000-0000-0000-0000-000000000000');
     }
   }
 

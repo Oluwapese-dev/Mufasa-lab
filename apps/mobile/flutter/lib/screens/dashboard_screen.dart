@@ -14,6 +14,7 @@ import '../providers/customers_provider.dart';
 import '../widgets/dashboard_app_bar.dart';
 import '../widgets/dashboard_drawer.dart';
 import '../widgets/app_background.dart';
+
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({Key? key}) : super(key: key);
 
@@ -49,10 +50,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 const SizedBox(height: 16),
                 Text(
                   'KPI Overview',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    ),
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 24),
                 Consumer(
@@ -68,7 +66,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           activeCustomersProvider,
                         );
                         final width = MediaQuery.of(context).size.width;
-                        final crossAxisCount = width < 600 ? 2 : width < 900 ? 3 : 4;
+                        final crossAxisCount =
+                            width < 600
+                                ? 2
+                                : width < 900
+                                ? 3
+                                : 4;
                         final childAspectRatio = width < 600 ? 1.2 : 1.5;
 
                         return GridView.count(
@@ -106,10 +109,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           ],
                         );
                       },
-                      loading: () => Center(
-                        child: CircularProgressIndicator(
-                          ),
-                      ),
+                      loading: () => Center(child: CircularProgressIndicator()),
                       error:
                           (error, stack) => Center(
                             child: Text(
@@ -136,21 +136,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669), size: 28),
+          Icon(
+            icon,
+            color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
+            size: 28,
+          ),
           const Spacer(),
           Text(
             value,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              ),
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
           Text(
             title,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
           ),
         ],
       ),
