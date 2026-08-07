@@ -56,32 +56,18 @@ class Order {
       followUpComment: json['follow_up_comment'],
       callRepName: json['call_reps'] != null ? json['call_reps']['name'] : null,
       assignedPartnerId: json['assigned_partner_id'],
-      assignedPartnerName:
-          json['logistics_partners'] != null
-              ? json['logistics_partners']['company_name']
-              : null,
+      assignedPartnerName: json['logistics_partners'] != null ? json['logistics_partners']['company_name'] : null,
       riderName: json['riders'] != null ? json['riders']['name'] : null,
       deliveryFee: json['delivery_fee']?.toDouble(),
       remittanceStatus: json['remittance_status'],
       remittanceBatchId: json['remittance_batch_id'],
-      createdAt:
-          json['created_at'] != null
-              ? DateTime.parse(json['created_at'])
-              : null,
-      updatedAt:
-          json['updated_at'] != null
-              ? DateTime.parse(json['updated_at'])
-              : null,
-      customer:
-          json['customers'] != null
-              ? Customer.fromJson(json['customers'])
-              : null,
-      orderItems:
-          json['order_items'] != null
-              ? (json['order_items'] as List)
-                  .map((e) => OrderItem.fromJson(e))
-                  .toList()
-              : [],
+      createdAt: json['created_at'] != null ? DateTime.parse(json['created_at']) : null,
+      updatedAt: json['updated_at'] != null ? DateTime.parse(json['updated_at']) : null,
+      customer: json['customers'] != null ? Customer.fromJson(json['customers']) : null,
+      orderItems: json['order_items'] != null
+          ? (json['order_items'] as List).map((e) => OrderItem.fromJson(e)).toList()
+          : [],
     );
   }
 }
+

@@ -42,68 +42,25 @@ class MufasaApp extends ConsumerWidget {
       routes: {
         '/': (context) => const SplashScreen(),
         '/login': (context) => const LoginScreen(),
-        '/dashboard':
-            (context) =>
-                const AuthGuard(internalOnly: true, child: DashboardScreen()),
-        '/orders':
-            (context) =>
-                const AuthGuard(internalOnly: true, child: OrdersScreen()),
-        '/customers':
-            (context) =>
-                const AuthGuard(internalOnly: true, child: CustomersScreen()),
-        '/call-center':
-            (context) =>
-                const AuthGuard(internalOnly: true, child: CallCenterScreen()),
-        '/overdue':
-            (context) => const AuthGuard(
-              internalOnly: true,
-              child: OverdueOrdersScreen(),
-            ),
-        '/abandoned':
-            (context) => const AuthGuard(
-              internalOnly: true,
-              child: AbandonedOrdersScreen(),
-            ),
-        '/scheduled':
-            (context) => const AuthGuard(
-              internalOnly: true,
-              child: ScheduledOrdersScreen(),
-            ),
-        '/warehouse':
-            (context) =>
-                const AuthGuard(internalOnly: true, child: WarehouseScreen()),
-        '/partners':
-            (context) =>
-                const AuthGuard(internalOnly: true, child: PartnersScreen()),
-        '/analytics':
-            (context) =>
-                const AuthGuard(internalOnly: true, child: AnalyticsScreen()),
-        '/audit_logs':
-            (context) =>
-                const AuthGuard(internalOnly: true, child: AuditLogsScreen()),
-        '/partner_dashboard':
-            (context) => const AuthGuard(child: PartnerDashboardScreen()),
-        '/my_deliveries':
-            (context) => const AuthGuard(child: PartnerDeliveriesScreen()),
-        '/partner_inventory':
-            (context) => const AuthGuard(child: PartnerInventoryScreen()),
-        '/partner_wallet':
-            (context) => const AuthGuard(child: PartnerWalletScreen()),
-        '/partner_riders':
-            (context) => const AuthGuard(child: PartnerRidersScreen()),
-        '/staff_management':
-            (context) => const AuthGuard(
-              adminOnly: true,
-              child: StaffManagementScreen(),
-            ),
-        '/admin_remittances':
-            (context) => const AuthGuard(
-              internalOnly: true,
-              child: AdminRemittancesScreen(),
-            ),
-        '/settings':
-            (context) =>
-                const AuthGuard(adminOnly: true, child: SettingsScreen()),
+        '/dashboard': (context) => const AuthGuard(internalOnly: true, child: DashboardScreen()),
+        '/orders': (context) => const AuthGuard(internalOnly: true, child: OrdersScreen()),
+        '/customers': (context) => const AuthGuard(internalOnly: true, child: CustomersScreen()),
+        '/call-center': (context) => const AuthGuard(internalOnly: true, child: CallCenterScreen()),
+        '/overdue': (context) => const AuthGuard(internalOnly: true, child: OverdueOrdersScreen()),
+        '/abandoned': (context) => const AuthGuard(internalOnly: true, child: AbandonedOrdersScreen()),
+        '/scheduled': (context) => const AuthGuard(internalOnly: true, child: ScheduledOrdersScreen()),
+        '/warehouse': (context) => const AuthGuard(internalOnly: true, child: WarehouseScreen()),
+        '/partners': (context) => const AuthGuard(internalOnly: true, child: PartnersScreen()),
+        '/analytics': (context) => const AuthGuard(internalOnly: true, child: AnalyticsScreen()),
+        '/audit_logs': (context) => const AuthGuard(internalOnly: true, child: AuditLogsScreen()),
+        '/partner_dashboard': (context) => const AuthGuard(child: PartnerDashboardScreen()),
+        '/my_deliveries': (context) => const AuthGuard(child: PartnerDeliveriesScreen()),
+        '/partner_inventory': (context) => const AuthGuard(child: PartnerInventoryScreen()),
+        '/partner_wallet': (context) => const AuthGuard(child: PartnerWalletScreen()),
+        '/partner_riders': (context) => const AuthGuard(child: PartnerRidersScreen()),
+        '/staff_management': (context) => const AuthGuard(adminOnly: true, child: StaffManagementScreen()),
+        '/admin_remittances': (context) => const AuthGuard(internalOnly: true, child: AdminRemittancesScreen()),
+        '/settings': (context) => const AuthGuard(adminOnly: true, child: SettingsScreen()),
       },
     );
   }

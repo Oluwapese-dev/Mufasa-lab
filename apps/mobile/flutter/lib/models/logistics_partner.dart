@@ -28,10 +28,9 @@ class LogisticsPartner {
       contactName: json['contact_name'],
       contactPhone: json['contact_phone'],
       contactEmail: json['contact_email'],
-      coveredLocations:
-          json['covered_locations'] != null
-              ? List<String>.from(json['covered_locations'])
-              : null,
+      coveredLocations: json['covered_locations'] != null
+          ? List<String>.from(json['covered_locations'])
+          : null,
     );
   }
 }

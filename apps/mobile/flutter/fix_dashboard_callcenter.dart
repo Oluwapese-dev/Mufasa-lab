@@ -1,4 +1,4 @@
-import 'dart:io';
+﻿import 'dart:io';
 
 void main() {
   final files = [
@@ -10,7 +10,7 @@ void main() {
     var f = File(file);
     if (!f.existsSync()) continue;
     var content = f.readAsStringSync();
-
+    
     var lines = content.split('\n');
     var changed = false;
     for (var i = 0; i < lines.length; i++) {
@@ -20,17 +20,14 @@ void main() {
         lines[i] = lines[i].replaceAll('const TextStyle(', 'TextStyle(');
         lines[i] = lines[i].replaceAll('const Text(', 'Text(');
         lines[i] = lines[i].replaceAll('const Center(', 'Center(');
-        lines[i] = lines[i].replaceAll(
-          'const CircularProgressIndicator(',
-          'CircularProgressIndicator(',
-        );
+        lines[i] = lines[i].replaceAll('const CircularProgressIndicator(', 'CircularProgressIndicator(');
         lines[i] = lines[i].replaceAll('const Icon(', 'Icon(');
         lines[i] = lines[i].replaceAll('const Row(', 'Row(');
         lines[i] = lines[i].replaceAll('const Column(', 'Column(');
         if (lines[i] != original) changed = true;
       }
     }
-
+    
     if (changed) {
       f.writeAsStringSync(lines.join('\n'));
       print('Fixed const issues in $file');

@@ -1,4 +1,4 @@
-class PartnerInventory {
+﻿class PartnerInventory {
   final String id;
   final String logisticsPartnerId;
   final String productId;

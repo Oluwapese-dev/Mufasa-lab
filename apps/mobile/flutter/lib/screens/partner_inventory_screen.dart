@@ -9,73 +9,55 @@ import '../widgets/app_background.dart';
 class PartnerInventoryScreen extends ConsumerWidget {
   const PartnerInventoryScreen({super.key});
 
-  void _showRestockDialog(
-    BuildContext context,
-    WidgetRef ref,
-    PartnerInventoryItem item,
-  ) {
+  void _showRestockDialog(BuildContext context, WidgetRef ref, PartnerInventoryItem item) {
     final qtyController = TextEditingController();
     showDialog(
       context: context,
-      builder:
-          (ctx) => AlertDialog(
-            backgroundColor: Theme.of(context).cardColor,
-            title: const Text('Request Restock'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Product: ${item.productName}'),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: qtyController,
-                  keyboardType: TextInputType.number,
-
-                  decoration: const InputDecoration(
-                    labelText: 'Quantity Needed',
-                    labelStyle: TextStyle(),
-                    enabledBorder: UnderlineInputBorder(
-                      borderSide: BorderSide(color: Colors.white24),
-                    ),
-                  ),
-                ),
-              ],
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Theme.of(context).cardColor,
+        title: const Text('Request Restock', style: TextStyle(color: Colors.white)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Product: ${item.productName}', style: const TextStyle(color: Colors.white70)),
+            const SizedBox(height: 16),
+            TextField(
+              controller: qtyController,
+              keyboardType: TextInputType.number,
+              style: const TextStyle(color: Colors.white),
+              decoration: const InputDecoration(
+                labelText: 'Quantity Needed',
+                labelStyle: TextStyle(color: Colors.white54),
+                enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
+              ),
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('Cancel'),
-              ),
-              ElevatedButton(
-                onPressed: () async {
-                  final qty = int.tryParse(qtyController.text) ?? 0;
-                  if (qty > 0) {
-                    Navigator.pop(ctx);
-                    try {
-                      await ref
-                          .read(restockRequestProvider.notifier)
-                          .requestRestock(item.productId, qty);
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Restock request sent!'),
-                          ),
-                        );
-                      }
-                    } catch (e) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(SnackBar(content: Text('Error: $e')));
-                      }
-                    }
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          ElevatedButton(
+            onPressed: () async {
+              final qty = int.tryParse(qtyController.text) ?? 0;
+              if (qty > 0) {
+                Navigator.pop(ctx);
+                try {
+                  await ref.read(restockRequestProvider.notifier).requestRestock(item.productId, qty);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Restock request sent!')));
                   }
-                },
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
-                child: const Text('Submit Request'),
-              ),
-            ],
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+                  }
+                }
+              }
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
+            child: const Text('Submit Request', style: TextStyle(color: Colors.white)),
           ),
+        ],
+      ),
     );
   }
 
@@ -97,13 +79,10 @@ class PartnerInventoryScreen extends ConsumerWidget {
                 child: inventoryState.when(
                   data: (items) {
                     if (items.isEmpty) {
-                      return const Center(
-                        child: Text('No inventory records found.'),
-                      );
+                      return const Center(child: Text('No inventory records found.', style: TextStyle(color: Colors.white70)));
                     }
                     return RefreshIndicator(
-                      onRefresh:
-                          () async => ref.refresh(partnerInventoryProvider),
+                      onRefresh: () async => ref.refresh(partnerInventoryProvider),
                       child: ListView.builder(
                         padding: const EdgeInsets.all(16),
                         itemCount: items.length,
@@ -118,57 +97,24 @@ class PartnerInventoryScreen extends ConsumerWidget {
                                   children: [
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text(
-                                            item.productName,
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 16,
-                                            ),
-                                          ),
+                                          Text(item.productName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
                                           const SizedBox(height: 8),
                                           Row(
                                             children: [
-                                              const Icon(
-                                                Icons.inventory,
-                                                size: 16,
-                                              ),
+                                              const Icon(Icons.inventory, color: Colors.white54, size: 16),
                                               const SizedBox(width: 8),
-                                              Text(
-                                                'In Stock: ${item.stockQuantity}',
-                                                style: TextStyle(
-                                                  color:
-                                                      item.stockQuantity < 10
-                                                          ? Colors.redAccent
-                                                          : Colors.white70,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
+                                              Text('In Stock: ${item.stockQuantity}', style: TextStyle(color: item.stockQuantity < 10 ? Colors.redAccent : Colors.white70, fontWeight: FontWeight.bold)),
                                             ],
                                           ),
                                         ],
                                       ),
                                     ),
                                     OutlinedButton(
-                                      onPressed:
-                                          () => _showRestockDialog(
-                                            context,
-                                            ref,
-                                            item,
-                                          ),
-                                      style: OutlinedButton.styleFrom(
-                                        side: const BorderSide(
-                                          color: Colors.orangeAccent,
-                                        ),
-                                      ),
-                                      child: const Text(
-                                        'Restock',
-                                        style: TextStyle(
-                                          color: Colors.orangeAccent,
-                                        ),
-                                      ),
+                                      onPressed: () => _showRestockDialog(context, ref, item),
+                                      style: OutlinedButton.styleFrom(side: const BorderSide(color: Colors.orangeAccent)),
+                                      child: const Text('Restock', style: TextStyle(color: Colors.orangeAccent)),
                                     ),
                                   ],
                                 ),
@@ -179,15 +125,8 @@ class PartnerInventoryScreen extends ConsumerWidget {
                       ),
                     );
                   },
-                  loading:
-                      () => const Center(child: CircularProgressIndicator()),
-                  error:
-                      (e, s) => Center(
-                        child: Text(
-                          'Error: $e',
-                          style: const TextStyle(color: Colors.red),
-                        ),
-                      ),
+                  loading: () => const Center(child: CircularProgressIndicator()),
+                  error: (e, s) => Center(child: Text('Error: $e', style: const TextStyle(color: Colors.red))),
                 ),
               ),
             ],

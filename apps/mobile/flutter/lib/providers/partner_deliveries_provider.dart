@@ -3,12 +3,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/order.dart';
 import 'auth_provider.dart';
 
-final partnerDeliveriesProvider = FutureProvider.family<List<Order>, String?>((
-  ref,
-  specificPartnerId,
-) async {
+final partnerDeliveriesProvider = FutureProvider.family<List<Order>, String?>((ref, specificPartnerId) async {
   final authProfile = await ref.watch(authProfileProvider.future);
-
+  
   // If specificPartnerId is provided (e.g. by Ops Manager), use it.
   // Otherwise, fallback to the logged-in user's partner ID.
   final partnerId = specificPartnerId ?? authProfile.logisticsPartnerId;
@@ -19,9 +16,7 @@ final partnerDeliveriesProvider = FutureProvider.family<List<Order>, String?>((
 
   final response = await Supabase.instance.client
       .from('orders')
-      .select(
-        '*, customers(*), order_items(*), logistics_partners!orders_assigned_partner_id_fkey(company_name), riders(name)',
-      )
+      .select('*, customers(*), order_items(*), logistics_partners!orders_assigned_partner_id_fkey(company_name), riders(name)')
       .eq('assigned_partner_id', partnerId)
       .order('updated_at', ascending: false);
 
@@ -34,18 +29,14 @@ class DeliveryActionsNotifier extends Notifier<bool> {
     return false;
   }
 
-  Future<void> updateDeliveryStatus(
-    String orderId,
-    String status,
-    String? reason,
-  ) async {
+  Future<void> updateDeliveryStatus(String orderId, String status, String? reason) async {
     state = true;
     try {
       final updates = <String, dynamic>{'status': status};
       if (reason != null && reason.isNotEmpty) {
         updates['cancel_reason'] = reason;
       }
-
+      
       await Supabase.instance.client
           .from('orders')
           .update(updates)
@@ -55,43 +46,41 @@ class DeliveryActionsNotifier extends Notifier<bool> {
       if (status == 'DELIVERED') {
         final authProfile = await ref.read(authProfileProvider.future);
         final partnerId = authProfile.logisticsPartnerId;
-
+        
         if (partnerId != null) {
           // Fetch order items to deduct
           final orderRes = await Supabase.instance.client
               .from('order_items')
               .select('product_name, quantity')
               .eq('order_id', orderId);
-
+              
           for (var item in (orderRes as List)) {
-            // Find product_id by product_name
-            final productRes =
-                await Supabase.instance.client
-                    .from('products')
-                    .select('id')
-                    .eq('name', item['product_name'])
-                    .maybeSingle();
-
-            if (productRes != null) {
-              final productId = productRes['id'];
-              final invRes =
-                  await Supabase.instance.client
-                      .from('partner_inventory')
-                      .select('stock_quantity')
-                      .eq('logistics_partner_id', partnerId)
-                      .eq('product_id', productId)
-                      .maybeSingle();
-
-              if (invRes != null) {
-                final currentQty = invRes['stock_quantity'] as int;
-                final qtyToDeduct = item['quantity'] as int;
-                await Supabase.instance.client
+             // Find product_id by product_name
+             final productRes = await Supabase.instance.client
+                 .from('products')
+                 .select('id')
+                 .eq('name', item['product_name'])
+                 .maybeSingle();
+             
+             if (productRes != null) {
+                 final productId = productRes['id'];
+                 final invRes = await Supabase.instance.client
                     .from('partner_inventory')
-                    .update({'stock_quantity': currentQty - qtyToDeduct})
+                    .select('stock_quantity')
                     .eq('logistics_partner_id', partnerId)
-                    .eq('product_id', productId);
-              }
-            }
+                    .eq('product_id', productId)
+                    .maybeSingle();
+                    
+                 if (invRes != null) {
+                    final currentQty = invRes['stock_quantity'] as int;
+                    final qtyToDeduct = item['quantity'] as int;
+                    await Supabase.instance.client
+                        .from('partner_inventory')
+                        .update({'stock_quantity': currentQty - qtyToDeduct})
+                        .eq('logistics_partner_id', partnerId)
+                        .eq('product_id', productId);
+                 }
+             }
           }
         }
       }
@@ -101,8 +90,7 @@ class DeliveryActionsNotifier extends Notifier<bool> {
         'action_type': 'UPDATE_DELIVERY',
         'entity': 'Order $orderId',
         'description': 'Delivery status updated to $status. Reason: $reason',
-        'user_email':
-            Supabase.instance.client.auth.currentUser?.email ?? 'System',
+        'user_email': Supabase.instance.client.auth.currentUser?.email ?? 'System',
         'role': 'PARTNER',
       });
 
@@ -119,15 +107,17 @@ class DeliveryActionsNotifier extends Notifier<bool> {
     try {
       await Supabase.instance.client
           .from('orders')
-          .update({'status': 'ACCEPTED_BY_PARTNER', 'delivery_fee': fee})
+          .update({
+            'status': 'ACCEPTED_BY_PARTNER',
+            'delivery_fee': fee
+          })
           .eq('id', orderId);
 
       await Supabase.instance.client.from('audit_logs').insert({
         'action_type': 'ACCEPT_WITH_FEE',
         'entity': 'Order $orderId',
         'description': 'Partner accepted order and set delivery fee to ₦$fee',
-        'user_email':
-            Supabase.instance.client.auth.currentUser?.email ?? 'System',
+        'user_email': Supabase.instance.client.auth.currentUser?.email ?? 'System',
         'role': 'PARTNER',
       });
 
@@ -144,15 +134,17 @@ class DeliveryActionsNotifier extends Notifier<bool> {
     try {
       await Supabase.instance.client
           .from('orders')
-          .update({'status': 'ASSIGNED', 'assigned_partner_id': newPartnerId})
+          .update({
+            'status': 'ASSIGNED',
+            'assigned_partner_id': newPartnerId
+          })
           .eq('id', orderId);
 
       await Supabase.instance.client.from('audit_logs').insert({
         'action_type': 'REASSIGN_DELIVERY',
         'entity': 'Order $orderId',
         'description': 'Manually reassigned to partner $newPartnerId',
-        'user_email':
-            Supabase.instance.client.auth.currentUser?.email ?? 'System',
+        'user_email': Supabase.instance.client.auth.currentUser?.email ?? 'System',
         'role': 'OPERATIONS',
       });
 
@@ -165,8 +157,6 @@ class DeliveryActionsNotifier extends Notifier<bool> {
   }
 }
 
-final deliveryActionsProvider = NotifierProvider<DeliveryActionsNotifier, bool>(
-  () {
-    return DeliveryActionsNotifier();
-  },
-);
+final deliveryActionsProvider = NotifierProvider<DeliveryActionsNotifier, bool>(() {
+  return DeliveryActionsNotifier();
+});

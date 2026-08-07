@@ -3,12 +3,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 final overdueThresholdProvider = FutureProvider<int>((ref) async {
   try {
-    final response =
-        await Supabase.instance.client
-            .from('platform_settings')
-            .select('value')
-            .eq('key', 'overdue_delivery_threshold_hours')
-            .maybeSingle();
+    final response = await Supabase.instance.client
+        .from('platform_settings')
+        .select('value')
+        .eq('key', 'overdue_delivery_threshold_hours')
+        .maybeSingle();
 
     if (response != null && response['value'] != null) {
       return int.tryParse(response['value'].toString()) ?? 24;
@@ -21,12 +20,11 @@ final overdueThresholdProvider = FutureProvider<int>((ref) async {
 
 final abandonedThresholdProvider = FutureProvider<int>((ref) async {
   try {
-    final response =
-        await Supabase.instance.client
-            .from('platform_settings')
-            .select('value')
-            .eq('key', 'abandoned_order_threshold_minutes')
-            .maybeSingle();
+    final response = await Supabase.instance.client
+        .from('platform_settings')
+        .select('value')
+        .eq('key', 'abandoned_order_threshold_minutes')
+        .maybeSingle();
 
     if (response != null && response['value'] != null) {
       return int.tryParse(response['value'].toString()) ?? 30;
@@ -37,13 +35,11 @@ final abandonedThresholdProvider = FutureProvider<int>((ref) async {
   return 30;
 });
 
-final platformSettingsProvider = FutureProvider<Map<String, String>>((
-  ref,
-) async {
+final platformSettingsProvider = FutureProvider<Map<String, String>>((ref) async {
   final response = await Supabase.instance.client
       .from('platform_settings')
       .select('key, value');
-
+      
   final settingsMap = <String, String>{};
   for (var row in (response as List)) {
     settingsMap[row['key']] = row['value']?.toString() ?? '';
@@ -59,11 +55,13 @@ class SettingsUpdateNotifier extends Notifier<bool> {
     state = true;
     try {
       for (var entry in newSettings.entries) {
-        await Supabase.instance.client.from('platform_settings').upsert({
-          'key': entry.key,
-          'value': entry.value,
-          'updated_at': DateTime.now().toIso8601String(),
-        }, onConflict: 'key');
+        await Supabase.instance.client
+            .from('platform_settings')
+            .upsert({
+              'key': entry.key,
+              'value': entry.value,
+              'updated_at': DateTime.now().toIso8601String()
+            }, onConflict: 'key');
       }
       ref.invalidate(platformSettingsProvider);
       ref.invalidate(overdueThresholdProvider);
@@ -76,8 +74,6 @@ class SettingsUpdateNotifier extends Notifier<bool> {
   }
 }
 
-final settingsUpdateProvider = NotifierProvider<SettingsUpdateNotifier, bool>(
-  () {
-    return SettingsUpdateNotifier();
-  },
-);
+final settingsUpdateProvider = NotifierProvider<SettingsUpdateNotifier, bool>(() {
+  return SettingsUpdateNotifier();
+});

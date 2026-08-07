@@ -198,7 +198,7 @@ class _AddEditPartnerModalState extends ConsumerState<AddEditPartnerModal> {
                           },
                           selectedColor: const Color(0xFF3B82F6),
                           labelStyle: TextStyle(
-                            ),
+                            color: isSelected ? Colors.white : (isDark ? Colors.white : Colors.black),
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                           ),
                         );

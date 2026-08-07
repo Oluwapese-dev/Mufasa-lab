@@ -74,8 +74,8 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                     
                     decoration: InputDecoration(
                       hintText: 'Search customers...',
-                      hintStyle: TextStyle()),
-                      prefixIcon: Icon(Icons.search_rounded, )),
+                      hintStyle: TextStyle(color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
+                      prefixIcon: Icon(Icons.search_rounded, color: isDark ? Colors.white.withOpacity(0.5) : Colors.black.withOpacity(0.5)),
                       filled: true,
                       fillColor: Colors.white.withOpacity(0.06),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
@@ -131,9 +131,9 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                     if (filtered.isEmpty) {
                       return Center(
                         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          Icon(Icons.people_outline_rounded, size: 64, )),
+                          Icon(Icons.people_outline_rounded, size: 64, color: isDark ? Colors.white.withOpacity(0.3) : Colors.black.withOpacity(0.3)),
                           const SizedBox(height: 16),
-                          Text('No customers found',  fontSize: 18, fontWeight: FontWeight.bold)),
+                          Text('No customers found', style: TextStyle(color: isDark ? Colors.white.withOpacity(0.7) : Colors.black.withOpacity(0.7), fontSize: 18, fontWeight: FontWeight.bold)),
                         ]),
                       );
                     }
@@ -183,7 +183,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                     children: [
                       Text(customer.fullName.isNotEmpty ? customer.fullName : 'Unknown', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, )),
                       const SizedBox(height: 2),
-                      Text(customer.id.substring(0, 8), style: TextStyle(fontSize: 11, fontFamily: 'monospace', ))),
+                      Text(customer.id.substring(0, 8), style: TextStyle(fontSize: 11, fontFamily: 'monospace', color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4))),
                     ],
                   )),
                   Container(
@@ -220,9 +220,9 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Row(children: [
-                          Icon(Icons.phone_rounded, size: 14, )),
+                          Icon(Icons.phone_rounded, size: 14, color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
                           const SizedBox(width: 8),
-                          Text(customer.phone!, style: TextStyle(fontSize: 13, ))),
+                          Text(customer.phone!, style: TextStyle(fontSize: 13, color: isDark ? Colors.white.withOpacity(0.8) : Colors.black.withOpacity(0.8))),
                         ]),
                         GestureDetector(
                           onTap: () => launchUrl(Uri.parse('tel:${_formatPhone(customer.phone!)}')),
@@ -246,7 +246,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                           const SizedBox(width: 8),
                           Text(customer.whatsapp!, style: const TextStyle(fontSize: 13, color: Color(0xFF10B981))),
                           const SizedBox(width: 4),
-                          Text('(WA)', style: TextStyle(fontSize: 10, ))),
+                          Text('(WA)', style: TextStyle(fontSize: 10, color: isDark ? Colors.white.withOpacity(0.3) : Colors.black.withOpacity(0.3))),
                         ]),
                         GestureDetector(
                           onTap: () {
@@ -270,10 +270,10 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.04), borderRadius: BorderRadius.circular(8), border: Border.all(color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.06))),
                       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Icon(Icons.location_on_outlined, size: 14, )),
+                        Icon(Icons.location_on_outlined, size: 14, color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
                         const SizedBox(width: 6),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          if (customer.address != null) Text(customer.address!, style: TextStyle(fontSize: 12, ), height: 1.3)),
+                          if (customer.address != null) Text(customer.address!, style: TextStyle(fontSize: 12, color: isDark ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6), height: 1.3)),
                           if (customer.state != null) ...[
                             const SizedBox(height: 4),
                             Container(
@@ -310,9 +310,9 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: isDark ? Colors.white.withOpacity(0.15) : Colors.black.withOpacity(0.15))),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Icon(Icons.edit_rounded, size: 14, )),
+                        Icon(Icons.edit_rounded, size: 14, color: isDark ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6)),
                         const SizedBox(width: 6),
-                        Text('Edit', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, ))),
+                        Text('Edit', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isDark ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6))),
                       ]),
                     ),
                   ),
@@ -344,7 +344,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
     return Row(children: [
       Icon(icon, size: 14, color: color.withOpacity(0.6)),
       const SizedBox(width: 8),
-      Expanded(child: Text(text, style: TextStyle(fontSize: 13, )), overflow: TextOverflow.ellipsis)),
+      Expanded(child: Text(text, style: TextStyle(fontSize: 13, color: isDark ? Colors.white.withOpacity(0.7) : Colors.black.withOpacity(0.7)), overflow: TextOverflow.ellipsis)),
     ]);
   }
 
@@ -354,9 +354,9 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
         decoration: BoxDecoration(color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.04), borderRadius: BorderRadius.circular(6), border: Border.all(color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.06))),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(icon, size: 12, )),
+          Icon(icon, size: 12, color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
           const SizedBox(width: 4),
-          Flexible(child: Text(text, style: TextStyle(fontSize: 10, ), fontWeight: FontWeight.w500), overflow: TextOverflow.ellipsis)),
+          Flexible(child: Text(text, style: TextStyle(fontSize: 10, color: isDark ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6), fontWeight: FontWeight.w500), overflow: TextOverflow.ellipsis)),
         ]),
       ),
     );
@@ -411,7 +411,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                   const SizedBox(height: 12),
                   _sheetField('Address', addressCtrl),
                   const SizedBox(height: 12),
-                  const Text('State / Region', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, )),
+                  const Text('State / Region', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Colors.white70)),
                   const SizedBox(height: 6),
                   Container(
                     width: double.infinity,
@@ -419,7 +419,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                     decoration: BoxDecoration(color: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.08), borderRadius: BorderRadius.circular(12)),
                     child: DropdownButton<String>(
                       value: selectedState.isNotEmpty ? selectedState : null,
-                      hint: Text('Select State', )),
+                      hint: Text('Select State', style: TextStyle(color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4))),
                       dropdownColor: const Color(0xFF1A1A2E),
                       isExpanded: true,
                       underline: const SizedBox(),
@@ -436,7 +436,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: isDark ? Colors.white.withOpacity(0.2) : Colors.black.withOpacity(0.2))),
-                          child: const Center(child: Text('Cancel', style: TextStyle( fontWeight: FontWeight.w600))),
+                          child: const Center(child: Text('Cancel', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600))),
                         ),
                       ),
                     ),
@@ -494,7 +494,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, )),
+        Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Colors.white70)),
         const SizedBox(height: 6),
         TextField(
           controller: controller,
@@ -529,10 +529,10 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
             const SizedBox(height: 16),
             Text('Delete Customer', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, )),
             const SizedBox(height: 8),
-            Text('Are you sure you want to delete ${customer.fullName}? This cannot be undone.', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, ))),
+            Text('Are you sure you want to delete ${customer.fullName}? This cannot be undone.', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: isDark ? Colors.white.withOpacity(0.5) : Colors.black.withOpacity(0.5))),
             const SizedBox(height: 20),
             Row(children: [
-              Expanded(child: GestureDetector(onTap: () => Navigator.pop(ctx), child: Container(padding: const EdgeInsets.symmetric(vertical: 14), decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: isDark ? Colors.white.withOpacity(0.2) : Colors.black.withOpacity(0.2))), child: Center(child: Text('Cancel', style: TextStyle( fontWeight: FontWeight.w600)))))),
+              Expanded(child: GestureDetector(onTap: () => Navigator.pop(ctx), child: Container(padding: const EdgeInsets.symmetric(vertical: 14), decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: isDark ? Colors.white.withOpacity(0.2) : Colors.black.withOpacity(0.2))), child: Center(child: Text('Cancel', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)))))),
               const SizedBox(width: 12),
               Expanded(child: GestureDetector(
                 onTap: () async {

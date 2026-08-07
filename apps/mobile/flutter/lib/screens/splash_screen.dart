@@ -10,21 +10,20 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
 
   @override
   void initState() {
     super.initState();
-
+    
     // Setup heartbeat animation
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     )..repeat(reverse: true);
-
+    
     _scaleAnimation = Tween<double>(begin: 1.0, end: 1.15).animate(
       CurvedAnimation(
         parent: _animationController,
@@ -45,8 +44,8 @@ class _SplashScreenState extends State<SplashScreen>
     // Keep splash screen visible for at least 2.5 seconds to show the animation
     await Future.delayed(const Duration(milliseconds: 2500));
     if (!mounted) return;
-
-    // If another route was pushed on top (e.g. deep link or web refresh to a specific URL),
+    
+    // If another route was pushed on top (e.g. deep link or web refresh to a specific URL), 
     // don't hijack the navigation.
     if (!ModalRoute.of(context)!.isCurrent) return;
 
@@ -54,18 +53,15 @@ class _SplashScreenState extends State<SplashScreen>
     if (session != null) {
       bool isInternal = true;
       try {
-        final profileRes =
-            await Supabase.instance.client
-                .from('staff_profiles')
-                .select('role, logistics_partner_id')
-                .eq('id', session.user.id)
-                .maybeSingle();
+        final profileRes = await Supabase.instance.client
+            .from('staff_profiles')
+            .select('role, logistics_partner_id')
+            .eq('id', session.user.id)
+            .maybeSingle();
         if (profileRes != null) {
           final role = profileRes['role'];
           final partnerId = profileRes['logistics_partner_id'];
-          if (role == 'PARTNER_USER' ||
-              role == 'HUB_MANAGER' ||
-              partnerId != null) {
+          if (role == 'PARTNER_USER' || role == 'HUB_MANAGER' || partnerId != null) {
             isInternal = false;
           }
         }
@@ -76,9 +72,10 @@ class _SplashScreenState extends State<SplashScreen>
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
             pageBuilder: (_, __, ___) => const DashboardScreen(),
-            transitionsBuilder:
-                (_, animation, __, child) =>
-                    FadeTransition(opacity: animation, child: child),
+            transitionsBuilder: (_, animation, __, child) => FadeTransition(
+              opacity: animation,
+              child: child,
+            ),
             transitionDuration: const Duration(milliseconds: 800),
           ),
         );
@@ -89,9 +86,10 @@ class _SplashScreenState extends State<SplashScreen>
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
           pageBuilder: (_, __, ___) => const LoginScreen(),
-          transitionsBuilder:
-              (_, animation, __, child) =>
-                  FadeTransition(opacity: animation, child: child),
+          transitionsBuilder: (_, animation, __, child) => FadeTransition(
+            opacity: animation,
+            child: child,
+          ),
           transitionDuration: const Duration(milliseconds: 800),
         ),
       );
@@ -108,8 +106,7 @@ class _SplashScreenState extends State<SplashScreen>
             fit: BoxFit.cover,
             colorFilter: ColorFilter.mode(
               const Color(0xFF10B981), // Solid green
-              BlendMode
-                  .color, // Keeps the design details but changes hue to green
+              BlendMode.color, // Keeps the design details but changes hue to green
             ),
           ),
         ),

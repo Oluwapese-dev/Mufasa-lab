@@ -1,4 +1,4 @@
-class InventoryMovement {
+﻿class InventoryMovement {
   final String id;
   final String productId;
   final String productName;

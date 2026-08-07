@@ -37,7 +37,7 @@ class AppBackground extends ConsumerWidget {
               ),
             ),
           ),
-
+          
           // Top Center Blue (at 50% 0%)
           Positioned(
             top: -200,
@@ -56,7 +56,7 @@ class AppBackground extends ConsumerWidget {
               ),
             ),
           ),
-
+          
           // Top Right Pink (at 100% 0%)
           Positioned(
             top: -200,
@@ -75,7 +75,7 @@ class AppBackground extends ConsumerWidget {
               ),
             ),
           ),
-
+          
           // Bottom Center Green (Dark Mode Only, at 50% 100%)
           if (isDark)
             Positioned(
@@ -95,9 +95,11 @@ class AppBackground extends ConsumerWidget {
                 ),
               ),
             ),
-
+          
           // Foreground content
-          Positioned.fill(child: child),
+          Positioned.fill(
+            child: child,
+          ),
         ],
       ),
     );

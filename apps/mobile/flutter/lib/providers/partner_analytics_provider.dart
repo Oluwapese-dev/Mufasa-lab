@@ -21,12 +21,7 @@ final partnerAnalyticsProvider = FutureProvider<PartnerAnalytics>((ref) async {
   final partnerId = authProfile.logisticsPartnerId;
 
   if (partnerId == null) {
-    return PartnerAnalytics(
-      totalDelivered: 0,
-      totalFailed: 0,
-      successRate: 0,
-      estimatedEarnings: 0,
-    );
+    return PartnerAnalytics(totalDelivered: 0, totalFailed: 0, successRate: 0, estimatedEarnings: 0);
   }
 
   // Fetch orders for this partner that are either DELIVERED or FAILED

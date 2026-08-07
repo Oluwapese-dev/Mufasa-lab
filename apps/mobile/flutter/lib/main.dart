@@ -17,36 +17,30 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   sharedPrefs = await SharedPreferences.getInstance();
   container = ProviderContainer(
-    overrides: [sharedPrefsProvider.overrideWithValue(sharedPrefs)],
+    overrides: [
+      sharedPrefsProvider.overrideWithValue(sharedPrefs),
+    ],
   );
-
+  
   // Initialize Supabase
   await Supabase.initialize(
     url: SupabaseConfig.url,
     anonKey: SupabaseConfig.anonKey,
   );
   print('Supabase initialized successfully');
-
+  
   // Initialize Local Notifications
   await NotificationService().initialize();
   print('Local Notifications initialized successfully');
-
+  
   // Initialize Offline Sync Service
   SyncService().initialize();
   print('Sync Service initialized successfully');
 
   NotificationService().onNotificationReceived = (id, title, body, orderId) {
-    container
-        .read(notificationsProvider.notifier)
-        .addNotification(
-          NotificationItem(
-            id: id,
-            title: title,
-            body: body,
-            orderId: orderId,
-            timestamp: DateTime.now(),
-          ),
-        );
+    container.read(notificationsProvider.notifier).addNotification(
+      NotificationItem(id: id, title: title, body: body, orderId: orderId, timestamp: DateTime.now())
+    );
   };
 
   // Listen to auth state to toggle notifications
@@ -60,5 +54,10 @@ void main() async {
   });
 
   print('Calling runApp now...');
-  runApp(UncontrolledProviderScope(container: container, child: MufasaApp()));
+  runApp(
+    UncontrolledProviderScope(
+      container: container,
+      child: MufasaApp(),
+    ),
+  );
 }

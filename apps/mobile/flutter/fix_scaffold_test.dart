@@ -1,4 +1,4 @@
-import 'dart:io';
+﻿import 'dart:io';
 
 void main() {
   // Fix dashboard
@@ -7,8 +7,8 @@ void main() {
 
   if (!content.contains('DashboardAppBar')) {
     content = content.replaceFirst(
-      "import '../providers/customers_provider.dart';",
-      "import '../providers/customers_provider.dart';\nimport '../widgets/dashboard_app_bar.dart';\nimport '../widgets/dashboard_drawer.dart';\nimport '../widgets/app_background.dart';",
+      "import '../providers/customers_provider.dart';", 
+      "import '../providers/customers_provider.dart';\nimport '../widgets/dashboard_app_bar.dart';\nimport '../widgets/dashboard_drawer.dart';\nimport '../widgets/app_background.dart';"
     );
   }
 
@@ -21,16 +21,12 @@ void main() {
       drawer: const DashboardDrawer(currentRoute: 'dashboard'),
       body: AppBackground(
         child: SafeArea(''';
-
+    
     // We need to match where SafeArea ends.
     // Actually, just find `body: Container(` and everything up to `child: SafeArea(`
     var containerStart = content.indexOf('body: Container(', scaffoldStart);
     if (containerStart != -1) {
-      content = content.replaceRange(
-        scaffoldStart,
-        bodyStart + 16,
-        replacement,
-      );
+      content = content.replaceRange(scaffoldStart, bodyStart + 16, replacement);
       // Wait, there's a `),` for the `AppBackground` missing at the end of Scaffold.
       // But we can just use a regex for the end of the file.
     }
