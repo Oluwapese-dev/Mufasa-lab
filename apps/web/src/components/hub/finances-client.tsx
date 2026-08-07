@@ -58,7 +58,7 @@ export function HubFinancesClient({
       {/* Remittance Submission Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="w-full max-w-md bg-white dark:bg-slate-900 border border-blue-500/30 shadow-2xl animate-in zoom-in-95">
+          <Card className="w-full max-w-md glass-card border border-blue-500/30 shadow-2xl animate-in zoom-in-95">
             <CardHeader className="border-b border-slate-100 dark:border-white/5">
               <CardTitle className="text-lg text-blue-600 dark:text-blue-400 flex items-center gap-2">
                 <DollarSign className="h-5 w-5" /> Submit Remittance to HQ
@@ -179,7 +179,7 @@ export function HubFinancesClient({
       </div>
 
       {/* Remittance Log History Table */}
-      <Card className="border-slate-200 dark:border-white/10 shadow-lg bg-white/60 dark:bg-slate-900/60 backdrop-blur-md">
+      <Card className="border-white/20 shadow-lg glass-card backdrop-blur-md">
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -200,7 +200,7 @@ export function HubFinancesClient({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-800/50 text-slate-500">
+                  <tr className="border-b border-white/20 bg-slate-50/50 dark:bg-slate-800/50 text-slate-500">
                     <th className="p-3 font-semibold">Date</th>
                     <th className="p-3 font-semibold">Bank Reference</th>
                     <th className="p-3 font-semibold">Notes</th>

@@ -81,7 +81,7 @@ export function LoginClient() {
                   placeholder="name@mufasalab.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="pl-11 h-12 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-base focus:border-purple-500 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl transition-all"
+                  className="pl-11 h-12 bg-slate-100 dark:bg-white/5 border border-white/20 text-base focus:border-purple-500 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl transition-all"
                   required
                 />
               </div>
@@ -96,7 +96,7 @@ export function LoginClient() {
                   placeholder="••••••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pl-11 h-12 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-base focus:border-purple-500 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl transition-all"
+                  className="pl-11 h-12 bg-slate-100 dark:bg-white/5 border border-white/20 text-base focus:border-purple-500 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl transition-all"
                   required
                 />
               </div>

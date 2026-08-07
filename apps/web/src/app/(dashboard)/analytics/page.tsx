@@ -196,7 +196,7 @@ export default async function AnalyticsPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             {regionData.map((r, i) => (
-              <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-white/30 dark:bg-slate-900/30 border border-white/10">
+              <div key={i} className="flex items-center justify-between p-3 rounded-lg glass-card border border-white/10">
                 <span className="text-sm font-medium text-slate-800 dark:text-slate-200">{r.region}</span>
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-bold text-slate-900 dark:text-white">{r.avgHours}</span>

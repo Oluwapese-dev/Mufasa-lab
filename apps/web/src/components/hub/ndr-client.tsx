@@ -52,7 +52,7 @@ export function NDRClient({ orders }: { orders: any[] }) {
       {/* Reschedule Modal */}
       {selectedOrder && (
         <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="w-full max-w-md bg-white dark:bg-slate-900 border border-amber-500/30 shadow-2xl animate-in zoom-in-95">
+          <Card className="w-full max-w-md glass-card border border-amber-500/30 shadow-2xl animate-in zoom-in-95">
             <CardHeader className="border-b border-slate-100 dark:border-white/5">
               <CardTitle className="text-lg text-amber-600 dark:text-amber-400 flex items-center gap-2">
                 <Calendar className="h-5 w-5" /> Schedule Delivery Re-attempt
@@ -115,7 +115,7 @@ export function NDRClient({ orders }: { orders: any[] }) {
       {/* NDR Orders List */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {orders.length === 0 ? (
-          <div className="col-span-full py-16 text-center text-slate-500 bg-white/40 dark:bg-slate-900/40 rounded-3xl border border-dashed border-slate-300 dark:border-white/10">
+          <div className="col-span-full py-16 text-center text-slate-500 glass-card rounded-3xl border border-dashed border-slate-300 dark:border-white/10">
             <AlertTriangle className="h-12 w-12 mx-auto mb-3 opacity-30 text-amber-500" />
             <p className="font-semibold text-slate-700 dark:text-slate-300">No Failed Delivery Reports (NDR)</p>
             <p className="text-xs mt-1">Orders with delivery issues or customer re-attempts will appear here.</p>
@@ -127,7 +127,7 @@ export function NDRClient({ orders }: { orders: any[] }) {
             const attempts = order.ndr_attempts_count || 1;
 
             return (
-              <Card key={order.id} className="border-amber-500/30 shadow-lg bg-white/70 dark:bg-slate-900/70 flex flex-col justify-between overflow-hidden">
+              <Card key={order.id} className="border-amber-500/30 shadow-lg glass-card flex flex-col justify-between overflow-hidden">
                 <CardHeader className="bg-amber-500/10 border-b border-amber-500/20 pb-3">
                   <div className="flex justify-between items-start">
                     <div>

@@ -165,7 +165,7 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
                     name="mobile_number" 
                     required 
                     placeholder="e.g. 080 0000 0000" 
-                    className="bg-white/50 dark:bg-slate-900/50 pl-9"
+                    className="glass-card pl-9"
                     value={mobileNumber}
                     onChange={(e) => {
                       setMobileNumber(e.target.value);
@@ -194,20 +194,20 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="first_name">First Name <span className="text-red-500">*</span></Label>
-                  <Input id="first_name" name="first_name" required placeholder="e.g. John" value={firstName} onChange={e => setFirstName(e.target.value)} className="bg-white/50 dark:bg-slate-900/50" />
+                  <Input id="first_name" name="first_name" required placeholder="e.g. John" value={firstName} onChange={e => setFirstName(e.target.value)} className="glass-card" />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="last_name">Last Name <span className="text-red-500">*</span></Label>
-                  <Input id="last_name" name="last_name" required placeholder="e.g. Doe" value={lastName} onChange={e => setLastName(e.target.value)} className="bg-white/50 dark:bg-slate-900/50" />
+                  <Input id="last_name" name="last_name" required placeholder="e.g. Doe" value={lastName} onChange={e => setLastName(e.target.value)} className="glass-card" />
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
-                <Input id="email" name="email" type="email" placeholder="e.g. john@example.com" value={email} onChange={e => setEmail(e.target.value)} className="bg-white/50 dark:bg-slate-900/50" />
+                <Input id="email" name="email" type="email" placeholder="e.g. john@example.com" value={email} onChange={e => setEmail(e.target.value)} className="glass-card" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="whatsapp_number">WhatsApp Number <span className="text-red-500">*</span></Label>
-                <Input id="whatsapp_number" name="whatsapp_number" required placeholder="e.g. 080 0000 0000" value={whatsappNumber} onChange={e => setWhatsappNumber(e.target.value)} className="bg-white/50 dark:bg-slate-900/50" />
+                <Input id="whatsapp_number" name="whatsapp_number" required placeholder="e.g. 080 0000 0000" value={whatsappNumber} onChange={e => setWhatsappNumber(e.target.value)} className="glass-card" />
               </div>
             </CardContent>
           </Card>
@@ -233,7 +233,7 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
                   placeholder="e.g. 123 Main Street, Apt 4B" 
                   value={address}
                   onChange={e => setAddress(e.target.value)}
-                  className="bg-white/50 dark:bg-slate-900/50 min-h-[100px] resize-none" 
+                  className="glass-card min-h-[100px] resize-none" 
                 />
               </div>
               <div className="space-y-2">
@@ -244,7 +244,7 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
                   required 
                   value={state} 
                   onChange={e => setState(e.target.value)} 
-                  className="flex h-10 w-full rounded-md border border-slate-200 bg-white/50 dark:bg-slate-900/50 px-3 py-2 text-sm ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-800 dark:ring-offset-slate-950 dark:focus-visible:ring-slate-300"
+                  className="flex h-10 w-full rounded-md border border-slate-200 glass-card px-3 py-2 text-sm ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-800 dark:ring-offset-slate-950 dark:focus-visible:ring-slate-300"
                 >
                   <option value="" disabled>Select State</option>
                   {[
@@ -253,7 +253,7 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
                     "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Kwara", "Lagos", "Nasarawa", 
                     "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara"
                   ].map(s => (
-                    <option key={s} value={s} className="bg-white dark:bg-slate-900">{s}</option>
+                    <option key={s} value={s} className="glass-card">{s}</option>
                   ))}
                 </select>
               </div>
@@ -281,7 +281,7 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
                     name="product_name" 
                     required 
                     placeholder="e.g. Mufasa Signature Blend" 
-                    className="bg-white/50 dark:bg-slate-900/50 pl-9"
+                    className="glass-card pl-9"
                     value={productName}
                     onChange={(e) => {
                       setProductName(e.target.value);
@@ -318,7 +318,7 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
                     required 
                     value={quantity}
                     onChange={(e) => setQuantity(parseInt(e.target.value) || 0)}
-                    className="bg-white/50 dark:bg-slate-900/50" 
+                    className="glass-card" 
                   />
                 </div>
                 <div className="space-y-2">
@@ -346,7 +346,7 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
                     min="0" 
                     value={discount}
                     onChange={(e) => setDiscount(parseFloat(e.target.value) || 0)}
-                    className="bg-white/50 dark:bg-slate-900/50" 
+                    className="glass-card" 
                   />
                   <input type="hidden" name="discount" value={actualDiscount} />
                 </div>
@@ -357,7 +357,7 @@ export function CreateOrderForm({ customers, products }: { customers: Customer[]
                     name="discountType"
                     value={discountType}
                     onChange={(e) => setDiscountType(e.target.value as "N" | "%")}
-                    className="flex h-10 w-full rounded-md border border-slate-200 bg-white/50 dark:bg-slate-900/50 px-3 py-2 text-sm ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 dark:border-slate-800 dark:ring-offset-slate-950"
+                    className="flex h-10 w-full rounded-md border border-slate-200 glass-card px-3 py-2 text-sm ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 dark:border-slate-800 dark:ring-offset-slate-950"
                   >
                     <option value="N">₦ (Naira)</option>
                     <option value="%">% (Percent)</option>

@@ -184,7 +184,7 @@ export default async function DashboardPage() {
                       </div>
                       <div className="text-right">
                         <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400">+₦{(sale.total_amount || 0).toLocaleString()}</p>
-                        <Badge variant="outline" className="text-[9px] px-1.5 py-0 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 uppercase font-mono">
+                        <Badge variant="outline" className="text-[9px] px-1.5 py-0 border-white/20 text-slate-600 dark:text-slate-400 uppercase font-mono">
                           {sale.status || 'NEW'}
                         </Badge>
                       </div>

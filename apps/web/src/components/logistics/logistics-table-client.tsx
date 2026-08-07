@@ -106,7 +106,7 @@ export function LogisticsTableClient({ initialPartners }: { initialPartners: any
           <Input 
             type="search" 
             placeholder="Search partners or regions..." 
-            className="pl-8 bg-white/40 dark:bg-slate-900/40 backdrop-blur-3xl border-white/60 dark:border-white/10 focus-visible:ring-blue-500/50 transition-all" 
+            className="pl-8 glass-card backdrop-blur-3xl border-white/60 dark:border-white/10 focus-visible:ring-blue-500/50 transition-all" 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -116,7 +116,7 @@ export function LogisticsTableClient({ initialPartners }: { initialPartners: any
       <div className="glass-panel overflow-x-auto">
         <Table>
           <TableHeader className="bg-slate-100/50 dark:bg-slate-800/30">
-            <TableRow className="border-b border-slate-200 dark:border-white/10 hover:bg-transparent">
+            <TableRow className="border-b border-white/20 hover:bg-transparent">
               <TableHead className="text-slate-600 dark:text-slate-300">Company Name</TableHead>
               <TableHead className="text-slate-600 dark:text-slate-300">Region</TableHead>
               <TableHead className="text-slate-600 dark:text-slate-300">Contact Person</TableHead>

@@ -135,7 +135,7 @@ export function HubOrdersClient({ initialOrders }: { initialOrders: any[] }) {
       {/* POD Delivery Confirmation Modal */}
       {podModalState.isOpen && (
         <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="w-full max-w-md bg-white dark:bg-slate-900 border border-emerald-500/30 shadow-2xl animate-in zoom-in-95">
+          <Card className="w-full max-w-md glass-card border border-emerald-500/30 shadow-2xl animate-in zoom-in-95">
             <CardHeader className="border-b border-slate-100 dark:border-white/5">
               <CardTitle className="text-lg text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
                 <CheckCircle className="h-5 w-5" /> Proof of Delivery (POD)
@@ -177,7 +177,7 @@ export function HubOrdersClient({ initialOrders }: { initialOrders: any[] }) {
       {/* NDR Non-Delivery / Return Modal */}
       {ndrModalState.isOpen && (
         <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="w-full max-w-md bg-white dark:bg-slate-900 border border-rose-500/30 shadow-2xl animate-in zoom-in-95">
+          <Card className="w-full max-w-md glass-card border border-rose-500/30 shadow-2xl animate-in zoom-in-95">
             <CardHeader className="border-b border-slate-100 dark:border-white/5">
               <CardTitle className="text-lg text-rose-600 dark:text-rose-400 flex items-center gap-2">
                 <XCircle className="h-5 w-5" /> Non-Delivery Report (NDR)
@@ -190,7 +190,7 @@ export function HubOrdersClient({ initialOrders }: { initialOrders: any[] }) {
                   Reason for Return / Non-Delivery
                 </label>
                 <select
-                  className="w-full p-2.5 bg-slate-50 dark:bg-black/30 border border-slate-200 dark:border-white/10 rounded-xl text-sm mb-3 focus:outline-none text-slate-900 dark:text-white"
+                  className="w-full p-2.5 bg-slate-50 dark:bg-black/30 border border-white/20 rounded-xl text-sm mb-3 focus:outline-none text-slate-900 dark:text-white"
                   value={ndrModalState.reason}
                   onChange={(e) => setNdrModalState(prev => ({ ...prev, reason: e.target.value }))}
                 >
@@ -222,7 +222,7 @@ export function HubOrdersClient({ initialOrders }: { initialOrders: any[] }) {
       {/* Alert Modal */}
       {alertState.isOpen && (
         <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className={`w-full max-w-sm bg-white/80 dark:bg-slate-900/80 backdrop-blur-2xl p-6 rounded-3xl border shadow-2xl text-center animate-in zoom-in-95 ${alertState.type === 'error' ? 'border-rose-500/20' : 'border-emerald-500/20'}`}>
+          <div className={`w-full max-w-sm glass-card backdrop-blur-2xl p-6 rounded-3xl border shadow-2xl text-center animate-in zoom-in-95 ${alertState.type === 'error' ? 'border-rose-500/20' : 'border-emerald-500/20'}`}>
             <div className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 ${alertState.type === 'error' ? 'bg-rose-500/10' : 'bg-emerald-500/10'}`}>
               {alertState.type === 'error' 
                 ? <XCircle className="w-6 h-6 text-rose-500" />
@@ -242,14 +242,14 @@ export function HubOrdersClient({ initialOrders }: { initialOrders: any[] }) {
       )}
 
       {/* Search & Filter */}
-      <div className="bg-white/60 dark:bg-slate-900/60 backdrop-blur-md p-4 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm flex flex-col sm:flex-row gap-4 items-center">
+      <div className="glass-card backdrop-blur-md p-4 rounded-2xl border border-white/20 shadow-sm flex flex-col sm:flex-row gap-4 items-center">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input 
             placeholder="Search assigned orders..." 
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-9 bg-white/50 dark:bg-black/20 border-slate-200 dark:border-white/10"
+            className="pl-9 bg-white/50 dark:bg-black/20 border-white/20"
           />
         </div>
         <Button variant="outline" className="shrink-0 bg-white/50 dark:bg-black/20">
@@ -275,7 +275,7 @@ export function HubOrdersClient({ initialOrders }: { initialOrders: any[] }) {
       {/* Order Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
         {filteredOrders.length === 0 ? (
-          <div className="col-span-full py-16 text-center text-slate-500 bg-white/40 dark:bg-slate-900/40 rounded-2xl border border-dashed border-slate-300 dark:border-white/10">
+          <div className="col-span-full py-16 text-center text-slate-500 glass-card rounded-2xl border border-dashed border-slate-300 dark:border-white/10">
             <Package className="h-12 w-12 mx-auto mb-3 opacity-30" />
             <p className="font-semibold text-slate-700 dark:text-slate-300">No orders assigned yet.</p>
             <p className="text-sm mt-1">Orders confirmed by the call center will appear here.</p>
@@ -287,7 +287,7 @@ export function HubOrdersClient({ initialOrders }: { initialOrders: any[] }) {
             const phone = customer.phone || 'No phone';
             
             return (
-              <Card key={order.id} className="overflow-hidden border-slate-200 dark:border-white/10 shadow-md bg-white/60 dark:bg-slate-900/60 flex flex-col justify-between hover:shadow-lg transition-shadow duration-300">
+              <Card key={order.id} className="overflow-hidden border-white/20 shadow-md glass-card flex flex-col justify-between hover:shadow-lg transition-shadow duration-300">
                 <CardHeader className="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-white/5 pb-4">
                   <div className="flex justify-between items-start">
                     <div>

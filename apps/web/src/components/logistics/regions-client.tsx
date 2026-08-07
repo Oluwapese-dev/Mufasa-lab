@@ -229,7 +229,7 @@ export function RegionsClient({
       {/* ALERT MODAL */}
       {alertState.isOpen && (
         <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className={`w-full max-w-sm bg-white dark:bg-slate-900 shadow-2xl animate-in zoom-in-95 border ${alertState.type === 'error' ? 'border-rose-500/20' : 'border-emerald-500/20'}`}>
+          <Card className={`w-full max-w-sm glass-card shadow-2xl animate-in zoom-in-95 border ${alertState.type === 'error' ? 'border-rose-500/20' : 'border-emerald-500/20'}`}>
             <div className="p-5 text-center">
               <div className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 ${alertState.type === 'error' ? 'bg-rose-500/10' : 'bg-emerald-500/10'}`}>
                 {alertState.type === 'error' ? (
@@ -284,7 +284,7 @@ export function RegionsClient({
 
       {/* Overview Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-sm">
+        <Card className="glass-card border-white/20 shadow-sm">
           <CardContent className="p-5 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active Regional Hubs</p>
@@ -297,7 +297,7 @@ export function RegionsClient({
           </CardContent>
         </Card>
 
-        <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-sm">
+        <Card className="glass-card border-white/20 shadow-sm">
           <CardContent className="p-5 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Average Regional SLA</p>
@@ -310,7 +310,7 @@ export function RegionsClient({
           </CardContent>
         </Card>
 
-        <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-sm">
+        <Card className="glass-card border-white/20 shadow-sm">
           <CardContent className="p-5 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Geographic Coverage</p>
@@ -333,7 +333,7 @@ export function RegionsClient({
           placeholder="Filter regions or partner companies..." 
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-9 bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10"
+          className="pl-9 glass-card border-white/20"
         />
       </div>
 
@@ -357,7 +357,7 @@ export function RegionsClient({
           const totalStockItems = Object.values(hubInventory).reduce((a, b) => a + b, 0);
 
           return (
-            <Card key={partner.id} className="bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-sm flex flex-col justify-between">
+            <Card key={partner.id} className="glass-card border-white/20 shadow-sm flex flex-col justify-between">
               <CardHeader className="pb-3">
                 <div className="flex justify-between items-start">
                   <div>
@@ -684,7 +684,7 @@ export function RegionsClient({
                     {stockEntries.length === 0 ? (
                       <p className="text-center text-slate-500 py-8 italic">No inventory has been transferred to this hub yet.</p>
                     ) : (
-                      <div className="rounded-lg border border-slate-200 dark:border-white/10 overflow-hidden">
+                      <div className="rounded-lg border border-white/20 overflow-hidden">
                         <table className="w-full text-left text-sm">
                           <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-500 uppercase text-[10px] font-bold">
                             <tr>

@@ -63,7 +63,7 @@ export function InventoryClient({ items }: { items: InventoryItem[] }) {
       {/* Transfer Request Modal */}
       {selectedProduct && (
         <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="w-full max-w-md bg-white dark:bg-slate-900 border border-blue-500/30 shadow-2xl animate-in zoom-in-95">
+          <Card className="w-full max-w-md glass-card border border-blue-500/30 shadow-2xl animate-in zoom-in-95">
             <CardHeader className="border-b border-slate-100 dark:border-white/5">
               <CardTitle className="text-lg text-blue-600 dark:text-blue-400 flex items-center gap-2">
                 <ArrowRightLeft className="h-5 w-5" /> Request Stock Transfer from HQ
@@ -129,7 +129,7 @@ export function InventoryClient({ items }: { items: InventoryItem[] }) {
             placeholder="Search products or SKUs..." 
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full sm:w-72 pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-slate-900 dark:text-white"
+            className="w-full sm:w-72 pl-10 pr-4 py-2.5 rounded-2xl border border-white/20 glass-card backdrop-blur-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-slate-900 dark:text-white"
           />
         </div>
       </div>
@@ -146,11 +146,11 @@ export function InventoryClient({ items }: { items: InventoryItem[] }) {
         </div>
       )}
 
-      <div className="bg-white/60 dark:bg-slate-900/60 backdrop-blur-md rounded-3xl border border-slate-200 dark:border-white/10 shadow-lg overflow-hidden">
+      <div className="glass-card backdrop-blur-md rounded-3xl border border-white/20 shadow-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-800/50">
+              <tr className="border-b border-white/20 bg-slate-50/50 dark:bg-slate-800/50">
                 <th className="p-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Product Info</th>
                 <th className="p-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Category</th>
                 <th className="p-4 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">Available Stock</th>

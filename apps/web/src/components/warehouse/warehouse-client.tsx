@@ -110,7 +110,7 @@ export function WarehouseClient({
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-sm">
+        <Card className="glass-card border-white/20 shadow-sm">
           <CardContent className="p-5 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Units in Stock</p>
@@ -122,7 +122,7 @@ export function WarehouseClient({
           </CardContent>
         </Card>
 
-        <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-sm">
+        <Card className="glass-card border-white/20 shadow-sm">
           <CardContent className="p-5 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Low Stock Alerts</p>
@@ -134,7 +134,7 @@ export function WarehouseClient({
           </CardContent>
         </Card>
 
-        <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-sm">
+        <Card className="glass-card border-white/20 shadow-sm">
           <CardContent className="p-5 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Regional Hubs</p>
@@ -148,7 +148,7 @@ export function WarehouseClient({
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-200 dark:border-white/10 space-x-6">
+      <div className="flex border-b border-white/20 space-x-6">
         <button
           className={`pb-3 text-sm font-semibold border-b-2 transition-colors ${
             activeTab === 'inventory' 
@@ -190,14 +190,14 @@ export function WarehouseClient({
               placeholder="Search products by name or SKU..." 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10"
+              className="pl-9 glass-card border-white/20"
             />
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl overflow-hidden shadow-sm">
+          <div className="glass-card border border-white/20 rounded-xl overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-white/10 text-slate-500 uppercase text-[11px] font-bold">
+                <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-white/20 text-slate-500 uppercase text-[11px] font-bold">
                   <tr>
                     <th className="p-4">Product Name</th>
                     <th className="p-4">SKU</th>
@@ -259,10 +259,10 @@ export function WarehouseClient({
 
       {/* Tab 2: Stock Audit Trail */}
       {activeTab === 'movements' && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl overflow-hidden shadow-sm">
+        <div className="glass-card border border-white/20 rounded-xl overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-white/10 text-slate-500 uppercase text-[11px] font-bold">
+              <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-white/20 text-slate-500 uppercase text-[11px] font-bold">
                 <tr>
                   <th className="p-4">Type</th>
                   <th className="p-4">Product</th>
@@ -311,7 +311,7 @@ export function WarehouseClient({
 
       {/* Tab 3: Regional Bulk Transfer */}
       {activeTab === 'transfer' && (
-        <Card className="bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-sm max-w-2xl mx-auto">
+        <Card className="glass-card border-white/20 shadow-sm max-w-2xl mx-auto">
           <CardHeader>
             <CardTitle className="text-xl font-bold flex items-center gap-2">
               <Truck className="h-5 w-5 text-blue-600" /> Dispatch Bulk Inventory to Regional Logistics Partner
@@ -327,25 +327,25 @@ export function WarehouseClient({
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Transfer Type</label>
                 <select 
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 rounded-lg p-2.5 text-sm text-slate-900 dark:text-white"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-white/20 rounded-lg p-2.5 text-sm text-slate-900 dark:text-white"
                   value={regionalTransferType}
                   onChange={(e: any) => setRegionalTransferType(e.target.value)}
                 >
-                  <option value="TRANSFER" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Transfer TO Regional Hub (Outbound)</option>
-                  <option value="PARTNER_RETURN" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Receive FROM Regional Hub (Inbound)</option>
+                  <option value="TRANSFER" className="text-slate-900 dark:text-white glass-card">Transfer TO Regional Hub (Outbound)</option>
+                  <option value="PARTNER_RETURN" className="text-slate-900 dark:text-white glass-card">Receive FROM Regional Hub (Inbound)</option>
                 </select>
               </div>
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Select Product</label>
                 <select 
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 rounded-lg p-2.5 text-sm text-slate-900 dark:text-white"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-white/20 rounded-lg p-2.5 text-sm text-slate-900 dark:text-white"
                   value={selectedProductId}
                   onChange={(e) => setSelectedProductId(e.target.value)}
                 >
-                  <option value="" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Select a product...</option>
+                  <option value="" className="text-slate-900 dark:text-white glass-card">Select a product...</option>
                   {initialProducts.map(p => (
-                    <option key={p.id} value={p.id} className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">
+                    <option key={p.id} value={p.id} className="text-slate-900 dark:text-white glass-card">
                       {p.name} ({p.stock_quantity} available)
                     </option>
                   ))}
@@ -355,13 +355,13 @@ export function WarehouseClient({
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Select Regional Logistics Partner Hub</label>
                 <select 
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 rounded-lg p-2.5 text-sm text-slate-900 dark:text-white"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-white/20 rounded-lg p-2.5 text-sm text-slate-900 dark:text-white"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                 >
-                  <option value="" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Select regional destination...</option>
+                  <option value="" className="text-slate-900 dark:text-white glass-card">Select regional destination...</option>
                   {logisticsPartners.map(lp => (
-                    <option key={lp.id} value={`${lp.company_name} (${lp.region})`} className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">
+                    <option key={lp.id} value={`${lp.company_name} (${lp.region})`} className="text-slate-900 dark:text-white glass-card">
                       {lp.company_name} — {lp.region} Region
                     </option>
                   ))}
@@ -375,7 +375,7 @@ export function WarehouseClient({
                     type="number"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
-                    className="bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-white/10"
+                    className="bg-slate-50 dark:bg-slate-950 border-white/20"
                     placeholder="e.g. 50"
                   />
                 </div>
@@ -385,7 +385,7 @@ export function WarehouseClient({
                   <Input 
                     value={reference}
                     onChange={(e) => setReference(e.target.value)}
-                    className="bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-white/10"
+                    className="bg-slate-50 dark:bg-slate-950 border-white/20"
                     placeholder="e.g. WAYBILL-ABJ-891"
                   />
                 </div>
@@ -412,12 +412,12 @@ export function WarehouseClient({
                 <div>
                   <label className="text-xs font-semibold block mb-1">Product</label>
                   <select 
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 rounded-lg p-2.5 text-sm text-slate-900 dark:text-white"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-white/20 rounded-lg p-2.5 text-sm text-slate-900 dark:text-white"
                     value={selectedProductId}
                     onChange={(e) => setSelectedProductId(e.target.value)}
                   >
                     {initialProducts.map(p => (
-                      <option key={p.id} value={p.id} className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">{p.name} (Current Stock: {p.stock_quantity})</option>
+                      <option key={p.id} value={p.id} className="text-slate-900 dark:text-white glass-card">{p.name} (Current Stock: {p.stock_quantity})</option>
                     ))}
                   </select>
                 </div>
@@ -426,15 +426,15 @@ export function WarehouseClient({
                   <div>
                     <label className="text-xs font-semibold block mb-1">Movement Type</label>
                     <select 
-                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 rounded-lg p-2.5 text-sm text-slate-900 dark:text-white"
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-white/20 rounded-lg p-2.5 text-sm text-slate-900 dark:text-white"
                       value={movementType}
                       onChange={(e: any) => setMovementType(e.target.value)}
                     >
-                      <option value="INBOUND" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Inbound (Restock)</option>
-                      <option value="OUTBOUND" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Outbound (Dispatch)</option>
-                      <option value="ADJUST_UP" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Adjustment (Increase)</option>
-                      <option value="ADJUST_DOWN" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Adjustment (Decrease)</option>
-                      <option value="TRANSFER" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Regional Transfer</option>
+                      <option value="INBOUND" className="text-slate-900 dark:text-white glass-card">Inbound (Restock)</option>
+                      <option value="OUTBOUND" className="text-slate-900 dark:text-white glass-card">Outbound (Dispatch)</option>
+                      <option value="ADJUST_UP" className="text-slate-900 dark:text-white glass-card">Adjustment (Increase)</option>
+                      <option value="ADJUST_DOWN" className="text-slate-900 dark:text-white glass-card">Adjustment (Decrease)</option>
+                      <option value="TRANSFER" className="text-slate-900 dark:text-white glass-card">Regional Transfer</option>
                     </select>
                   </div>
 

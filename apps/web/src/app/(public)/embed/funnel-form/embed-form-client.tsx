@@ -362,7 +362,7 @@ export function EmbedFormClient({
               disabled={isPending}
             >
               {NIGERIAN_STATES.map((st) => (
-                <option key={st} value={st} className="bg-white dark:bg-slate-950 text-slate-900 dark:text-white font-semibold">{st}</option>
+                <option key={st} value={st} className="glass-card text-slate-900 dark:text-white font-semibold">{st}</option>
               ))}
             </select>
           </div>

@@ -79,7 +79,7 @@ export function ProfileClient({ user, profile }: { user: any, profile: any }) {
                   name="full_name" 
                   defaultValue={profile.full_name || ""} 
                   placeholder="e.g. Jane Doe"
-                  className="bg-white/50 dark:bg-slate-900/50" 
+                  className="glass-card" 
                 />
               </div>
               <div className="space-y-2">
@@ -114,7 +114,7 @@ export function ProfileClient({ user, profile }: { user: any, profile: any }) {
                   name="password" 
                   type="password" 
                   placeholder="Minimum 6 characters"
-                  className="bg-white/50 dark:bg-slate-900/50" 
+                  className="glass-card" 
                 />
               </div>
               <div className="space-y-2">
@@ -124,7 +124,7 @@ export function ProfileClient({ user, profile }: { user: any, profile: any }) {
                   name="password_confirm" 
                   type="password" 
                   placeholder="Re-type new password"
-                  className="bg-white/50 dark:bg-slate-900/50" 
+                  className="glass-card" 
                 />
               </div>
             </CardContent>

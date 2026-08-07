@@ -295,7 +295,7 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
       {/* ALERT MODAL */}
       {alertState.isOpen && (
         <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className={`w-full max-w-sm bg-white dark:bg-slate-900 shadow-2xl animate-in zoom-in-95 border ${alertState.type === 'error' ? 'border-rose-500/20' : 'border-emerald-500/20'}`}>
+          <Card className={`w-full max-w-sm glass-card shadow-2xl animate-in zoom-in-95 border ${alertState.type === 'error' ? 'border-rose-500/20' : 'border-emerald-500/20'}`}>
             <div className="p-5 text-center">
               <div className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 ${alertState.type === 'error' ? 'bg-rose-500/10' : 'bg-emerald-500/10'}`}>
                 {alertState.type === 'error' ? (
@@ -321,7 +321,7 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
       <div className="flex items-center justify-between">
         <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white drop-shadow-sm">{title}</h2>
         <div className="flex items-center gap-3">
-          <Button onClick={handleExportCSV} className="bg-white/10 hover:bg-white/20 text-slate-900 dark:text-white border border-slate-200 dark:border-white/10 shadow-sm backdrop-blur-md transition-all">
+          <Button onClick={handleExportCSV} className="bg-white/10 hover:bg-white/20 text-slate-900 dark:text-white border border-white/20 shadow-sm backdrop-blur-md transition-all">
             Export CSV
           </Button>
           <Button onClick={() => router.push('/orders/new')} className="bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/20">
@@ -337,7 +337,7 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
             <Input 
               type="search" 
               placeholder="Search by ID or customer..." 
-              className="pl-8 bg-white/40 dark:bg-slate-900/40 backdrop-blur-3xl border-white/60 dark:border-white/10 focus-visible:ring-blue-500/50 transition-all" 
+              className="pl-8 glass-card backdrop-blur-3xl border-white/60 dark:border-white/10 focus-visible:ring-blue-500/50 transition-all" 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -353,7 +353,7 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
         </div>
 
         {showFilters && (
-          <div className="glass-panel border-white/20 p-5 rounded-xl shadow-sm animate-in fade-in slide-in-from-top-2 border border-slate-200 dark:border-white/10">
+          <div className="glass-panel border-white/20 p-5 rounded-xl shadow-sm animate-in fade-in slide-in-from-top-2 border border-white/20">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Advanced Filters</h3>
               <Button variant="ghost" size="sm" onClick={clearFilters} className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
@@ -364,7 +364,7 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
               <div className="space-y-1">
                 <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Status</label>
                 <select 
-                  className="w-full bg-white/40 dark:bg-black/20 p-2 text-sm rounded-md border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-slate-900 dark:text-white"
+                  className="w-full bg-white/40 dark:bg-black/20 p-2 text-sm rounded-md border border-white/20 focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-slate-900 dark:text-white"
                   value={statusFilter}
                   onChange={e => setStatusFilter(e.target.value)}
                 >
@@ -397,7 +397,7 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
 
       <div className="mt-6">
         {filteredOrders.length === 0 ? (
-          <div className="glass-panel p-12 text-center rounded-2xl border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-slate-900/60 shadow-xl">
+          <div className="glass-panel p-12 text-center rounded-2xl border border-white/20 glass-card shadow-xl">
             <CheckCircle className="h-16 w-16 text-emerald-500 mx-auto mb-4 opacity-80" />
             <h3 className="text-2xl font-bold text-slate-800 dark:text-white">All Caught Up!</h3>
             <p className="text-slate-500 mt-2">No scheduled orders matching your criteria.</p>
@@ -415,7 +415,7 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
               return (
                 <Card 
                   key={order.id} 
-                  className="overflow-hidden border-slate-200 dark:border-white/10 shadow-lg hover:shadow-xl transition-all duration-300 bg-white/60 dark:bg-slate-900/60 flex flex-col justify-between backdrop-blur-md cursor-pointer"
+                  className="overflow-hidden border-white/20 shadow-lg hover:shadow-xl transition-all duration-300 glass-card flex flex-col justify-between backdrop-blur-md cursor-pointer"
                   onClick={() => setSelectedOrder(order)}
                 >
                   <CardHeader className="bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-white/5 pb-4">
@@ -590,7 +590,7 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
                   </p>
                 </div>
               </div>
-              <div className="border-t border-slate-200 dark:border-white/10 pt-4 mt-2">
+              <div className="border-t border-white/20 pt-4 mt-2">
                 <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Order Items</h4>
                 <div className="space-y-3">
                   {selectedOrder.order_items && selectedOrder.order_items.length > 0 ? (
@@ -609,7 +609,7 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
                 </div>
               </div>
               
-              <div className="border-t border-slate-200 dark:border-white/10 pt-6 mt-4">
+              <div className="border-t border-white/20 pt-6 mt-4">
                 <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-4">Financial Summary</h4>
                 <div className="flex justify-between items-center bg-blue-500/5 dark:bg-blue-500/10 p-5 rounded-xl border border-blue-500/20 shadow-sm">
                   <span className="font-medium text-slate-700 dark:text-slate-300">Total Amount Paid</span>
@@ -617,7 +617,7 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
                 </div>
               </div>
 
-              <div className="flex justify-end pt-4 gap-3 border-t border-slate-200 dark:border-white/10 mt-4">
+              <div className="flex justify-end pt-4 gap-3 border-t border-white/20 mt-4">
                 <Button variant="destructive" className="bg-red-500 hover:bg-red-600 shadow-md shadow-red-500/20" onClick={() => setOrderToDelete(selectedOrder.id)}>
                   <Trash2 className="h-4 w-4 mr-2" />
                   Delete Order

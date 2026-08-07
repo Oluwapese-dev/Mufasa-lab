@@ -84,7 +84,7 @@ export function RemittancesClient({ remittances }: { remittances: any[] }) {
       )}
 
       {/* Remittances Audit Table */}
-      <Card className="border-slate-200 dark:border-white/10 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl shadow-xl">
+      <Card className="border-white/20 glass-card backdrop-blur-xl shadow-xl">
         <CardHeader>
           <CardTitle className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Building2 className="h-5 w-5 text-indigo-500" /> Regional Hub Remittances Audit Queue
@@ -100,7 +100,7 @@ export function RemittancesClient({ remittances }: { remittances: any[] }) {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-800/50 text-slate-500">
+                  <tr className="border-b border-white/20 bg-slate-50/50 dark:bg-slate-800/50 text-slate-500">
                     <th className="p-3 font-semibold">Hub</th>
                     <th className="p-3 font-semibold">Bank Name</th>
                     <th className="p-3 font-semibold">Teller / Ref</th>

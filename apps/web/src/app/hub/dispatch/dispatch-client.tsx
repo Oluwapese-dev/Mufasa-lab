@@ -98,20 +98,20 @@ export function DispatchClient({ orders, drivers }: { orders: Order[], drivers: 
               placeholder="Search orders..." 
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full sm:w-64 pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-slate-900 dark:text-white"
+              className="w-full sm:w-64 pl-10 pr-4 py-2.5 rounded-2xl border border-white/20 glass-card backdrop-blur-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-slate-900 dark:text-white"
             />
           </div>
-          <Button onClick={handlePrintManifest} variant="outline" className="bg-white/60 dark:bg-slate-900/60 font-semibold border-slate-200 dark:border-white/10 shrink-0">
+          <Button onClick={handlePrintManifest} variant="outline" className="glass-card font-semibold border-white/20 shrink-0">
             <Printer className="h-4 w-4 mr-2" /> Print Manifest
           </Button>
         </div>
       </div>
 
-      <div className="bg-white/60 dark:bg-slate-900/60 backdrop-blur-md rounded-3xl border border-slate-200 dark:border-white/10 shadow-lg overflow-hidden">
+      <div className="glass-card backdrop-blur-md rounded-3xl border border-white/20 shadow-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-800/50">
+              <tr className="border-b border-white/20 bg-slate-50/50 dark:bg-slate-800/50">
                 <th className="p-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Order Details</th>
                 <th className="p-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Customer & Address</th>
                 <th className="p-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Items</th>
@@ -175,7 +175,7 @@ export function DispatchClient({ orders, drivers }: { orders: Order[], drivers: 
       {/* Glassmorphism Dispatch Modal */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-300">
-          <div className="w-full max-w-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-2xl p-6 rounded-3xl border border-white/40 dark:border-white/10 shadow-2xl animate-in zoom-in-95 duration-300">
+          <div className="w-full max-w-lg glass-card backdrop-blur-2xl p-6 rounded-3xl border border-white/40 dark:border-white/10 shadow-2xl animate-in zoom-in-95 duration-300">
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <Truck className="h-5 w-5 text-blue-500" />
@@ -211,7 +211,7 @@ export function DispatchClient({ orders, drivers }: { orders: Order[], drivers: 
                 <select
                   value={selectedDriverId}
                   onChange={(e) => setSelectedDriverId(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 bg-white/50 dark:bg-black/20 border border-slate-200 dark:border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-slate-900 dark:text-white appearance-none cursor-pointer"
+                  className="w-full pl-10 pr-4 py-3 bg-white/50 dark:bg-black/20 border border-white/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-slate-900 dark:text-white appearance-none cursor-pointer"
                 >
                   <option value="" disabled>-- Choose a driver --</option>
                   {drivers.map(driver => (

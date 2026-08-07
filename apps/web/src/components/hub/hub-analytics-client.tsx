@@ -88,7 +88,7 @@ export function HubAnalyticsClient({
       </div>
 
       {/* Driver Performance Leaderboard */}
-      <Card className="border-slate-200 dark:border-white/10 shadow-lg bg-white/60 dark:bg-slate-900/60 backdrop-blur-md">
+      <Card className="border-white/20 shadow-lg glass-card backdrop-blur-md">
         <CardHeader>
           <CardTitle className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Award className="h-5 w-5 text-amber-500" /> Driver Performance Leaderboard
@@ -104,7 +104,7 @@ export function HubAnalyticsClient({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-800/50 text-slate-500">
+                  <tr className="border-b border-white/20 bg-slate-50/50 dark:bg-slate-800/50 text-slate-500">
                     <th className="p-3 font-semibold">Rank</th>
                     <th className="p-3 font-semibold">Driver Name</th>
                     <th className="p-3 font-semibold text-center">Delivered</th>

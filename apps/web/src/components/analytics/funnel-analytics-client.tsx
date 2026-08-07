@@ -73,7 +73,7 @@ export function FunnelAnalyticsClient({
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-white/10 shadow-lg">
+        <Card className="bg-slate-50 dark:bg-slate-900 border-white/20 shadow-lg">
           <CardHeader className="pb-2">
             <CardTitle className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider flex items-center justify-between">
               <span>Overall Delivery Rate</span>
@@ -90,7 +90,7 @@ export function FunnelAnalyticsClient({
       </div>
 
       {/* Visual Conversion Pipeline */}
-      <Card className="border-slate-200 dark:border-white/10 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl shadow-xl">
+      <Card className="border-white/20 glass-card backdrop-blur-xl shadow-xl">
         <CardHeader>
           <CardTitle className="text-lg font-bold text-slate-900 dark:text-white">
             Full Conversion Funnel Stage Pipeline

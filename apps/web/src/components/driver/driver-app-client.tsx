@@ -93,7 +93,7 @@ export function DriverAppClient({ orders, driverName }: { orders: any[]; driverN
       {/* Complete Delivery Modal with OTP */}
       {modalType === 'DELIVER' && activeModalOrder && (
         <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="w-full max-w-sm bg-white dark:bg-slate-900 border-emerald-500/30 shadow-2xl animate-in zoom-in-95">
+          <Card className="w-full max-w-sm glass-card border-emerald-500/30 shadow-2xl animate-in zoom-in-95">
             <CardHeader className="border-b border-slate-100 dark:border-white/5 pb-3">
               <CardTitle className="text-lg text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
                 <ShieldCheck className="h-5 w-5" /> Confirm Delivery & COD
@@ -160,7 +160,7 @@ export function DriverAppClient({ orders, driverName }: { orders: any[]; driverN
       {/* Report NDR Modal */}
       {modalType === 'NDR' && activeModalOrder && (
         <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className="w-full max-w-sm bg-white dark:bg-slate-900 border-amber-500/30 shadow-2xl animate-in zoom-in-95">
+          <Card className="w-full max-w-sm glass-card border-amber-500/30 shadow-2xl animate-in zoom-in-95">
             <CardHeader className="border-b border-slate-100 dark:border-white/5 pb-3">
               <CardTitle className="text-lg text-amber-600 dark:text-amber-400 flex items-center gap-2">
                 <AlertTriangle className="h-5 w-5" /> Report Non-Delivery (NDR)
@@ -177,7 +177,7 @@ export function DriverAppClient({ orders, driverName }: { orders: any[]; driverN
                 <select
                   value={ndrReason}
                   onChange={(e) => setNdrReason(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-800 text-xs font-semibold"
+                  className="w-full p-2.5 rounded-xl border border-white/20 bg-white dark:bg-slate-800 text-xs font-semibold"
                 >
                   <option value="CUSTOMER_UNREACHABLE">Customer Unreachable / Switched Off</option>
                   <option value="WRONG_ADDRESS">Wrong Address / Out of Zone</option>
@@ -218,7 +218,7 @@ export function DriverAppClient({ orders, driverName }: { orders: any[]; driverN
       {/* Package List */}
       <div className="space-y-4">
         {orders.length === 0 ? (
-          <div className="py-12 text-center text-slate-500 bg-white/60 dark:bg-slate-900/60 rounded-3xl border border-dashed border-slate-200 dark:border-white/10">
+          <div className="py-12 text-center text-slate-500 glass-card rounded-3xl border border-dashed border-white/20">
             <Truck className="h-10 w-10 mx-auto mb-2 opacity-30" />
             <p className="font-semibold">No assigned packages for today.</p>
           </div>
@@ -229,7 +229,7 @@ export function DriverAppClient({ orders, driverName }: { orders: any[]; driverN
             const address = order.shipping_address || 'No address specified';
 
             return (
-              <Card key={order.id} className="border-slate-200 dark:border-white/10 shadow-md bg-white dark:bg-slate-900 rounded-2xl overflow-hidden">
+              <Card key={order.id} className="border-white/20 shadow-md glass-card rounded-2xl overflow-hidden">
                 <CardContent className="p-4 space-y-3">
                   <div className="flex justify-between items-start">
                     <div>

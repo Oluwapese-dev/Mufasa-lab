@@ -53,7 +53,7 @@ export function HubScannerClient({ orders }: { orders: any[] }) {
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
       {/* Scanner Input Panel */}
-      <Card className="border-blue-500/30 shadow-xl bg-white/70 dark:bg-slate-900/70 backdrop-blur-md">
+      <Card className="border-blue-500/30 shadow-xl glass-card backdrop-blur-md">
         <CardHeader>
           <CardTitle className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <QrCode className="h-6 w-6 text-blue-500" /> Package & Waybill Scanner
@@ -68,7 +68,7 @@ export function HubScannerClient({ orders }: { orders: any[] }) {
                 placeholder="Scan barcode or type Order ID (e.g. 908a2cb)..." 
                 value={scanInput}
                 onChange={(e) => setScanInput(e.target.value)}
-                className="pl-10 h-12 text-base font-mono bg-white dark:bg-black/30 border-slate-200 dark:border-white/10 focus:ring-blue-500"
+                className="pl-10 h-12 text-base font-mono bg-white dark:bg-black/30 border-white/20 focus:ring-blue-500"
                 autoFocus
               />
             </div>
@@ -90,7 +90,7 @@ export function HubScannerClient({ orders }: { orders: any[] }) {
 
       {/* Scanned Package Result Card */}
       {activeOrder && (
-        <Card className="border-emerald-500/30 shadow-2xl bg-white dark:bg-slate-900 overflow-hidden animate-in zoom-in-95">
+        <Card className="border-emerald-500/30 shadow-2xl glass-card overflow-hidden animate-in zoom-in-95">
           <CardHeader className="bg-slate-50 dark:bg-slate-800/40 border-b border-slate-100 dark:border-white/5 pb-4">
             <div className="flex justify-between items-start">
               <div>

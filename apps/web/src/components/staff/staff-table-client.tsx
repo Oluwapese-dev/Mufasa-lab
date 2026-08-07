@@ -315,11 +315,11 @@ export function StaffTableClient({
               placeholder="Search staff by name, email, department..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 bg-white/60 dark:bg-slate-900/60 border-slate-200 dark:border-white/10 rounded-xl text-foreground"
+              className="pl-9 glass-card border-white/20 rounded-xl text-foreground"
             />
           </div>
           <Select value={roleFilter} onValueChange={(val) => setRoleFilter(val || 'ALL')}>
-            <SelectTrigger className="w-[180px] bg-white/60 dark:bg-slate-900/60 border-slate-200 dark:border-white/10 rounded-xl text-xs font-semibold">
+            <SelectTrigger className="w-[180px] glass-card border-white/20 rounded-xl text-xs font-semibold">
               <Filter className="h-3.5 w-3.5 mr-1 text-slate-400" />
               <SelectValue placeholder="All Roles" />
             </SelectTrigger>
@@ -372,7 +372,7 @@ export function StaffTableClient({
                   value={createFormData.full_name}
                   onChange={(e) => setCreateFormData({...createFormData, full_name: e.target.value})}
                   required
-                  className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm"
+                  className="bg-white/60 dark:bg-black/40 border-white/20 rounded-xl text-sm"
                 />
               </div>
 
@@ -384,7 +384,7 @@ export function StaffTableClient({
                   value={createFormData.email}
                   onChange={(e) => setCreateFormData({...createFormData, email: e.target.value})}
                   required
-                  className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm"
+                  className="bg-white/60 dark:bg-black/40 border-white/20 rounded-xl text-sm"
                 />
               </div>
             </div>
@@ -409,7 +409,7 @@ export function StaffTableClient({
                   onChange={(e) => setCreateFormData({...createFormData, password: e.target.value})}
                   required
                   minLength={6}
-                  className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm pr-10 font-mono"
+                  className="bg-white/60 dark:bg-black/40 border-white/20 rounded-xl text-sm pr-10 font-mono"
                 />
                 <button
                   type="button"
@@ -428,7 +428,7 @@ export function StaffTableClient({
                 value={createFormData.role} 
                 onValueChange={(val: any) => setCreateFormData({...createFormData, role: val || 'CALL_CENTER_AGENT'})}
               >
-                <SelectTrigger className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm font-semibold">
+                <SelectTrigger className="bg-white/60 dark:bg-black/40 border-white/20 rounded-xl text-sm font-semibold">
                   <SelectValue placeholder="Select staff role" />
                 </SelectTrigger>
                 <SelectContent className="bg-slate-900 border-white/20 shadow-2xl p-1.5 min-w-[320px]">
@@ -478,7 +478,7 @@ export function StaffTableClient({
                   placeholder="080XXXXXXXX"
                   value={createFormData.phone}
                   onChange={(e) => setCreateFormData({...createFormData, phone: e.target.value})}
-                  className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm"
+                  className="bg-white/60 dark:bg-black/40 border-white/20 rounded-xl text-sm"
                 />
               </div>
 
@@ -488,7 +488,7 @@ export function StaffTableClient({
                   placeholder="e.g. Sales, Logistics"
                   value={createFormData.department}
                   onChange={(e) => setCreateFormData({...createFormData, department: e.target.value})}
-                  className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm"
+                  className="bg-white/60 dark:bg-black/40 border-white/20 rounded-xl text-sm"
                 />
               </div>
             </div>
@@ -531,7 +531,7 @@ export function StaffTableClient({
           </DialogHeader>
 
           {createdCredential && (
-            <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 space-y-2.5 my-2">
+            <div className="p-4 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-white/20 space-y-2.5 my-2">
               <div className="flex justify-between items-center text-xs">
                 <span className="text-slate-500 font-semibold">Name:</span>
                 <span className="font-bold text-slate-900 dark:text-white">{createdCredential.full_name}</span>
@@ -546,7 +546,7 @@ export function StaffTableClient({
                   {createdCredential.role}
                 </Badge>
               </div>
-              <div className="flex justify-between items-center text-xs pt-1 border-t border-slate-200 dark:border-white/10">
+              <div className="flex justify-between items-center text-xs pt-1 border-t border-white/20">
                 <span className="text-slate-500 font-semibold">Password:</span>
                 <span className="font-mono font-bold text-purple-600 dark:text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded">
                   {createdCredential.password}
@@ -600,7 +600,7 @@ export function StaffTableClient({
                 value={editFormData.full_name}
                 onChange={(e) => setEditFormData({...editFormData, full_name: e.target.value})}
                 required
-                className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm"
+                className="bg-white/60 dark:bg-black/40 border-white/20 rounded-xl text-sm"
               />
             </div>
 
@@ -609,7 +609,7 @@ export function StaffTableClient({
               <Input 
                 value={editFormData.email}
                 disabled
-                className="bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-white/10 rounded-xl text-sm opacity-70"
+                className="bg-slate-100 dark:bg-slate-900 border-white/20 rounded-xl text-sm opacity-70"
               />
             </div>
 
@@ -619,7 +619,7 @@ export function StaffTableClient({
                 value={editFormData.role} 
                 onValueChange={(val: any) => setEditFormData({...editFormData, role: val || 'CALL_CENTER_AGENT'})}
               >
-                <SelectTrigger className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm font-semibold">
+                <SelectTrigger className="bg-white/60 dark:bg-black/40 border-white/20 rounded-xl text-sm font-semibold">
                   <SelectValue placeholder="Select role" />
                 </SelectTrigger>
                 <SelectContent className="bg-slate-900 border-white/20 shadow-2xl p-1.5 min-w-[320px]">
@@ -667,7 +667,7 @@ export function StaffTableClient({
                 <Input 
                   value={editFormData.phone}
                   onChange={(e) => setEditFormData({...editFormData, phone: e.target.value})}
-                  className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm"
+                  className="bg-white/60 dark:bg-black/40 border-white/20 rounded-xl text-sm"
                 />
               </div>
               <div className="space-y-1.5">
@@ -675,7 +675,7 @@ export function StaffTableClient({
                 <Input 
                   value={editFormData.department}
                   onChange={(e) => setEditFormData({...editFormData, department: e.target.value})}
-                  className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm"
+                  className="bg-white/60 dark:bg-black/40 border-white/20 rounded-xl text-sm"
                 />
               </div>
             </div>
@@ -688,7 +688,7 @@ export function StaffTableClient({
                 value={editFormData.new_password}
                 onChange={(e) => setEditFormData({...editFormData, new_password: e.target.value})}
                 minLength={6}
-                className="bg-white/60 dark:bg-black/40 border-slate-200 dark:border-white/10 rounded-xl text-sm"
+                className="bg-white/60 dark:bg-black/40 border-white/20 rounded-xl text-sm"
               />
             </div>
 
@@ -717,7 +717,7 @@ export function StaffTableClient({
       {/* 4. STAFF DIRECTORY CARDS */}
       <div className="space-y-3">
         {filteredStaff.length === 0 ? (
-          <div className="text-center py-12 rounded-2xl bg-white/20 dark:bg-slate-900/20 border border-white/10">
+          <div className="text-center py-12 rounded-2xl glass-card border border-white/10">
             <p className="text-sm font-semibold text-slate-500">No staff members match your filter criteria.</p>
           </div>
         ) : (
@@ -726,7 +726,7 @@ export function StaffTableClient({
             return (
               <div 
                 key={member.id} 
-                className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl bg-white/50 dark:bg-slate-900/40 border border-white/20 dark:border-white/5 hover:bg-white/80 dark:hover:bg-slate-900/70 transition-all shadow-sm gap-4"
+                className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl glass-card border border-white/20 dark:border-white/5 hover:bg-white/80 dark:hover:bg-slate-900/70 transition-all shadow-sm gap-4"
               >
                 <div className="flex items-start sm:items-center gap-3.5 min-w-0">
                   <div className="h-11 w-11 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-pink-500 flex items-center justify-center text-white font-extrabold shadow-md border border-white/20 shrink-0">
@@ -769,7 +769,7 @@ export function StaffTableClient({
                   <Button 
                     variant="outline" 
                     size="sm"
-                    className="h-9 px-3 rounded-xl border-slate-200 dark:border-white/10 hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-400 text-xs font-semibold flex items-center gap-1.5"
+                    className="h-9 px-3 rounded-xl border-white/20 hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-400 text-xs font-semibold flex items-center gap-1.5"
                     onClick={() => handleOpenEdit(member)}
                     disabled={isPending}
                   >

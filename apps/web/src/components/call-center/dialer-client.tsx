@@ -79,7 +79,7 @@ export function DialerClient({ pendingLeads, recentLogs }: { pendingLeads: any[]
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 font-sans">
       {/* 1. Interactive WebRTC Call Console */}
       <div className="lg:col-span-2 space-y-6">
-        <Card className="border-slate-200 dark:border-white/10 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl shadow-xl overflow-hidden">
+        <Card className="border-white/20 glass-card backdrop-blur-xl shadow-xl overflow-hidden">
           <CardHeader className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-6">
             <div className="flex justify-between items-center">
               <div>
@@ -100,7 +100,7 @@ export function DialerClient({ pendingLeads, recentLogs }: { pendingLeads: any[]
             {activeLead ? (
               <div className="space-y-6">
                 {/* Active Lead Header Banner */}
-                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-white/20 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                   <div>
                     <span className="text-[10px] font-bold font-mono tracking-wider uppercase text-blue-500">
                       CURRENT QUEUE LEAD #{currentLeadIndex + 1}
@@ -186,7 +186,7 @@ export function DialerClient({ pendingLeads, recentLogs }: { pendingLeads: any[]
                       onChange={e => setNotes(e.target.value)}
                       placeholder="Add customer feedback, delivery address verification notes, or callback instructions..."
                       rows={3}
-                      className="bg-white dark:bg-slate-950 border-slate-200 dark:border-white/10 text-xs"
+                      className="glass-card border-white/20 text-xs"
                     />
                   </div>
 
@@ -212,7 +212,7 @@ export function DialerClient({ pendingLeads, recentLogs }: { pendingLeads: any[]
 
       {/* 2. Recent Call Logs & Audio Playback Audit */}
       <div className="space-y-6">
-        <Card className="border-slate-200 dark:border-white/10 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl shadow-lg">
+        <Card className="border-white/20 glass-card backdrop-blur-xl shadow-lg">
           <CardHeader>
             <CardTitle className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Clock className="h-5 w-5 text-indigo-500" /> Recent Agent Call History

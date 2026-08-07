@@ -188,7 +188,7 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
           <Input 
             type="search" 
             placeholder="Search by name, SKU, or category..." 
-            className="pl-8 bg-white/40 dark:bg-slate-900/40 backdrop-blur-3xl border-white/60 dark:border-white/10 focus-visible:ring-blue-500/50 transition-all" 
+            className="pl-8 glass-card backdrop-blur-3xl border-white/60 dark:border-white/10 focus-visible:ring-blue-500/50 transition-all" 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -196,14 +196,14 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
       </div>
 
       {filteredProducts.length === 0 ? (
-        <div className="glass-panel p-12 text-center rounded-2xl border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-slate-900/60 shadow-xl">
+        <div className="glass-panel p-12 text-center rounded-2xl border border-white/20 glass-card shadow-xl">
           <Package className="h-12 w-12 text-slate-400 mx-auto mb-4 opacity-80" />
           <p className="text-slate-500 mt-2">No products found. Add a new product to get started.</p>
         </div>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredProducts.map((p: any) => (
-            <Card key={p.id} className="overflow-hidden border-slate-200 dark:border-white/10 shadow-lg hover:shadow-xl transition-all duration-300 bg-white dark:bg-slate-900 flex flex-col group relative">
+            <Card key={p.id} className="overflow-hidden border-white/20 shadow-lg hover:shadow-xl transition-all duration-300 glass-card flex flex-col group relative">
               <div className="aspect-video w-full bg-slate-100 dark:bg-slate-800 relative">
                 {p.image_url ? (
                   <img src={p.image_url} alt={p.name} className="h-full w-full object-cover" />
@@ -329,9 +329,9 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
                   onChange={e => setFormData({...formData, category: e.target.value})}
                   required
                 >
-                  <option value="" disabled className="text-black dark:text-white bg-white dark:bg-slate-900">Select a category</option>
+                  <option value="" disabled className="text-black dark:text-white glass-card">Select a category</option>
                   {categories.map(c => (
-                    <option key={c.name} value={c.name} className="text-black dark:text-white bg-white dark:bg-slate-900">{c.name}</option>
+                    <option key={c.name} value={c.name} className="text-black dark:text-white glass-card">{c.name}</option>
                   ))}
                 </select>
               </div>
@@ -346,9 +346,9 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
                   value={formData.type || ''} 
                   onChange={e => setFormData({...formData, type: e.target.value})}
                 >
-                  <option value="" disabled className="text-black dark:text-white bg-white dark:bg-slate-900">Select a type (optional)</option>
+                  <option value="" disabled className="text-black dark:text-white glass-card">Select a type (optional)</option>
                   {types.map(c => (
-                    <option key={c.name} value={c.name} className="text-black dark:text-white bg-white dark:bg-slate-900">{c.name}</option>
+                    <option key={c.name} value={c.name} className="text-black dark:text-white glass-card">{c.name}</option>
                   ))}
                 </select>
               </div>

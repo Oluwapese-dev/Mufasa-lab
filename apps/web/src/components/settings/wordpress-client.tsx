@@ -112,7 +112,7 @@ export function WordPressClient({ products }: { products: Product[] }) {
   return (
     <div className="space-y-6 max-w-4xl font-sans text-slate-900 dark:text-white">
       {/* Simple Custom Tab Bar */}
-      <div className="flex border-b border-slate-200 dark:border-white/10 pb-px">
+      <div className="flex border-b border-white/20 pb-px">
         <button
           onClick={() => setActiveTab('iframe')}
           className={`px-4 py-2.5 text-sm font-bold border-b-2 transition-all duration-200 ${
@@ -139,7 +139,7 @@ export function WordPressClient({ products }: { products: Product[] }) {
       {activeTab === 'iframe' && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Builder Controls */}
-          <Card className="glass-panel border-white/20 md:col-span-1 shadow-md bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl">
+          <Card className="glass-panel border-white/20 md:col-span-1 shadow-md glass-card backdrop-blur-xl">
             <CardHeader className="pb-3">
               <CardTitle className="text-xs uppercase tracking-wider font-mono font-bold text-slate-500 dark:text-slate-400">Embed Config</CardTitle>
             </CardHeader>
@@ -153,7 +153,7 @@ export function WordPressClient({ products }: { products: Product[] }) {
                     const prod = products.find(p => p.id === e.target.value);
                     setCustomPrice(prod ? prod.sale_price.toString() : "");
                   }}
-                  className="w-full mt-1.5 p-2.5 rounded-lg bg-white/40 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  className="w-full mt-1.5 p-2.5 rounded-lg glass-card border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
                 >
                   {products.map((p) => (
                     <option key={p.id} value={p.id} className="dark:bg-slate-900">{p.name}</option>
@@ -168,17 +168,17 @@ export function WordPressClient({ products }: { products: Product[] }) {
                   placeholder={selectedProduct?.sale_price.toString() || "0"}
                   value={customPrice}
                   onChange={(e) => setCustomPrice(e.target.value)}
-                  className="w-full mt-1.5 p-2.5 rounded-lg bg-white/40 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  className="w-full mt-1.5 p-2.5 rounded-lg glass-card border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
                 />
               </div>
 
-              <div className="border-t border-slate-200 dark:border-white/10 pt-3">
+              <div className="border-t border-white/20 pt-3">
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Discount Plan / Tiers</label>
                   <select
                     value={discountType}
                     onChange={(e) => setDiscountType(e.target.value as 'flat' | 'percent')}
-                    className="p-1 rounded bg-white/40 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 text-[10px] text-slate-900 dark:text-white font-bold"
+                    className="p-1 rounded glass-card border border-slate-200 dark:border-slate-800 text-[10px] text-slate-900 dark:text-white font-bold"
                   >
                     <option value="percent">% Percent</option>
                     <option value="flat">₦ Flat</option>
@@ -198,7 +198,7 @@ export function WordPressClient({ products }: { products: Product[] }) {
                           className="w-full bg-transparent border-none text-xs focus:outline-none font-semibold text-slate-800 dark:text-white"
                         />
                       </div>
-                      <div className="flex-1 border-l border-slate-200 dark:border-white/10 pl-2">
+                      <div className="flex-1 border-l border-white/20 pl-2">
                         <span className="text-[9px] text-slate-500 uppercase tracking-wider block font-bold">
                           {discountType === 'percent' ? 'Discount %' : 'Discount ₦'}
                         </span>
@@ -230,14 +230,14 @@ export function WordPressClient({ products }: { products: Product[] }) {
                 </button>
               </div>
 
-              <div className="border-t border-slate-200 dark:border-white/10 pt-3">
+              <div className="border-t border-white/20 pt-3">
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Thank You / Redirect URL</label>
                 <input
                   type="url"
                   placeholder="https://mysite.com/thank-you"
                   value={redirectUrl}
                   onChange={(e) => setRedirectUrl(e.target.value)}
-                  className="w-full mt-1.5 p-2.5 rounded-lg bg-white/40 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  className="w-full mt-1.5 p-2.5 rounded-lg glass-card border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
                 />
                 <p className="text-[10px] text-slate-400 mt-1">If blank, standard inline "Order Confirmed" screen is displayed.</p>
               </div>
@@ -246,7 +246,7 @@ export function WordPressClient({ products }: { products: Product[] }) {
 
           {/* Generated Code & Instructions */}
           <div className="md:col-span-2 space-y-6">
-            <Card className="glass-panel border-white/20 shadow-md bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl">
+            <Card className="glass-panel border-white/20 shadow-md glass-card backdrop-blur-xl">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-bold flex items-center gap-2">
                   <Code className="h-4 w-4 text-blue-500" /> HTML Iframe Snippet
@@ -272,7 +272,7 @@ export function WordPressClient({ products }: { products: Product[] }) {
               </CardContent>
             </Card>
 
-            <Card className="glass-panel border-white/20 shadow-md bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl">
+            <Card className="glass-panel border-white/20 shadow-md glass-card backdrop-blur-xl">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-bold flex items-center gap-2">
                   <Globe className="h-4 w-4 text-purple-500" /> WordPress Setup Guide
@@ -305,7 +305,7 @@ export function WordPressClient({ products }: { products: Product[] }) {
       {activeTab === 'webhook' && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Endpoint Details */}
-          <Card className="glass-panel border-white/20 md:col-span-1 shadow-md bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl">
+          <Card className="glass-panel border-white/20 md:col-span-1 shadow-md glass-card backdrop-blur-xl">
             <CardHeader className="pb-3">
               <CardTitle className="text-xs uppercase tracking-wider font-mono font-bold text-slate-400">API Endpoint</CardTitle>
             </CardHeader>
@@ -337,7 +337,7 @@ export function WordPressClient({ products }: { products: Product[] }) {
 
           {/* Mapping parameters & instructions */}
           <div className="md:col-span-2 space-y-6">
-            <Card className="glass-panel border-white/20 shadow-md bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl">
+            <Card className="glass-panel border-white/20 shadow-md glass-card backdrop-blur-xl">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-bold flex items-center gap-2">
                   <Link className="h-4 w-4 text-emerald-500" /> Elementor Form Field Mapping
@@ -347,10 +347,10 @@ export function WordPressClient({ products }: { products: Product[] }) {
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-0">
-                <div className="border-t border-slate-200 dark:border-white/10">
+                <div className="border-t border-white/20">
                   <table className="w-full text-xs text-left">
                     <thead>
-                      <tr className="bg-slate-100/40 dark:bg-slate-900/40 border-b border-slate-200 dark:border-white/10">
+                      <tr className="bg-slate-100/40 dark:bg-slate-900/40 border-b border-white/20">
                         <th className="p-3 font-bold">Elementor Field ID</th>
                         <th className="p-3 font-bold">Type</th>
                         <th className="p-3 font-bold">Description</th>

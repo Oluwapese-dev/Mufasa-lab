@@ -77,7 +77,7 @@ export function InventoryTableClient({ products, movements }: { products: any[],
           <Input 
             type="search" 
             placeholder="Search inventory..." 
-            className="pl-8 bg-white/40 dark:bg-slate-900/40 backdrop-blur-3xl border-white/60 dark:border-white/10 focus-visible:ring-blue-500/50 transition-all" 
+            className="pl-8 glass-card backdrop-blur-3xl border-white/60 dark:border-white/10 focus-visible:ring-blue-500/50 transition-all" 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -87,7 +87,7 @@ export function InventoryTableClient({ products, movements }: { products: any[],
       <div className="glass-panel overflow-x-auto">
         <Table>
           <TableHeader className="bg-slate-100/50 dark:bg-slate-800/30">
-            <TableRow className="border-b border-slate-200 dark:border-white/10 hover:bg-transparent">
+            <TableRow className="border-b border-white/20 hover:bg-transparent">
               <TableHead className="w-[100px] text-slate-600 dark:text-slate-300">SKU</TableHead>
               <TableHead className="text-slate-600 dark:text-slate-300">Product</TableHead>
               <TableHead className="text-right text-slate-600 dark:text-slate-300">Stock Level</TableHead>
@@ -148,7 +148,7 @@ export function InventoryTableClient({ products, movements }: { products: any[],
                   value={formData.product_id} 
                   onChange={e => setFormData({...formData, product_id: e.target.value})} 
                 >
-                  {products.map(p => <option key={p.id} value={p.id} className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">{p.name} ({p.sku})</option>)}
+                  {products.map(p => <option key={p.id} value={p.id} className="text-slate-900 dark:text-white glass-card">{p.name} ({p.sku})</option>)}
                 </select>
               </div>
               <div className="space-y-2">
@@ -158,9 +158,9 @@ export function InventoryTableClient({ products, movements }: { products: any[],
                   value={formData.type} 
                   onChange={e => setFormData({...formData, type: e.target.value})} 
                 >
-                  <option value="INBOUND" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Inbound</option>
-                  <option value="OUTBOUND" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Outbound</option>
-                  <option value="ADJUSTMENT" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Adjustment</option>
+                  <option value="INBOUND" className="text-slate-900 dark:text-white glass-card">Inbound</option>
+                  <option value="OUTBOUND" className="text-slate-900 dark:text-white glass-card">Outbound</option>
+                  <option value="ADJUSTMENT" className="text-slate-900 dark:text-white glass-card">Adjustment</option>
                 </select>
               </div>
               <div className="space-y-2">

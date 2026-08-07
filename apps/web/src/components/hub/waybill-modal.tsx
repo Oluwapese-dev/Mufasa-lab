@@ -41,7 +41,7 @@ export function WaybillModal({ order, hubName, onClose }: { order: any; hubName?
         }
       `}</style>
 
-      <div className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-white/10 overflow-hidden my-8 animate-in zoom-in-95">
+      <div className="w-full max-w-2xl glass-card rounded-3xl shadow-2xl border border-white/20 overflow-hidden my-8 animate-in zoom-in-95">
         {/* Modal Header */}
         <div className="p-4 bg-slate-900 text-white flex justify-between items-center no-print">
           <div className="flex items-center gap-2 font-bold text-sm">

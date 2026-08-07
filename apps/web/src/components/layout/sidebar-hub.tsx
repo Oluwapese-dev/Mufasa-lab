@@ -43,7 +43,7 @@ export function SidebarHub({
   return (
     <div className="flex h-full font-sans transition-all duration-300">
       {/* 1. PRIMARY NARROW ICON RAIL */}
-      <div className="w-20 flex flex-col items-center py-4 bg-slate-100/90 dark:bg-slate-950/90 backdrop-blur-3xl border-r border-slate-200 dark:border-white/10 shrink-0 z-20 shadow-xl">
+      <div className="w-20 flex flex-col items-center py-4 bg-slate-100/90 dark:bg-slate-950/90 backdrop-blur-3xl border-r border-white/20 shrink-0 z-20 shadow-xl">
         <div className="h-12 w-12 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 flex items-center justify-center text-xl font-bold text-white shadow-lg shadow-blue-500/25 border border-white/20 mb-6 shrink-0">
           HUB
         </div>
@@ -64,8 +64,8 @@ export function SidebarHub({
       </div>
 
       {/* 2. SECONDARY SUB-MENU */}
-      <div className="w-64 flex flex-col h-full bg-white/85 dark:bg-slate-900/80 backdrop-blur-3xl border-r border-slate-200 dark:border-white/10 shrink-0 shadow-2xl">
-        <div className="p-5 border-b border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-950/40">
+      <div className="w-64 flex flex-col h-full glass-card backdrop-blur-3xl border-r border-white/20 shrink-0 shadow-2xl">
+        <div className="p-5 border-b border-white/20 bg-slate-50/50 dark:bg-slate-950/40">
           <h3 className="text-[11px] font-mono font-bold tracking-widest uppercase text-blue-500 dark:text-blue-400">
             REGIONAL HUB
           </h3>
@@ -102,7 +102,7 @@ export function SidebarHub({
           })}
         </div>
 
-        <div className="p-4 border-t border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-slate-950/60 flex items-center gap-3">
+        <div className="p-4 border-t border-white/20 bg-slate-50/80 dark:bg-slate-950/60 flex items-center gap-3">
           <div className="relative shrink-0">
             <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-slate-600 to-slate-800 flex items-center justify-center text-white font-bold text-xs shadow-md border border-white/20 uppercase">
               {profileName.charAt(0)}

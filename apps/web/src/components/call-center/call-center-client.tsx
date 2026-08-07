@@ -209,7 +209,7 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
       {/* ALERT MODAL */}
       {alertState.isOpen && (
         <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <Card className={`w-full max-w-sm bg-white dark:bg-slate-900 shadow-2xl animate-in zoom-in-95 border ${alertState.type === 'error' ? 'border-rose-500/20' : 'border-emerald-500/20'}`}>
+          <Card className={`w-full max-w-sm glass-card shadow-2xl animate-in zoom-in-95 border ${alertState.type === 'error' ? 'border-rose-500/20' : 'border-emerald-500/20'}`}>
             <div className="p-5 text-center">
               <div className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 ${alertState.type === 'error' ? 'bg-rose-500/10' : 'bg-emerald-500/10'}`}>
                 {alertState.type === 'error' ? (
@@ -256,13 +256,13 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
           placeholder="Search leads by customer name, phone, or order ID..." 
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-9 bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10"
+          className="pl-9 glass-card border-white/20"
         />
       </div>
 
       {/* Queue Grid */}
       {filteredOrders.length === 0 ? (
-        <div className="glass-panel p-12 text-center rounded-2xl border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-slate-900/60 shadow-xl">
+        <div className="glass-panel p-12 text-center rounded-2xl border border-white/20 glass-card shadow-xl">
           <CheckCircle className="h-16 w-16 text-emerald-500 mx-auto mb-4 opacity-80" />
           <h3 className="text-2xl font-bold text-slate-800 dark:text-white">All Clear!</h3>
           <p className="text-slate-500 mt-2">No pending leads matching your search criteria.</p>
@@ -278,7 +278,7 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
             const items = order.order_items || [];
 
             return (
-              <Card key={order.id} className="overflow-hidden border-slate-200 dark:border-white/10 shadow-lg hover:shadow-xl transition-all duration-300 bg-white dark:bg-slate-900 flex flex-col justify-between">
+              <Card key={order.id} className="overflow-hidden border-white/20 shadow-lg hover:shadow-xl transition-all duration-300 glass-card flex flex-col justify-between">
                 <CardHeader className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-white/5 pb-4">
                   <div className="flex justify-between items-start">
                     <div>

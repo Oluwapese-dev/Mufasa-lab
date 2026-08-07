@@ -112,7 +112,7 @@ export function SegmentsClient({ customers }: { customers: any[] }) {
           onClick={() => setSelectedSegment('INACTIVE')}
           className={`cursor-pointer transition-all ${
             selectedSegment === 'INACTIVE' ? 'ring-2 ring-slate-500 scale-105 shadow-xl' : 'opacity-80 hover:opacity-100'
-          } bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-white/10`}
+          } bg-slate-50 dark:bg-slate-900 border-white/20`}
         >
           <CardHeader className="pb-2">
             <CardTitle className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider flex items-center justify-between">
@@ -158,7 +158,7 @@ export function SegmentsClient({ customers }: { customers: any[] }) {
               value={broadcastMessage}
               onChange={e => setBroadcastMessage(e.target.value)}
               rows={3}
-              className="bg-white dark:bg-slate-950 border-emerald-500/30 text-xs font-mono"
+              className="glass-card border-emerald-500/30 text-xs font-mono"
             />
             <p className="text-[11px] text-slate-500">Available variables: <code className="bg-slate-200 dark:bg-slate-800 px-1 rounded text-slate-700 dark:text-slate-300">{"{first_name}"}</code></p>
           </div>

@@ -50,7 +50,7 @@ export default async function EmbedFormPage({
 
   return (
     <div className="min-h-screen bg-transparent p-2 sm:p-4 flex items-center justify-center font-sans">
-      <Card id="mufasa-card-container" className="w-full max-w-md bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-slate-200 dark:border-white/10 shadow-2xl">
+      <Card id="mufasa-card-container" className="w-full max-w-md glass-card backdrop-blur-xl border-white/20 shadow-2xl">
         <CardHeader className="pb-4 border-b border-slate-100 dark:border-white/5 mb-4">
           <CardTitle className="text-xl text-center text-slate-800 dark:text-white">Place Your Order</CardTitle>
           <p className="text-xs text-center text-slate-500 dark:text-slate-400 mt-1">
