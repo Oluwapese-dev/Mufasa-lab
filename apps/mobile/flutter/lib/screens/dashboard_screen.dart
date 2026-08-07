@@ -43,9 +43,32 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 16),
-                const Text(
-                  'KPI Overview',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'KPI Overview',
+                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                    ),
+                    Consumer(
+                      builder: (context, ref, _) {
+                        final currentFilter = ref.watch(analyticsFilterProvider);
+                        return DropdownButton<String>(
+                          value: currentFilter,
+                          dropdownColor: Theme.of(context).cardColor,
+                          underline: const SizedBox(),
+                          items: ['7 Days', '14 Days', '1 Month', '6 Months', '1 Year', 'Overall']
+                              .map((f) => DropdownMenuItem(value: f, child: Text(f, style: const TextStyle(color: Colors.white))))
+                              .toList(),
+                          onChanged: (val) {
+                            if (val != null) {
+                              ref.read(analyticsFilterProvider.notifier).setFilter(val);
+                            }
+                          },
+                        );
+                      },
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16),
                 Consumer(
@@ -80,7 +103,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               ],
                             ),
                             const SizedBox(height: 32),
-                            const Text('Earnings Trend (Last 7 Days)', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                            Consumer(
+                              builder: (context, ref, _) {
+                                final filter = ref.watch(analyticsFilterProvider);
+                                return Text('Earnings Trend ($filter)', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold));
+                              },
+                            ),
                             const SizedBox(height: 16),
                             GlassContainer(
                               padding: const EdgeInsets.all(16),

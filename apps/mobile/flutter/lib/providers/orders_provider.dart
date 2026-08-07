@@ -53,14 +53,52 @@ final ordersProvider = StreamProvider<List<Order>>((ref) async* {
   }
 });
 
+class AnalyticsFilterNotifier extends Notifier<String> {
+  @override
+  String build() => '7 Days';
+
+  void setFilter(String filter) {
+    state = filter;
+  }
+}
+
+final analyticsFilterProvider = NotifierProvider<AnalyticsFilterNotifier, String>(() {
+  return AnalyticsFilterNotifier();
+});
+
+final filteredOrdersProvider = Provider<List<Order>>((ref) {
+  final allOrders = ref.watch(ordersProvider).value ?? [];
+  final filter = ref.watch(analyticsFilterProvider);
+  
+  final now = DateTime.now();
+  DateTime? cutoff;
+  
+  switch (filter) {
+    case '7 Days': cutoff = now.subtract(const Duration(days: 7)); break;
+    case '14 Days': cutoff = now.subtract(const Duration(days: 14)); break;
+    case '1 Month': cutoff = DateTime(now.year, now.month - 1, now.day); break;
+    case '6 Months': cutoff = DateTime(now.year, now.month - 6, now.day); break;
+    case '1 Year': cutoff = DateTime(now.year - 1, now.month, now.day); break;
+    case 'Overall': cutoff = null; break;
+    default: cutoff = now.subtract(const Duration(days: 7));
+  }
+  
+  if (cutoff == null) return allOrders;
+  
+  return allOrders.where((o) {
+    if (o.createdAt == null) return false;
+    return o.createdAt!.isAfter(cutoff!);
+  }).toList();
+});
+
 // Derived provider for Dashboard KPIs
 final totalOrdersProvider = Provider<int>((ref) {
-  final orders = ref.watch(ordersProvider).value ?? [];
+  final orders = ref.watch(filteredOrdersProvider);
   return orders.length;
 });
 
 final totalRevenueProvider = Provider<double>((ref) {
-  final orders = ref.watch(ordersProvider).value ?? [];
+  final orders = ref.watch(filteredOrdersProvider);
   return orders.fold(0.0, (sum, order) {
     if (order.status != 'CANCELLED') {
       return sum + (order.totalAmount ?? 0);
@@ -70,36 +108,41 @@ final totalRevenueProvider = Provider<double>((ref) {
 });
 
 final pendingOrdersProvider = Provider<int>((ref) {
-  final orders = ref.watch(ordersProvider).value ?? [];
+  final orders = ref.watch(filteredOrdersProvider);
   return orders.where((o) => o.status == 'NEW' || o.status == 'PENDING').length;
 });
 
 final dailyRevenueProvider = Provider<Map<DateTime, double>>((ref) {
-  final orders = ref.watch(ordersProvider).value ?? [];
-  final Map<DateTime, double> revenueByDay = {};
+  final orders = ref.watch(filteredOrdersProvider);
+  final filter = ref.watch(analyticsFilterProvider);
+  final Map<DateTime, double> revenueByTime = {};
   
-  // Initialize last 7 days with 0
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  for (int i = 6; i >= 0; i--) {
-    final day = today.subtract(Duration(days: i));
-    revenueByDay[day] = 0.0;
-  }
+  final isMonthly = filter == '6 Months' || filter == '1 Year' || filter == 'Overall';
 
   for (final order in orders) {
     if (order.status == 'DELIVERED' && order.createdAt != null) {
       final orderDate = order.createdAt!.toLocal();
-      final orderDay = DateTime(orderDate.year, orderDate.month, orderDate.day);
-      if (revenueByDay.containsKey(orderDay)) {
-        revenueByDay[orderDay] = (revenueByDay[orderDay] ?? 0) + (order.totalAmount ?? 0);
+      DateTime groupKey;
+      if (isMonthly) {
+        groupKey = DateTime(orderDate.year, orderDate.month, 1);
+      } else {
+        groupKey = DateTime(orderDate.year, orderDate.month, orderDate.day);
       }
+      
+      revenueByTime[groupKey] = (revenueByTime[groupKey] ?? 0) + (order.totalAmount ?? 0);
     }
   }
-  return revenueByDay;
+
+  // If there are no orders, provide at least one point to avoid empty charts
+  if (revenueByTime.isEmpty) {
+    revenueByTime[DateTime.now()] = 0.0;
+  }
+
+  return revenueByTime;
 });
 
 final orderStatusDistributionProvider = Provider<Map<String, int>>((ref) {
-  final orders = ref.watch(ordersProvider).value ?? [];
+  final orders = ref.watch(filteredOrdersProvider);
   final Map<String, int> distribution = {
     'NEW': 0,
     'PENDING': 0,
