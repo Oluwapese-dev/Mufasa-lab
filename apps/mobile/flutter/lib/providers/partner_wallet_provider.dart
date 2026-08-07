@@ -135,8 +135,18 @@ final partnerWalletSummaryProvider = StreamProvider<WalletSummary>((ref) {
   fetchAndYield();
 
   // Listen to both tables inline
-  final ordersSub = client.from('orders').stream(primaryKey: ['id']).listen((_) => fetchAndYield());
-  final remittanceSub = client.from('remittance_batches').stream(primaryKey: ['id']).listen((_) => fetchAndYield());
+  final ordersSub = client.from('orders').stream(primaryKey: ['id']).listen(
+    (_) => fetchAndYield(),
+    onError: (err) {
+      print('Orders wallet stream error: $err');
+    },
+  );
+  final remittanceSub = client.from('remittance_batches').stream(primaryKey: ['id']).listen(
+    (_) => fetchAndYield(),
+    onError: (err) {
+      print('Remittance wallet stream error: $err');
+    },
+  );
 
   ref.onDispose(() {
     ordersSub.cancel();

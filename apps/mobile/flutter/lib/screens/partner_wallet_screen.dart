@@ -10,7 +10,7 @@ class PartnerWalletScreen extends ConsumerWidget {
   const PartnerWalletScreen({super.key});
 
   void _showRemitDialog(BuildContext context, WidgetRef ref, double netPayable) {
-    final amountController = TextEditingController(text: netPayable.toStringAsFixed(0));
+    final amountController = TextEditingController(text: netPayable > 0 ? netPayable.toStringAsFixed(0) : '1000');
     final refController = TextEditingController();
 
     showDialog(
@@ -122,7 +122,7 @@ class PartnerWalletScreen extends ConsumerWidget {
                                   SizedBox(
                                     width: double.infinity,
                                     child: ElevatedButton.icon(
-                                      onPressed: summary.netPayable > 0 ? () => _showRemitDialog(context, ref, summary.netPayable) : null,
+                                      onPressed: () => _showRemitDialog(context, ref, summary.netPayable),
                                       icon: const Icon(Icons.payment, color: Colors.white),
                                       label: const Text('Log Remittance', style: TextStyle()),
                                       style: ElevatedButton.styleFrom(backgroundColor: Colors.green, padding: const EdgeInsets.symmetric(vertical: 12)),
