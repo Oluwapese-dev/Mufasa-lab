@@ -72,7 +72,7 @@ class PartnerDeliveriesScreen extends ConsumerWidget {
                         final filterChips = Wrap(
                           spacing: 8.0,
                           runSpacing: 8.0,
-                          children: ['All', 'Pending', 'Accepted', 'In Transit', 'Completed'].map((filter) {
+                          children: ['All', 'Pending', 'Accepted', 'In Transit', 'Completed', 'Pending Remit', 'In Batch', 'Remitted'].map((filter) {
                             final isSelected = statusFilter == filter;
                             return ChoiceChip(
                               label: Text(filter, style: TextStyle(color: isSelected ? Colors.white : Colors.white70)),
@@ -109,26 +109,7 @@ class PartnerDeliveriesScreen extends ConsumerWidget {
                             children: [
                               searchField,
                               const SizedBox(height: 12),
-                              SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Row(
-                                  children: ['All', 'Pending', 'Accepted', 'In Transit', 'Completed'].map((filter) {
-                                    final isSelected = statusFilter == filter;
-                                    return Padding(
-                                      padding: const EdgeInsets.only(right: 8.0),
-                                      child: ChoiceChip(
-                                        label: Text(filter, style: TextStyle(color: isSelected ? Colors.white : Colors.white70)),
-                                        selected: isSelected,
-                                        selectedColor: Colors.green,
-                                        backgroundColor: Colors.white10,
-                                        onSelected: (val) {
-                                          if (val) ref.read(_statusFilterProvider.notifier).update(filter);
-                                        },
-                                      ),
-                                    );
-                                  }).toList(),
-                                ),
-                              ),
+                              filterChips,
                             ],
                           );
                         }
@@ -147,6 +128,9 @@ class PartnerDeliveriesScreen extends ConsumerWidget {
                         if (statusFilter == 'Accepted' && order.status != 'ACCEPTED_BY_PARTNER') return false;
                         if (statusFilter == 'In Transit' && order.status != 'OUT_FOR_DELIVERY') return false;
                         if (statusFilter == 'Completed' && order.status != 'DELIVERED' && order.status != 'FAILED_DELIVERY') return false;
+                        if (statusFilter == 'Pending Remit' && (order.status != 'DELIVERED' || order.remittanceStatus != 'PENDING')) return false;
+                        if (statusFilter == 'In Batch' && (order.status != 'DELIVERED' || order.remittanceStatus != 'IN_BATCH')) return false;
+                        if (statusFilter == 'Remitted' && (order.status != 'DELIVERED' || order.remittanceStatus != 'REMITTED')) return false;
                       }
 
                       // Apply Search Query
@@ -452,10 +436,45 @@ class _DeliveryCard extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('Order #${order.id.substring(0, 8).toUpperCase()}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(color: statusColor.withOpacity(0.2), borderRadius: BorderRadius.circular(12), border: Border.all(color: statusColor)),
-                    child: Text(order.status ?? 'UNKNOWN', style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.bold)),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(color: statusColor.withOpacity(0.2), borderRadius: BorderRadius.circular(12), border: Border.all(color: statusColor)),
+                        child: Text(order.status ?? 'UNKNOWN', style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.bold)),
+                      ),
+                      if (order.status == 'DELIVERED' && order.remittanceStatus != null) ...[
+                        const SizedBox(height: 4),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: order.remittanceStatus == 'REMITTED' ? Colors.green.withOpacity(0.2) : (order.remittanceStatus == 'IN_BATCH' ? Colors.blue.withOpacity(0.2) : Colors.orange.withOpacity(0.2)),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: order.remittanceStatus == 'REMITTED' ? Colors.green : (order.remittanceStatus == 'IN_BATCH' ? Colors.blue : Colors.orange)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                order.remittanceStatus == 'REMITTED' ? Icons.check_circle : (order.remittanceStatus == 'IN_BATCH' ? Icons.lock : Icons.pending),
+                                color: order.remittanceStatus == 'REMITTED' ? Colors.green : (order.remittanceStatus == 'IN_BATCH' ? Colors.blue : Colors.orange),
+                                size: 10,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                order.remittanceStatus == 'REMITTED' ? 'Remitted' : (order.remittanceStatus == 'IN_BATCH' ? 'In Batch' : 'Pending Remit'),
+                                style: TextStyle(
+                                  color: order.remittanceStatus == 'REMITTED' ? Colors.green : (order.remittanceStatus == 'IN_BATCH' ? Colors.blue : Colors.orange),
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ],
               ),

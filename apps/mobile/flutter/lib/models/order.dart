@@ -15,6 +15,8 @@ class Order {
   final String? assignedPartnerName;
   final String? riderName;
   final double? deliveryFee;
+  final String? remittanceStatus;
+  final String? remittanceBatchId;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final Customer? customer;
@@ -34,6 +36,8 @@ class Order {
     this.assignedPartnerName,
     this.riderName,
     this.deliveryFee,
+    this.remittanceStatus,
+    this.remittanceBatchId,
     this.createdAt,
     this.updatedAt,
     this.customer,
@@ -55,6 +59,8 @@ class Order {
       assignedPartnerName: json['logistics_partners'] != null ? json['logistics_partners']['company_name'] : null,
       riderName: json['riders'] != null ? json['riders']['name'] : null,
       deliveryFee: json['delivery_fee']?.toDouble(),
+      remittanceStatus: json['remittance_status'],
+      remittanceBatchId: json['remittance_batch_id'],
       createdAt: json['created_at'] != null ? DateTime.parse(json['created_at']) : null,
       updatedAt: json['updated_at'] != null ? DateTime.parse(json['updated_at']) : null,
       customer: json['customers'] != null ? Customer.fromJson(json['customers']) : null,
