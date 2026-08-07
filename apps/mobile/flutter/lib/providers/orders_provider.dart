@@ -17,10 +17,7 @@ final ordersProvider = StreamProvider<List<Order>>((ref) async* {
     if (!authProfile.isAllAccess) {
       if (authProfile.role == 'CALL_CENTER_AGENT') {
         if (authProfile.callRepId != null) {
-          query = query.eq('assigned_call_rep_id', authProfile.callRepId!);
-        } else {
-          // Return nothing if agent has no call rep profile
-          query = query.eq('id', '00000000-0000-0000-0000-000000000000');
+          query = query.or('assigned_call_rep_id.eq.${authProfile.callRepId!},assigned_call_rep_id.is.null');
         }
       } else if (authProfile.logisticsPartnerId != null) {
         query = query.eq('assigned_partner_id', authProfile.logisticsPartnerId!);

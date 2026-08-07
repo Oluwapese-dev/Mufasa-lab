@@ -49,30 +49,24 @@ final partnerRemittancesProvider = StreamProvider<List<PartnerRemittance>>((ref)
 
   Future<List<PartnerRemittance>> fetch() async {
     final authProfile = await ref.read(authProfileProvider.future);
-    String? partnerId = authProfile.logisticsPartnerId;
+    final isPartnerOnly = (authProfile.role == 'LOGISTICS_PARTNER' || authProfile.role == 'HUB_MANAGER') && !authProfile.isAllAccess;
+    final partnerId = authProfile.logisticsPartnerId;
 
-    if (partnerId == null) {
-      final user = client.auth.currentUser;
-      if (user != null) {
-        final partnerRes = await client
-            .from('logistics_partners')
-            .select('id')
-            .eq('auth_user_id', user.id)
-            .maybeSingle();
-        partnerId = partnerRes?['id'] as String?;
-      }
+    final PostgrestTransformBuilder<List<Map<String, dynamic>>> orderedQuery;
+    if (isPartnerOnly && partnerId != null) {
+      orderedQuery = client
+          .from('remittance_batches')
+          .select()
+          .eq('partner_id', partnerId)
+          .order('created_at', ascending: false);
+    } else {
+      orderedQuery = client
+          .from('remittance_batches')
+          .select()
+          .order('created_at', ascending: false);
     }
 
-    var query = client
-        .from('remittance_batches')
-        .select()
-        .order('created_at', ascending: false);
-
-    if (partnerId != null) {
-      query = query.eq('partner_id', partnerId);
-    }
-
-    final response = await query;
+    final response = await orderedQuery;
     return (response as List).map((json) => PartnerRemittance.fromJson(json)).toList();
   }
 
@@ -100,19 +94,8 @@ final partnerWalletSummaryProvider = StreamProvider<WalletSummary>((ref) {
   Future<void> fetchAndYield() async {
     try {
       final authProfile = await ref.read(authProfileProvider.future);
-      String? partnerId = authProfile.logisticsPartnerId;
-
-      if (partnerId == null) {
-        final user = client.auth.currentUser;
-        if (user != null) {
-          final partnerRes = await client
-              .from('logistics_partners')
-              .select('id')
-              .eq('auth_user_id', user.id)
-              .maybeSingle();
-          partnerId = partnerRes?['id'] as String?;
-        }
-      }
+      final isPartnerOnly = (authProfile.role == 'LOGISTICS_PARTNER' || authProfile.role == 'HUB_MANAGER') && !authProfile.isAllAccess;
+      final partnerId = authProfile.logisticsPartnerId;
 
       // Calculate unremitted DELIVERED orders
       var unremittedQuery = client
@@ -121,7 +104,7 @@ final partnerWalletSummaryProvider = StreamProvider<WalletSummary>((ref) {
           .eq('status', 'DELIVERED')
           .isFilter('remittance_batch_id', null);
 
-      if (partnerId != null) {
+      if (isPartnerOnly && partnerId != null) {
         unremittedQuery = unremittedQuery.eq('assigned_partner_id', partnerId);
       }
 
@@ -142,7 +125,7 @@ final partnerWalletSummaryProvider = StreamProvider<WalletSummary>((ref) {
           .select('total_amount')
           .eq('status', 'APPROVED');
 
-      if (partnerId != null) {
+      if (isPartnerOnly && partnerId != null) {
         remittedBatchesQuery = remittedBatchesQuery.eq('partner_id', partnerId);
       }
 
@@ -197,7 +180,7 @@ class RemittanceNotifier extends Notifier<bool> {
     try {
       final authProfile = await ref.read(authProfileProvider.future);
       final partnerId = authProfile.logisticsPartnerId;
-      if (partnerId == null) throw Exception("Not a partner");
+      if (partnerId == null) throw Exception("Partner hub not found for current user");
 
       // 1. Create the batch
       final batchRes = await Supabase.instance.client.from('remittance_batches').insert({

@@ -37,29 +37,16 @@ final partnerInventoryProvider = StreamProvider<List<PartnerInventoryItem>>((ref
 
   Future<List<PartnerInventoryItem>> fetch() async {
     final authProfile = await ref.read(authProfileProvider.future);
-    String? partnerId = authProfile.logisticsPartnerId;
-
-    // Fallback: if logistics_partner_id not in staff_profiles,
-    // look up directly in logistics_partners by auth_user_id
-    if (partnerId == null) {
-      final user = client.auth.currentUser;
-      if (user != null) {
-        final partnerRes = await client
-            .from('logistics_partners')
-            .select('id')
-            .eq('auth_user_id', user.id)
-            .maybeSingle();
-        partnerId = partnerRes?['id'] as String?;
-      }
-    }
+    final isPartnerOnly = (authProfile.role == 'LOGISTICS_PARTNER' || authProfile.role == 'HUB_MANAGER') && !authProfile.isAllAccess;
+    final partnerId = authProfile.logisticsPartnerId;
 
     var query = client
         .from('partner_inventory')
         .select('id, product_id, logistics_partner_id, stock_quantity, products(name), logistics_partners(company_name)');
 
-    // If partner is logged in, filter to their hub.
+    // If partner is logged in and not an admin, filter to their hub.
     // If admin or internal staff, fetch all partner hubs!
-    if (partnerId != null) {
+    if (isPartnerOnly && partnerId != null) {
       query = query.eq('logistics_partner_id', partnerId);
     }
 
@@ -93,22 +80,9 @@ class RestockRequestNotifier extends Notifier<bool> {
     try {
       final client = Supabase.instance.client;
       final authProfile = await ref.read(authProfileProvider.future);
-      String? partnerId = authProfile.logisticsPartnerId;
+      final partnerId = authProfile.logisticsPartnerId;
 
-      // Fallback: look up logistics_partners directly if not in staff_profiles
-      if (partnerId == null) {
-        final user = client.auth.currentUser;
-        if (user != null) {
-          final partnerRes = await client
-              .from('logistics_partners')
-              .select('id')
-              .eq('auth_user_id', user.id)
-              .maybeSingle();
-          partnerId = partnerRes?['id'] as String?;
-        }
-      }
-
-      if (partnerId == null) throw Exception("Not a partner");
+      if (partnerId == null) throw Exception("Partner hub not found for current user");
 
       await client.from('stock_requests').insert({
         'partner_id': partnerId,
@@ -122,7 +96,7 @@ class RestockRequestNotifier extends Notifier<bool> {
         'entity': 'Partner $partnerId',
         'description': 'Requested $quantity units of product $productId',
         'user_email': client.auth.currentUser?.email ?? 'System',
-        'role': 'PARTNER',
+        'role': authProfile.role ?? 'PARTNER',
       });
       
     } catch (e) {
