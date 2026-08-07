@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,7 +14,22 @@ final staffManagementProvider = AsyncNotifierProvider<StaffManagementNotifier, L
 class StaffManagementNotifier extends AsyncNotifier<List<StaffProfile>> {
   @override
   Future<List<StaffProfile>> build() async {
-    ref.watch(staffProfilesRealtimeProvider);
+    final client = Supabase.instance.client;
+
+    final subscription = client
+        .from('staff_profiles')
+        .stream(primaryKey: ['id'])
+        .listen((_) async {
+          try {
+            final freshData = await _fetchStaff();
+            state = AsyncData(freshData);
+          } catch (_) {}
+        });
+
+    ref.onDispose(() {
+      subscription.cancel();
+    });
+
     return _fetchStaff();
   }
 
