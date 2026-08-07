@@ -32,12 +32,6 @@ class DashboardAppBar extends ConsumerWidget implements PreferredSizeWidget {
           actions: [
             if (actions != null) ...actions!,
             IconButton(
-              icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-              onPressed: () {
-                ref.read(themeProvider.notifier).toggle();
-              },
-            ),
-            IconButton(
               icon: Badge(
                 isLabelVisible: notifications.isNotEmpty,
                 label: Text(notifications.length.toString()),

@@ -92,21 +92,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         child: SafeArea(
           child: Stack(
             children: [
-              Positioned(
-                top: 16,
-                right: 16,
-                child: GlassContainer(
-                  padding: const EdgeInsets.all(8),
-                  borderRadius: BorderRadius.circular(30),
-                  child: IconButton(
-                    icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-                    color: isDark ? Colors.yellow : Colors.indigo,
-                    onPressed: () {
-                      ref.read(themeProvider.notifier).toggle();
-                    },
-                  ),
-                ),
-              ),
               Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24.0),

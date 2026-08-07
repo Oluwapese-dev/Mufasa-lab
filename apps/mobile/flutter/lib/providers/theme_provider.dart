@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,14 +11,10 @@ final themeProvider = NotifierProvider<ThemeNotifier, ThemeMode>(() {
 class ThemeNotifier extends Notifier<ThemeMode> {
   @override
   ThemeMode build() {
-    final prefs = ref.watch(sharedPrefsProvider);
-    final isDark = prefs.getBool('isDark') ?? true; // Default to dark mode
-    return isDark ? ThemeMode.dark : ThemeMode.light;
+    return ThemeMode.dark;
   }
 
   void toggle() {
-    final prefs = ref.read(sharedPrefsProvider);
-    state = state == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
-    prefs.setBool('isDark', state == ThemeMode.dark);
+    // Light mode removed globally. No-op.
   }
 }

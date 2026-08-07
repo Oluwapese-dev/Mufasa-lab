@@ -23,8 +23,6 @@ class GlassContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final defaultRadius = borderRadius ?? BorderRadius.circular(24);
 
     Widget content = Container(
@@ -34,43 +32,37 @@ class GlassContainer extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: defaultRadius,
         border: Border.all(
-          color: isDark ? Colors.white.withOpacity(0.15) : Colors.black.withOpacity(0.15),
-          width: 1.5,
+          color: Colors.white.withOpacity(0.12), // Premium thin white border
+          width: 1.0,
         ),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            isDark ? Colors.white.withOpacity(0.1) : Colors.white.withOpacity(0.9),
-            isDark ? Colors.white.withOpacity(0.05) : Colors.white.withOpacity(0.6),
+            Colors.white.withOpacity(0.06), // Very subtle white reflection
+            Colors.white.withOpacity(0.02),
           ],
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.2 : 0.08),
-            blurRadius: 20,
-            spreadRadius: 0,
-            offset: const Offset(0, 8),
+            color: Colors.black.withOpacity(0.4), // Premium deep shadow
+            blurRadius: 24,
+            spreadRadius: -4,
+            offset: const Offset(0, 12),
           ),
         ],
       ),
       child: ClipRRect(
         borderRadius: defaultRadius,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: Padding(
-            padding: padding,
-            child: child,
-          ),
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20), // Higher premium blur
+          child: Padding(padding: padding, child: child),
         ),
       ),
     );
 
     if (onTap != null) {
-      return GestureDetector(
-        onTap: onTap,
-        child: content,
-      );
+      return GestureDetector(onTap: onTap, child: content);
     }
 
     return content;
