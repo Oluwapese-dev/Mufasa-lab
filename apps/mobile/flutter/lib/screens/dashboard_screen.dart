@@ -136,7 +136,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669), size: 28),
+          Icon(icon, ), size: 28),
           const Spacer(),
           Text(
             value,

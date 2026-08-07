@@ -59,7 +59,6 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                     Row(
                       children: [
                         Icon(Icons.inventory_2_rounded, 
-                             color: isDark ? Colors.blueAccent : Colors.blue.shade700, 
                              size: 28),
                         const SizedBox(width: 12),
                         Text(
@@ -264,13 +263,13 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Icon(Icons.add_rounded, color: Colors.white),
+                                      const Icon(Icons.add_rounded, ),
                                       if (!isMobile) ...[
                                         const SizedBox(width: 8),
                                         const Text(
                                           'Add Product',
                                           style: TextStyle(
-                                            color: Colors.white,
+                                            
                                             fontWeight: FontWeight.bold,
                                           ),
                                         ),
@@ -510,7 +509,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                                               onPressed: () async {
                                                 try {
                                                   await ref.read(adminStockRequestActionProvider.notifier).updateRequestStatus(req.id, 'REJECTED');
-                                                  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Request Rejected', style: TextStyle(color: Colors.white)), backgroundColor: Colors.red));
+                                                  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Request Rejected', ), backgroundColor: Colors.red));
                                                 } catch(e) {
                                                   if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
                                                 }
@@ -525,13 +524,13 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                                                     req.id, 'APPROVED',
                                                     partnerId: req.partnerId, productId: req.productId, quantity: req.quantity,
                                                   );
-                                                  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Request Approved! Stock transferred.', style: TextStyle(color: Colors.white)), backgroundColor: Colors.green));
+                                                  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Request Approved! Stock transferred.', ), backgroundColor: Colors.green));
                                                 } catch(e) {
                                                   if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
                                                 }
                                               },
                                               style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-                                              child: const Text('Approve & Transfer', style: TextStyle(color: Colors.white)),
+                                              child: const Text('Approve & Transfer', ),
                                             ),
                                           ],
                                         )
@@ -677,8 +676,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
             children: [
               Icon(
                 icon, 
-                color: isSelected 
-                    ? (isDark ? Colors.blueAccent : Colors.blue.shade700) 
+                ) 
                     : (isDark ? Colors.white54 : Colors.black54),
                 size: 20,
               ),
@@ -686,9 +684,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
               Expanded(
                 child: Text(
                   title,
-                  style: TextStyle(
-                    color: isSelected 
-                        ? (isDark ? Colors.white : Colors.blue.shade800)
+                  
                         : (isDark ? Colors.white70 : Colors.black87),
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     fontSize: 15,
@@ -733,17 +729,14 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
             children: [
               Icon(
                 icon, 
-                color: isSelected 
-                    ? (isDark ? Colors.blueAccent : Colors.blue.shade700) 
+                ) 
                     : (isDark ? Colors.white54 : Colors.black54),
                 size: 16,
               ),
               const SizedBox(width: 6),
               Text(
                 title,
-                style: TextStyle(
-                  color: isSelected 
-                      ? (isDark ? Colors.white : Colors.blue.shade800)
+                
                       : (isDark ? Colors.white70 : Colors.black87),
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   fontSize: 13,
@@ -789,16 +782,13 @@ class _HubItemCardState extends ConsumerState<_HubItemCard> {
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: widget.isDark ? Colors.white : Colors.black87,
-                ),
+                  ),
               ),
               const SizedBox(height: 8),
               Text(
                 'Are you sure you want to archive "${widget.product.name}"? It will no longer appear in your active inventory.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: widget.isDark ? Colors.white70 : Colors.black54,
-                ),
+                
               ),
               const SizedBox(height: 24),
               Row(
@@ -806,7 +796,7 @@ class _HubItemCardState extends ConsumerState<_HubItemCard> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: Text('Cancel', style: TextStyle(color: widget.isDark ? Colors.white54 : Colors.black54)),
+                    child: Text('Cancel', ),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
@@ -869,7 +859,7 @@ class _HubItemCardState extends ConsumerState<_HubItemCard> {
                       if (widget.product.sku != null)
                         Text(
                           'SKU: ${widget.product.sku}', 
-                          style: TextStyle(color: widget.isDark ? Colors.white54 : Colors.black54, fontSize: 12),
+                          style: TextStyle(fontSize: 12),
                         ),
                       const SizedBox(width: 8),
                       Theme(
@@ -877,7 +867,7 @@ class _HubItemCardState extends ConsumerState<_HubItemCard> {
                           cardColor: widget.isDark ? const Color(0xFF1E1E1E) : Colors.white,
                         ),
                         child: PopupMenuButton<String>(
-                          icon: Icon(Icons.more_vert, color: widget.isDark ? Colors.white54 : Colors.black54, size: 20),
+                          icon: Icon(Icons.more_vert, size: 20),
                           padding: EdgeInsets.zero,
                           onSelected: (value) {
                             if (value == 'edit') {
@@ -894,9 +884,9 @@ class _HubItemCardState extends ConsumerState<_HubItemCard> {
                               value: 'edit',
                               child: Row(
                                 children: [
-                                  Icon(Icons.edit, color: widget.isDark ? Colors.white : Colors.black87, size: 18),
+                                  Icon(Icons.edit, size: 18),
                                   const SizedBox(width: 8),
-                                  Text('Edit', style: TextStyle(color: widget.isDark ? Colors.white : Colors.black87)),
+                                  Text('Edit', ),
                                 ],
                               ),
                             ),
@@ -927,7 +917,7 @@ class _HubItemCardState extends ConsumerState<_HubItemCard> {
                         child: Image.network(
                           widget.product.imageUrl!,
                           fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) => Icon(Icons.broken_image, size: 40, color: widget.isDark ? Colors.white24 : Colors.black26),
+                          errorBuilder: (context, error, stackTrace) => Icon(Icons.broken_image, size: 40, ),
                         ),
                       ),
                     ),
@@ -942,8 +932,7 @@ class _HubItemCardState extends ConsumerState<_HubItemCard> {
                 style: TextStyle(
                   fontSize: widget.isMobile ? 18 : 20, 
                   fontWeight: FontWeight.w800,
-                  color: widget.isDark ? Colors.white : Colors.black87,
-                )
+                  )
               ),
               SizedBox(height: widget.isMobile ? 8 : 16),
               Row(
@@ -953,13 +942,13 @@ class _HubItemCardState extends ConsumerState<_HubItemCard> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('HUB STOCK', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1, color: widget.isDark ? Colors.white54 : Colors.black54)),
+                      Text('HUB STOCK', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1, )),
                       Text(
                         '${widget.product.stockQuantity}', 
                         style: TextStyle(
                           fontSize: widget.isMobile ? 24 : 32, 
                           fontWeight: FontWeight.w900,
-                          color: isLowStock ? Colors.redAccent : (widget.isDark ? Colors.white : Colors.black87),
+                          ),
                         ),
                       ),
                     ],
@@ -1068,7 +1057,7 @@ class _PartnerItemCardState extends State<_PartnerItemCard> {
                         'SKU: ${widget.product.sku}', 
                         textAlign: TextAlign.right,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: widget.isDark ? Colors.white54 : Colors.black54, fontSize: 12),
+                        style: TextStyle(fontSize: 12),
                       ),
                     ),
                 ],
@@ -1083,7 +1072,7 @@ class _PartnerItemCardState extends State<_PartnerItemCard> {
                         child: Image.network(
                           widget.product.imageUrl!,
                           fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) => Icon(Icons.broken_image, size: 40, color: widget.isDark ? Colors.white24 : Colors.black26),
+                          errorBuilder: (context, error, stackTrace) => Icon(Icons.broken_image, size: 40, ),
                         ),
                       ),
                     ),
@@ -1098,8 +1087,7 @@ class _PartnerItemCardState extends State<_PartnerItemCard> {
                 style: TextStyle(
                   fontSize: widget.isMobile ? 18 : 20, 
                   fontWeight: FontWeight.w800,
-                  color: widget.isDark ? Colors.white : Colors.black87,
-                )
+                  )
               ),
               SizedBox(height: widget.isMobile ? 8 : 16),
                   Row(
@@ -1109,13 +1097,13 @@ class _PartnerItemCardState extends State<_PartnerItemCard> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('PARTNER STOCK', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1, color: widget.isDark ? Colors.white54 : Colors.black54)),
+                          Text('PARTNER STOCK', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1, )),
                           Text(
                             '${widget.inventory.stockQuantity}', 
                             style: TextStyle(
                               fontSize: widget.isMobile ? 24 : 32, 
                               fontWeight: FontWeight.w900,
-                              color: isLowStock ? Colors.orange : (widget.isDark ? Colors.white : Colors.black87),
+                              ),
                             ),
                           ),
                         ],

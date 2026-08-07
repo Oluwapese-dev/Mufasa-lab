@@ -7,7 +7,8 @@ import 'ffi_stub.dart' if (dart.library.io) 'ffi_desktop.dart';
 import '../models/product.dart';
 
 class LocalDatabaseService {
-  static final LocalDatabaseService _instance = LocalDatabaseService._internal();
+  static final LocalDatabaseService _instance =
+      LocalDatabaseService._internal();
   factory LocalDatabaseService() => _instance;
   LocalDatabaseService._internal();
 
@@ -22,9 +23,9 @@ class LocalDatabaseService {
   Future<Database> _initDb() async {
     if (kIsWeb) {
       databaseFactory = databaseFactoryFfiWeb;
-    } else if (defaultTargetPlatform == TargetPlatform.windows || 
-               defaultTargetPlatform == TargetPlatform.linux || 
-               defaultTargetPlatform == TargetPlatform.macOS) {
+    } else if (defaultTargetPlatform == TargetPlatform.windows ||
+        defaultTargetPlatform == TargetPlatform.linux ||
+        defaultTargetPlatform == TargetPlatform.macOS) {
       sqfliteFfiInit();
       databaseFactory = databaseFactoryFfi;
     }
@@ -77,32 +78,31 @@ class LocalDatabaseService {
     final db = await database;
     Batch batch = db.batch();
     for (var product in products) {
-      batch.insert(
-        'products',
-        {
-          'id': product.id,
-          'sku': product.sku,
-          'name': product.name,
-          'description': product.description,
-          'category': product.category,
-          'cost_price': product.costPrice,
-          'sale_price': product.salePrice,
-          'stock_quantity': product.stockQuantity,
-          'is_active': (product.isActive ?? true) ? 1 : 0,
-          'type': product.type,
-          'content_quantity': product.contentQuantity,
-          'image_url': product.imageUrl,
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      batch.insert('products', {
+        'id': product.id,
+        'sku': product.sku,
+        'name': product.name,
+        'description': product.description,
+        'category': product.category,
+        'cost_price': product.costPrice,
+        'sale_price': product.salePrice,
+        'stock_quantity': product.stockQuantity,
+        'is_active': (product.isActive ?? true) ? 1 : 0,
+        'type': product.type,
+        'content_quantity': product.contentQuantity,
+        'image_url': product.imageUrl,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
     }
     await batch.commit(noResult: true);
   }
 
   Future<List<Product>> getCachedProducts() async {
     final db = await database;
-    final List<Map<String, dynamic>> maps = await db.query('products', orderBy: 'name');
-    
+    final List<Map<String, dynamic>> maps = await db.query(
+      'products',
+      orderBy: 'name',
+    );
+
     return List.generate(maps.length, (i) {
       return Product(
         id: maps[i]['id'],
@@ -133,17 +133,17 @@ class LocalDatabaseService {
 
   // --- Offline Queue ---
 
-  Future<void> queueAction(String actionType, Map<String, dynamic> payload) async {
+  Future<void> queueAction(
+    String actionType,
+    Map<String, dynamic> payload,
+  ) async {
     final db = await database;
-    await db.insert(
-      'offline_queue',
-      {
-        'action_type': actionType,
-        'payload': jsonEncode(payload),
-        'status': 'pending',
-        'created_at': DateTime.now().toIso8601String(),
-      },
-    );
+    await db.insert('offline_queue', {
+      'action_type': actionType,
+      'payload': jsonEncode(payload),
+      'status': 'pending',
+      'created_at': DateTime.now().toIso8601String(),
+    });
   }
 
   Future<List<Map<String, dynamic>>> getPendingActions() async {
@@ -158,13 +158,9 @@ class LocalDatabaseService {
 
   Future<void> markActionCompleted(int id) async {
     final db = await database;
-    await db.delete(
-      'offline_queue',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    await db.delete('offline_queue', where: 'id = ?', whereArgs: [id]);
   }
-  
+
   Future<void> markActionFailed(int id) async {
     final db = await database;
     await db.update(

@@ -28,18 +28,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       );
       ref.invalidate(authProfileProvider);
       final authProfile = await ref.read(authProfileProvider.future);
-      bool isInternal = authProfile.role != 'PARTNER_USER' && authProfile.role != 'HUB_MANAGER' && authProfile.logisticsPartnerId == null;
+      bool isInternal =
+          authProfile.role != 'PARTNER_USER' &&
+          authProfile.role != 'HUB_MANAGER' &&
+          authProfile.logisticsPartnerId == null;
 
       if (!mounted) return;
-      
+
       if (isInternal) {
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
             pageBuilder: (_, __, ___) => const DashboardScreen(),
-            transitionsBuilder: (_, animation, __, child) => FadeTransition(
-              opacity: animation,
-              child: child,
-            ),
+            transitionsBuilder:
+                (_, animation, __, child) =>
+                    FadeTransition(opacity: animation, child: child),
             transitionDuration: const Duration(milliseconds: 500),
           ),
         );
@@ -54,7 +56,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Unexpected error occurred'), backgroundColor: Colors.red),
+        const SnackBar(
+          content: Text('Unexpected error occurred'),
+          backgroundColor: Colors.red,
+        ),
       );
     } finally {
       if (mounted) {
@@ -85,7 +90,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             fit: BoxFit.cover,
             colorFilter: ColorFilter.mode(
               const Color(0xFF10B981).withOpacity(isDark ? 0.4 : 0.8),
-              BlendMode.color, 
+              BlendMode.color,
             ),
           ),
         ),
@@ -115,7 +120,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Image.asset(
-                          isDark ? 'assets/logo_white.png' : 'assets/logo_green.png',
+                          isDark
+                              ? 'assets/logo_white.png'
+                              : 'assets/logo_green.png',
                           height: 160,
                         ),
                         const SizedBox(height: 24),
@@ -131,7 +138,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         Text(
                           'Sign in to your staff account',
                           style: TextStyle(
-                            color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.7),
+                            color: Theme.of(
+                              context,
+                            ).textTheme.bodyMedium?.color?.withOpacity(0.7),
                           ),
                         ),
                         const SizedBox(height: 32),
@@ -151,7 +160,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             prefixIcon: const Icon(Icons.lock_outline),
                             suffixIcon: IconButton(
                               icon: Icon(
-                                _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                                _obscurePassword
+                                    ? Icons.visibility_off
+                                    : Icons.visibility,
                               ),
                               onPressed: () {
                                 setState(() {
@@ -167,16 +178,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           width: double.infinity,
                           child: ElevatedButton(
                             onPressed: _isLoading ? null : _signIn,
-                            child: _isLoading
-                                ? const SizedBox(
-                                    height: 20,
-                                    width: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : const Text('Sign In'),
+                            child:
+                                _isLoading
+                                    ? const SizedBox(
+                                      height: 20,
+                                      width: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                    : const Text('Sign In'),
                           ),
                         ),
                       ],

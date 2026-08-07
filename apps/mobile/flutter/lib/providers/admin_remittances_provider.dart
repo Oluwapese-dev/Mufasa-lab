@@ -25,7 +25,10 @@ class AdminRemittanceBatch {
     return AdminRemittanceBatch(
       id: json['id'],
       partnerId: json['partner_id'],
-      partnerName: json['logistics_partners'] != null ? json['logistics_partners']['company_name'] ?? 'Unknown' : 'Unknown',
+      partnerName:
+          json['logistics_partners'] != null
+              ? json['logistics_partners']['company_name'] ?? 'Unknown'
+              : 'Unknown',
       batchReference: json['batch_reference'],
       totalAmount: double.parse(json['total_amount'].toString()),
       status: json['status'],
@@ -34,13 +37,17 @@ class AdminRemittanceBatch {
   }
 }
 
-final adminRemittancesProvider = FutureProvider<List<AdminRemittanceBatch>>((ref) async {
+final adminRemittancesProvider = FutureProvider<List<AdminRemittanceBatch>>((
+  ref,
+) async {
   final response = await Supabase.instance.client
       .from('remittance_batches')
       .select('*, logistics_partners(company_name)')
       .order('created_at', ascending: false);
 
-  return (response as List).map((json) => AdminRemittanceBatch.fromJson(json)).toList();
+  return (response as List)
+      .map((json) => AdminRemittanceBatch.fromJson(json))
+      .toList();
 });
 
 class AdminRemittanceActionNotifier extends Notifier<bool> {
@@ -73,4 +80,7 @@ class AdminRemittanceActionNotifier extends Notifier<bool> {
   }
 }
 
-final adminRemittanceActionProvider = NotifierProvider<AdminRemittanceActionNotifier, bool>(AdminRemittanceActionNotifier.new);
+final adminRemittanceActionProvider =
+    NotifierProvider<AdminRemittanceActionNotifier, bool>(
+      AdminRemittanceActionNotifier.new,
+    );

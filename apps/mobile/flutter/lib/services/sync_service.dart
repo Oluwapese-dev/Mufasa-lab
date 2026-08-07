@@ -12,8 +12,11 @@ class SyncService {
   bool _isSyncing = false;
 
   void initialize() {
-    Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> results) {
-      if (results.contains(ConnectivityResult.mobile) || results.contains(ConnectivityResult.wifi)) {
+    Connectivity().onConnectivityChanged.listen((
+      List<ConnectivityResult> results,
+    ) {
+      if (results.contains(ConnectivityResult.mobile) ||
+          results.contains(ConnectivityResult.wifi)) {
         _syncPendingActions();
       }
     });
@@ -21,7 +24,8 @@ class SyncService {
 
   Future<bool> hasInternet() async {
     final results = await Connectivity().checkConnectivity();
-    return results.contains(ConnectivityResult.mobile) || results.contains(ConnectivityResult.wifi);
+    return results.contains(ConnectivityResult.mobile) ||
+        results.contains(ConnectivityResult.wifi);
   }
 
   Future<void> _syncPendingActions() async {
@@ -50,26 +54,28 @@ class SyncService {
             final quantity = payload['quantity'];
             final notes = payload['notes'];
 
-            final productRes = await client
-                .from('products')
-                .select('stock_quantity')
-                .eq('id', productId)
-                .single();
-                
+            final productRes =
+                await client
+                    .from('products')
+                    .select('stock_quantity')
+                    .eq('id', productId)
+                    .single();
+
             final hubStock = productRes['stock_quantity'] as int;
-            final newStock = adjustType == 'IN' ? hubStock + quantity : hubStock - quantity;
+            final newStock =
+                adjustType == 'IN' ? hubStock + quantity : hubStock - quantity;
 
             await client
                 .from('products')
                 .update({'stock_quantity': newStock})
                 .eq('id', productId);
-                
+
             await client.from('inventory_movements').insert({
               'product_id': productId,
               'type': adjustType,
               'quantity': quantity,
               'location': 'HUB',
-              'reference': notes ?? 'Offline Sync Adjustment'
+              'reference': notes ?? 'Offline Sync Adjustment',
             });
           }
 

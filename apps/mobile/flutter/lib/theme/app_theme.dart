@@ -20,9 +20,9 @@ class AppTheme {
       scaffoldBackgroundColor: darkBackground,
       fontFamily: 'Roboto',
       textTheme: const TextTheme(
-        bodyLarge: TextStyle(color: Colors.white),
-        bodyMedium: TextStyle(color: Colors.white70),
-        titleLarge: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        bodyLarge: TextStyle(),
+        bodyMedium: TextStyle(),
+        titleLarge: TextStyle(fontWeight: FontWeight.bold),
       ),
       iconTheme: const IconThemeData(color: Colors.white),
       inputDecorationTheme: InputDecorationTheme(
@@ -30,21 +30,15 @@ class AppTheme {
         fillColor: Colors.white.withOpacity(0.05),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(
-            color: Colors.white.withOpacity(0.1),
-          ),
+          borderSide: BorderSide(color: Colors.white.withOpacity(0.1)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(
-            color: Colors.white.withOpacity(0.1),
-          ),
+          borderSide: BorderSide(color: Colors.white.withOpacity(0.1)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
-            color: primaryGreen,
-          ),
+          borderSide: const BorderSide(color: primaryGreen),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -57,10 +51,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -97,9 +88,9 @@ class AppTheme {
       scaffoldBackgroundColor: lightBackground,
       fontFamily: 'Roboto',
       textTheme: const TextTheme(
-        bodyLarge: TextStyle(color: Colors.black87),
-        bodyMedium: TextStyle(color: Colors.black54),
-        titleLarge: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+        bodyLarge: TextStyle(),
+        bodyMedium: TextStyle(),
+        titleLarge: TextStyle(fontWeight: FontWeight.bold),
       ),
       iconTheme: const IconThemeData(color: Colors.black87),
       inputDecorationTheme: InputDecorationTheme(
@@ -107,21 +98,15 @@ class AppTheme {
         fillColor: Colors.black.withOpacity(0.02),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(
-            color: Colors.black.withOpacity(0.1),
-          ),
+          borderSide: BorderSide(color: Colors.black.withOpacity(0.1)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(
-            color: Colors.black.withOpacity(0.1),
-          ),
+          borderSide: BorderSide(color: Colors.black.withOpacity(0.1)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
-            color: primaryGreen,
-          ),
+          borderSide: const BorderSide(color: primaryGreen),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -134,10 +119,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(

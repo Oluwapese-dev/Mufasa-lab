@@ -62,8 +62,8 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                         
                         decoration: InputDecoration(
                           hintText: 'Search by ID or customer...',
-                          hintStyle: TextStyle(color: isDark ? Colors.white.withOpacity(0.5) : Colors.black.withOpacity(0.5)),
-                          prefixIcon: Icon(Icons.search_rounded, color: isDark ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6)),
+                          hintStyle: TextStyle()),
+                          prefixIcon: Icon(Icons.search_rounded, )),
                           filled: true,
                           fillColor: Colors.white.withOpacity(0.1),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -82,7 +82,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                           child: DropdownButton<String>(
                             value: _scheduleFilter,
                             dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                            icon: Icon(Icons.calendar_today_rounded, color: isDark ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6), size: 20),
+                            icon: Icon(Icons.calendar_today_rounded, ), size: 20),
                             isExpanded: true,
                             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                             onChanged: (String? newValue) {
@@ -141,9 +141,9 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.check_circle_outline_rounded, size: 64, color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
+                            Icon(Icons.check_circle_outline_rounded, size: 64, )),
                             const SizedBox(height: 16),
-                            Text('No orders found', style: TextStyle(color: isDark ? Colors.white.withOpacity(0.8) : Colors.black.withOpacity(0.8), fontSize: 20, fontWeight: FontWeight.bold)),
+                            Text('No orders found',  fontSize: 20, fontWeight: FontWeight.bold)),
                           ],
                         ),
                       );
@@ -224,7 +224,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                       children: [
                         Text(name, style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, )),
                         const SizedBox(height: 2),
-                        Text('Order #${order.id.substring(0, 8)}', style: TextStyle(fontSize: 11, fontFamily: 'monospace', color: isDark ? Colors.white.withOpacity(0.45) : Colors.black.withOpacity(0.45))),
+                        Text('Order #${order.id.substring(0, 8)}', style: TextStyle(fontSize: 11, fontFamily: 'monospace', ))),
                         if (order.scheduledDate != null) ...[
                           const SizedBox(height: 6),
                           Container(
@@ -298,7 +298,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                             children: [
                               Text(formattedWhatsapp, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF10B981))),
                               const SizedBox(width: 6),
-                              Text('(WhatsApp)', style: TextStyle(fontSize: 11, color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4))),
+                              Text('(WhatsApp)', style: TextStyle(fontSize: 11, ))),
                             ],
                           ),
                         ),
@@ -363,7 +363,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text('${item.quantity}x ${item.productName ?? 'Product'}', style: TextStyle(fontSize: 12, color: isDark ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6))),
+                                Text('${item.quantity}x ${item.productName ?? 'Product'}', style: TextStyle(fontSize: 12, ))),
                                 Text('₦${NumberFormat('#,###').format(item.price ?? 0)}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, )),
                               ],
                             ),
@@ -384,7 +384,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.support_agent_rounded, size: 16, color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
+                        Icon(Icons.support_agent_rounded, size: 16, )),
                         const SizedBox(width: 8),
                         Text('Assigned Rep: ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, )),
                         Expanded(
@@ -394,8 +394,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                               fontSize: 12,
                               fontWeight: order.callRepName != null ? FontWeight.w600 : FontWeight.normal,
                               fontStyle: order.callRepName != null ? FontStyle.normal : FontStyle.italic,
-                              color: order.callRepName != null 
-                                  ? (isDark ? Colors.white : Colors.black) 
+                              ) 
                                   : (isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
                             ),
                           ),
@@ -406,9 +405,9 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
 
                   // Date
                   Row(children: [
-                    Icon(Icons.calendar_today_rounded, size: 13, color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
+                    Icon(Icons.calendar_today_rounded, size: 13, )),
                     const SizedBox(width: 6),
-                    Text(dateStr, style: TextStyle(fontSize: 12, color: isDark ? Colors.white.withOpacity(0.5) : Colors.black.withOpacity(0.5))),
+                    Text(dateStr, style: TextStyle(fontSize: 12, ))),
                   ]),
                   const SizedBox(height: 10),
 
@@ -424,7 +423,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Total Amount:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: isDark ? Colors.white.withOpacity(0.7) : Colors.black.withOpacity(0.7))),
+                        Text('Total Amount:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, ))),
                         Text('₦${NumberFormat('#,###').format(order.totalAmount ?? 0)}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF10B981))),
                       ],
                     ),
@@ -492,12 +491,12 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                                 if (_isLoading)
                                   const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                                 else
-                                  const Icon(Icons.check_circle_rounded, size: 14, color: Colors.white),
+                                  const Icon(Icons.check_circle_rounded, size: 14, ),
                                 const SizedBox(width: 4),
                                 const Flexible(
                                   child: Text(
                                     'Confirm',
-                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, ),
                                     overflow: TextOverflow.ellipsis,
                                     maxLines: 1,
                                   ),
@@ -531,14 +530,14 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
+          Icon(icon, size: 16, )),
           const SizedBox(width: 8),
           Expanded(child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, )),
               const SizedBox(height: 2),
-              Text(value, style: TextStyle(fontSize: 12, color: isDark ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6), height: 1.4)),
+              Text(value, style: TextStyle(fontSize: 12, ), height: 1.4)),
             ],
           )),
         ],
@@ -707,7 +706,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                 
                 decoration: InputDecoration(
                   hintText: 'e.g. Customer changed mind, unreachable...',
-                  hintStyle: TextStyle(color: isDark ? Colors.white.withOpacity(0.3) : Colors.black.withOpacity(0.3)),
+                  hintStyle: TextStyle()),
                   filled: true,
                   fillColor: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.08),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -722,7 +721,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white.withOpacity(0.2))),
-                        child: const Center(child: Text('Close', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600))),
+                        child: const Center(child: Text('Close', style: TextStyle( fontWeight: FontWeight.w600))),
                       ),
                     ),
                   ),
@@ -750,7 +749,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         decoration: BoxDecoration(color: Colors.redAccent, borderRadius: BorderRadius.circular(10)),
-                        child: const Center(child: Text('Confirm Cancel', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+                        child: const Center(child: Text('Confirm Cancel', style: TextStyle( fontWeight: FontWeight.bold))),
                       ),
                     ),
                   ),
@@ -828,7 +827,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                   
                   decoration: InputDecoration(
                     hintText: 'e.g. Call back after 2pm...',
-                    hintStyle: TextStyle(color: Colors.white.withOpacity(0.3)),
+                    hintStyle: TextStyle(.withOpacity(0.3)),
                     filled: true,
                     fillColor: Colors.white.withOpacity(0.08),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -843,7 +842,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white.withOpacity(0.2))),
-                          child: const Center(child: Text('Close', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600))),
+                          child: const Center(child: Text('Close', style: TextStyle( fontWeight: FontWeight.w600))),
                         ),
                       ),
                     ),
@@ -871,7 +870,7 @@ class _ScheduledOrdersScreenState extends ConsumerState<ScheduledOrdersScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(color: const Color(0xFF3B82F6), borderRadius: BorderRadius.circular(10)),
-                          child: const Center(child: Text('Save Schedule', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+                          child: const Center(child: Text('Save Schedule', style: TextStyle( fontWeight: FontWeight.bold))),
                         ),
                       ),
                     ),

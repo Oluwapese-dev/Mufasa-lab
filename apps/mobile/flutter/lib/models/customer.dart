@@ -48,7 +48,10 @@ class Customer {
       lifetimeValue: json['lifetime_value']?.toDouble(),
       ltv: json['ltv']?.toDouble(),
       lastOrderDate: json['last_order_date'],
-      createdAt: json['created_at'] != null ? DateTime.parse(json['created_at']) : null,
+      createdAt:
+          json['created_at'] != null
+              ? DateTime.parse(json['created_at'])
+              : null,
     );
   }
 }

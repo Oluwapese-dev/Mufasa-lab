@@ -10,7 +10,7 @@ class AuthGuard extends ConsumerWidget {
   final bool adminOnly;
 
   const AuthGuard({
-    super.key, 
+    super.key,
     required this.child,
     this.internalOnly = false,
     this.adminOnly = false,
@@ -21,29 +21,36 @@ class AuthGuard extends ConsumerWidget {
     if (Supabase.instance.client.auth.currentSession == null) {
       return const LoginScreen();
     }
-    
+
     if (!internalOnly && !adminOnly) {
-       return child;
+      return child;
     }
 
     final authProfileAsync = ref.watch(authProfileProvider);
-    
+
     return authProfileAsync.when(
       data: (profile) {
-         final role = profile.role;
-         final isPartner = role == 'PARTNER_USER' || role == 'HUB_MANAGER' || profile.logisticsPartnerId != null;
-         final isSuperAdmin = role == 'SUPER_ADMIN';
+        final role = profile.role;
+        final isPartner =
+            role == 'PARTNER_USER' ||
+            role == 'HUB_MANAGER' ||
+            profile.logisticsPartnerId != null;
+        final isSuperAdmin = role == 'SUPER_ADMIN';
 
-         if (internalOnly && isPartner) {
-           return const _UnauthorizedScreen();
-         }
-         if (adminOnly && !isSuperAdmin) {
-           return const _UnauthorizedScreen();
-         }
-         
-         return child;
+        if (internalOnly && isPartner) {
+          return const _UnauthorizedScreen();
+        }
+        if (adminOnly && !isSuperAdmin) {
+          return const _UnauthorizedScreen();
+        }
+
+        return child;
       },
-      loading: () => const Scaffold(backgroundColor: Colors.black, body: Center(child: CircularProgressIndicator())),
+      loading:
+          () => const Scaffold(
+            backgroundColor: Colors.black,
+            body: Center(child: CircularProgressIndicator()),
+          ),
       error: (_, __) => const LoginScreen(),
     );
   }
@@ -56,7 +63,7 @@ class _UnauthorizedScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        title: const Text('Unauthorized', style: TextStyle(color: Colors.white)),
+        title: const Text('Unauthorized'),
         backgroundColor: Colors.black,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
@@ -66,16 +73,19 @@ class _UnauthorizedScreen extends StatelessWidget {
           children: [
             const Icon(Icons.security, size: 64, color: Colors.redAccent),
             const SizedBox(height: 16),
-            const Text('You do not have permission to view this page.', style: TextStyle(color: Colors.white70)),
+            const Text('You do not have permission to view this page.'),
             const SizedBox(height: 16),
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-              onPressed: () => Navigator.of(context).pushReplacementNamed('/my_deliveries'),
-              child: const Text('Go to My Deliveries', style: TextStyle(color: Colors.white)),
-            )
+              onPressed:
+                  () => Navigator.of(
+                    context,
+                  ).pushReplacementNamed('/my_deliveries'),
+              child: const Text('Go to My Deliveries'),
+            ),
           ],
-        )
-      )
+        ),
+      ),
     );
   }
 }
