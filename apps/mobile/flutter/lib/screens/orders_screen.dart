@@ -59,7 +59,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                     children: [
                       TextField(
                         onChanged: (v) => setState(() => _searchQuery = v),
-                        style: TextStyle(color: isDark ? Colors.white : Colors.black),
+                        
                         decoration: InputDecoration(
                           hintText: 'Search by ID or customer...',
                           hintStyle: TextStyle(color: isDark ? Colors.white.withOpacity(0.5) : Colors.black.withOpacity(0.5)),
@@ -84,7 +84,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                             dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
                             icon: Icon(Icons.filter_list_rounded, color: isDark ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6), size: 22),
                             isExpanded: true,
-                            style: TextStyle(color: isDark ? Colors.white : Colors.black, fontSize: 14, fontWeight: FontWeight.w600),
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                             onChanged: (String? newValue) {
                               if (newValue != null) {
                                 setState(() => _statusFilter = newValue);
@@ -173,7 +173,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                       ),
                     );
                   },
-                  loading: () => Center(child: CircularProgressIndicator(color: isDark ? Colors.white : Colors.black)),
+                  loading: () => Center(child: CircularProgressIndicator()),
                   error: (e, _) => Center(child: Text('Error: $e', style: const TextStyle(color: Colors.redAccent))),
                 ),
               ),
@@ -214,7 +214,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(name, style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black)),
+                        Text(name, style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, )),
                         const SizedBox(height: 2),
                         Text('Order #${order.id.substring(0, 8)}', style: TextStyle(fontSize: 11, fontFamily: 'monospace', color: isDark ? Colors.white.withOpacity(0.45) : Colors.black.withOpacity(0.45))),
                       ],
@@ -236,7 +236,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(formattedPhone, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black)),
+                        Text(formattedPhone, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, )),
                         GestureDetector(
                           onTap: () => launchUrl(Uri.parse('tel:$formattedPhone')),
                           child: Container(
@@ -325,7 +325,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                           Row(children: [
                             Icon(Icons.inventory_2_outlined, size: 14, color: Color(0xFF3B82F6)),
                             SizedBox(width: 6),
-                            Text('Product Details:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: isDark ? Colors.white : Colors.black)),
+                            Text('Product Details:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, )),
                           ]),
                           const SizedBox(height: 6),
                           ...items.map((item) => Padding(
@@ -334,7 +334,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text('${item.quantity}x ${item.productName ?? 'Product'}', style: TextStyle(fontSize: 12, color: isDark ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6))),
-                                Text('₦${NumberFormat('#,###').format(item.price ?? 0)}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black)),
+                                Text('₦${NumberFormat('#,###').format(item.price ?? 0)}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, )),
                               ],
                             ),
                           )),
@@ -356,7 +356,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                       children: [
                         Icon(Icons.support_agent_rounded, size: 16, color: isDark ? Colors.white.withOpacity(0.4) : Colors.black.withOpacity(0.4)),
                         const SizedBox(width: 8),
-                        Text('Assigned Rep: ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: isDark ? Colors.white : Colors.black)),
+                        Text('Assigned Rep: ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, )),
                         Expanded(
                           child: Text(
                             order.callRepName != null ? '👤 ${order.callRepName}' : 'Unassigned',
@@ -434,7 +434,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
           Expanded(child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: isDark ? Colors.white : Colors.black)),
+              Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, )),
               const SizedBox(height: 2),
               Text(value, style: TextStyle(fontSize: 12, color: isDark ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.6), height: 1.4)),
             ],

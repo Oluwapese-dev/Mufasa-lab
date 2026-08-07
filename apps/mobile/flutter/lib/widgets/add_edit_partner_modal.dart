@@ -249,7 +249,7 @@ class _AddEditPartnerModalState extends ConsumerState<AddEditPartnerModal> {
     return TextFormField(
       controller: controller,
       validator: validator,
-      style: TextStyle(color: isDark ? Colors.white : Colors.black),
+      
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon, color: Colors.grey),

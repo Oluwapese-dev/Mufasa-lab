@@ -67,8 +67,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
-                            color: isDark ? Colors.white : Colors.black87,
-                          ),
+                            ),
                         ),
                       ],
                     ),
@@ -115,8 +114,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1.2,
-                        color: isDark ? Colors.white54 : Colors.black54,
-                      ),
+                        ),
                     ),
                     const SizedBox(height: 12),
                     Expanded(
@@ -220,11 +218,11 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                         Expanded(
                           child: TextField(
                             onChanged: (val) => setState(() => _searchQuery = val),
-                            style: TextStyle(color: isDark ? Colors.white : Colors.black87),
+                            
                             decoration: InputDecoration(
                               hintText: isMobile ? 'Search...' : 'Search products by name or SKU...',
-                              hintStyle: TextStyle(color: isDark ? Colors.white54 : Colors.black54),
-                              prefixIcon: Icon(Icons.search, color: isDark ? Colors.white54 : Colors.black54),
+                              hintStyle: TextStyle(),
+                              prefixIcon: Icon(Icons.search, ),
                               border: InputBorder.none,
                               isDense: true,
                               contentPadding: const EdgeInsets.symmetric(vertical: 12),
@@ -299,7 +297,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                             if (movements.isEmpty) {
                               return Center(
                                 child: Text('No history found.', 
-                                  style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 18)),
+                                  style: TextStyle(fontSize: 18)),
                               );
                             }
                             if (isMobile) {
@@ -344,7 +342,6 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                                               child: Text(
                                                 m.productName,
                                                 style: TextStyle(
-                                                  color: isDark ? Colors.white : Colors.black87,
                                                   fontWeight: FontWeight.w600,
                                                   fontSize: 16,
                                                 ),
@@ -364,8 +361,8 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                                         Row(
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
-                                            Text('Qty: ${m.quantity}', style: TextStyle(color: isDark ? Colors.white70 : Colors.black87, fontWeight: FontWeight.bold)),
-                                            Text(DateFormat('MMM d, yyyy HH:mm').format(m.createdAt), style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 12)),
+                                            Text('Qty: ${m.quantity}', style: TextStyle(fontWeight: FontWeight.bold)),
+                                            Text(DateFormat('MMM d, yyyy HH:mm').format(m.createdAt), style: TextStyle(fontSize: 12)),
                                           ],
                                         ),
                                         const SizedBox(height: 8),
@@ -373,12 +370,12 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                                           children: [
                                             const Icon(Icons.location_on_rounded, size: 14, color: Colors.grey),
                                             const SizedBox(width: 4),
-                                            Text(locationName, style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 12)),
+                                            Text(locationName, style: TextStyle(fontSize: 12)),
                                             if (m.reference != null && m.reference!.isNotEmpty) ...[
                                               const SizedBox(width: 12),
                                               const Icon(Icons.receipt_long_rounded, size: 14, color: Colors.grey),
                                               const SizedBox(width: 4),
-                                              Expanded(child: Text(m.reference!, style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 12), overflow: TextOverflow.ellipsis)),
+                                              Expanded(child: Text(m.reference!, style: TextStyle(fontSize: 12), overflow: TextOverflow.ellipsis)),
                                             ]
                                           ],
                                         ),
@@ -397,11 +394,11 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                                   child: DataTable(
                                     headingRowColor: MaterialStateProperty.all(isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.02)),
                                     columns: [
-                                      DataColumn(label: Text('Date', style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold))),
-                                      DataColumn(label: Text('Product', style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold))),
-                                      DataColumn(label: Text('Type', style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold))),
-                                      DataColumn(label: Text('Quantity', style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold))),
-                                      DataColumn(label: Text('Location/Ref', style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold))),
+                                      DataColumn(label: Text('Date', style: TextStyle(fontWeight: FontWeight.bold))),
+                                      DataColumn(label: Text('Product', style: TextStyle(fontWeight: FontWeight.bold))),
+                                      DataColumn(label: Text('Type', style: TextStyle(fontWeight: FontWeight.bold))),
+                                      DataColumn(label: Text('Quantity', style: TextStyle(fontWeight: FontWeight.bold))),
+                                      DataColumn(label: Text('Location/Ref', style: TextStyle(fontWeight: FontWeight.bold))),
                                     ],
                                     rows: movements.map((m) {
                                       Color typeColor = Colors.grey;
@@ -425,8 +422,8 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
 
                                       return DataRow(
                                         cells: [
-                                          DataCell(Text(DateFormat('MMM d, yyyy HH:mm').format(m.createdAt), style: TextStyle(color: isDark ? Colors.white70 : Colors.black87))),
-                                          DataCell(Text(m.productName, style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.w600))),
+                                          DataCell(Text(DateFormat('MMM d, yyyy HH:mm').format(m.createdAt), )),
+                                          DataCell(Text(m.productName, style: TextStyle(fontWeight: FontWeight.w600))),
                                           DataCell(
                                             Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -437,15 +434,15 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                                               child: Text(m.type, style: TextStyle(color: typeColor, fontWeight: FontWeight.bold, fontSize: 12)),
                                             ),
                                           ),
-                                          DataCell(Text(m.quantity.toString(), style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold))),
+                                          DataCell(Text(m.quantity.toString(), style: TextStyle(fontWeight: FontWeight.bold))),
                                           DataCell(
                                             Column(
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               mainAxisAlignment: MainAxisAlignment.center,
                                               children: [
-                                                Text(locationName, style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 13)),
+                                                Text(locationName, style: TextStyle(fontSize: 13)),
                                                 if (m.reference != null && m.reference!.isNotEmpty)
-                                                  Text(m.reference!, style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 11)),
+                                                  Text(m.reference!, style: TextStyle(fontSize: 11)),
                                               ],
                                             ),
                                           ),
@@ -468,7 +465,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                         data: (requests) {
                           if (requests.isEmpty) {
                             return Center(
-                              child: Text('No stock requests found.', style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 18)),
+                              child: Text('No stock requests found.', style: TextStyle(fontSize: 18)),
                             );
                           }
                           return RefreshIndicator(
@@ -492,7 +489,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                                       Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Text(req.partnerName, style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold, fontSize: 16)),
+                                          Text(req.partnerName, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                                           Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                             decoration: BoxDecoration(color: statusColor.withOpacity(0.2), borderRadius: BorderRadius.circular(8)),
@@ -501,9 +498,9 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                                         ],
                                       ),
                                       const SizedBox(height: 8),
-                                      Text('Product: ${req.productName}', style: TextStyle(color: isDark ? Colors.white70 : Colors.black87, fontSize: 14)),
-                                      Text('Quantity: ${req.quantity}', style: TextStyle(color: isDark ? Colors.white70 : Colors.black87, fontSize: 14, fontWeight: FontWeight.bold)),
-                                      Text('Requested: ${DateFormat.yMMMd().add_jm().format(req.createdAt)}', style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 12)),
+                                      Text('Product: ${req.productName}', style: TextStyle(fontSize: 14)),
+                                      Text('Quantity: ${req.quantity}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                                      Text('Requested: ${DateFormat.yMMMd().add_jm().format(req.createdAt)}', style: TextStyle(fontSize: 12)),
                                       if (req.status == 'PENDING') ...[
                                         const SizedBox(height: 16),
                                         Row(
@@ -583,7 +580,7 @@ class _WarehouseScreenState extends ConsumerState<WarehouseScreen> {
                               if (displayItems.isEmpty) {
                                 return Center(
                                   child: Text('No products found.', 
-                                    style: TextStyle(color: isDark ? Colors.white54 : Colors.black54, fontSize: 18)),
+                                    style: TextStyle(fontSize: 18)),
                                 );
                               }
 

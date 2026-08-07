@@ -52,8 +52,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black,
-                  ),
+                    ),
                 ),
                 const SizedBox(height: 24),
                 Consumer(
@@ -109,8 +108,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       },
                       loading: () => Center(
                         child: CircularProgressIndicator(
-                          color: isDark ? Colors.white : Colors.black,
-                        ),
+                          ),
                       ),
                       error:
                           (error, stack) => Center(
@@ -145,13 +143,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : Colors.black87,
-            ),
+              ),
           ),
           Text(
             title,
             style: TextStyle(
-              color: isDark ? Colors.white70 : Colors.black54,
               fontSize: 12,
               fontWeight: FontWeight.w500,
             ),

@@ -176,12 +176,10 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,
-                        color: isDark ? Colors.white : Colors.black87,
-                      ),
+                        ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close),
-                      color: isDark ? Colors.white54 : Colors.black54,
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -198,7 +196,7 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
                       decoration: BoxDecoration(
                         color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.02),
                         borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: isDark ? Colors.white12 : Colors.black12),
+                        border: Border.all(),
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: _buildImagePreview(isDark),
@@ -334,7 +332,7 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                            side: BorderSide(color: isDark ? Colors.white24 : Colors.black12),
+                            side: BorderSide(),
                             foregroundColor: isDark ? Colors.white : Colors.black87,
                           ),
                           child: const Text('Cancel', style: TextStyle(fontWeight: FontWeight.bold)),
@@ -373,15 +371,15 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
       return Image.memory(_imageBytes!, fit: BoxFit.cover);
     } else if (_imageUrl != null && _imageUrl!.isNotEmpty) {
       return Image.network(_imageUrl!, fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => Icon(Icons.broken_image, size: 48, color: isDark ? Colors.white54 : Colors.black54),
+        errorBuilder: (context, error, stackTrace) => Icon(Icons.broken_image, size: 48, ),
       );
     } else {
       return Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.add_photo_alternate_outlined, size: 40, color: isDark ? Colors.white54 : Colors.black54),
+          Icon(Icons.add_photo_alternate_outlined, size: 40, ),
           const SizedBox(height: 8),
-          Text('No Image', style: TextStyle(fontSize: 12, color: isDark ? Colors.white54 : Colors.black54)),
+          Text('No Image', style: TextStyle(fontSize: 12, )),
         ],
       );
     }
@@ -398,11 +396,11 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
     return DropdownButtonFormField<String>(
       value: value,
       dropdownColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-      style: TextStyle(color: isDark ? Colors.white : Colors.black87),
+      
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: isDark ? Colors.white54 : Colors.black54),
-        prefixIcon: Icon(icon, color: isDark ? Colors.white54 : Colors.black54),
+        labelStyle: TextStyle(),
+        prefixIcon: Icon(icon, ),
         filled: true,
         fillColor: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.02),
         border: OutlineInputBorder(
@@ -411,7 +409,7 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: isDark ? Colors.white12 : Colors.black12),
+          borderSide: BorderSide(),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
@@ -440,11 +438,11 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
       keyboardType: keyboardType,
       maxLines: maxLines,
       validator: validator,
-      style: TextStyle(color: isDark ? Colors.white : Colors.black87),
+      
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: isDark ? Colors.white54 : Colors.black54),
-        prefixIcon: maxLines == 1 ? Icon(icon, color: isDark ? Colors.white54 : Colors.black54) : null,
+        labelStyle: TextStyle(),
+        prefixIcon: maxLines == 1 ? Icon(icon, ) : null,
         filled: true,
         fillColor: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.02),
         border: OutlineInputBorder(
@@ -453,7 +451,7 @@ class _ProductManagementModalState extends ConsumerState<ProductManagementModal>
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: isDark ? Colors.white12 : Colors.black12),
+          borderSide: BorderSide(),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),

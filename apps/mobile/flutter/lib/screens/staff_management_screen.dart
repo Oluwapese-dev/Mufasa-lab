@@ -81,11 +81,11 @@ class _StaffCard extends ConsumerWidget {
             backgroundColor: hasNoAccess ? Colors.grey : const Color(0xFF10B981).withOpacity(0.2),
             child: Icon(Icons.person, color: hasNoAccess ? Colors.white54 : const Color(0xFF10B981)),
           ),
-          title: Text(staff.fullName ?? 'Unknown User', style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold)),
+          title: Text(staff.fullName ?? 'Unknown User', style: TextStyle(fontWeight: FontWeight.bold)),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(staff.email ?? 'No email', style: TextStyle(color: isDark ? Colors.white70 : Colors.black54, fontSize: 12)),
+              Text(staff.email ?? 'No email', style: TextStyle(fontSize: 12)),
               const SizedBox(height: 4),
               Row(
                 children: [

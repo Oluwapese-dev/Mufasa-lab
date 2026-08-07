@@ -22,10 +22,10 @@ class DashboardAppBar extends ConsumerWidget implements PreferredSizeWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         AppBar(
-          iconTheme: IconThemeData(color: isDark ? Colors.white : Colors.black), 
+          iconTheme: IconThemeData(), 
           title: Text(
             title,
-            style: TextStyle(color: isDark ? Colors.white : Colors.black, fontWeight: FontWeight.bold),
+            style: TextStyle(fontWeight: FontWeight.bold),
           ),
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -33,7 +33,6 @@ class DashboardAppBar extends ConsumerWidget implements PreferredSizeWidget {
             if (actions != null) ...actions!,
             IconButton(
               icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-              color: isDark ? Colors.white : Colors.black,
               onPressed: () {
                 ref.read(themeProvider.notifier).toggle();
               },
@@ -44,7 +43,6 @@ class DashboardAppBar extends ConsumerWidget implements PreferredSizeWidget {
                 label: Text(notifications.length.toString()),
                 child: const Icon(Icons.notifications_rounded),
               ),
-              color: isDark ? Colors.white : Colors.black,
               onPressed: () => _showNotifications(context, ref, isDark),
             ),
           const SizedBox(width: 16),
@@ -55,7 +53,6 @@ class DashboardAppBar extends ConsumerWidget implements PreferredSizeWidget {
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: isDark ? Colors.white24 : Colors.black12,
                 width: 1.0,
               ),
             ),
@@ -90,7 +87,7 @@ class DashboardAppBar extends ConsumerWidget implements PreferredSizeWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Notifications', style: TextStyle(color: isDark ? Colors.white : Colors.black, fontSize: 20, fontWeight: FontWeight.bold)),
+                          Text('Notifications', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                           TextButton(
                             onPressed: () {
                               ref.read(notificationsProvider.notifier).clearAll();
@@ -102,7 +99,7 @@ class DashboardAppBar extends ConsumerWidget implements PreferredSizeWidget {
                       const SizedBox(height: 16),
                       Expanded(
                         child: notifs.isEmpty
-                            ? Center(child: Text('No new notifications', style: TextStyle(color: isDark ? Colors.white54 : Colors.black54)))
+                            ? Center(child: Text('No new notifications', ))
                             : ListView.builder(
                                 itemCount: notifs.length,
                                 itemBuilder: (context, index) {
@@ -110,12 +107,12 @@ class DashboardAppBar extends ConsumerWidget implements PreferredSizeWidget {
                                   return ListTile(
                                     contentPadding: EdgeInsets.zero,
                                     leading: const Icon(Icons.notifications_active, color: Color(0xFF10B981)),
-                                    title: Text(n.title, style: TextStyle(color: isDark ? Colors.white : Colors.black, fontWeight: FontWeight.w600)),
+                                    title: Text(n.title, style: TextStyle(fontWeight: FontWeight.w600)),
                                     subtitle: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(n.body, style: TextStyle(color: isDark ? Colors.white70 : Colors.black87)),
-                                        Text(DateFormat('MMM d, hh:mm a').format(n.timestamp), style: TextStyle(color: isDark ? Colors.white38 : Colors.black38, fontSize: 10)),
+                                        Text(n.body, ),
+                                        Text(DateFormat('MMM d, hh:mm a').format(n.timestamp), style: TextStyle(fontSize: 10)),
                                       ],
                                     ),
                                     onTap: () {

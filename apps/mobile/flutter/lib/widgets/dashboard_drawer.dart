@@ -52,7 +52,6 @@ class DashboardDrawer extends ConsumerWidget {
       child: Text(
         title.toUpperCase(),
         style: TextStyle(
-          color: isDark ? Colors.white54 : Colors.black54,
           fontSize: 12,
           fontWeight: FontWeight.bold,
           letterSpacing: 1.2,
@@ -97,7 +96,6 @@ class DashboardDrawer extends ConsumerWidget {
                       Supabase.instance.client.auth.currentSession?.user.email?.split('@')[0] ?? 
                       'User',
                       style: TextStyle(
-                        color: isDark ? Colors.white : Colors.black87,
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
                       ),
@@ -318,7 +316,7 @@ class DashboardDrawer extends ConsumerWidget {
                   ],
                 ),
               ),
-              Divider(color: isDark ? Colors.white24 : Colors.black12, height: 1),
+              Divider(height: 1),
               ListTile(
                 leading: const Icon(Icons.logout_rounded, color: Colors.redAccent),
                 title: const Text('Logout', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
