@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/order.dart';
 import 'auth_provider.dart';
+import 'realtime_provider.dart';
 
 final ordersProvider = FutureProvider<List<Order>>((ref) async {
+  ref.watch(ordersRealtimeProvider);
   final authProfile = await ref.watch(authProfileProvider.future);
   
   var query = Supabase.instance.client

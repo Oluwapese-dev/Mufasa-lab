@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'auth_provider.dart';
+import 'realtime_provider.dart';
 
 class PartnerInventoryItem {
   final String id;
@@ -26,6 +27,7 @@ class PartnerInventoryItem {
 }
 
 final partnerInventoryProvider = FutureProvider<List<PartnerInventoryItem>>((ref) async {
+  ref.watch(partnerInventoryRealtimeProvider);
   final authProfile = await ref.watch(authProfileProvider.future);
   final partnerId = authProfile.logisticsPartnerId;
 

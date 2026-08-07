@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/order.dart';
 import 'auth_provider.dart';
+import 'realtime_provider.dart';
 
 final partnerDeliveriesProvider = FutureProvider.family<List<Order>, String?>((ref, specificPartnerId) async {
+  ref.watch(ordersRealtimeProvider);
   final authProfile = await ref.watch(authProfileProvider.future);
   
   // If specificPartnerId is provided (e.g. by Ops Manager), use it.

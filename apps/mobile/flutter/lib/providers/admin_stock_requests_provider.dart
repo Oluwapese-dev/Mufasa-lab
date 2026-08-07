@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'auth_provider.dart';
+import 'realtime_provider.dart';
 
 class AdminStockRequest {
   final String id;
@@ -38,6 +39,7 @@ class AdminStockRequest {
 }
 
 final adminStockRequestsProvider = FutureProvider<List<AdminStockRequest>>((ref) async {
+  ref.watch(stockRequestsRealtimeProvider);
   final response = await Supabase.instance.client
       .from('stock_requests')
       .select('*, logistics_partners(company_name), products(name)')

@@ -9,6 +9,7 @@ import '../models/product_type.dart';
 import '../models/inventory_movement.dart';
 import '../services/local_database_service.dart';
 import '../services/sync_service.dart';
+import 'realtime_provider.dart';
 
 final categoriesProvider = AsyncNotifierProvider<CategoriesNotifier, List<Category>>(() {
   return CategoriesNotifier();
@@ -47,6 +48,7 @@ final productsProvider = AsyncNotifierProvider<ProductsNotifier, List<Product>>(
 class ProductsNotifier extends AsyncNotifier<List<Product>> {
   @override
   Future<List<Product>> build() async {
+    ref.watch(productsRealtimeProvider);
     final localDb = LocalDatabaseService();
     final syncService = SyncService();
     

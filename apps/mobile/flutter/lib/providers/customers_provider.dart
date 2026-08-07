@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/customer.dart';
+import 'realtime_provider.dart';
 
 final customersProvider = FutureProvider<List<Customer>>((ref) async {
+  ref.watch(customersRealtimeProvider);
   final response = await Supabase.instance.client
       .from('customers')
       .select('*')

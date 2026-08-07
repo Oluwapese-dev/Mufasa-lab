@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'auth_provider.dart';
+import 'realtime_provider.dart';
 
 class AdminRemittanceBatch {
   final String id;
@@ -35,6 +36,7 @@ class AdminRemittanceBatch {
 }
 
 final adminRemittancesProvider = FutureProvider<List<AdminRemittanceBatch>>((ref) async {
+  ref.watch(remittanceBatchesRealtimeProvider);
   final response = await Supabase.instance.client
       .from('remittance_batches')
       .select('*, logistics_partners(company_name)')

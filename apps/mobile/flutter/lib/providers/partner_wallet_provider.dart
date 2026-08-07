@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'auth_provider.dart';
+import 'realtime_provider.dart';
 
 class WalletSummary {
   final double totalCollected;
@@ -43,6 +44,7 @@ class PartnerRemittance {
 }
 
 final partnerRemittancesProvider = FutureProvider<List<PartnerRemittance>>((ref) async {
+  ref.watch(remittanceBatchesRealtimeProvider);
   final authProfile = await ref.watch(authProfileProvider.future);
   final partnerId = authProfile.logisticsPartnerId;
 
@@ -58,6 +60,8 @@ final partnerRemittancesProvider = FutureProvider<List<PartnerRemittance>>((ref)
 });
 
 final partnerWalletSummaryProvider = FutureProvider<WalletSummary>((ref) async {
+  ref.watch(ordersRealtimeProvider);
+  ref.watch(remittanceBatchesRealtimeProvider);
   final authProfile = await ref.watch(authProfileProvider.future);
   final partnerId = authProfile.logisticsPartnerId;
 

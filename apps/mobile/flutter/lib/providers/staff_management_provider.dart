@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:http/http.dart' as http;
 import '../models/staff_profile.dart';
+import 'realtime_provider.dart';
 
 final staffManagementProvider = AsyncNotifierProvider<StaffManagementNotifier, List<StaffProfile>>(() {
   return StaffManagementNotifier();
@@ -12,6 +13,7 @@ final staffManagementProvider = AsyncNotifierProvider<StaffManagementNotifier, L
 class StaffManagementNotifier extends AsyncNotifier<List<StaffProfile>> {
   @override
   Future<List<StaffProfile>> build() async {
+    ref.watch(staffProfilesRealtimeProvider);
     return _fetchStaff();
   }
 
