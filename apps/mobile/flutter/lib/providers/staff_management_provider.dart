@@ -18,7 +18,7 @@ class StaffManagementNotifier extends AsyncNotifier<List<StaffProfile>> {
   Future<List<StaffProfile>> _fetchStaff() async {
     final response = await Supabase.instance.client
         .from('staff_profiles')
-        .select('*, logistics_partners(company_name)')
+        .select('*, logistics_partners!logistics_partner_id(company_name)')
         .order('full_name', ascending: true);
     
     return (response as List).map((json) => StaffProfile.fromJson(json)).toList();
