@@ -23,6 +23,13 @@ class DashboardAppBar extends ConsumerWidget implements PreferredSizeWidget {
       children: [
         AppBar(
           iconTheme: IconThemeData(), 
+          leading: Builder(
+            builder: (context) => IconButton(
+              icon: const Icon(Icons.menu_rounded),
+              onPressed: () => Scaffold.of(context).openDrawer(),
+              tooltip: 'Open menu',
+            ),
+          ),
           title: Text(
             title,
             style: TextStyle(fontWeight: FontWeight.bold),

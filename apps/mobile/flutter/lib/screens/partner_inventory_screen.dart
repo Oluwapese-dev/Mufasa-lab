@@ -130,7 +130,36 @@ class PartnerInventoryScreen extends ConsumerWidget {
                 child: inventoryState.when(
                   data: (items) {
                     if (items.isEmpty) {
-                      return const Center(child: Text('No inventory records found.', style: TextStyle()));
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(32),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.inventory_2_outlined, size: 64, color: Colors.white38),
+                              const SizedBox(height: 16),
+                              const Text(
+                                'No inventory assigned yet',
+                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 8),
+                              const Text(
+                                'You have no products allocated to your hub.\nUse the + button to request a restock from admin.',
+                                style: TextStyle(color: Colors.white54),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 24),
+                              ElevatedButton.icon(
+                                onPressed: () => _showRestockDialog(context, ref, null),
+                                icon: const Icon(Icons.add),
+                                label: const Text('Request Restock'),
+                                style: ElevatedButton.styleFrom(backgroundColor: Colors.blueAccent),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
                     }
                     return RefreshIndicator(
                       onRefresh: () async => ref.refresh(partnerInventoryProvider),

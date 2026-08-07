@@ -30,8 +30,23 @@ final partnerInventoryProvider = StreamProvider<List<PartnerInventoryItem>>((ref
   final client = Supabase.instance.client;
 
   Future<List<PartnerInventoryItem>> fetch() async {
+    final client = Supabase.instance.client;
     final authProfile = await ref.read(authProfileProvider.future);
-    final partnerId = authProfile.logisticsPartnerId;
+    String? partnerId = authProfile.logisticsPartnerId;
+
+    // Fallback: if logistics_partner_id not in staff_profiles,
+    // look up directly in logistics_partners by auth_user_id
+    if (partnerId == null) {
+      final user = client.auth.currentUser;
+      if (user != null) {
+        final partnerRes = await client
+            .from('logistics_partners')
+            .select('id')
+            .eq('auth_user_id', user.id)
+            .maybeSingle();
+        partnerId = partnerRes?['id'] as String?;
+      }
+    }
 
     if (partnerId == null) {
       return [];
@@ -69,23 +84,37 @@ class RestockRequestNotifier extends Notifier<bool> {
   Future<void> requestRestock(String productId, int quantity) async {
     state = true;
     try {
+      final client = Supabase.instance.client;
       final authProfile = await ref.read(authProfileProvider.future);
-      final partnerId = authProfile.logisticsPartnerId;
+      String? partnerId = authProfile.logisticsPartnerId;
+
+      // Fallback: look up logistics_partners directly if not in staff_profiles
+      if (partnerId == null) {
+        final user = client.auth.currentUser;
+        if (user != null) {
+          final partnerRes = await client
+              .from('logistics_partners')
+              .select('id')
+              .eq('auth_user_id', user.id)
+              .maybeSingle();
+          partnerId = partnerRes?['id'] as String?;
+        }
+      }
 
       if (partnerId == null) throw Exception("Not a partner");
 
-      await Supabase.instance.client.from('stock_requests').insert({
+      await client.from('stock_requests').insert({
         'partner_id': partnerId,
         'product_id': productId,
         'quantity': quantity,
         'status': 'PENDING'
       });
 
-      await Supabase.instance.client.from('audit_logs').insert({
+      await client.from('audit_logs').insert({
         'action_type': 'RESTOCK_REQUEST',
         'entity': 'Partner $partnerId',
         'description': 'Requested $quantity units of product $productId',
-        'user_email': Supabase.instance.client.auth.currentUser?.email ?? 'System',
+        'user_email': client.auth.currentUser?.email ?? 'System',
         'role': 'PARTNER',
       });
       

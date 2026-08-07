@@ -38,10 +38,21 @@ final authProfileProvider = FutureProvider<UserAuthProfile>((ref) async {
 
     final logisticsPartnerId = profileRes?['logistics_partner_id'] as String?;
 
+    // If not linked via staff_profiles, check if this user IS a partner directly
+    String? resolvedPartnerId = logisticsPartnerId;
+    if (resolvedPartnerId == null) {
+      final partnerRes = await Supabase.instance.client
+          .from('logistics_partners')
+          .select('id')
+          .eq('auth_user_id', user.id)
+          .maybeSingle();
+      resolvedPartnerId = partnerRes?['id'] as String?;
+    }
+
     return UserAuthProfile(
       role: role,
       callRepId: callRepId,
-      logisticsPartnerId: logisticsPartnerId,
+      logisticsPartnerId: resolvedPartnerId,
       isAllAccess: isAllAccess,
     );
   } catch (e) {
