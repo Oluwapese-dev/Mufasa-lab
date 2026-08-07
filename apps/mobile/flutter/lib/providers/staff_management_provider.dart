@@ -19,12 +19,18 @@ class StaffManagementNotifier extends AsyncNotifier<List<StaffProfile>> {
     final subscription = client
         .from('staff_profiles')
         .stream(primaryKey: ['id'])
-        .listen((_) async {
-          try {
-            final freshData = await _fetchStaff();
-            state = AsyncData(freshData);
-          } catch (_) {}
-        });
+        .listen(
+          (_) async {
+            try {
+              final freshData = await _fetchStaff();
+              state = AsyncData(freshData);
+            } catch (_) {}
+          },
+          onError: (err) {
+            // Gracefully catch realtime subscription errors (e.g. realtime disabled)
+            print('Staff realtime stream error: $err');
+          },
+        );
 
     ref.onDispose(() {
       subscription.cancel();

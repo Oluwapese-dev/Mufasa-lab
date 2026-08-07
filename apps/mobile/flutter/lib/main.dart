@@ -15,6 +15,18 @@ late final SharedPreferences sharedPrefs;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Diagnostic hooks to forward errors to log
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    debugPrint('FLUTTER ERROR: ${details.exception}\nStack: ${details.stack}');
+  };
+  
+  WidgetsBinding.instance.platformDispatcher.onError = (error, stack) {
+    debugPrint('UNHANDLED ASYNC ERROR: $error\nStack: $stack');
+    return true;
+  };
+
   sharedPrefs = await SharedPreferences.getInstance();
   container = ProviderContainer(
     overrides: [sharedPrefsProvider.overrideWithValue(sharedPrefs)],

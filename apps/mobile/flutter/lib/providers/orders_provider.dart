@@ -35,16 +35,21 @@ final ordersProvider = StreamProvider<List<Order>>((ref) async* {
   yield await fetch();
 
   // Listen to Postgres changes to fetch and yield updated data in-place
-  final realtimeStream = client
-      .from('orders')
-      .stream(primaryKey: ['id']);
+  try {
+    final realtimeStream = client
+        .from('orders')
+        .stream(primaryKey: ['id']);
 
-  await for (final _ in realtimeStream) {
-    try {
-      yield await fetch();
-    } catch (_) {
-      // Suppress errors during stream fetch to keep subscription alive
+    await for (final _ in realtimeStream) {
+      try {
+        yield await fetch();
+      } catch (_) {
+        // Suppress errors during stream fetch to keep subscription alive
+      }
     }
+  } catch (e) {
+    // Gracefully handle realtime subscription errors
+    print('Orders realtime subscription error: $e');
   }
 });
 

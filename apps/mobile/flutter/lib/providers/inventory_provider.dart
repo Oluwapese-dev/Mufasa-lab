@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/product.dart';
@@ -48,7 +49,32 @@ final productsProvider = AsyncNotifierProvider<ProductsNotifier, List<Product>>(
 class ProductsNotifier extends AsyncNotifier<List<Product>> {
   @override
   Future<List<Product>> build() async {
-    ref.watch(productsRealtimeProvider);
+    final client = Supabase.instance.client;
+
+    final subscription = client
+        .from('products')
+        .stream(primaryKey: ['id'])
+        .listen(
+          (_) async {
+            try {
+              final freshData = await _fetchProducts();
+              state = AsyncData(freshData);
+            } catch (_) {}
+          },
+          onError: (err) {
+            // Gracefully catch realtime subscription errors (e.g. realtime disabled)
+            print('Products realtime stream error: $err');
+          },
+        );
+
+    ref.onDispose(() {
+      subscription.cancel();
+    });
+
+    return _fetchProducts();
+  }
+
+  Future<List<Product>> _fetchProducts() async {
     final localDb = LocalDatabaseService();
     final syncService = SyncService();
     

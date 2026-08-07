@@ -26,14 +26,18 @@ final partnerDeliveriesProvider = StreamProvider.family<List<Order>, String?>((r
 
   yield await fetch();
 
-  final realtimeStream = client
-      .from('orders')
-      .stream(primaryKey: ['id']);
+  try {
+    final realtimeStream = client
+        .from('orders')
+        .stream(primaryKey: ['id']);
 
-  await for (final _ in realtimeStream) {
-    try {
-      yield await fetch();
-    } catch (_) {}
+    await for (final _ in realtimeStream) {
+      try {
+        yield await fetch();
+      } catch (_) {}
+    }
+  } catch (e) {
+    print('Partner deliveries realtime subscription error: $e');
   }
 });
 

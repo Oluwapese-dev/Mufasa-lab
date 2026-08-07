@@ -16,14 +16,18 @@ final customersProvider = StreamProvider<List<Customer>>((ref) async* {
 
   yield await fetch();
 
-  final realtimeStream = client
-      .from('customers')
-      .stream(primaryKey: ['id']);
+  try {
+    final realtimeStream = client
+        .from('customers')
+        .stream(primaryKey: ['id']);
 
-  await for (final _ in realtimeStream) {
-    try {
-      yield await fetch();
-    } catch (_) {}
+    await for (final _ in realtimeStream) {
+      try {
+        yield await fetch();
+      } catch (_) {}
+    }
+  } catch (e) {
+    print('Customers realtime subscription error: $e');
   }
 });
 

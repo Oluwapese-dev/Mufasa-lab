@@ -64,14 +64,18 @@ final partnerRemittancesProvider = StreamProvider<List<PartnerRemittance>>((ref)
 
   yield await fetch();
 
-  final realtimeStream = client
-      .from('remittance_batches')
-      .stream(primaryKey: ['id']);
+  try {
+    final realtimeStream = client
+        .from('remittance_batches')
+        .stream(primaryKey: ['id']);
 
-  await for (final _ in realtimeStream) {
-    try {
-      yield await fetch();
-    } catch (_) {}
+    await for (final _ in realtimeStream) {
+      try {
+        yield await fetch();
+      } catch (_) {}
+    }
+  } catch (e) {
+    print('Partner remittances realtime subscription error: $e');
   }
 });
 

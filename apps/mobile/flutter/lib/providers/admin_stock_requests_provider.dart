@@ -51,14 +51,18 @@ final adminStockRequestsProvider = StreamProvider<List<AdminStockRequest>>((ref)
 
   yield await fetch();
 
-  final realtimeStream = client
-      .from('stock_requests')
-      .stream(primaryKey: ['id']);
+  try {
+    final realtimeStream = client
+        .from('stock_requests')
+        .stream(primaryKey: ['id']);
 
-  await for (final _ in realtimeStream) {
-    try {
-      yield await fetch();
-    } catch (_) {}
+    await for (final _ in realtimeStream) {
+      try {
+        yield await fetch();
+      } catch (_) {}
+    }
+  } catch (e) {
+    print('Admin stock requests realtime subscription error: $e');
   }
 });
 

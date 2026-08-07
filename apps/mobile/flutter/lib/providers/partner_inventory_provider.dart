@@ -47,14 +47,18 @@ final partnerInventoryProvider = StreamProvider<List<PartnerInventoryItem>>((ref
 
   yield await fetch();
 
-  final realtimeStream = client
-      .from('partner_inventory')
-      .stream(primaryKey: ['id']);
+  try {
+    final realtimeStream = client
+        .from('partner_inventory')
+        .stream(primaryKey: ['id']);
 
-  await for (final _ in realtimeStream) {
-    try {
-      yield await fetch();
-    } catch (_) {}
+    await for (final _ in realtimeStream) {
+      try {
+        yield await fetch();
+      } catch (_) {}
+    }
+  } catch (e) {
+    print('Partner inventory realtime subscription error: $e');
   }
 });
 
