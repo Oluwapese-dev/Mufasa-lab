@@ -7,20 +7,26 @@ class PartnerInventoryItem {
   final String id;
   final String productId;
   final String productName;
+  final String? partnerId;
+  final String? partnerName;
   final int stockQuantity;
 
   PartnerInventoryItem({
     required this.id,
     required this.productId,
     required this.productName,
+    this.partnerId,
+    this.partnerName,
     required this.stockQuantity,
   });
 
   factory PartnerInventoryItem.fromJson(Map<String, dynamic> json) {
     return PartnerInventoryItem(
       id: json['id'],
-      productId: json['product_id'],
+      productId: json['product_id'] ?? '',
       productName: json['products'] != null ? json['products']['name'] : 'Unknown Product',
+      partnerId: json['logistics_partner_id'],
+      partnerName: json['logistics_partners'] != null ? json['logistics_partners']['company_name'] : null,
       stockQuantity: json['stock_quantity'] ?? 0,
     );
   }
@@ -30,7 +36,6 @@ final partnerInventoryProvider = StreamProvider<List<PartnerInventoryItem>>((ref
   final client = Supabase.instance.client;
 
   Future<List<PartnerInventoryItem>> fetch() async {
-    final client = Supabase.instance.client;
     final authProfile = await ref.read(authProfileProvider.future);
     String? partnerId = authProfile.logisticsPartnerId;
 
@@ -48,15 +53,17 @@ final partnerInventoryProvider = StreamProvider<List<PartnerInventoryItem>>((ref
       }
     }
 
-    if (partnerId == null) {
-      return [];
+    var query = client
+        .from('partner_inventory')
+        .select('id, product_id, logistics_partner_id, stock_quantity, products(name), logistics_partners(company_name)');
+
+    // If partner is logged in, filter to their hub.
+    // If admin or internal staff, fetch all partner hubs!
+    if (partnerId != null) {
+      query = query.eq('logistics_partner_id', partnerId);
     }
 
-    final response = await client
-        .from('partner_inventory')
-        .select('id, product_id, stock_quantity, products(name)')
-        .eq('logistics_partner_id', partnerId);
-
+    final response = await query;
     return (response as List).map((json) => PartnerInventoryItem.fromJson(json)).toList();
   }
 

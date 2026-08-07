@@ -1,21 +1,9 @@
-import '../screens/abandoned_orders_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../providers/theme_provider.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/glass_container.dart';
-import '../screens/login_screen.dart';
-import '../screens/dashboard_screen.dart';
-import '../screens/orders_screen.dart';
-import '../screens/scheduled_orders_screen.dart';
-import '../screens/overdue_orders_screen.dart';
-import '../screens/customers_screen.dart';
-import '../screens/call_center_screen.dart';
-import '../screens/warehouse_screen.dart';
-import '../screens/analytics_screen.dart';
-import '../screens/audit_logs_screen.dart';
-import '../screens/partners_screen.dart';
 
 class DashboardDrawer extends ConsumerWidget {
   final String currentRoute;
@@ -271,6 +259,18 @@ class DashboardDrawer extends ConsumerWidget {
                           )
                         ),
                         onTap: () => _navigateTo(context, 'partners', '/partners'),
+                      ),
+                    if (isAuthorizedForPartners)
+                      ListTile(
+                        leading: Icon(Icons.store_mall_directory_rounded, color: Theme.of(context).iconTheme.color),
+                        title: Text(
+                          'Hub Inventories', 
+                          style: TextStyle(
+                            color: Theme.of(context).textTheme.bodyLarge?.color,
+                            fontWeight: currentRoute == 'partner_inventory' ? FontWeight.bold : FontWeight.normal
+                          )
+                        ),
+                        onTap: () => _navigateTo(context, 'partner_inventory', '/partner_inventory'),
                       ),
                     if (isAuthorizedForPartners)
                       ListTile(

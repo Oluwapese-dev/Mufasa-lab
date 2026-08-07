@@ -49,16 +49,30 @@ final partnerRemittancesProvider = StreamProvider<List<PartnerRemittance>>((ref)
 
   Future<List<PartnerRemittance>> fetch() async {
     final authProfile = await ref.read(authProfileProvider.future);
-    final partnerId = authProfile.logisticsPartnerId;
+    String? partnerId = authProfile.logisticsPartnerId;
 
-    if (partnerId == null) return [];
+    if (partnerId == null) {
+      final user = client.auth.currentUser;
+      if (user != null) {
+        final partnerRes = await client
+            .from('logistics_partners')
+            .select('id')
+            .eq('auth_user_id', user.id)
+            .maybeSingle();
+        partnerId = partnerRes?['id'] as String?;
+      }
+    }
 
-    final response = await client
+    var query = client
         .from('remittance_batches')
         .select()
-        .eq('partner_id', partnerId)
         .order('created_at', ascending: false);
 
+    if (partnerId != null) {
+      query = query.eq('partner_id', partnerId);
+    }
+
+    final response = await query;
     return (response as List).map((json) => PartnerRemittance.fromJson(json)).toList();
   }
 
@@ -86,20 +100,32 @@ final partnerWalletSummaryProvider = StreamProvider<WalletSummary>((ref) {
   Future<void> fetchAndYield() async {
     try {
       final authProfile = await ref.read(authProfileProvider.future);
-      final partnerId = authProfile.logisticsPartnerId;
+      String? partnerId = authProfile.logisticsPartnerId;
 
       if (partnerId == null) {
-        controller.add(WalletSummary(totalCollected: 0, totalEarnings: 0, netPayable: 0, totalRemitted: 0));
-        return;
+        final user = client.auth.currentUser;
+        if (user != null) {
+          final partnerRes = await client
+              .from('logistics_partners')
+              .select('id')
+              .eq('auth_user_id', user.id)
+              .maybeSingle();
+          partnerId = partnerRes?['id'] as String?;
+        }
       }
 
       // Calculate unremitted DELIVERED orders
-      final unremittedOrdersRes = await client
+      var unremittedQuery = client
           .from('orders')
           .select('total_amount, delivery_fee')
-          .eq('assigned_partner_id', partnerId)
           .eq('status', 'DELIVERED')
           .isFilter('remittance_batch_id', null);
+
+      if (partnerId != null) {
+        unremittedQuery = unremittedQuery.eq('assigned_partner_id', partnerId);
+      }
+
+      final unremittedOrdersRes = await unremittedQuery;
 
       double collected = 0;
       double earnings = 0;
@@ -111,11 +137,16 @@ final partnerWalletSummaryProvider = StreamProvider<WalletSummary>((ref) {
       double netPayable = collected - earnings;
 
       // Calculate Total Remitted (APPROVED batches)
-      final remittedBatchesRes = await client
+      var remittedBatchesQuery = client
           .from('remittance_batches')
           .select('total_amount')
-          .eq('partner_id', partnerId)
           .eq('status', 'APPROVED');
+
+      if (partnerId != null) {
+        remittedBatchesQuery = remittedBatchesQuery.eq('partner_id', partnerId);
+      }
+
+      final remittedBatchesRes = await remittedBatchesQuery;
 
       double totalRemitted = 0;
       for (var batch in (remittedBatchesRes as List)) {

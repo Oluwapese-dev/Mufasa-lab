@@ -21,16 +21,23 @@ class DashboardAppBar extends ConsumerWidget implements PreferredSizeWidget {
     return AppBar(
       iconTheme: const IconThemeData(),
       leading: Builder(
-        builder: (innerCtx) => IconButton(
-          icon: const Icon(Icons.menu_rounded),
-          tooltip: 'Open menu',
-          onPressed: () {
-            final scaffold = Scaffold.maybeOf(innerCtx);
-            if (scaffold != null && scaffold.hasDrawer) {
-              scaffold.openDrawer();
-            }
-          },
-        ),
+        builder: (innerCtx) {
+          final scaffold = Scaffold.maybeOf(innerCtx);
+          final hasDrawer = scaffold?.hasDrawer ?? false;
+          final canPop = Navigator.canPop(innerCtx);
+
+          return IconButton(
+            icon: Icon(hasDrawer ? Icons.menu_rounded : (canPop ? Icons.arrow_back_rounded : Icons.menu_rounded)),
+            tooltip: hasDrawer ? 'Open menu' : 'Back',
+            onPressed: () {
+              if (scaffold != null && scaffold.hasDrawer) {
+                scaffold.openDrawer();
+              } else if (canPop) {
+                Navigator.pop(innerCtx);
+              }
+            },
+          );
+        },
       ),
       title: Text(
         title,

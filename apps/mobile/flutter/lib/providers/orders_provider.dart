@@ -22,8 +22,8 @@ final ordersProvider = StreamProvider<List<Order>>((ref) async* {
           // Return nothing if agent has no call rep profile
           query = query.eq('id', '00000000-0000-0000-0000-000000000000');
         }
-      } else {
-         query = query.eq('id', '00000000-0000-0000-0000-000000000000');
+      } else if (authProfile.logisticsPartnerId != null) {
+        query = query.eq('assigned_partner_id', authProfile.logisticsPartnerId!);
       }
     }
 
@@ -70,51 +70,112 @@ final filteredOrdersProvider = Provider<List<Order>>((ref) {
   final allOrders = ref.watch(ordersProvider).value ?? [];
   final filter = ref.watch(analyticsFilterProvider);
   
+  if (filter == 'Overall') return allOrders;
+
   final now = DateTime.now();
-  DateTime? cutoff;
+  DateTime cutoff;
   
   switch (filter) {
-    case '7 Days': cutoff = now.subtract(const Duration(days: 7)); break;
-    case '14 Days': cutoff = now.subtract(const Duration(days: 14)); break;
-    case '1 Month': cutoff = DateTime(now.year, now.month - 1, now.day); break;
-    case '6 Months': cutoff = DateTime(now.year, now.month - 6, now.day); break;
-    case '1 Year': cutoff = DateTime(now.year - 1, now.month, now.day); break;
-    case 'Overall': cutoff = null; break;
-    default: cutoff = now.subtract(const Duration(days: 7));
+    case '7 Days': 
+      cutoff = now.subtract(const Duration(days: 7)); 
+      break;
+    case '14 Days': 
+      cutoff = now.subtract(const Duration(days: 14)); 
+      break;
+    case '1 Month': 
+      cutoff = DateTime(now.year, now.month - 1, now.day, now.hour, now.minute); 
+      break;
+    case '6 Months': 
+      cutoff = DateTime(now.year, now.month - 6, now.day, now.hour, now.minute); 
+      break;
+    case '1 Year': 
+      cutoff = DateTime(now.year - 1, now.month, now.day, now.hour, now.minute); 
+      break;
+    default: 
+      cutoff = now.subtract(const Duration(days: 7));
   }
   
-  if (cutoff == null) return allOrders;
-  
+  final cutoffMs = cutoff.millisecondsSinceEpoch;
   return allOrders.where((o) {
-    if (o.createdAt == null) return false;
-    return o.createdAt!.isAfter(cutoff!);
+    if (o.createdAt == null) return true;
+    return o.createdAt!.millisecondsSinceEpoch >= cutoffMs;
   }).toList();
 });
 
-// Dashboard KPI providers — always show ALL-TIME totals regardless of chart filter
-final totalOrdersProvider = Provider<int>((ref) {
-  final orders = ref.watch(ordersProvider).value ?? [];
+// Filtered KPI Providers (for dynamic dashboard stats according to active filter)
+final filteredTotalOrdersProvider = Provider<int>((ref) {
+  final orders = ref.watch(filteredOrdersProvider);
   return orders.length;
 });
 
-final totalRevenueProvider = Provider<double>((ref) {
-  final orders = ref.watch(ordersProvider).value ?? [];
+// Delivered Revenue / Delivered Earnings for the filtered period
+final filteredDeliveredRevenueProvider = Provider<double>((ref) {
+  final orders = ref.watch(filteredOrdersProvider);
   return orders.fold(0.0, (sum, order) {
-    if (order.status != 'CANCELLED') {
+    if (order.status?.toUpperCase() == 'DELIVERED') {
       return sum + (order.totalAmount ?? 0);
     }
     return sum;
   });
 });
 
+final filteredPendingOrdersProvider = Provider<int>((ref) {
+  final orders = ref.watch(filteredOrdersProvider);
+  return orders.where((o) {
+    final s = o.status?.toUpperCase();
+    return s == 'NEW' || s == 'PENDING' || s == 'IN_TRANSIT' || s == 'SCHEDULED';
+  }).length;
+});
+
+final filteredDeliveredOrdersProvider = Provider<int>((ref) {
+  final orders = ref.watch(filteredOrdersProvider);
+  return orders.where((o) => o.status?.toUpperCase() == 'DELIVERED').length;
+});
+
+final filteredCancelledOrdersProvider = Provider<int>((ref) {
+  final orders = ref.watch(filteredOrdersProvider);
+  return orders.where((o) => o.status?.toUpperCase() == 'CANCELLED').length;
+});
+
+final filteredSuccessRateProvider = Provider<double>((ref) {
+  final orders = ref.watch(filteredOrdersProvider);
+  if (orders.isEmpty) return 0.0;
+  final delivered = orders.where((o) => o.status?.toUpperCase() == 'DELIVERED').length;
+  return (delivered / orders.length) * 100;
+});
+
+// All-Time KPI providers for baseline tracking
+final totalOrdersProvider = Provider<int>((ref) {
+  final orders = ref.watch(ordersProvider).value ?? [];
+  return orders.length;
+});
+
+final totalDeliveredRevenueProvider = Provider<double>((ref) {
+  final orders = ref.watch(ordersProvider).value ?? [];
+  return orders.fold(0.0, (sum, order) {
+    if (order.status?.toUpperCase() == 'DELIVERED') {
+      return sum + (order.totalAmount ?? 0);
+    }
+    return sum;
+  });
+});
+
+// Alias for backwards compatibility — always calculates strictly delivered earnings
+final totalRevenueProvider = Provider<double>((ref) {
+  return ref.watch(totalDeliveredRevenueProvider);
+});
+
 final pendingOrdersProvider = Provider<int>((ref) {
   final orders = ref.watch(ordersProvider).value ?? [];
-  return orders.where((o) => o.status == 'NEW' || o.status == 'PENDING').length;
+  return orders.where((o) {
+    final s = o.status?.toUpperCase();
+    return s == 'NEW' || s == 'PENDING' || s == 'IN_TRANSIT' || s == 'SCHEDULED';
+  }).length;
 });
 
 final deliveredOrdersProvider = Provider<int>((ref) {
   final orders = ref.watch(ordersProvider).value ?? [];
-  return orders.where((o) => o.status == 'DELIVERED').length;
+  return orders.where((o) => o.status?.toUpperCase() == 'DELIVERED').length;
 });
 
 final dailyRevenueProvider = Provider<Map<DateTime, double>>((ref) {
@@ -125,7 +186,7 @@ final dailyRevenueProvider = Provider<Map<DateTime, double>>((ref) {
   final isMonthly = filter == '6 Months' || filter == '1 Year' || filter == 'Overall';
 
   for (final order in orders) {
-    if (order.status == 'DELIVERED' && order.createdAt != null) {
+    if (order.status?.toUpperCase() == 'DELIVERED' && order.createdAt != null) {
       final orderDate = order.createdAt!.toLocal();
       DateTime groupKey;
       if (isMonthly) {
@@ -156,11 +217,11 @@ final orderStatusDistributionProvider = Provider<Map<String, int>>((ref) {
   };
   
   for (final order in orders) {
-    final status = order.status;
+    final status = order.status?.toUpperCase();
     if (status != null && distribution.containsKey(status)) {
       distribution[status] = (distribution[status] ?? 0) + 1;
     } else if (status != null) {
-        distribution[status] = 1;
+      distribution[status] = 1;
     }
   }
   return distribution;

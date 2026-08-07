@@ -23,7 +23,18 @@ final authProfileProvider = FutureProvider<UserAuthProfile>((ref) async {
 
     final role = profileRes?['role']?.toString().toUpperCase() ?? 'CALL_CENTER_AGENT';
     
-    final allAccessRoles = ['SUPER_ADMIN', 'SALES_MANAGER', 'CALL_CENTER_SUPERVISOR', 'LOGISTICS_COORDINATOR'];
+    final allAccessRoles = [
+      'SUPER_ADMIN',
+      'ADMIN',
+      'OPERATIONS_MANAGER',
+      'OPERATIONAL_MANAGER',
+      'SALES_MANAGER',
+      'CALL_CENTER_SUPERVISOR',
+      'LOGISTICS_COORDINATOR',
+      'WAREHOUSE_MANAGER',
+      'WAREHOUSE_STAFF',
+      'INVENTORY_MANAGER',
+    ];
     final isAllAccess = allAccessRoles.contains(role);
 
     String? callRepId;
