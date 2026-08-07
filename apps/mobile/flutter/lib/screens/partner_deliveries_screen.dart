@@ -65,7 +65,6 @@ class PartnerDeliveriesScreen extends ConsumerWidget {
                             hintStyle: const TextStyle(),
                             prefixIcon: const Icon(Icons.search),
                             filled: true,
-                            fillColor: Colors.white10,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
                               borderSide: BorderSide.none,
@@ -95,16 +94,9 @@ class PartnerDeliveriesScreen extends ConsumerWidget {
                                 return ChoiceChip(
                                   label: Text(
                                     filter,
-                                    style: TextStyle(
-                                      color:
-                                          isSelected
-                                              ? Colors.white
-                                              : Colors.white70,
-                                    ),
                                   ),
                                   selected: isSelected,
                                   selectedColor: Colors.green,
-                                  backgroundColor: Colors.white10,
                                   onSelected: (val) {
                                     if (val)
                                       ref
@@ -280,7 +272,6 @@ class _DeliveryCard extends ConsumerWidget {
             backgroundColor: Theme.of(context).cardColor,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: Colors.white24, width: 1),
             ),
             title: const Text('Enter Delivery Fee'),
             content: Column(
@@ -295,19 +286,8 @@ class _DeliveryCard extends ConsumerWidget {
                   controller: controller,
                   keyboardType: TextInputType.number,
 
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     labelText: 'Delivery Fee (₦)',
-                    labelStyle: const TextStyle(),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Colors.white24),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Colors.greenAccent),
-                    ),
-                    filled: true,
-                    fillColor: Colors.white10,
                   ),
                 ),
               ],

@@ -20,9 +20,9 @@ class AppTheme {
       scaffoldBackgroundColor: darkBackground,
       fontFamily: 'Roboto',
       textTheme: const TextTheme(
-        bodyLarge: TextStyle(),
-        bodyMedium: TextStyle(),
-        titleLarge: TextStyle(fontWeight: FontWeight.bold),
+        bodyLarge: TextStyle(color: Colors.black87),
+        bodyMedium: TextStyle(color: Colors.black87),
+        titleLarge: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
       ),
       iconTheme: const IconThemeData(color: Colors.white),
       inputDecorationTheme: InputDecorationTheme(
