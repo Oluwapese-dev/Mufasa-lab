@@ -35,7 +35,6 @@ final partnerRidersProvider = FutureProvider<List<Rider>>((ref) async {
       .from('riders')
       .select()
       .eq('partner_id', partnerId)
-      .eq('status', 'ACTIVE')
       .order('created_at', ascending: false);
 
   return (response as List).map((json) => Rider.fromJson(json)).toList();
@@ -58,6 +57,38 @@ class RiderActionNotifier extends Notifier<bool> {
         'phone': phone,
         'status': 'ACTIVE'
       });
+
+      ref.invalidate(partnerRidersProvider);
+    } catch (e) {
+      rethrow;
+    } finally {
+      state = false;
+    }
+  }
+
+  Future<void> updateRider(String id, String name, String phone) async {
+    state = true;
+    try {
+      await Supabase.instance.client
+          .from('riders')
+          .update({'name': name, 'phone': phone})
+          .eq('id', id);
+
+      ref.invalidate(partnerRidersProvider);
+    } catch (e) {
+      rethrow;
+    } finally {
+      state = false;
+    }
+  }
+
+  Future<void> toggleRiderStatus(String id, String newStatus) async {
+    state = true;
+    try {
+      await Supabase.instance.client
+          .from('riders')
+          .update({'status': newStatus})
+          .eq('id', id);
 
       ref.invalidate(partnerRidersProvider);
     } catch (e) {

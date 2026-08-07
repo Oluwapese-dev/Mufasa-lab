@@ -72,6 +72,69 @@ class PartnerRidersScreen extends ConsumerWidget {
     );
   }
 
+  void _showEditRiderDialog(BuildContext context, WidgetRef ref, Rider rider) {
+    final nameController = TextEditingController(text: rider.name);
+    final phoneController = TextEditingController(text: rider.phone);
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Theme.of(context).cardColor,
+        title: const Text('Edit Rider', style: TextStyle(color: Colors.white)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: nameController,
+              style: const TextStyle(color: Colors.white),
+              decoration: const InputDecoration(
+                labelText: 'Full Name',
+                labelStyle: TextStyle(color: Colors.white54),
+                enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: phoneController,
+              keyboardType: TextInputType.phone,
+              style: const TextStyle(color: Colors.white),
+              decoration: const InputDecoration(
+                labelText: 'Phone Number',
+                labelStyle: TextStyle(color: Colors.white54),
+                enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          ElevatedButton(
+            onPressed: () async {
+              final name = nameController.text.trim();
+              final phone = phoneController.text.trim();
+              if (name.isNotEmpty && phone.isNotEmpty) {
+                Navigator.pop(ctx);
+                try {
+                  await ref.read(riderActionProvider.notifier).updateRider(rider.id, name, phone);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Rider updated successfully!')));
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+                  }
+                }
+              }
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
+            child: const Text('Update Rider', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ridersState = ref.watch(partnerRidersProvider);
@@ -99,24 +162,65 @@ class PartnerRidersScreen extends ConsumerWidget {
                         itemCount: riders.length,
                         itemBuilder: (context, index) {
                           final rider = riders[index];
+                          final isActive = rider.status == 'ACTIVE';
+                          
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 12),
-                            child: GlassContainer(
-                              child: ListTile(
-                                leading: const CircleAvatar(
-                                  backgroundColor: Colors.blueAccent,
-                                  child: Icon(Icons.motorcycle, color: Colors.white),
-                                ),
-                                title: Text(rider.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                                subtitle: Text(rider.phone ?? 'No phone', style: const TextStyle(color: Colors.white70)),
-                                trailing: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: rider.status == 'ACTIVE' ? Colors.green.withOpacity(0.2) : Colors.red.withOpacity(0.2),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(color: rider.status == 'ACTIVE' ? Colors.green : Colors.red),
+                            child: Opacity(
+                              opacity: isActive ? 1.0 : 0.5,
+                              child: GlassContainer(
+                                child: ListTile(
+                                  leading: CircleAvatar(
+                                    backgroundColor: isActive ? Colors.blueAccent : Colors.grey,
+                                    child: const Icon(Icons.motorcycle, color: Colors.white),
                                   ),
-                                  child: Text(rider.status, style: TextStyle(color: rider.status == 'ACTIVE' ? Colors.green : Colors.red, fontSize: 10, fontWeight: FontWeight.bold)),
+                                  title: Text(rider.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                                  subtitle: Text(rider.phone ?? 'No phone', style: const TextStyle(color: Colors.white70)),
+                                  trailing: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: isActive ? Colors.green.withOpacity(0.2) : Colors.red.withOpacity(0.2),
+                                          borderRadius: BorderRadius.circular(8),
+                                          border: Border.all(color: isActive ? Colors.green : Colors.red),
+                                        ),
+                                        child: Text(rider.status, style: TextStyle(color: isActive ? Colors.green : Colors.red, fontSize: 10, fontWeight: FontWeight.bold)),
+                                      ),
+                                      PopupMenuButton<String>(
+                                        icon: const Icon(Icons.more_vert, color: Colors.white70),
+                                        color: Theme.of(context).cardColor,
+                                        onSelected: (value) async {
+                                          if (value == 'edit') {
+                                            _showEditRiderDialog(context, ref, rider);
+                                          } else if (value == 'toggle') {
+                                            final newStatus = isActive ? 'INACTIVE' : 'ACTIVE';
+                                            try {
+                                              await ref.read(riderActionProvider.notifier).toggleRiderStatus(rider.id, newStatus);
+                                              if (context.mounted) {
+                                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Rider marked as $newStatus')));
+                                              }
+                                            } catch (e) {
+                                              if (context.mounted) {
+                                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+                                              }
+                                            }
+                                          }
+                                        },
+                                        itemBuilder: (context) => [
+                                          const PopupMenuItem(
+                                            value: 'edit',
+                                            child: Text('Edit Details', style: TextStyle(color: Colors.white)),
+                                          ),
+                                          PopupMenuItem(
+                                            value: 'toggle',
+                                            child: Text(isActive ? 'Deactivate Rider' : 'Reactivate Rider', style: TextStyle(color: isActive ? Colors.redAccent : Colors.greenAccent)),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
