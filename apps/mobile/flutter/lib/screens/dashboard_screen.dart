@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fl_chart/fl_chart.dart';
+import 'package:intl/intl.dart';
 import 'login_screen.dart';
-import 'orders_screen.dart';
-import 'call_center_screen.dart';
-import 'customers_screen.dart';
-import 'scheduled_orders_screen.dart';
-import 'overdue_orders_screen.dart';
 import '../widgets/glass_container.dart';
 import '../providers/theme_provider.dart';
 import '../providers/orders_provider.dart';
@@ -14,6 +11,7 @@ import '../providers/customers_provider.dart';
 import '../widgets/dashboard_app_bar.dart';
 import '../widgets/dashboard_drawer.dart';
 import '../widgets/app_background.dart';
+
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({Key? key}) : super(key: key);
 
@@ -25,9 +23,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   Future<void> _signOut() async {
     await Supabase.instance.client.auth.signOut();
     if (!mounted) return;
-    Navigator.of(
-      context,
-    ).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
+    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
   }
 
   @override
@@ -47,13 +43,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 16),
-                Text(
+                const Text(
                   'KPI Overview',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
                 Consumer(
                   builder: (context, ref, child) {
                     final ordersAsync = ref.watch(ordersProvider);
@@ -63,59 +57,56 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
                     return ordersAsync.when(
                       data: (_) {
-                        final activeCustomers = ref.watch(
-                          activeCustomersProvider,
-                        );
+                        final activeCustomers = ref.watch(activeCustomersProvider);
                         final width = MediaQuery.of(context).size.width;
                         final crossAxisCount = width < 600 ? 2 : width < 900 ? 3 : 4;
                         final childAspectRatio = width < 600 ? 1.2 : 1.5;
 
-                        return GridView.count(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          crossAxisCount: crossAxisCount,
-                          mainAxisSpacing: 16,
-                          crossAxisSpacing: 16,
-                          childAspectRatio: childAspectRatio,
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildKpiCard(
-                              'Total Orders',
-                              totalOrders.toString(),
-                              Icons.shopping_cart,
-                              isDark,
+                            GridView.count(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              crossAxisCount: crossAxisCount,
+                              mainAxisSpacing: 16,
+                              crossAxisSpacing: 16,
+                              childAspectRatio: childAspectRatio,
+                              children: [
+                                _buildKpiCard('Total Orders', totalOrders.toString(), Icons.shopping_cart, isDark),
+                                _buildKpiCard('Revenue', '₦${totalRevenue.toStringAsFixed(0)}', Icons.attach_money, isDark),
+                                _buildKpiCard('Pending', pendingOrders.toString(), Icons.pending_actions, isDark),
+                                _buildKpiCard('Active Customers', activeCustomers.toString(), Icons.people, isDark),
+                              ],
                             ),
-                            _buildKpiCard(
-                              'Revenue',
-                              '₦${totalRevenue.toStringAsFixed(0)}',
-                              Icons.attach_money,
-                              isDark,
+                            const SizedBox(height: 32),
+                            const Text('Earnings Trend (Last 7 Days)', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                            const SizedBox(height: 16),
+                            GlassContainer(
+                              padding: const EdgeInsets.all(16),
+                              child: SizedBox(
+                                height: 250,
+                                child: _buildRevenueLineChart(ref),
+                              ),
                             ),
-                            _buildKpiCard(
-                              'Pending',
-                              pendingOrders.toString(),
-                              Icons.pending_actions,
-                              isDark,
+                            const SizedBox(height: 32),
+                            const Text('Order Status Distribution', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                            const SizedBox(height: 16),
+                            GlassContainer(
+                              padding: const EdgeInsets.all(16),
+                              child: SizedBox(
+                                height: 280,
+                                child: _buildStatusPieChart(ref, isDark),
+                              ),
                             ),
-                            _buildKpiCard(
-                              'Active Customers',
-                              activeCustomers.toString(),
-                              Icons.people,
-                              isDark,
-                            ),
+                            const SizedBox(height: 32),
                           ],
                         );
                       },
-                      loading: () => Center(
-                        child: CircularProgressIndicator(
-                          ),
+                      loading: () => const Center(child: CircularProgressIndicator()),
+                      error: (error, stack) => Center(
+                        child: Text('Error loading data: $error', style: const TextStyle(color: Colors.redAccent)),
                       ),
-                      error:
-                          (error, stack) => Center(
-                            child: Text(
-                              'Error loading data: $error',
-                              style: const TextStyle(color: Colors.redAccent),
-                            ),
-                          ),
                     );
                   },
                 ),
@@ -124,6 +115,156 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildRevenueLineChart(WidgetRef ref) {
+    final dailyRevenue = ref.watch(dailyRevenueProvider);
+    if (dailyRevenue.isEmpty) return const Center(child: Text('No data'));
+
+    final sortedKeys = dailyRevenue.keys.toList()..sort();
+    final spots = <FlSpot>[];
+    double maxRevenue = 0;
+
+    for (int i = 0; i < sortedKeys.length; i++) {
+      final val = dailyRevenue[sortedKeys[i]]!;
+      if (val > maxRevenue) maxRevenue = val;
+      spots.add(FlSpot(i.toDouble(), val));
+    }
+
+    if (maxRevenue == 0) maxRevenue = 1000;
+
+    return LineChart(
+      LineChartData(
+        gridData: FlGridData(
+          show: true,
+          drawVerticalLine: false,
+          horizontalInterval: maxRevenue > 0 ? maxRevenue / 4 : 1,
+          getDrawingHorizontalLine: (value) => FlLine(color: Colors.white10, strokeWidth: 1),
+        ),
+        titlesData: FlTitlesData(
+          show: true,
+          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 42,
+              getTitlesWidget: (value, meta) {
+                if (value == 0) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8.0),
+                  child: Text(NumberFormat.compact().format(value), style: const TextStyle(fontSize: 10, color: Colors.white54)),
+                );
+              },
+            ),
+          ),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 30,
+              interval: 1,
+              getTitlesWidget: (value, meta) {
+                final int index = value.toInt();
+                if (index < 0 || index >= sortedKeys.length) return const SizedBox.shrink();
+                final date = sortedKeys[index];
+                return Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: Text(DateFormat('MM/dd').format(date), style: const TextStyle(fontSize: 10, color: Colors.white54)),
+                );
+              },
+            ),
+          ),
+        ),
+        borderData: FlBorderData(show: false),
+        minX: 0,
+        maxX: (sortedKeys.length - 1).toDouble(),
+        minY: 0,
+        maxY: maxRevenue * 1.2,
+        lineBarsData: [
+          LineChartBarData(
+            spots: spots,
+            isCurved: true,
+            color: Colors.blueAccent,
+            barWidth: 3,
+            isStrokeCapRound: true,
+            dotData: const FlDotData(show: true),
+            belowBarData: BarAreaData(
+              show: true,
+              color: Colors.blueAccent.withOpacity(0.2),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatusPieChart(WidgetRef ref, bool isDark) {
+    final statusDist = ref.watch(orderStatusDistributionProvider);
+    if (statusDist.isEmpty) return const Center(child: Text('No data'));
+
+    int total = statusDist.values.fold(0, (sum, val) => sum + val);
+    if (total == 0) return const Center(child: Text('No orders yet', style: TextStyle()));
+
+    final List<Color> colors = [
+      Colors.blue,
+      Colors.orange,
+      Colors.green,
+      Colors.red,
+      Colors.purple,
+    ];
+
+    List<PieChartSectionData> sections = [];
+    List<Widget> legendItems = [];
+    int i = 0;
+    statusDist.forEach((status, count) {
+      if (count > 0) {
+        final percentage = (count / total * 100).toStringAsFixed(1);
+        final color = colors[i % colors.length];
+        sections.add(
+          PieChartSectionData(
+            color: color,
+            value: count.toDouble(),
+            title: '$percentage%',
+            radius: 50,
+            titleStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
+          ),
+        );
+        legendItems.add(
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(width: 12, height: 12, color: color),
+              const SizedBox(width: 4),
+              Text('$status ($count)', style: const TextStyle(fontSize: 12)),
+            ],
+          )
+        );
+        i++;
+      }
+    });
+
+    return Column(
+      children: [
+        Expanded(
+          child: PieChart(
+            PieChartData(
+              pieTouchData: PieTouchData(touchCallback: (FlTouchEvent event, pieTouchResponse) {}),
+              borderData: FlBorderData(show: false),
+              sectionsSpace: 2,
+              centerSpaceRadius: 40,
+              sections: sections,
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 16,
+          runSpacing: 8,
+          alignment: WrapAlignment.center,
+          children: legendItems,
+        ),
+      ],
     );
   }
 
@@ -139,15 +280,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           const Spacer(),
           Text(
             value,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
           Text(
             title,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
           ),
         ],
       ),

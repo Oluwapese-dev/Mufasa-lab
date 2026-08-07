@@ -73,3 +73,47 @@ final pendingOrdersProvider = Provider<int>((ref) {
   final orders = ref.watch(ordersProvider).value ?? [];
   return orders.where((o) => o.status == 'NEW' || o.status == 'PENDING').length;
 });
+
+final dailyRevenueProvider = Provider<Map<DateTime, double>>((ref) {
+  final orders = ref.watch(ordersProvider).value ?? [];
+  final Map<DateTime, double> revenueByDay = {};
+  
+  // Initialize last 7 days with 0
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  for (int i = 6; i >= 0; i--) {
+    final day = today.subtract(Duration(days: i));
+    revenueByDay[day] = 0.0;
+  }
+
+  for (final order in orders) {
+    if (order.status == 'DELIVERED' && order.createdAt != null) {
+      final orderDate = order.createdAt!.toLocal();
+      final orderDay = DateTime(orderDate.year, orderDate.month, orderDate.day);
+      if (revenueByDay.containsKey(orderDay)) {
+        revenueByDay[orderDay] = (revenueByDay[orderDay] ?? 0) + (order.totalAmount ?? 0);
+      }
+    }
+  }
+  return revenueByDay;
+});
+
+final orderStatusDistributionProvider = Provider<Map<String, int>>((ref) {
+  final orders = ref.watch(ordersProvider).value ?? [];
+  final Map<String, int> distribution = {
+    'NEW': 0,
+    'PENDING': 0,
+    'DELIVERED': 0,
+    'CANCELLED': 0,
+  };
+  
+  for (final order in orders) {
+    final status = order.status;
+    if (status != null && distribution.containsKey(status)) {
+      distribution[status] = (distribution[status] ?? 0) + 1;
+    } else if (status != null) {
+        distribution[status] = 1;
+    }
+  }
+  return distribution;
+});
