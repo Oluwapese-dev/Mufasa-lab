@@ -13,8 +13,19 @@ import '../providers/auth_provider.dart';
 
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-final _searchQueryProvider = StateProvider<String>((ref) => '');
-final _statusFilterProvider = StateProvider<String>((ref) => 'All');
+class SearchQueryNotifier extends Notifier<String> {
+  @override
+  String build() => '';
+  void update(String q) => state = q;
+}
+final _searchQueryProvider = NotifierProvider<SearchQueryNotifier, String>(SearchQueryNotifier.new);
+
+class StatusFilterNotifier extends Notifier<String> {
+  @override
+  String build() => 'All';
+  void update(String f) => state = f;
+}
+final _statusFilterProvider = NotifierProvider<StatusFilterNotifier, String>(StatusFilterNotifier.new);
 
 class PartnerDeliveriesScreen extends ConsumerWidget {
   const PartnerDeliveriesScreen({super.key});
@@ -40,10 +51,9 @@ class PartnerDeliveriesScreen extends ConsumerWidget {
                 child: GlassContainer(
                   child: Padding(
                     padding: const EdgeInsets.all(12.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        TextField(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final searchField = TextField(
                           style: const TextStyle(color: Colors.white),
                           decoration: InputDecoration(
                             hintText: 'Search by Order ID, Name or Phone...',
@@ -56,30 +66,73 @@ class PartnerDeliveriesScreen extends ConsumerWidget {
                               borderSide: BorderSide.none,
                             ),
                           ),
-                          onChanged: (val) => ref.read(_searchQueryProvider.notifier).state = val,
-                        ),
-                        const SizedBox(height: 12),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: ['All', 'Pending', 'Accepted', 'In Transit', 'Completed'].map((filter) {
-                              final isSelected = statusFilter == filter;
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 8.0),
-                                child: ChoiceChip(
-                                  label: Text(filter, style: TextStyle(color: isSelected ? Colors.white : Colors.white70)),
-                                  selected: isSelected,
-                                  selectedColor: Colors.green,
-                                  backgroundColor: Colors.white10,
-                                  onSelected: (val) {
-                                    if (val) ref.read(_statusFilterProvider.notifier).state = filter;
-                                  },
+                          onChanged: (val) => ref.read(_searchQueryProvider.notifier).update(val),
+                        );
+
+                        final filterChips = Wrap(
+                          spacing: 8.0,
+                          runSpacing: 8.0,
+                          children: ['All', 'Pending', 'Accepted', 'In Transit', 'Completed'].map((filter) {
+                            final isSelected = statusFilter == filter;
+                            return ChoiceChip(
+                              label: Text(filter, style: TextStyle(color: isSelected ? Colors.white : Colors.white70)),
+                              selected: isSelected,
+                              selectedColor: Colors.green,
+                              backgroundColor: Colors.white10,
+                              onSelected: (val) {
+                                if (val) ref.read(_statusFilterProvider.notifier).update(filter);
+                              },
+                            );
+                          }).toList(),
+                        );
+
+                        if (constraints.maxWidth > 800) {
+                          // Desktop/Tablet landscape view
+                          return Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                flex: 2,
+                                child: searchField,
+                              ),
+                              const SizedBox(width: 24),
+                              Expanded(
+                                flex: 3,
+                                child: filterChips,
+                              ),
+                            ],
+                          );
+                        } else {
+                          // Mobile/Tablet portrait view
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              searchField,
+                              const SizedBox(height: 12),
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  children: ['All', 'Pending', 'Accepted', 'In Transit', 'Completed'].map((filter) {
+                                    final isSelected = statusFilter == filter;
+                                    return Padding(
+                                      padding: const EdgeInsets.only(right: 8.0),
+                                      child: ChoiceChip(
+                                        label: Text(filter, style: TextStyle(color: isSelected ? Colors.white : Colors.white70)),
+                                        selected: isSelected,
+                                        selectedColor: Colors.green,
+                                        backgroundColor: Colors.white10,
+                                        onSelected: (val) {
+                                          if (val) ref.read(_statusFilterProvider.notifier).update(filter);
+                                        },
+                                      ),
+                                    );
+                                  }).toList(),
                                 ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                      ],
+                              ),
+                            ],
+                          );
+                        }
+                      },
                     ),
                   ),
                 ),
