@@ -965,24 +965,42 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                   else
                     Expanded(
                       child: inventoryState.when(
-                        data: (items) {
-                          List<PartnerInventoryItem> displayItems = items;
-                          if (_selectedPartnerId != null) {
-                            displayItems = items.where((i) => i.partnerId == _selectedPartnerId).toList();
+                        data: (inventoryItems) {
+                          if (_selectedPartnerId == null && isAllAccess) {
+                            return const Center(
+                              child: Text('Please select a Hub from the dropdown above to view its inventory.', style: TextStyle(fontSize: 16, color: Colors.white70)),
+                            );
                           }
 
+                          List<PartnerInventoryItem> displayItems = (allProducts ?? []).map((p) {
+                            final inv = inventoryItems.where((i) => i.productId == p.id && i.partnerId == _selectedPartnerId).firstOrNull;
+                            return PartnerInventoryItem(
+                              id: inv?.id ?? '',
+                              productId: p.id,
+                              productName: p.name,
+                              productSku: p.sku,
+                              category: p.category,
+                              salePrice: p.salePrice,
+                              imageUrl: p.imageUrl,
+                              partnerId: _selectedPartnerId,
+                              partnerName: inv?.partnerName,
+                              partnerRegion: inv?.partnerRegion,
+                              stockQuantity: inv?.stockQuantity ?? 0,
+                              warehouseStock: p.stockQuantity,
+                            );
+                          }).toList();
+
+                          // Apply search
                           if (_searchQuery.isNotEmpty) {
                             final q = _searchQuery.toLowerCase();
-                            displayItems = displayItems.where((item) {
-                              return item.productName.toLowerCase().contains(q) ||
-                                  (item.productSku?.toLowerCase().contains(q) ?? false) ||
-                                  (item.category?.toLowerCase().contains(q) ?? false);
-                            }).toList();
+                            displayItems = displayItems.where((i) => 
+                                i.productName.toLowerCase().contains(q) || 
+                                (i.productSku?.toLowerCase().contains(q) ?? false)).toList();
                           }
 
                           if (displayItems.isEmpty) {
                             return const Center(
-                              child: Text('No products found for this hub.', style: TextStyle(fontSize: 18, color: Colors.white)),
+                              child: Text('No products found.', style: TextStyle(fontSize: 18, color: Colors.white)),
                             );
                           }
 
