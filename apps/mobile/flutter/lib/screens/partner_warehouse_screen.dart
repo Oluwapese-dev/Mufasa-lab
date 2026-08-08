@@ -729,9 +729,7 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                 );
               }
             },
-          ),
-        ),
-      ),
+      );
     } catch (e, st) {
       return Scaffold(
         body: Center(
