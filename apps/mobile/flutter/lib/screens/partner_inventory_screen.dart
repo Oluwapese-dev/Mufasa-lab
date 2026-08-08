@@ -4,6 +4,7 @@ import '../providers/partner_inventory_provider.dart';
 import '../providers/inventory_provider.dart';
 import '../providers/auth_provider.dart';
 import '../models/product.dart';
+import '../models/logistics_partner.dart';
 import '../models/partner_inventory.dart';
 import '../widgets/glass_container.dart';
 import '../widgets/partner_item_card.dart';
@@ -11,6 +12,7 @@ import '../providers/theme_provider.dart';
 import '../widgets/dashboard_app_bar.dart';
 import '../widgets/dashboard_drawer.dart';
 import '../widgets/app_background.dart';
+import 'package:intl/intl.dart';
 
 class PartnerInventoryScreen extends ConsumerStatefulWidget {
   const PartnerInventoryScreen({super.key});
@@ -21,8 +23,9 @@ class PartnerInventoryScreen extends ConsumerStatefulWidget {
 
 class _PartnerInventoryScreenState extends ConsumerState<PartnerInventoryScreen> {
   String _searchQuery = '';
-  String _selectedHubFilter = 'ALL';
-  String _selectedStockFilter = 'ALL'; // 'ALL', 'IN_STOCK', 'LOW_STOCK', 'OUT_OF_STOCK'
+  String? _selectedPartnerId;
+  bool _showRequests = false;
+  String _selectedStockFilter = 'ALL'; 
 
   void _showGlassRestockDialog(
     BuildContext context, {
@@ -34,7 +37,7 @@ class _PartnerInventoryScreenState extends ConsumerState<PartnerInventoryScreen>
     final qtyController = TextEditingController(text: '20');
     final notesController = TextEditingController();
     Product? selectedProduct;
-    String? selectedPartnerId = item?.partnerId ?? userPartnerId;
+    String? dialogPartnerId = item?.partnerId ?? userPartnerId ?? _selectedPartnerId;
 
     if (item != null && allProducts != null && allProducts.isNotEmpty) {
       selectedProduct = allProducts.firstWhere(
@@ -72,7 +75,7 @@ class _PartnerInventoryScreenState extends ConsumerState<PartnerInventoryScreen>
                           ),
                           const SizedBox(width: 12),
                           const Text(
-                            'Request Stock Restock',
+                            'Request Restock',
                             style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Colors.white),
                           ),
                         ],
@@ -174,9 +177,7 @@ class _PartnerInventoryScreenState extends ConsumerState<PartnerInventoryScreen>
                                       items: products.map((p) => DropdownMenuItem(
                                         value: p,
                                         child: Text(
-                                          isAllAccess
-                                              ? '${p.name} (HQ: ${p.stockQuantity})'
-                                              : p.name,
+                                          isAllAccess ? '${p.name} (HQ: ${p.stockQuantity})' : p.name,
                                           style: const TextStyle(color: Colors.white, fontSize: 13),
                                           overflow: TextOverflow.ellipsis,
                                         ),
@@ -205,7 +206,7 @@ class _PartnerInventoryScreenState extends ConsumerState<PartnerInventoryScreen>
                       builder: (context, ref, child) {
                         return ref.watch(logisticsPartnersProvider).when(
                           data: (partners) {
-                            selectedPartnerId ??= partners.isNotEmpty ? partners.first.id : null;
+                            dialogPartnerId ??= partners.isNotEmpty ? partners.first.id : null;
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -220,7 +221,7 @@ class _PartnerInventoryScreenState extends ConsumerState<PartnerInventoryScreen>
                                   ),
                                   child: DropdownButtonHideUnderline(
                                     child: DropdownButton<String>(
-                                      value: selectedPartnerId,
+                                      value: dialogPartnerId,
                                       isExpanded: true,
                                       dropdownColor: const Color(0xFF1E293B),
                                       style: const TextStyle(color: Colors.white),
@@ -233,7 +234,7 @@ class _PartnerInventoryScreenState extends ConsumerState<PartnerInventoryScreen>
                                       )).toList(),
                                       onChanged: (val) {
                                         setDialogState(() {
-                                          selectedPartnerId = val;
+                                          dialogPartnerId = val;
                                         });
                                       },
                                     ),
@@ -316,7 +317,7 @@ class _PartnerInventoryScreenState extends ConsumerState<PartnerInventoryScreen>
                         onPressed: () async {
                           final qty = int.tryParse(qtyController.text) ?? 0;
                           final pId = item?.productId ?? selectedProduct?.id;
-                          final hubId = selectedPartnerId ?? item?.partnerId;
+                          final hubId = dialogPartnerId;
 
                           if (qty <= 0) {
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -424,337 +425,51 @@ class _PartnerInventoryScreenState extends ConsumerState<PartnerInventoryScreen>
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final inventoryState = ref.watch(partnerInventoryProvider);
-    final isRequesting = ref.watch(restockRequestProvider);
-    final authProfileAsync = ref.watch(authProfileProvider);
-    final authProfile = authProfileAsync.value;
-    final isAllAccess = authProfile?.isAllAccess ?? false;
-    final userPartnerId = authProfile?.logisticsPartnerId;
-
-    final allProductsAsync = ref.watch(productsProvider);
-    final allProducts = allProductsAsync.value;
-
-    final isDark = ref.watch(themeProvider) == ThemeMode.dark;
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isDesktop = screenWidth >= 900;
-    final isTablet = screenWidth >= 600 && screenWidth < 900;
-    final isMobile = screenWidth < 600;
-
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: DashboardAppBar(
-        title: 'Partner Inventory',
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add_circle_outline_rounded),
-            onPressed: () => _showGlassRestockDialog(
-              context,
-              allProducts: allProducts,
-              userPartnerId: userPartnerId,
-              isAllAccess: isAllAccess,
+  Widget _buildSidebarItem({
+    required String title,
+    required IconData icon,
+    required bool isSelected,
+    required bool isDark,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+          decoration: BoxDecoration(
+            color: isSelected 
+                ? (isDark ? Colors.blueAccent.withValues(alpha: 0.2) : Colors.blue.withValues(alpha: 0.1)) 
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isSelected 
+                  ? (isDark ? Colors.blueAccent.withValues(alpha: 0.5) : Colors.blue.withValues(alpha: 0.3))
+                  : Colors.transparent,
             ),
-            tooltip: 'Request Restock',
           ),
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: () => ref.read(partnerInventoryProvider.notifier).refresh(),
-            tooltip: 'Refresh Inventory',
-          ),
-        ],
-      ),
-      drawer: const DashboardDrawer(currentRoute: 'partner_inventory'),
-      body: AppBackground(
-        child: SafeArea(
-          child: Column(
+          child: Row(
             children: [
-              if (isRequesting) const LinearProgressIndicator(color: Color(0xFF10B981)),
+              Icon(
+                icon, 
+                color: isSelected 
+                    ? (isDark ? Colors.blueAccent : Colors.blue.shade700) 
+                    : (isDark ? Colors.white54 : Colors.black54),
+                size: 20,
+              ),
+              const SizedBox(width: 12),
               Expanded(
-                child: inventoryState.when(
-                  data: (items) {
-                    // Extract unique hubs
-                    final hubs = <String>{'ALL'};
-                    for (final i in items) {
-                      if (i.partnerName != null && i.partnerName!.isNotEmpty) {
-                        hubs.add(i.partnerName!);
-                      }
-                    }
-
-                    // Calculate summary metrics
-                    int totalHubStock = 0;
-                    final Set<String> distinctProducts = {};
-                    int lowStockCount = 0;
-                    int outOfStockCount = 0;
-                    int hqWarehouseAvailable = 0;
-
-                    for (final item in items) {
-                      totalHubStock += item.stockQuantity;
-                      distinctProducts.add(item.productId);
-                      if (item.stockQuantity == 0) {
-                        outOfStockCount++;
-                      } else if (item.stockQuantity < 10) {
-                        lowStockCount++;
-                      }
-                    }
-
-                    if (allProducts != null) {
-                      for (final p in allProducts) {
-                        hqWarehouseAvailable += p.stockQuantity;
-                      }
-                    }
-
-                    // Apply filters
-                    final filteredItems = items.where((item) {
-                      final name = item.productName.toLowerCase();
-                      final sku = (item.productSku ?? '').toLowerCase();
-                      final cat = (item.category ?? '').toLowerCase();
-                      final hub = (item.partnerName ?? '').toLowerCase();
-                      final q = _searchQuery.toLowerCase();
-
-                      final matchesSearch = _searchQuery.isEmpty ||
-                          name.contains(q) ||
-                          sku.contains(q) ||
-                          cat.contains(q) ||
-                          hub.contains(q);
-
-                      final matchesHub = _selectedHubFilter == 'ALL' || item.partnerName == _selectedHubFilter;
-
-                      bool matchesStock = true;
-                      if (_selectedStockFilter == 'IN_STOCK') {
-                        matchesStock = item.stockQuantity >= 10;
-                      } else if (_selectedStockFilter == 'LOW_STOCK') {
-                        matchesStock = item.stockQuantity > 0 && item.stockQuantity < 10;
-                      } else if (_selectedStockFilter == 'OUT_OF_STOCK') {
-                        matchesStock = item.stockQuantity == 0;
-                      }
-
-                      return matchesSearch && matchesHub && matchesStock;
-                    }).toList();
-
-                    return Column(
-                      children: [
-                        // Summary Stat Cards Row
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                          child: Row(
-                            children: [
-                              _buildStatCard(
-                                title: 'Hub Stock',
-                                value: '$totalHubStock',
-                                icon: Icons.inventory_2_rounded,
-                                color: const Color(0xFF10B981),
-                                subtitle: '${distinctProducts.length} products',
-                              ),
-                              const SizedBox(width: 8),
-                              _buildStatCard(
-                                title: 'Needs Restock',
-                                value: '${lowStockCount + outOfStockCount}',
-                                icon: Icons.warning_amber_rounded,
-                                color: (lowStockCount + outOfStockCount) > 0 ? const Color(0xFFEF4444) : const Color(0xFF10B981),
-                                subtitle: '$outOfStockCount out of stock',
-                              ),
-                              if (isAllAccess) ...[
-                                const SizedBox(width: 8),
-                                _buildStatCard(
-                                  title: 'HQ Available',
-                                  value: '$hqWarehouseAvailable',
-                                  icon: Icons.warehouse_rounded,
-                                  color: const Color(0xFF3B82F6),
-                                  subtitle: 'At central hub',
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-
-                        // Search & Filters Row
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                          child: Column(
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Container(
-                                      height: 42,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white.withValues(alpha: 0.06),
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(color: Colors.white12),
-                                      ),
-                                      child: TextField(
-                                        style: const TextStyle(color: Colors.white, fontSize: 13),
-                                        decoration: const InputDecoration(
-                                          hintText: 'Search product, SKU, category...',
-                                          hintStyle: TextStyle(color: Colors.white38, fontSize: 12),
-                                          prefixIcon: Icon(Icons.search, color: Colors.white54, size: 18),
-                                          border: InputBorder.none,
-                                          contentPadding: EdgeInsets.symmetric(vertical: 10),
-                                        ),
-                                        onChanged: (val) => setState(() => _searchQuery = val),
-                                      ),
-                                    ),
-                                  ),
-                                  if (hubs.length > 2) ...[
-                                    const SizedBox(width: 8),
-                                    Container(
-                                      height: 42,
-                                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white.withValues(alpha: 0.06),
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(color: Colors.white12),
-                                      ),
-                                      child: DropdownButtonHideUnderline(
-                                        child: DropdownButton<String>(
-                                          value: hubs.contains(_selectedHubFilter) ? _selectedHubFilter : 'ALL',
-                                          dropdownColor: const Color(0xFF1E293B),
-                                          icon: const Icon(Icons.arrow_drop_down, color: Colors.white70, size: 18),
-                                          items: hubs.map((h) => DropdownMenuItem(
-                                            value: h,
-                                            child: Text(
-                                              h == 'ALL' ? 'All Hubs' : h,
-                                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
-                                            ),
-                                          )).toList(),
-                                          onChanged: (val) {
-                                            if (val != null) setState(() => _selectedHubFilter = val);
-                                          },
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              // Filter Chips
-                              SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Row(
-                                  children: [
-                                    _buildFilterChip('ALL', 'All Items (${items.length})'),
-                                    const SizedBox(width: 6),
-                                    _buildFilterChip('IN_STOCK', 'In Stock (>=10)', color: const Color(0xFF10B981)),
-                                    const SizedBox(width: 6),
-                                    _buildFilterChip('LOW_STOCK', 'Low Stock (<10)', color: const Color(0xFFF59E0B)),
-                                    const SizedBox(width: 6),
-                                    _buildFilterChip('OUT_OF_STOCK', 'Out of Stock (0)', color: const Color(0xFFEF4444)),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        // List of Partner Inventory items
-                        Expanded(
-                          child: filteredItems.isEmpty
-                              ? Center(
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(32),
-                                    child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        const Icon(Icons.inventory_2_outlined, size: 56, color: Colors.white38),
-                                        const SizedBox(height: 16),
-                                        Text(
-                                          items.isEmpty ? 'No partner inventory recorded' : 'No products match filters',
-                                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                        const SizedBox(height: 8),
-                                        const Text(
-                                          'Use the Request Restock button below to request stock from HQ warehouse.',
-                                          style: TextStyle(color: Colors.white54, fontSize: 12),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                        const SizedBox(height: 20),
-                                        ElevatedButton.icon(
-                                          onPressed: () => _showGlassRestockDialog(
-                                            context,
-                                            allProducts: allProducts,
-                                            userPartnerId: userPartnerId,
-                                            isAllAccess: isAllAccess,
-                                          ),
-                                          icon: const Icon(Icons.add_shopping_cart, size: 18),
-                                          label: const Text('Request Restock'),
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: const Color(0xFF10B981),
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                )
-                              : RefreshIndicator(
-                                  color: const Color(0xFF10B981),
-                                  onRefresh: () async {
-                                    await ref.read(partnerInventoryProvider.notifier).refresh();
-                                    ref.invalidate(productsProvider);
-                                  },
-                                  child: GridView.builder(
-                                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: isDesktop ? 3 : (isTablet ? 2 : 1),
-                                      childAspectRatio: isDesktop ? 1.2 : (isTablet ? 1.3 : 1.6),
-                                      crossAxisSpacing: 16,
-                                      mainAxisSpacing: 16,
-                                    ),
-                                    itemCount: filteredItems.length,
-                                    itemBuilder: (context, index) {
-                                      final item = filteredItems[index];
-                                      final product = allProducts?.firstWhere(
-                                        (p) => p.id == item.productId, 
-                                        orElse: () => Product(id: '', name: item.productName)
-                                      ) ?? Product(id: '', name: item.productName);
-
-                                      final inventoryModel = PartnerInventory(
-                                        id: item.id,
-                                        logisticsPartnerId: item.partnerId ?? '',
-                                        productId: item.productId,
-                                        stockQuantity: item.stockQuantity,
-                                      );
-
-                                      return PartnerItemCard(
-                                        inventory: inventoryModel,
-                                        product: product,
-                                        isDark: isDark,
-                                        isMobile: isMobile,
-                                        onRestockTap: () => _showGlassRestockDialog(
-                                          context,
-                                          item: item,
-                                          allProducts: allProducts,
-                                          userPartnerId: userPartnerId,
-                                          isAllAccess: isAllAccess,
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-                        ),
-                      ],
-                    );
-                  },
-                  loading: () => const Center(child: CircularProgressIndicator(color: Color(0xFF10B981))),
-                  error: (e, s) => Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.error_outline, size: 48, color: Colors.redAccent),
-                          const SizedBox(height: 12),
-                          Text('Error loading inventory: $e', style: const TextStyle(color: Colors.redAccent), textAlign: TextAlign.center),
-                          const SizedBox(height: 16),
-                          ElevatedButton(
-                            onPressed: () => ref.read(partnerInventoryProvider.notifier).refresh(),
-                            child: const Text('Retry'),
-                          ),
-                        ],
-                      ),
-                    ),
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: isSelected 
+                        ? (isDark ? Colors.white : Colors.blue.shade800)
+                        : (isDark ? Colors.white70 : Colors.black87),
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    fontSize: 15,
                   ),
                 ),
               ),
@@ -765,29 +480,588 @@ class _PartnerInventoryScreenState extends ConsumerState<PartnerInventoryScreen>
     );
   }
 
-  Widget _buildFilterChip(String key, String label, {Color? color}) {
-    final isSelected = _selectedStockFilter == key;
-    final chipColor = color ?? const Color(0xFF3B82F6);
-
-    return InkWell(
-      onTap: () => setState(() => _selectedStockFilter = key),
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: isSelected ? chipColor.withValues(alpha: 0.25) : Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isSelected ? chipColor : Colors.white12,
-            width: isSelected ? 1.2 : 1.0,
+  Widget _buildMobileFilterChip({
+    required String title,
+    required IconData icon,
+    required bool isSelected,
+    required bool isDark,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+          decoration: BoxDecoration(
+            color: isSelected 
+                ? (isDark ? Colors.blueAccent.withValues(alpha: 0.2) : Colors.blue.withValues(alpha: 0.1)) 
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: isSelected 
+                  ? (isDark ? Colors.blueAccent.withValues(alpha: 0.5) : Colors.blue.withValues(alpha: 0.3))
+                  : (isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05)),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon, 
+                color: isSelected 
+                    ? (isDark ? Colors.blueAccent : Colors.blue.shade700) 
+                    : (isDark ? Colors.white54 : Colors.black54),
+                size: 16,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                title,
+                style: TextStyle(
+                  color: isSelected 
+                      ? (isDark ? Colors.white : Colors.blue.shade800)
+                      : (isDark ? Colors.white70 : Colors.black87),
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  fontSize: 13,
+                ),
+              ),
+            ],
           ),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : Colors.white60,
-            fontSize: 11,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+      ),
+    );
+  }
+
+  Widget _buildDetailRow(IconData icon, String text) {
+    return Row(
+      children: [
+        Icon(icon, size: 14, color: Colors.grey),
+        const SizedBox(width: 6),
+        Expanded(child: Text(text, style: const TextStyle(fontSize: 13, color: Colors.white70))),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final inventoryState = ref.watch(partnerInventoryProvider);
+    final isRequesting = ref.watch(restockRequestProvider);
+    final authProfileAsync = ref.watch(authProfileProvider);
+    final partnersAsync = ref.watch(logisticsPartnersProvider);
+    final authProfile = authProfileAsync.value;
+    final isAllAccess = authProfile?.isAllAccess ?? false;
+    final userPartnerId = authProfile?.logisticsPartnerId;
+
+    final allProductsAsync = ref.watch(productsProvider);
+    final allProducts = allProductsAsync.value;
+
+    final isDark = ref.watch(themeProvider) == ThemeMode.dark;
+    
+    // Auto-select partner if partner user
+    if (!isAllAccess && _selectedPartnerId == null && userPartnerId != null) {
+      _selectedPartnerId = userPartnerId;
+    } else if (isAllAccess && _selectedPartnerId == null) {
+      partnersAsync.whenData((partners) {
+        if (partners.isNotEmpty) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _selectedPartnerId == null) {
+              setState(() => _selectedPartnerId = partners.first.id);
+            }
+          });
+        }
+      });
+    }
+
+    // Fetch requests for selected partner
+    final requestsAsync = _selectedPartnerId != null 
+        ? ref.watch(partnerStockRequestsProvider(_selectedPartnerId!)) 
+        : const AsyncValue.loading();
+
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: const DashboardAppBar(title: 'Partner Inventory'),
+      drawer: const DashboardDrawer(currentRoute: 'partner_inventory'),
+      body: AppBackground(
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isDesktop = constraints.maxWidth >= 900;
+              final isTablet = constraints.maxWidth >= 600 && constraints.maxWidth < 900;
+              final isMobile = constraints.maxWidth < 600;
+
+              Widget sidebarContent = partnersAsync.when(
+                data: (partners) {
+                  LogisticsPartner? currentPartner;
+                  if (_selectedPartnerId != null) {
+                    currentPartner = partners.where((p) => p.id == _selectedPartnerId).firstOrNull;
+                  }
+
+                  return GlassContainer(
+                    padding: const EdgeInsets.all(20),
+                    borderRadius: BorderRadius.circular(24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.storefront_rounded, color: isDark ? Colors.blueAccent : Colors.blue.shade700, size: 28),
+                            const SizedBox(width: 12),
+                            const Text('Partner Hub', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                          ],
+                        ),
+                        const SizedBox(height: 24),
+
+                        if (isAllAccess) ...[
+                          const Text('SELECT HUB', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
+                          const SizedBox(height: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.06),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.white12),
+                            ),
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<String>(
+                                value: _selectedPartnerId,
+                                isExpanded: true,
+                                hint: const Text('Select a Partner', style: TextStyle(color: Colors.white70)),
+                                dropdownColor: const Color(0xFF1E293B),
+                                style: const TextStyle(color: Colors.white),
+                                icon: const Icon(Icons.arrow_drop_down, color: Colors.white70),
+                                items: partners.map((p) => DropdownMenuItem(
+                                  value: p.id,
+                                  child: Text(p.companyName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                                )).toList(),
+                                onChanged: (val) {
+                                  setState(() {
+                                    _selectedPartnerId = val;
+                                    _showRequests = false;
+                                  });
+                                },
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                        ],
+
+                        if (currentPartner != null) ...[
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: (isDark ? Colors.blueAccent : Colors.blue).withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: (isDark ? Colors.blueAccent : Colors.blue).withValues(alpha: 0.3)),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(currentPartner.companyName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    const Icon(Icons.location_on, size: 14, color: Colors.grey),
+                                    const SizedBox(width: 4),
+                                    Text(currentPartner.region, style: const TextStyle(color: Colors.grey, fontSize: 13)),
+                                  ],
+                                ),
+                                const Divider(height: 24, color: Colors.white12),
+                                _buildDetailRow(Icons.person, currentPartner.contactName),
+                                const SizedBox(height: 8),
+                                _buildDetailRow(Icons.email, currentPartner.contactEmail),
+                                const SizedBox(height: 8),
+                                _buildDetailRow(Icons.phone, currentPartner.contactPhone),
+                                if (currentPartner.coveredLocations != null && currentPartner.coveredLocations!.isNotEmpty) ...[
+                                  const SizedBox(height: 12),
+                                  const Text('Coverage:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey)),
+                                  const SizedBox(height: 4),
+                                  Wrap(
+                                    spacing: 4,
+                                    runSpacing: 4,
+                                    children: currentPartner.coveredLocations!.map((loc) => 
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: Colors.grey.withValues(alpha: 0.2),
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                        child: Text(loc, style: const TextStyle(fontSize: 10)),
+                                      )
+                                    ).toList(),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                        ],
+
+                        const Text('MENU', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
+                        const SizedBox(height: 12),
+                        _buildSidebarItem(
+                          title: 'Hub Inventory',
+                          icon: Icons.inventory_2_rounded,
+                          isSelected: !_showRequests,
+                          isDark: isDark,
+                          onTap: () => setState(() => _showRequests = false),
+                        ),
+                        const SizedBox(height: 8),
+                        _buildSidebarItem(
+                          title: 'Restock Requests',
+                          icon: Icons.assignment_rounded,
+                          isSelected: _showRequests,
+                          isDark: isDark,
+                          onTap: () => setState(() => _showRequests = true),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (e, st) => const Text('Error loading hub details'),
+              );
+
+              Widget locationFilterMobile = GlassContainer(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                borderRadius: BorderRadius.circular(16),
+                margin: const EdgeInsets.only(bottom: 16),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (isAllAccess) ...[
+                      DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: _selectedPartnerId,
+                          hint: const Text('Select Hub', style: TextStyle(color: Colors.white70)),
+                          dropdownColor: const Color(0xFF1E293B),
+                          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                          icon: const Icon(Icons.arrow_drop_down, color: Colors.white70),
+                          items: partnersAsync.value?.map((p) => DropdownMenuItem(
+                            value: p.id,
+                            child: Text(p.companyName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          )).toList() ?? [],
+                          onChanged: (val) {
+                            setState(() {
+                              _selectedPartnerId = val;
+                              _showRequests = false;
+                            });
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    _buildMobileFilterChip(
+                      title: 'Hub Inventory',
+                      icon: Icons.inventory_2_rounded,
+                      isSelected: !_showRequests,
+                      isDark: isDark,
+                      onTap: () => setState(() => _showRequests = false),
+                    ),
+                    _buildMobileFilterChip(
+                      title: 'Restock Requests',
+                      icon: Icons.assignment_rounded,
+                      isSelected: _showRequests,
+                      isDark: isDark,
+                      onTap: () => setState(() => _showRequests = true),
+                    ),
+                  ],
+                ),
+              );
+
+              Widget mainContent = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (!isDesktop) locationFilterMobile,
+                  // Top Header & Search
+                  GlassContainer(
+                    padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24, vertical: 16),
+                    borderRadius: BorderRadius.circular(24),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            onChanged: (val) => setState(() => _searchQuery = val),
+                            style: const TextStyle(color: Colors.white, fontSize: 14),
+                            decoration: InputDecoration(
+                              hintText: isMobile ? 'Search...' : 'Search products by name or SKU...',
+                              hintStyle: const TextStyle(color: Colors.white38),
+                              prefixIcon: const Icon(Icons.search, color: Colors.white54),
+                              border: InputBorder.none,
+                              isDense: true,
+                              contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                          ),
+                        ),
+                        if (!_showRequests && _selectedPartnerId != null)
+                          Container(
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF10B981), Color(0xFF34D399)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFF10B981).withValues(alpha: 0.3),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(16),
+                                onTap: () => _showGlassRestockDialog(
+                                  context,
+                                  allProducts: allProducts,
+                                  userPartnerId: _selectedPartnerId,
+                                  isAllAccess: isAllAccess,
+                                ),
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: isMobile ? 16 : 24, 
+                                    vertical: isMobile ? 12 : 16,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.add_shopping_cart, color: Colors.white),
+                                      if (!isMobile) ...[
+                                        const SizedBox(width: 8),
+                                        const Text(
+                                          'Request Restock',
+                                          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  if (_showRequests)
+                    Expanded(
+                      child: GlassContainer(
+                        padding: const EdgeInsets.all(0),
+                        borderRadius: BorderRadius.circular(24),
+                        child: requestsAsync.when(
+                          data: (requests) {
+                            if (requests.isEmpty) {
+                              return const Center(
+                                child: Text('No restock requests found.', style: TextStyle(fontSize: 18, color: Colors.white)),
+                              );
+                            }
+                            if (isMobile) {
+                              return ListView.separated(
+                                padding: const EdgeInsets.all(16),
+                                itemCount: requests.length,
+                                separatorBuilder: (context, index) => const SizedBox(height: 12),
+                                itemBuilder: (context, index) {
+                                  final req = requests[index];
+                                  Color statusColor = Colors.orange;
+                                  if (req.status == 'APPROVED') statusColor = Colors.green;
+                                  else if (req.status == 'REJECTED') statusColor = Colors.redAccent;
+
+                                  return Container(
+                                    padding: const EdgeInsets.all(16),
+                                    decoration: BoxDecoration(
+                                      color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.02),
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                req.productName,
+                                                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: Colors.white),
+                                              ),
+                                            ),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                              decoration: BoxDecoration(
+                                                color: statusColor.withValues(alpha: 0.2),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              child: Text(req.status, style: TextStyle(color: statusColor, fontWeight: FontWeight.bold, fontSize: 12)),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text('Qty: ${req.quantity}', style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+                                            Text(DateFormat('MMM d, yyyy HH:mm').format(req.createdAt), style: const TextStyle(fontSize: 12, color: Colors.white54)),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              );
+                            }
+
+                            return ClipRRect(
+                              borderRadius: BorderRadius.circular(24),
+                              child: SingleChildScrollView(
+                                child: SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: DataTable(
+                                    headingRowColor: MaterialStateProperty.all(isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.02)),
+                                    columns: const [
+                                      DataColumn(label: Text('Date', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white))),
+                                      DataColumn(label: Text('Product', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white))),
+                                      DataColumn(label: Text('Quantity', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white))),
+                                      DataColumn(label: Text('Status', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white))),
+                                    ],
+                                    rows: requests.map((req) {
+                                      Color statusColor = Colors.orange;
+                                      if (req.status == 'APPROVED') statusColor = Colors.green;
+                                      else if (req.status == 'REJECTED') statusColor = Colors.redAccent;
+
+                                      return DataRow(
+                                        cells: [
+                                          DataCell(Text(DateFormat('MMM d, yyyy HH:mm').format(req.createdAt), style: const TextStyle(color: Colors.white70))),
+                                          DataCell(Text(req.productName, style: const TextStyle(fontWeight: FontWeight.w600, color: Colors.white))),
+                                          DataCell(Text(req.quantity.toString(), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white))),
+                                          DataCell(
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                              decoration: BoxDecoration(
+                                                color: statusColor.withValues(alpha: 0.2),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              child: Text(req.status, style: TextStyle(color: statusColor, fontWeight: FontWeight.bold, fontSize: 12)),
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    }).toList(),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                          loading: () => const Center(child: CircularProgressIndicator()),
+                          error: (e, st) => Center(child: Text('Error: $e', style: const TextStyle(color: Colors.white))),
+                        ),
+                      ),
+                    )
+                  else
+                    Expanded(
+                      child: inventoryState.when(
+                        data: (items) {
+                          List<PartnerInventoryItem> displayItems = items;
+                          if (_selectedPartnerId != null) {
+                            displayItems = items.where((i) => i.partnerId == _selectedPartnerId).toList();
+                          }
+
+                          if (_searchQuery.isNotEmpty) {
+                            final q = _searchQuery.toLowerCase();
+                            displayItems = displayItems.where((item) {
+                              return item.productName.toLowerCase().contains(q) ||
+                                  (item.productSku?.toLowerCase().contains(q) ?? false) ||
+                                  (item.category?.toLowerCase().contains(q) ?? false);
+                            }).toList();
+                          }
+
+                          if (displayItems.isEmpty) {
+                            return const Center(
+                              child: Text('No products found for this hub.', style: TextStyle(fontSize: 18, color: Colors.white)),
+                            );
+                          }
+
+                          return RefreshIndicator(
+                            color: const Color(0xFF10B981),
+                            onRefresh: () async {
+                              await ref.read(partnerInventoryProvider.notifier).refresh();
+                              ref.invalidate(productsProvider);
+                            },
+                            child: GridView.builder(
+                              padding: const EdgeInsets.fromLTRB(0, 4, 0, 20),
+                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: isDesktop ? 3 : (isTablet ? 2 : 1),
+                                childAspectRatio: isDesktop ? 1.2 : (isTablet ? 1.3 : 1.6),
+                                crossAxisSpacing: 16,
+                                mainAxisSpacing: 16,
+                              ),
+                              itemCount: displayItems.length,
+                              itemBuilder: (context, index) {
+                                final item = displayItems[index];
+                                final product = allProducts?.firstWhere(
+                                  (p) => p.id == item.productId, 
+                                  orElse: () => Product(id: '', name: item.productName)
+                                ) ?? Product(id: '', name: item.productName);
+
+                                final inventoryModel = PartnerInventory(
+                                  id: item.id,
+                                  logisticsPartnerId: item.partnerId ?? '',
+                                  productId: item.productId,
+                                  stockQuantity: item.stockQuantity,
+                                );
+
+                                return PartnerItemCard(
+                                  inventory: inventoryModel,
+                                  product: product,
+                                  isDark: isDark,
+                                  isMobile: isMobile,
+                                  onRestockTap: () => _showGlassRestockDialog(
+                                    context,
+                                    item: item,
+                                    allProducts: allProducts,
+                                    userPartnerId: _selectedPartnerId,
+                                    isAllAccess: isAllAccess,
+                                  ),
+                                );
+                              },
+                            ),
+                          );
+                        },
+                        loading: () => const Center(child: CircularProgressIndicator(color: Color(0xFF10B981))),
+                        error: (e, st) => Center(child: Text('Error: $e', style: const TextStyle(color: Colors.white))),
+                      ),
+                    ),
+                ],
+              );
+
+              if (isDesktop) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 280,
+                      margin: const EdgeInsets.all(16),
+                      child: sidebarContent,
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 16, 24, 16),
+                        child: mainContent,
+                      ),
+                    ),
+                  ],
+                );
+              } else {
+                return Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: mainContent,
+                );
+              }
+            },
           ),
         ),
       ),

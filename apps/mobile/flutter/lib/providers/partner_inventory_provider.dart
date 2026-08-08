@@ -254,12 +254,11 @@ class RestockRequestNotifier extends Notifier<bool> {
         throw Exception("Please select a partner hub for this restock request");
       }
 
-      await client.from('stock_transfer_requests').insert({
-        'hub_id': targetPartnerId,
+      await client.from('stock_requests').insert({
+        'partner_id': targetPartnerId,
         'product_id': productId,
         'quantity': quantity,
         'status': 'PENDING',
-        'notes': notes ?? 'Restock requested via Partner Inventory',
       });
 
       try {
@@ -283,4 +282,66 @@ class RestockRequestNotifier extends Notifier<bool> {
 
 final restockRequestProvider = NotifierProvider<RestockRequestNotifier, bool>(() {
   return RestockRequestNotifier();
+});
+
+class PartnerStockRequest {
+  final String id;
+  final String partnerId;
+  final String productId;
+  final String productName;
+  final int quantity;
+  final String status;
+  final DateTime createdAt;
+
+  PartnerStockRequest({
+    required this.id,
+    required this.partnerId,
+    required this.productId,
+    required this.productName,
+    required this.quantity,
+    required this.status,
+    required this.createdAt,
+  });
+
+  factory PartnerStockRequest.fromJson(Map<String, dynamic> json) {
+    return PartnerStockRequest(
+      id: json['id'],
+      partnerId: json['partner_id'],
+      productId: json['product_id'],
+      productName: json['products'] != null ? json['products']['name'] ?? 'Unknown Product' : 'Unknown Product',
+      quantity: json['quantity'],
+      status: json['status'],
+      createdAt: DateTime.parse(json['created_at']),
+    );
+  }
+}
+
+final partnerStockRequestsProvider = StreamProvider.family<List<PartnerStockRequest>, String>((ref, targetPartnerId) async* {
+  final client = Supabase.instance.client;
+
+  Future<List<PartnerStockRequest>> fetch() async {
+    final response = await client
+        .from('stock_requests')
+        .select('*, products(name)')
+        .eq('partner_id', targetPartnerId)
+        .order('created_at', ascending: false);
+    return (response as List).map((json) => PartnerStockRequest.fromJson(json)).toList();
+  }
+
+  yield await fetch();
+
+  try {
+    final realtimeStream = client
+        .from('stock_requests')
+        .stream(primaryKey: ['id'])
+        .eq('partner_id', targetPartnerId);
+
+    await for (final _ in realtimeStream) {
+      try {
+        yield await fetch();
+      } catch (_) {}
+    }
+  } catch (e) {
+    print('Partner stock requests realtime error: $e');
+  }
 });
