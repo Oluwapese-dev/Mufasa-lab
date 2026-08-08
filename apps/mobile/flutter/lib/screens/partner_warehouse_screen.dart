@@ -863,30 +863,66 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
 
                         return Column(
                           children: [
-                            Row(
-                              children: [
-                                _buildStatCard(
-                                  title: 'TOTAL STOCK',
-                                  value: totalStock.toString(),
-                                  icon: Icons.inventory_2,
-                                  color: const Color(0xFF3B82F6),
-                                ),
-                                const SizedBox(width: 12),
-                                _buildStatCard(
-                                  title: 'TOTAL SALES',
-                                  value: totalSales.toString(),
-                                  icon: Icons.sell_rounded,
-                                  color: const Color(0xFF10B981),
-                                ),
-                                const SizedBox(width: 12),
-                                _buildStatCard(
-                                  title: 'AVAILABLE PRODUCTS',
-                                  value: availableProducts.toString(),
-                                  icon: Icons.check_circle_outline,
-                                  color: const Color(0xFF8B5CF6),
-                                ),
-                              ],
-                            ),
+                            if (isMobile)
+                              Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      _buildStatCard(
+                                        title: 'TOTAL STOCK',
+                                        value: totalStock.toString(),
+                                        icon: Icons.inventory_2,
+                                        color: const Color(0xFF3B82F6),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      _buildStatCard(
+                                        title: 'TOTAL SALES',
+                                        value: totalSales.toString(),
+                                        icon: Icons.sell_rounded,
+                                        color: const Color(0xFF10B981),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Row(
+                                    children: [
+                                      _buildStatCard(
+                                        title: 'AVAILABLE PRODUCTS',
+                                        value: availableProducts.toString(),
+                                        icon: Icons.check_circle_outline,
+                                        color: const Color(0xFF8B5CF6),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      const Spacer(),
+                                    ],
+                                  ),
+                                ],
+                              )
+                            else
+                              Row(
+                                children: [
+                                  _buildStatCard(
+                                    title: 'TOTAL STOCK',
+                                    value: totalStock.toString(),
+                                    icon: Icons.inventory_2,
+                                    color: const Color(0xFF3B82F6),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  _buildStatCard(
+                                    title: 'TOTAL SALES',
+                                    value: totalSales.toString(),
+                                    icon: Icons.sell_rounded,
+                                    color: const Color(0xFF10B981),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  _buildStatCard(
+                                    title: 'AVAILABLE PRODUCTS',
+                                    value: availableProducts.toString(),
+                                    icon: Icons.check_circle_outline,
+                                    color: const Color(0xFF8B5CF6),
+                                  ),
+                                ],
+                              ),
                             const SizedBox(height: 16),
                             
                             // Visual Gallery of Available Products
@@ -908,58 +944,58 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                                     ),
                                     const SizedBox(height: 12),
                                     SizedBox(
-                                      height: 130, // Increased height to accommodate text
+                                      height: 180, // Increased height to accommodate larger image and text
                                       child: ListView.separated(
                                         scrollDirection: Axis.horizontal,
                                         itemCount: partnerItems.where((i) => i.stockQuantity > 0).length,
-                                        separatorBuilder: (context, index) => const SizedBox(width: 16),
+                                        separatorBuilder: (context, index) => const SizedBox(width: 20),
                                         itemBuilder: (context, index) {
                                           final item = partnerItems.where((i) => i.stockQuantity > 0).toList()[index];
                                           final hasImage = item.imageUrl != null && item.imageUrl!.isNotEmpty;
                                           
                                           return SizedBox(
-                                            width: 80,
+                                            width: 110, // Increased width
                                             child: Column(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
                                                 Container(
-                                                  width: 70,
-                                                  height: 70,
+                                                  width: 100, // Larger image size
+                                                  height: 100, // Larger image size
                                                   decoration: BoxDecoration(
                                                     color: Colors.white.withValues(alpha: 0.1),
-                                                    borderRadius: BorderRadius.circular(12),
+                                                    borderRadius: BorderRadius.circular(16),
                                                     border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
                                                   ),
                                                   child: ClipRRect(
-                                                    borderRadius: BorderRadius.circular(12),
+                                                    borderRadius: BorderRadius.circular(16),
                                                     child: hasImage 
                                                       ? Image.network(
                                                           item.imageUrl!, 
                                                           fit: BoxFit.cover,
-                                                          errorBuilder: (context, error, stackTrace) => const Icon(Icons.inventory_2, color: Colors.white54, size: 30),
+                                                          errorBuilder: (context, error, stackTrace) => const Icon(Icons.inventory_2, color: Colors.white54, size: 40),
                                                         )
-                                                      : const Icon(Icons.inventory_2, color: Colors.white54, size: 30),
+                                                      : const Icon(Icons.inventory_2, color: Colors.white54, size: 40),
                                                   ),
                                                 ),
-                                                const SizedBox(height: 8),
+                                                const SizedBox(height: 12),
                                                 Text(
                                                   item.productName,
                                                   textAlign: TextAlign.center,
                                                   maxLines: 2,
                                                   overflow: TextOverflow.ellipsis,
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     color: Colors.white,
-                                                    fontSize: 10,
+                                                    fontSize: isMobile ? 11 : 12,
                                                     fontWeight: FontWeight.w600,
                                                     height: 1.2,
                                                   ),
                                                 ),
-                                                const SizedBox(height: 4),
+                                                const SizedBox(height: 6),
                                                 Text(
                                                   'Qty: ${item.stockQuantity}',
-                                                  style: const TextStyle(
-                                                    color: Color(0xFF34D399),
-                                                    fontSize: 10,
+                                                  style: TextStyle(
+                                                    color: const Color(0xFF34D399),
+                                                    fontSize: isMobile ? 11 : 12,
                                                     fontWeight: FontWeight.bold,
                                                   ),
                                                 ),
