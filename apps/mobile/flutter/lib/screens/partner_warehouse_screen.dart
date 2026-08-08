@@ -374,11 +374,10 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                   ),
                 ],
               ),
-            ),
-          ),
               ),
-            );
-          } catch (e, st) {
+            ),
+          );
+        } catch (e, st) {
             return Dialog(
               backgroundColor: Colors.white,
               child: Padding(
