@@ -51,7 +51,7 @@ class _PartnerItemCardState extends State<PartnerItemCard> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: isLowStock ? Colors.orange.withValues(alpha: 0.2) : Colors.green.withValues(alpha: 0.2),
+                      color: isLowStock ? Colors.redAccent.withValues(alpha: 0.2) : Colors.green.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -59,7 +59,7 @@ class _PartnerItemCardState extends State<PartnerItemCard> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: isLowStock ? Colors.orange : Colors.green),
+                        color: isLowStock ? Colors.redAccent : Colors.green),
                     ),
                   ),
                   if (widget.product.sku != null)
@@ -108,13 +108,13 @@ class _PartnerItemCardState extends State<PartnerItemCard> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('PARTNER STOCK', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1, color: widget.isDark ? Colors.white54 : Colors.black54)),
+                      Text('IN STOCK', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1, color: widget.isDark ? Colors.white54 : Colors.black54)),
                       Text(
                         '${widget.inventory.stockQuantity}', 
                         style: TextStyle(
                           fontSize: widget.isMobile ? 24 : 32, 
                           fontWeight: FontWeight.w900,
-                          color: isLowStock ? Colors.orange : (widget.isDark ? Colors.white : Colors.black87),
+                          color: isLowStock ? Colors.redAccent : (widget.isDark ? Colors.white : Colors.black87),
                         ),
                       ),
                     ],
