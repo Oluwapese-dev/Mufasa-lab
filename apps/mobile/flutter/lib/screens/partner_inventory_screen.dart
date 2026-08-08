@@ -4,6 +4,7 @@ import '../providers/partner_inventory_provider.dart';
 import '../providers/inventory_provider.dart';
 import '../providers/auth_provider.dart';
 import '../models/product.dart';
+import '../models/partner_inventory.dart';
 import '../widgets/glass_container.dart';
 import '../widgets/partner_item_card.dart';
 import '../providers/theme_provider.dart';
@@ -709,8 +710,15 @@ class _PartnerInventoryScreenState extends ConsumerState<PartnerInventoryScreen>
                                         orElse: () => Product(id: '', name: item.productName)
                                       ) ?? Product(id: '', name: item.productName);
 
+                                      final inventoryModel = PartnerInventory(
+                                        id: item.id,
+                                        logisticsPartnerId: item.partnerId ?? '',
+                                        productId: item.productId,
+                                        stockQuantity: item.stockQuantity,
+                                      );
+
                                       return PartnerItemCard(
-                                        inventory: item,
+                                        inventory: inventoryModel,
                                         product: product,
                                         isDark: isDark,
                                         isMobile: isMobile,
