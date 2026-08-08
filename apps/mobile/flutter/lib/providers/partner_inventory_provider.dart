@@ -179,99 +179,38 @@ class PartnerInventoryNotifier extends AsyncNotifier<List<PartnerInventoryItem>>
 
     final isPartnerOnly = !isAllAccess && userPartnerId != null;
 
-    // 1. Fetch all active products
-    final productsRes = await client
-        .from('products')
-        .select('id, name, sku, stock_quantity, sale_price, category, image_url, is_active')
-        .eq('is_active', true)
-        .order('name');
-    final activeProducts = (productsRes as List);
-
-    // 2. Fetch partners
-    final partnersRes = await client
-        .from('logistics_partners')
-        .select('id, company_name, region, status')
-        .order('company_name');
-    final partnersList = (partnersRes as List);
-
-    // 3. Fetch partner inventory rows
-    var invQuery = client
-        .from('partner_inventory')
-        .select('id, product_id, logistics_partner_id, stock_quantity');
-
-    if (isPartnerOnly) {
-      invQuery = invQuery.eq('logistics_partner_id', userPartnerId);
-    }
-    final invRes = await invQuery;
-    final invList = (invRes as List);
-
-    // Map: "${logistics_partner_id}_${product_id}" -> record
-    final Map<String, dynamic> invMap = {};
-    for (final inv in invList) {
-      final key = '${inv['logistics_partner_id']}_${inv['product_id']}';
-      invMap[key] = inv;
-    }
-
-    final List<PartnerInventoryItem> result = [];
+    // Fetch actual goods allocated to partner hubs directly from partner_inventory
+    var query = client.from('partner_inventory').select('''
+      id,
+      product_id,
+      logistics_partner_id,
+      stock_quantity,
+      products (
+        id,
+        name,
+        sku,
+        category,
+        sale_price,
+        image_url,
+        stock_quantity
+      ),
+      logistics_partners (
+        id,
+        company_name,
+        region
+      )
+    ''');
 
     if (isPartnerOnly) {
-      // Find partner details
-      final partner = partnersList.firstWhere(
-        (p) => p['id'] == userPartnerId,
-        orElse: () => <String, dynamic>{'id': userPartnerId, 'company_name': 'My Hub', 'region': 'Regional'},
-      );
-
-      for (final prod in activeProducts) {
-        final key = '${userPartnerId}_${prod['id']}';
-        final invRecord = invMap[key];
-
-        result.add(PartnerInventoryItem(
-          id: invRecord?['id']?.toString() ?? 'syn_${userPartnerId}_${prod['id']}',
-          productId: prod['id']?.toString() ?? '',
-          productName: prod['name']?.toString() ?? 'Unknown Product',
-          productSku: prod['sku']?.toString(),
-          category: prod['category']?.toString(),
-          salePrice: (prod['sale_price'] as num?)?.toDouble(),
-          imageUrl: prod['image_url']?.toString(),
-          partnerId: userPartnerId,
-          partnerName: partner['company_name']?.toString() ?? 'My Hub',
-          partnerRegion: partner['region']?.toString(),
-          stockQuantity: (invRecord?['stock_quantity'] as num?)?.toInt() ?? 0,
-          warehouseStock: (prod['stock_quantity'] as num?)?.toInt() ?? 0,
-        ));
-      }
-    } else {
-      // Admin / All Access view: show all partners and their catalog stock
-      for (final partner in partnersList) {
-        final pId = partner['id']?.toString() ?? '';
-        final pName = partner['company_name']?.toString() ?? 'Partner Hub';
-        final pRegion = partner['region']?.toString();
-
-        for (final prod in activeProducts) {
-          final prodId = prod['id']?.toString() ?? '';
-          final key = '${pId}_$prodId';
-          final invRecord = invMap[key];
-          final qty = (invRecord?['stock_quantity'] as num?)?.toInt() ?? 0;
-
-          result.add(PartnerInventoryItem(
-            id: invRecord?['id']?.toString() ?? 'syn_${pId}_$prodId',
-            productId: prodId,
-            productName: prod['name']?.toString() ?? 'Unknown Product',
-            productSku: prod['sku']?.toString(),
-            category: prod['category']?.toString(),
-            salePrice: (prod['sale_price'] as num?)?.toDouble(),
-            imageUrl: prod['image_url']?.toString(),
-            partnerId: pId,
-            partnerName: pName,
-            partnerRegion: pRegion,
-            stockQuantity: qty,
-            warehouseStock: (prod['stock_quantity'] as num?)?.toInt() ?? 0,
-          ));
-        }
-      }
+      query = query.eq('logistics_partner_id', userPartnerId);
     }
 
-    return result;
+    final response = await query.order('stock_quantity', ascending: false);
+    final list = response as List;
+
+    return list
+        .map((json) => PartnerInventoryItem.fromJson(json as Map<String, dynamic>))
+        .toList();
   }
 
   Future<void> refresh() async {
@@ -313,8 +252,8 @@ class RestockRequestNotifier extends Notifier<bool> {
         throw Exception("Please select a partner hub for this restock request");
       }
 
-      await client.from('stock_requests').insert({
-        'partner_id': targetPartnerId,
+      await client.from('stock_transfer_requests').insert({
+        'hub_id': targetPartnerId,
         'product_id': productId,
         'quantity': quantity,
         'status': 'PENDING',

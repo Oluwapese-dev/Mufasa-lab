@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Inventory | Hub Dashboard | Mufasa Lab",
-  description: "Manage and track inventory levels for regional delivery hubs.",
+  description: "Manage and track goods allocated to partner hubs.",
 };
 
 export default async function HubInventoryPage() {
@@ -33,87 +33,54 @@ export default async function HubInventoryPage() {
     "WAREHOUSE_MANAGER",
   ].includes(profile?.role?.toUpperCase() || "");
 
-  // 1. Fetch all active products
-  const { data: allProducts } = await supabase
-    .from("products")
-    .select("id, sku, name, category, image_url, sale_price, stock_quantity")
-    .eq("is_active", true)
-    .order("name");
-
-  // 2. Fetch all logistics partners
-  const { data: allPartners } = await supabase
-    .from("logistics_partners")
-    .select("id, company_name, region, status")
-    .order("company_name");
-
-  // 3. Fetch partner inventory
-  let invQuery = supabase.from("partner_inventory").select(`
+  // Query actual goods allocated to partner hubs
+  let query = supabase
+    .from("partner_inventory")
+    .select(`
       id,
       product_id,
       logistics_partner_id,
-      stock_quantity
-    `);
+      stock_quantity,
+      products (
+        id,
+        sku,
+        name,
+        category,
+        image_url,
+        sale_price,
+        stock_quantity
+      ),
+      logistics_partners (
+        id,
+        company_name,
+        region
+      )
+    `)
+    .order("stock_quantity", { ascending: false });
 
+  // If user is assigned to a specific hub and is not executive management, filter to their hub
   if (!isManagement && profile?.logistics_partner_id) {
-    invQuery = invQuery.eq("logistics_partner_id", profile.logistics_partner_id);
+    query = query.eq("logistics_partner_id", profile.logistics_partner_id);
   }
 
-  const { data: rawInv } = await invQuery;
+  const { data: stockItems, error } = await query;
 
-  // Build lookup map: `${partner_id}_${product_id}` -> record
-  const invMap = new Map();
-  (rawInv || []).forEach((row: any) => {
-    invMap.set(`${row.logistics_partner_id}_${row.product_id}`, row);
-  });
-
-  const productsList = allProducts || [];
-  const partnersList = allPartners || [];
-
-  const items: any[] = [];
-
-  if (!isManagement && profile?.logistics_partner_id) {
-    const userPartner = partnersList.find(
-      (p) => p.id === profile.logistics_partner_id
-    ) || {
-      id: profile.logistics_partner_id,
-      company_name: "My Hub",
-      region: "Regional",
-    };
-
-    productsList.forEach((prod) => {
-      const invRecord = invMap.get(`${userPartner.id}_${prod.id}`);
-      items.push({
-        id: invRecord?.id || `syn_${userPartner.id}_${prod.id}`,
-        product_id: prod.id,
-        logistics_partner_id: userPartner.id,
-        stock_quantity: invRecord?.stock_quantity ?? 0,
-        products: prod,
-        logistics_partners: userPartner,
-      });
-    });
-  } else {
-    // Management view: include all partners and their catalog allocations
-    partnersList.forEach((partner) => {
-      productsList.forEach((prod) => {
-        const invRecord = invMap.get(`${partner.id}_${prod.id}`);
-        items.push({
-          id: invRecord?.id || `syn_${partner.id}_${prod.id}`,
-          product_id: prod.id,
-          logistics_partner_id: partner.id,
-          stock_quantity: invRecord?.stock_quantity ?? 0,
-          products: prod,
-          logistics_partners: partner,
-        });
-      });
-    });
+  if (error) {
+    console.error("Error fetching partner inventory:", error);
   }
+
+  // Also fetch all active products for the restock/transfer modal dropdown
+  const { data: allProducts } = await supabase
+    .from("products")
+    .select("id, name, sku, category, stock_quantity")
+    .eq("is_active", true)
+    .order("name");
 
   return (
     <InventoryClient
-      items={items}
-      allProducts={productsList}
+      items={(stockItems as any) || []}
+      allProducts={(allProducts as any) || []}
       isManagement={isManagement}
     />
   );
 }
-
