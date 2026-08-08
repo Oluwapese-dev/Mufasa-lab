@@ -388,6 +388,7 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Row(
@@ -887,6 +888,64 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                               ],
                             ),
                             const SizedBox(height: 16),
+                            
+                            // Visual Gallery of Available Products
+                            if (availableProducts > 0)
+                              GlassContainer(
+                                padding: const EdgeInsets.all(16),
+                                borderRadius: BorderRadius.circular(16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'PRODUCT GALLERY',
+                                      style: TextStyle(
+                                        color: Colors.white60, 
+                                        fontSize: 11, 
+                                        fontWeight: FontWeight.w600,
+                                        letterSpacing: 1,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    SizedBox(
+                                      height: 70,
+                                      child: ListView.separated(
+                                        scrollDirection: Axis.horizontal,
+                                        itemCount: partnerItems.where((i) => i.stockQuantity > 0).length,
+                                        separatorBuilder: (context, index) => const SizedBox(width: 12),
+                                        itemBuilder: (context, index) {
+                                          final item = partnerItems.where((i) => i.stockQuantity > 0).toList()[index];
+                                          final hasImage = item.imageUrl != null && item.imageUrl!.isNotEmpty;
+                                          
+                                          return Tooltip(
+                                            message: '${item.productName} (In Stock: ${item.stockQuantity})',
+                                            child: Container(
+                                              width: 70,
+                                              height: 70,
+                                              decoration: BoxDecoration(
+                                                color: Colors.white.withValues(alpha: 0.1),
+                                                borderRadius: BorderRadius.circular(12),
+                                                border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                                              ),
+                                              child: ClipRRect(
+                                                borderRadius: BorderRadius.circular(12),
+                                                child: hasImage 
+                                                  ? Image.network(
+                                                      item.imageUrl!, 
+                                                      fit: BoxFit.cover,
+                                                      errorBuilder: (context, error, stackTrace) => const Icon(Icons.inventory_2, color: Colors.white54, size: 30),
+                                                    )
+                                                  : const Icon(Icons.inventory_2, color: Colors.white54, size: 30),
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            const SizedBox(height: 16),
                           ],
                         );
                       },
@@ -1029,7 +1088,7 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                               productSku: p.sku,
                               category: p.category,
                               salePrice: p.salePrice,
-                              imageUrl: p.imageUrl,
+                              imageUrl: inv.imageUrl ?? p.imageUrl,
                               partnerId: _selectedPartnerId,
                               partnerName: inv.partnerName,
                               partnerRegion: inv.partnerRegion,
