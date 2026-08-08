@@ -596,7 +596,8 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                 data: (partners) {
                   LogisticsPartner? currentPartner;
                   if (_selectedPartnerId != null) {
-                    currentPartner = partners.where((p) => p.id == _selectedPartnerId).firstOrNull;
+                    final matchedPartners = partners.where((p) => p.id == _selectedPartnerId).toList();
+                    currentPartner = matchedPartners.isNotEmpty ? matchedPartners.first : null;
                   }
 
                   return GlassContainer(
