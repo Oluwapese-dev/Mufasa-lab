@@ -98,21 +98,21 @@ class AdminStockRequestActionNotifier extends Notifier<bool> {
         final partnerInventoryRes = await Supabase.instance.client
             .from('partner_inventory')
             .select()
-            .eq('partner_id', partnerId)
+            .eq('logistics_partner_id', partnerId)
             .eq('product_id', productId)
             .maybeSingle();
 
         if (partnerInventoryRes != null) {
-          final existingQty = partnerInventoryRes['quantity'] as int;
+          final existingQty = partnerInventoryRes['stock_quantity'] as int? ?? 0;
           await Supabase.instance.client
               .from('partner_inventory')
-              .update({'quantity': existingQty + quantity})
+              .update({'stock_quantity': existingQty + quantity})
               .eq('id', partnerInventoryRes['id']);
         } else {
           await Supabase.instance.client.from('partner_inventory').insert({
-            'partner_id': partnerId,
+            'logistics_partner_id': partnerId,
             'product_id': productId,
-            'quantity': quantity,
+            'stock_quantity': quantity,
           });
         }
       }
