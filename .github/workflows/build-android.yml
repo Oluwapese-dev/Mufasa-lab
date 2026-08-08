@@ -26,21 +26,16 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Accept Android SDK licenses
-        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-
-      - name: Install Android NDK
-        run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;27.0.12077973"
-
       - name: Install dependencies
         working-directory: apps/mobile/flutter
         run: flutter pub get
 
       - name: Build APK
         working-directory: apps/mobile/flutter
-        run: flutter build apk --debug --stacktrace
-
+        run: flutter build apk --debug --verbose
+        
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: mufasa-lab.apk
