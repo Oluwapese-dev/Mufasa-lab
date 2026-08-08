@@ -171,7 +171,9 @@ class _PartnerInventoryScreenState extends ConsumerState<PartnerInventoryScreen>
                                       items: products.map((p) => DropdownMenuItem(
                                         value: p,
                                         child: Text(
-                                          '${p.name} (HQ: ${p.stockQuantity})',
+                                          isAllAccess
+                                              ? '${p.name} (HQ: ${p.stockQuantity})'
+                                              : p.name,
                                           style: const TextStyle(color: Colors.white, fontSize: 13),
                                           overflow: TextOverflow.ellipsis,
                                         ),
@@ -543,14 +545,16 @@ class _PartnerInventoryScreenState extends ConsumerState<PartnerInventoryScreen>
                                 color: (lowStockCount + outOfStockCount) > 0 ? const Color(0xFFEF4444) : const Color(0xFF10B981),
                                 subtitle: '$outOfStockCount out of stock',
                               ),
-                              const SizedBox(width: 8),
-                              _buildStatCard(
-                                title: 'HQ Available',
-                                value: '$hqWarehouseAvailable',
-                                icon: Icons.warehouse_rounded,
-                                color: const Color(0xFF3B82F6),
-                                subtitle: 'At central hub',
-                              ),
+                              if (isAllAccess) ...[
+                                const SizedBox(width: 8),
+                                _buildStatCard(
+                                  title: 'HQ Available',
+                                  value: '$hqWarehouseAvailable',
+                                  icon: Icons.warehouse_rounded,
+                                  color: const Color(0xFF3B82F6),
+                                  subtitle: 'At central hub',
+                                ),
+                              ],
                             ],
                           ),
                         ),
