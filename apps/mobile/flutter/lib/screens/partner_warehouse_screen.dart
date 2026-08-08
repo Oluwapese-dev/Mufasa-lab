@@ -665,7 +665,7 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                                   children: [
                                     const Icon(Icons.location_on, size: 14, color: Colors.grey),
                                     const SizedBox(width: 4),
-                                    Text(currentPartner.region, style: const TextStyle(color: Colors.grey, fontSize: 13)),
+                                    Text(currentPartner.region ?? '', style: const TextStyle(color: Colors.grey, fontSize: 13)),
                                   ],
                                 ),
                                 const Divider(height: 24, color: Colors.white12),
