@@ -973,7 +973,8 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                           }
 
                           List<PartnerInventoryItem> displayItems = (allProducts ?? []).map((p) {
-                            final inv = inventoryItems.where((i) => i.productId == p.id && i.partnerId == _selectedPartnerId).firstOrNull;
+                            final invList = inventoryItems.where((i) => i.productId == p.id && i.partnerId == _selectedPartnerId).toList();
+                            final inv = invList.isNotEmpty ? invList.first : null;
                             return PartnerInventoryItem(
                               id: inv?.id ?? '',
                               productId: p.id,
