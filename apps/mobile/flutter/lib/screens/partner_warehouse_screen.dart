@@ -12,6 +12,8 @@ import '../providers/theme_provider.dart';
 import '../widgets/dashboard_app_bar.dart';
 import '../widgets/dashboard_drawer.dart';
 import '../widgets/app_background.dart';
+import '../providers/orders_provider.dart';
+import '../models/order.dart';
 import 'package:intl/intl.dart';
 
 class PartnerWarehouseScreen extends ConsumerStatefulWidget {
@@ -213,6 +215,20 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
     final allProducts = allProductsAsync.value;
 
     final isDark = ref.watch(themeProvider) == ThemeMode.dark;
+    
+    final ordersAsync = ref.watch(ordersProvider);
+    final orders = ordersAsync.value ?? [];
+    final filteredOrders = _selectedPartnerId != null
+        ? orders.where((o) => o.assignedPartnerId == _selectedPartnerId).toList()
+        : <Order>[];
+    final totalOrdersCount = filteredOrders.length;
+    final totalSales = filteredOrders.fold<int>(0, (sum, order) {
+      if (order.status?.toUpperCase() == 'DELIVERED') {
+        final itemsQty = order.orderItems.fold<int>(0, (itemSum, item) => itemSum + item.quantity);
+        return sum + itemsQty;
+      }
+      return sum;
+    });
     
     // Auto-select partner if partner user
     if (!isAllAccess && _selectedPartnerId == null && userPartnerId != null) {
@@ -426,7 +442,6 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                       data: (items) {
                         final partnerItems = items.where((i) => i.partnerId == _selectedPartnerId).toList();
                         final totalStock = partnerItems.fold<int>(0, (sum, item) => sum + item.stockQuantity);
-                        final totalSales = partnerItems.fold<int>(0, (sum, item) => sum + item.salesCount);
                         final availableProducts = partnerItems.where((item) => item.stockQuantity > 0).length;
 
                         return Column(
@@ -461,7 +476,12 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                                         color: const Color(0xFF8B5CF6),
                                       ),
                                       const SizedBox(width: 12),
-                                      const Spacer(),
+                                      _buildStatCard(
+                                        title: 'TOTAL ORDERS',
+                                        value: totalOrdersCount.toString(),
+                                        icon: Icons.receipt_long_rounded,
+                                        color: const Color(0xFFF59E0B),
+                                      ),
                                     ],
                                   ),
                                 ],
@@ -488,6 +508,13 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                                     value: availableProducts.toString(),
                                     icon: Icons.check_circle_outline,
                                     color: const Color(0xFF8B5CF6),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  _buildStatCard(
+                                    title: 'TOTAL ORDERS',
+                                    value: totalOrdersCount.toString(),
+                                    icon: Icons.receipt_long_rounded,
+                                    color: const Color(0xFFF59E0B),
                                   ),
                                 ],
                               ),
