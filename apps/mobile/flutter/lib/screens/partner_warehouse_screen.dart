@@ -204,12 +204,13 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
 
   @override
   Widget build(BuildContext context) {
-    final inventoryState = ref.watch(partnerWarehouseProvider);
-    final authProfileAsync = ref.watch(authProfileProvider);
-    final partnersAsync = ref.watch(logisticsPartnersProvider);
-    final authProfile = authProfileAsync.value;
-    final isAllAccess = authProfile?.isAllAccess ?? false;
-    final userPartnerId = authProfile?.logisticsPartnerId;
+    try {
+      final inventoryState = ref.watch(partnerWarehouseProvider);
+      final authProfileAsync = ref.watch(authProfileProvider);
+      final partnersAsync = ref.watch(logisticsPartnersProvider);
+      final authProfile = authProfileAsync.value;
+      final isAllAccess = authProfile?.isAllAccess ?? false;
+      final userPartnerId = authProfile?.logisticsPartnerId;
 
     final allProductsAsync = ref.watch(productsProvider);
     final allProducts = allProductsAsync.value;
@@ -731,6 +732,26 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
           ),
         ),
       ),
-    );
+    } catch (e, st) {
+      return Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.error_outline, color: Colors.red, size: 48),
+                  const SizedBox(height: 16),
+                  Text('CRASH: $e', style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 18)),
+                  const SizedBox(height: 8),
+                  Text(st.toString(), style: const TextStyle(color: Colors.redAccent, fontSize: 12)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
   }
 }
