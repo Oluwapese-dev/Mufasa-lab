@@ -10,7 +10,6 @@ class PartnerItemCard extends StatefulWidget {
   final bool isDark;
   final bool isMobile;
   final bool showRecallButton;
-  final VoidCallback? onRestockTap;
 
   const PartnerItemCard({
     super.key,
@@ -19,7 +18,6 @@ class PartnerItemCard extends StatefulWidget {
     required this.isDark,
     required this.isMobile,
     this.showRecallButton = false,
-    this.onRestockTap,
   });
 
   @override
@@ -123,20 +121,7 @@ class _PartnerItemCardState extends State<PartnerItemCard> {
                   ),
                   Row(
                     children: [
-                      if (widget.onRestockTap != null)
-                        OutlinedButton.icon(
-                          onPressed: widget.onRestockTap,
-                          icon: const Icon(Icons.add, size: 14, color: Color(0xFF34D399)),
-                          label: const Text('Restock', style: TextStyle(color: Color(0xFF34D399), fontSize: 12, fontWeight: FontWeight.bold)),
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Color(0xFF34D399)),
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                            visualDensity: VisualDensity.compact,
-                          ),
-                        ),
                       if (widget.showRecallButton) ...[
-                        if (widget.onRestockTap != null) const SizedBox(width: 8),
                         IconButton(
                           icon: const Icon(Icons.call_received_rounded),
                           color: Colors.purpleAccent,

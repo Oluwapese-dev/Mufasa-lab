@@ -8,7 +8,6 @@ import '../models/logistics_partner.dart';
 import '../models/partner_inventory.dart';
 import '../widgets/glass_container.dart';
 import '../widgets/partner_item_card.dart';
-import '../widgets/glass_restock_dialog.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/dashboard_app_bar.dart';
 import '../widgets/dashboard_drawer.dart';
@@ -204,7 +203,6 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
   @override
   Widget build(BuildContext context) {
     final inventoryState = ref.watch(partnerWarehouseProvider);
-    final isRequesting = ref.watch(restockRequestProvider);
     final authProfileAsync = ref.watch(authProfileProvider);
     final partnersAsync = ref.watch(logisticsPartnersProvider);
     final authProfile = authProfileAsync.value;
@@ -230,11 +228,6 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
         }
       });
     }
-
-    // Fetch requests for selected partner
-    final requestsAsync = _selectedPartnerId != null 
-        ? ref.watch(partnerStockRequestsProvider(_selectedPartnerId!)) 
-        : const AsyncValue.loading();
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -361,17 +354,9 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                         _buildSidebarItem(
                           title: 'Hub Inventory',
                           icon: Icons.inventory_2_rounded,
-                          isSelected: !_showRequests,
+                          isSelected: true,
                           isDark: isDark,
-                          onTap: () => setState(() => _showRequests = false),
-                        ),
-                        const SizedBox(height: 8),
-                        _buildSidebarItem(
-                          title: 'Restock Requests',
-                          icon: Icons.assignment_rounded,
-                          isSelected: _showRequests,
-                          isDark: isDark,
-                          onTap: () => setState(() => _showRequests = true),
+                          onTap: () {},
                         ),
                       ],
                     ),
@@ -381,16 +366,12 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                 error: (e, st) => const Text('Error loading hub details'),
               );
 
-              Widget locationFilterMobile = GlassContainer(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                borderRadius: BorderRadius.circular(16),
-                margin: const EdgeInsets.only(bottom: 16),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    if (isAllAccess) ...[
-                      DropdownButtonHideUnderline(
+              Widget locationFilterMobile = isAllAccess
+                  ? GlassContainer(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      borderRadius: BorderRadius.circular(16),
+                      margin: const EdgeInsets.only(bottom: 16),
+                      child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           value: _selectedPartnerId,
                           hint: const Text('Select Hub', style: TextStyle(color: Colors.white70)),
@@ -404,36 +385,17 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                           onChanged: (val) {
                             setState(() {
                               _selectedPartnerId = val;
-                              _showRequests = false;
                             });
                           },
                         ),
                       ),
-                      const SizedBox(width: 8),
-                    ],
-                    _buildMobileFilterChip(
-                      title: 'Hub Inventory',
-                      icon: Icons.inventory_2_rounded,
-                      isSelected: !_showRequests,
-                      isDark: isDark,
-                      onTap: () => setState(() => _showRequests = false),
-                    ),
-                    _buildMobileFilterChip(
-                      title: 'Restock Requests',
-                      icon: Icons.assignment_rounded,
-                      isSelected: _showRequests,
-                      isDark: isDark,
-                      onTap: () => setState(() => _showRequests = true),
-                    ),
-                  ],
-                ),
-              );
+                    )
+                  : const SizedBox.shrink();
 
               Widget mainContent = Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (!isDesktop) locationFilterMobile,
-                  // Top Header & Search
                   GlassContainer(
                     padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24, vertical: 16),
                     borderRadius: BorderRadius.circular(24),
@@ -453,64 +415,13 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                             ),
                           ),
                         ),
-                        if (!_showRequests && _selectedPartnerId != null)
-                          Container(
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF10B981), Color(0xFF34D399)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFF10B981).withValues(alpha: 0.3),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Material(
-                              color: Colors.transparent,
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(16),
-                                onTap: () => showDialog(
-                                  context: context,
-                                  builder: (context) => GlassRestockDialog(
-                                    allProducts: allProducts,
-                                    userPartnerId: _selectedPartnerId,
-                                    isAllAccess: isAllAccess,
-                                  ),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: isMobile ? 16 : 24, 
-                                    vertical: isMobile ? 12 : 16,
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(Icons.add_shopping_cart, color: Colors.white),
-                                      if (!isMobile) ...[
-                                        const SizedBox(width: 8),
-                                        const Text(
-                                          'Request Restock',
-                                          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 16),
                   
                   // Added Stats Cards
-                  if (!_showRequests && _selectedPartnerId != null) ...[
+                  if (_selectedPartnerId != null) ...[
                     inventoryState.when(
                       data: (items) {
                         final partnerItems = items.where((i) => i.partnerId == _selectedPartnerId).toList();
@@ -674,121 +585,8 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                     ),
                   ],
 
-                  if (_showRequests)
-                    Expanded(
-                      child: GlassContainer(
-                        padding: const EdgeInsets.all(0),
-                        borderRadius: BorderRadius.circular(24),
-                        child: requestsAsync.when(
-                          data: (requests) {
-                            if (requests.isEmpty) {
-                              return const Center(
-                                child: Text('No restock requests found.', style: TextStyle(fontSize: 18, color: Colors.white)),
-                              );
-                            }
-                            if (isMobile) {
-                              return ListView.separated(
-                                padding: const EdgeInsets.all(16),
-                                itemCount: requests.length,
-                                separatorBuilder: (context, index) => const SizedBox(height: 12),
-                                itemBuilder: (context, index) {
-                                  final req = requests[index];
-                                  Color statusColor = Colors.orange;
-                                  if (req.status == 'APPROVED') statusColor = Colors.green;
-                                  else if (req.status == 'REJECTED') statusColor = Colors.redAccent;
-
-                                  return Container(
-                                    padding: const EdgeInsets.all(16),
-                                    decoration: BoxDecoration(
-                                      color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.02),
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Expanded(
-                                              child: Text(
-                                                req.productName,
-                                                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: Colors.white),
-                                              ),
-                                            ),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                              decoration: BoxDecoration(
-                                                color: statusColor.withValues(alpha: 0.2),
-                                                borderRadius: BorderRadius.circular(8),
-                                              ),
-                                              child: Text(req.status, style: TextStyle(color: statusColor, fontWeight: FontWeight.bold, fontSize: 12)),
-                                            ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 12),
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Text('Qty: ${req.quantity}', style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
-                                            Text(DateFormat('MMM d, yyyy HH:mm').format(req.createdAt), style: const TextStyle(fontSize: 12, color: Colors.white54)),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                },
-                              );
-                            }
-
-                            return ClipRRect(
-                              borderRadius: BorderRadius.circular(24),
-                              child: SingleChildScrollView(
-                                child: SingleChildScrollView(
-                                  scrollDirection: Axis.horizontal,
-                                  child: DataTable(
-                                    headingRowColor: MaterialStateProperty.all(isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.02)),
-                                    columns: const [
-                                      DataColumn(label: Text('Date', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white))),
-                                      DataColumn(label: Text('Product', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white))),
-                                      DataColumn(label: Text('Quantity', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white))),
-                                      DataColumn(label: Text('Status', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white))),
-                                    ],
-                                    rows: requests.map((req) {
-                                      Color statusColor = Colors.orange;
-                                      if (req.status == 'APPROVED') statusColor = Colors.green;
-                                      else if (req.status == 'REJECTED') statusColor = Colors.redAccent;
-
-                                      return DataRow(
-                                        cells: [
-                                          DataCell(Text(DateFormat('MMM d, yyyy HH:mm').format(req.createdAt), style: const TextStyle(color: Colors.white70))),
-                                          DataCell(Text(req.productName, style: const TextStyle(fontWeight: FontWeight.w600, color: Colors.white))),
-                                          DataCell(Text(req.quantity.toString(), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white))),
-                                          DataCell(
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                              decoration: BoxDecoration(
-                                                color: statusColor.withValues(alpha: 0.2),
-                                                borderRadius: BorderRadius.circular(8),
-                                              ),
-                                              child: Text(req.status, style: TextStyle(color: statusColor, fontWeight: FontWeight.bold, fontSize: 12)),
-                                            ),
-                                          ),
-                                        ],
-                                      );
-                                    }).toList(),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                          loading: () => const Center(child: CircularProgressIndicator()),
-                          error: (e, st) => Center(child: Text('Error: $e', style: const TextStyle(color: Colors.white))),
-                        ),
-                      ),
-                    )
-                  else
-                    Expanded(
-                      child: inventoryState.when(
+                  Expanded(
+                    child: inventoryState.when(
                         data: (inventoryItems) {
                           if (_selectedPartnerId == null && isAllAccess) {
                             return const Center(
@@ -867,15 +665,6 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                                   product: product,
                                   isDark: isDark,
                                   isMobile: isMobile,
-                                  onRestockTap: () => showDialog(
-                                    context: context,
-                                    builder: (context) => GlassRestockDialog(
-                                      item: item,
-                                      allProducts: allProducts,
-                                      userPartnerId: _selectedPartnerId,
-                                      isAllAccess: isAllAccess,
-                                    ),
-                                  ),
                                 );
                               },
                             ),
