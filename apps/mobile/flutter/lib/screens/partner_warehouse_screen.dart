@@ -46,8 +46,10 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (dialogCtx, setDialogState) => Dialog(
-          backgroundColor: Colors.transparent,
+        builder: (dialogCtx, setDialogState) {
+          try {
+            return Dialog(
+              backgroundColor: Colors.transparent,
           insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           child: GlassContainer(
             padding: const EdgeInsets.all(24),
@@ -374,7 +376,20 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
               ),
             ),
           ),
-        ),
+              ),
+            );
+          } catch (e, st) {
+            return Dialog(
+              backgroundColor: Colors.white,
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: SingleChildScrollView(
+                  child: Text('CRASH: $e\n\n$st', style: const TextStyle(color: Colors.red)),
+                ),
+              ),
+            );
+          }
+        },
       ),
     );
   }
