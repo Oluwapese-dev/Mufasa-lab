@@ -85,7 +85,7 @@ class MufasaApp extends ConsumerWidget {
             (context) => const AuthGuard(child: PartnerDashboardScreen()),
         '/my_deliveries':
             (context) => const AuthGuard(child: PartnerDeliveriesScreen()),
-        '/partner_inventory':
+        '/partner_warehouse':
             (context) => const AuthGuard(child: PartnerInventoryScreen()),
         '/partner_wallet':
             (context) => const AuthGuard(child: PartnerWalletScreen()),

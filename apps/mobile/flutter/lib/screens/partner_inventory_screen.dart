@@ -582,7 +582,7 @@ class _PartnerInventoryScreenState extends ConsumerState<PartnerInventoryScreen>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: const DashboardAppBar(title: 'Partner Inventory'),
-      drawer: const DashboardDrawer(currentRoute: 'partner_inventory'),
+      drawer: const DashboardDrawer(currentRoute: 'partner_warehouse'),
       body: AppBackground(
         child: SafeArea(
           child: LayoutBuilder(

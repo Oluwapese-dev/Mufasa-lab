@@ -108,8 +108,8 @@ class DashboardDrawer extends ConsumerWidget {
                       ),
                       ListTile(
                         leading: Icon(Icons.inventory_2_rounded, color: Theme.of(context).iconTheme.color),
-                        title: Text('Inventory', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: currentRoute == 'partner_inventory' ? FontWeight.bold : FontWeight.normal)),
-                        onTap: () => _navigateTo(context, 'partner_inventory', '/partner_inventory'),
+                        title: Text('Inventory', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color, fontWeight: currentRoute == 'partner_warehouse' ? FontWeight.bold : FontWeight.normal)),
+                        onTap: () => _navigateTo(context, 'partner_warehouse', '/partner_warehouse'),
                       ),
                       ListTile(
                         leading: Icon(Icons.account_balance_wallet_rounded, color: Theme.of(context).iconTheme.color),
@@ -267,10 +267,10 @@ class DashboardDrawer extends ConsumerWidget {
                           'Hub Inventories', 
                           style: TextStyle(
                             color: Theme.of(context).textTheme.bodyLarge?.color,
-                            fontWeight: currentRoute == 'partner_inventory' ? FontWeight.bold : FontWeight.normal
-                          )
+                            fontWeight: currentRoute == 'partner_warehouse' ? FontWeight.bold : FontWeight.normal
+                          ),
                         ),
-                        onTap: () => _navigateTo(context, 'partner_inventory', '/partner_inventory'),
+                        onTap: () => _navigateTo(context, 'partner_warehouse', '/partner_warehouse'),
                       ),
                     if (isAuthorizedForPartners)
                       ListTile(

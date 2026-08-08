@@ -59,7 +59,7 @@ class PartnerDashboardScreen extends ConsumerWidget {
                         title: 'Inventory',
                         icon: Icons.inventory_2,
                         color: Colors.orange,
-                        onTap: () => Navigator.pushReplacementNamed(context, '/partner_inventory'),
+                        onTap: () => Navigator.pushReplacementNamed(context, '/partner_warehouse'),
                       ),
                       _QuickLinkCard(
                         title: 'Wallet',
