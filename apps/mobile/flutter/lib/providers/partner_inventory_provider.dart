@@ -214,8 +214,10 @@ class PartnerInventoryNotifier extends AsyncNotifier<List<PartnerInventoryItem>>
   }
 
   Future<void> refresh() async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(() => _fetchPartnerInventory());
+    final result = await AsyncValue.guard(() => _fetchPartnerInventory());
+    if (mounted) {
+      state = result;
+    }
   }
 }
 
