@@ -850,6 +850,50 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                     ),
                   ),
                   const SizedBox(height: 16),
+                  
+                  // Added Stats Cards
+                  if (!_showRequests && _selectedPartnerId != null) ...[
+                    inventoryState.when(
+                      data: (items) {
+                        final partnerItems = items.where((i) => i.partnerId == _selectedPartnerId).toList();
+                        final totalStock = partnerItems.fold<int>(0, (sum, item) => sum + item.stockQuantity);
+                        final totalSales = partnerItems.fold<int>(0, (sum, item) => sum + item.salesCount);
+                        final availableProducts = partnerItems.where((item) => item.stockQuantity > 0).length;
+
+                        return Column(
+                          children: [
+                            Row(
+                              children: [
+                                _buildStatCard(
+                                  title: 'TOTAL STOCK',
+                                  value: totalStock.toString(),
+                                  icon: Icons.inventory_2,
+                                  color: const Color(0xFF3B82F6),
+                                ),
+                                const SizedBox(width: 12),
+                                _buildStatCard(
+                                  title: 'TOTAL SALES',
+                                  value: totalSales.toString(),
+                                  icon: Icons.sell_rounded,
+                                  color: const Color(0xFF10B981),
+                                ),
+                                const SizedBox(width: 12),
+                                _buildStatCard(
+                                  title: 'AVAILABLE PRODUCTS',
+                                  value: availableProducts.toString(),
+                                  icon: Icons.check_circle_outline,
+                                  color: const Color(0xFF8B5CF6),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+                        );
+                      },
+                      loading: () => const SizedBox.shrink(),
+                      error: (e, st) => const SizedBox.shrink(),
+                    ),
+                  ],
 
                   if (_showRequests)
                     Expanded(
@@ -991,6 +1035,7 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                               partnerRegion: inv.partnerRegion,
                               stockQuantity: inv.stockQuantity,
                               warehouseStock: p.stockQuantity,
+                              salesCount: inv.salesCount,
                             );
                           }).toList();
 
@@ -1035,6 +1080,7 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                                   logisticsPartnerId: item.partnerId ?? '',
                                   productId: item.productId,
                                   stockQuantity: item.stockQuantity,
+                                  salesCount: item.salesCount,
                                 );
 
                                 return PartnerItemCard(

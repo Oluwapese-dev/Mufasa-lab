@@ -14,6 +14,7 @@ class PartnerInventoryItem {
   final String? partnerRegion;
   final int stockQuantity;
   final int warehouseStock;
+  final int salesCount;
 
   PartnerInventoryItem({
     required this.id,
@@ -28,6 +29,7 @@ class PartnerInventoryItem {
     this.partnerRegion,
     required this.stockQuantity,
     this.warehouseStock = 0,
+    this.salesCount = 0,
   });
 
   factory PartnerInventoryItem.fromJson(Map<String, dynamic> json) {
@@ -85,6 +87,7 @@ class PartnerInventoryItem {
       partnerRegion: partnerRegion,
       stockQuantity: (json['stock_quantity'] as num?)?.toInt() ?? 0,
       warehouseStock: hqStock,
+      salesCount: (json['sales_count'] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -185,6 +188,7 @@ class PartnerWarehouseNotifier extends AsyncNotifier<List<PartnerInventoryItem>>
       product_id,
       logistics_partner_id,
       stock_quantity,
+      sales_count,
       products (
         id,
         name,

@@ -3,6 +3,7 @@ class PartnerInventory {
   final String logisticsPartnerId;
   final String productId;
   final int stockQuantity;
+  final int salesCount;
   final String status;
   final int minimumStockLevel;
   final String? batchNumber;
@@ -14,6 +15,7 @@ class PartnerInventory {
     required this.logisticsPartnerId,
     required this.productId,
     this.stockQuantity = 0,
+    this.salesCount = 0,
     this.status = 'active',
     this.minimumStockLevel = 5,
     this.batchNumber,
@@ -27,6 +29,7 @@ class PartnerInventory {
       logisticsPartnerId: json['logistics_partner_id'] ?? '',
       productId: json['product_id'] ?? '',
       stockQuantity: json['stock_quantity'] ?? 0,
+      salesCount: json['sales_count'] ?? 0,
       status: json['status'] ?? 'active',
       minimumStockLevel: json['minimum_stock_level'] ?? 5,
       batchNumber: json['batch_number'],

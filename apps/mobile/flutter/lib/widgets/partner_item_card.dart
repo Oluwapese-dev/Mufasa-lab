@@ -117,6 +117,8 @@ class _PartnerItemCardState extends State<PartnerItemCard> {
                           color: isLowStock ? Colors.redAccent : (widget.isDark ? Colors.white : Colors.black87),
                         ),
                       ),
+                      const SizedBox(height: 4),
+                      Text('SALES: ${widget.inventory.salesCount}', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1, color: widget.isDark ? Colors.white54 : Colors.black54)),
                     ],
                   ),
                   Row(
