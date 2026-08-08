@@ -36,14 +36,11 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
   }) {
     final qtyController = TextEditingController(text: '20');
     final notesController = TextEditingController();
-    Product? selectedProduct;
+    String? selectedProductId;
     String? dialogPartnerId = item?.partnerId ?? userPartnerId ?? _selectedPartnerId;
 
     if (item != null && allProducts != null && allProducts.isNotEmpty) {
-      selectedProduct = allProducts.firstWhere(
-        (p) => p.id == item.productId,
-        orElse: () => allProducts.first,
-      );
+      selectedProductId = item.productId;
     }
 
     showDialog(
@@ -155,7 +152,10 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                             if (products.isEmpty) {
                               return const Text('No products found in catalog.', style: TextStyle(color: Colors.redAccent));
                             }
-                            selectedProduct ??= products.first;
+                            selectedProductId ??= products.first.id;
+                            if (!products.any((p) => p.id == selectedProductId)) {
+                              selectedProductId = products.first.id;
+                            }
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -169,13 +169,13 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                                     border: Border.all(color: Colors.white12),
                                   ),
                                   child: DropdownButtonHideUnderline(
-                                    child: DropdownButton<Product>(
-                                      value: selectedProduct,
+                                    child: DropdownButton<String>(
+                                      value: selectedProductId,
                                       isExpanded: true,
                                       dropdownColor: const Color(0xFF1E293B),
                                       style: const TextStyle(color: Colors.white),
                                       items: products.map((p) => DropdownMenuItem(
-                                        value: p,
+                                        value: p.id,
                                         child: Text(
                                           isAllAccess ? '${p.name} (HQ: ${p.stockQuantity})' : p.name,
                                           style: const TextStyle(color: Colors.white, fontSize: 13),
@@ -184,7 +184,7 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                                       )).toList(),
                                       onChanged: (val) {
                                         setDialogState(() {
-                                          selectedProduct = val;
+                                          selectedProductId = val;
                                         });
                                       },
                                     ),
@@ -206,7 +206,11 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                       builder: (context, ref, child) {
                         return ref.watch(logisticsPartnersProvider).when(
                           data: (partners) {
-                            dialogPartnerId ??= partners.isNotEmpty ? partners.first.id : null;
+                            if (dialogPartnerId != null && !partners.any((p) => p.id == dialogPartnerId)) {
+                                dialogPartnerId = partners.isNotEmpty ? partners.first.id : null;
+                            } else {
+                                dialogPartnerId ??= partners.isNotEmpty ? partners.first.id : null;
+                            }
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -316,7 +320,7 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                       ElevatedButton(
                         onPressed: () async {
                           final qty = int.tryParse(qtyController.text) ?? 0;
-                          final pId = item?.productId ?? selectedProduct?.id;
+                          final pId = item?.productId ?? selectedProductId;
                           final hubId = dialogPartnerId;
 
                           if (qty <= 0) {
