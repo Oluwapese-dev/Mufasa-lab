@@ -973,11 +973,13 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                             );
                           }
 
-                          List<PartnerInventoryItem> displayItems = (allProducts ?? []).map((p) {
-                            final invList = inventoryItems.where((i) => i.productId == p.id && i.partnerId == _selectedPartnerId).toList();
-                            final inv = invList.isNotEmpty ? invList.first : null;
+                          List<PartnerInventoryItem> displayItems = inventoryItems
+                              .where((i) => i.partnerId == _selectedPartnerId)
+                              .map((inv) {
+                            final pList = (allProducts ?? []).where((p) => p.id == inv.productId).toList();
+                            final p = pList.isNotEmpty ? pList.first : Product(id: inv.productId, name: 'Unknown Product', salePrice: 0.0);
                             return PartnerInventoryItem(
-                              id: inv?.id ?? '',
+                              id: inv.id,
                               productId: p.id,
                               productName: p.name,
                               productSku: p.sku,
@@ -985,9 +987,9 @@ class _PartnerWarehouseScreenState extends ConsumerState<PartnerWarehouseScreen>
                               salePrice: p.salePrice,
                               imageUrl: p.imageUrl,
                               partnerId: _selectedPartnerId,
-                              partnerName: inv?.partnerName,
-                              partnerRegion: inv?.partnerRegion,
-                              stockQuantity: inv?.stockQuantity ?? 0,
+                              partnerName: inv.partnerName,
+                              partnerRegion: inv.partnerRegion,
+                              stockQuantity: inv.stockQuantity,
                               warehouseStock: p.stockQuantity,
                             );
                           }).toList();
