@@ -5,6 +5,8 @@ import '../providers/inventory_provider.dart';
 import '../providers/auth_provider.dart';
 import '../models/product.dart';
 import '../widgets/glass_container.dart';
+import '../widgets/partner_item_card.dart';
+import '../providers/theme_provider.dart';
 import '../widgets/dashboard_app_bar.dart';
 import '../widgets/dashboard_drawer.dart';
 import '../widgets/app_background.dart';
@@ -433,6 +435,12 @@ class _PartnerInventoryScreenState extends ConsumerState<PartnerInventoryScreen>
     final allProductsAsync = ref.watch(productsProvider);
     final allProducts = allProductsAsync.value;
 
+    final isDark = ref.watch(themeProvider) == ThemeMode.dark;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isDesktop = screenWidth >= 900;
+    final isTablet = screenWidth >= 600 && screenWidth < 900;
+    final isMobile = screenWidth < 600;
+
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: DashboardAppBar(
@@ -685,165 +693,33 @@ class _PartnerInventoryScreenState extends ConsumerState<PartnerInventoryScreen>
                                     await ref.read(partnerInventoryProvider.notifier).refresh();
                                     ref.invalidate(productsProvider);
                                   },
-                                  child: ListView.builder(
+                                  child: GridView.builder(
                                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: isDesktop ? 3 : (isTablet ? 2 : 1),
+                                      childAspectRatio: isDesktop ? 1.2 : (isTablet ? 1.3 : 1.6),
+                                      crossAxisSpacing: 16,
+                                      mainAxisSpacing: 16,
+                                    ),
                                     itemCount: filteredItems.length,
                                     itemBuilder: (context, index) {
                                       final item = filteredItems[index];
-                                      final qty = item.stockQuantity;
-                                      final isOutOfStock = qty == 0;
-                                      final isLowStock = qty > 0 && qty < 10;
-                                      final isMedium = qty >= 10 && qty < 25;
+                                      final product = allProducts?.firstWhere(
+                                        (p) => p.id == item.productId, 
+                                        orElse: () => Product(id: '', name: item.productName)
+                                      ) ?? Product(id: '', name: item.productName);
 
-                                      final statusColor = isOutOfStock
-                                          ? const Color(0xFFEF4444)
-                                          : isLowStock
-                                              ? const Color(0xFFF97316)
-                                              : isMedium
-                                                  ? const Color(0xFFF59E0B)
-                                                  : const Color(0xFF10B981);
-
-                                      final statusText = isOutOfStock
-                                          ? 'Out of Stock'
-                                          : isLowStock
-                                              ? 'Low Stock'
-                                              : isMedium
-                                                  ? 'Adequate'
-                                                  : 'In Stock';
-
-                                      return Padding(
-                                        padding: const EdgeInsets.only(bottom: 10),
-                                        child: GlassContainer(
-                                          borderRadius: BorderRadius.circular(16),
-                                          padding: const EdgeInsets.all(14.0),
-                                          child: Row(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              // Product Icon / Image
-                                              Container(
-                                                width: 44,
-                                                height: 44,
-                                                decoration: BoxDecoration(
-                                                  color: statusColor.withValues(alpha: 0.15),
-                                                  borderRadius: BorderRadius.circular(12),
-                                                  border: Border.all(color: statusColor.withValues(alpha: 0.3)),
-                                                ),
-                                                child: Icon(Icons.inventory_2_rounded, color: statusColor, size: 22),
-                                              ),
-                                              const SizedBox(width: 12),
-
-                                              // Main Details
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      item.productName,
-                                                      style: const TextStyle(
-                                                        fontWeight: FontWeight.bold,
-                                                        fontSize: 14,
-                                                        color: Colors.white,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(height: 3),
-                                                    Row(
-                                                      children: [
-                                                        if (item.productSku != null) ...[
-                                                          Text(
-                                                            item.productSku!,
-                                                            style: const TextStyle(
-                                                              fontFamily: 'monospace',
-                                                              fontSize: 11,
-                                                              color: Colors.white54,
-                                                              fontWeight: FontWeight.w600,
-                                                            ),
-                                                          ),
-                                                          const SizedBox(width: 6),
-                                                        ],
-                                                        if (item.category != null)
-                                                          Container(
-                                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                                                            decoration: BoxDecoration(
-                                                              color: Colors.white.withValues(alpha: 0.08),
-                                                              borderRadius: BorderRadius.circular(4),
-                                                            ),
-                                                            child: Text(
-                                                              item.category!,
-                                                              style: const TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold),
-                                                            ),
-                                                          ),
-                                                      ],
-                                                    ),
-                                                    const SizedBox(height: 6),
-                                                    Wrap(
-                                                      spacing: 6,
-                                                      runSpacing: 4,
-                                                      children: [
-                                                        if (item.partnerName != null)
-                                                          Container(
-                                                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                                                            decoration: BoxDecoration(
-                                                              color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
-                                                              borderRadius: BorderRadius.circular(6),
-                                                              border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
-                                                            ),
-                                                            child: Text(
-                                                              '${item.partnerName}${item.partnerRegion != null ? ' (${item.partnerRegion})' : ''}',
-                                                              style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 10, fontWeight: FontWeight.bold),
-                                                            ),
-                                                          ),
-                                                        Container(
-                                                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                                                          decoration: BoxDecoration(
-                                                            color: statusColor.withValues(alpha: 0.15),
-                                                            borderRadius: BorderRadius.circular(6),
-                                                            border: Border.all(color: statusColor.withValues(alpha: 0.3)),
-                                                          ),
-                                                          child: Text(
-                                                            'Hub: $qty units ($statusText)',
-                                                            style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.bold),
-                                                          ),
-                                                        ),
-                                                        if (item.warehouseStock > 0)
-                                                          Container(
-                                                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                                                            decoration: BoxDecoration(
-                                                              color: Colors.white.withValues(alpha: 0.06),
-                                                              borderRadius: BorderRadius.circular(6),
-                                                            ),
-                                                            child: Text(
-                                                              'HQ: ${item.warehouseStock} avail',
-                                                              style: const TextStyle(color: Colors.white60, fontSize: 10),
-                                                            ),
-                                                          ),
-                                                      ],
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-
-                                              const SizedBox(width: 8),
-
-                                              // Action
-                                              OutlinedButton.icon(
-                                                onPressed: () => _showGlassRestockDialog(
-                                                  context,
-                                                  item: item,
-                                                  allProducts: allProducts,
-                                                  userPartnerId: userPartnerId,
-                                                  isAllAccess: isAllAccess,
-                                                ),
-                                                icon: const Icon(Icons.add, size: 13, color: Color(0xFF34D399)),
-                                                label: const Text('Restock', style: TextStyle(color: Color(0xFF34D399), fontSize: 11, fontWeight: FontWeight.bold)),
-                                                style: OutlinedButton.styleFrom(
-                                                  side: const BorderSide(color: Color(0xFF34D399)),
-                                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                                                  visualDensity: VisualDensity.compact,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
+                                      return PartnerItemCard(
+                                        inventory: item,
+                                        product: product,
+                                        isDark: isDark,
+                                        isMobile: isMobile,
+                                        onRestockTap: () => _showGlassRestockDialog(
+                                          context,
+                                          item: item,
+                                          allProducts: allProducts,
+                                          userPartnerId: userPartnerId,
+                                          isAllAccess: isAllAccess,
                                         ),
                                       );
                                     },
