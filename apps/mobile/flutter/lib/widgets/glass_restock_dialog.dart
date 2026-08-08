@@ -210,6 +210,10 @@ class _GlassRestockDialogState extends ConsumerState<GlassRestockDialog> {
                           return const Text('No products found in catalog.', style: TextStyle(color: Colors.redAccent));
                         }
                         
+                        final finalValue = products.any((p) => p.id == selectedProductId)
+                            ? selectedProductId
+                            : products.first.id;
+
                         if (selectedProductId == null || !products.any((p) => p.id == selectedProductId)) {
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             if (mounted) setState(() => selectedProductId = products.first.id);
@@ -230,7 +234,7 @@ class _GlassRestockDialogState extends ConsumerState<GlassRestockDialog> {
                               ),
                               child: DropdownButtonHideUnderline(
                                 child: DropdownButton<String>(
-                                  value: selectedProductId ?? products.first.id,
+                                  value: finalValue,
                                   isExpanded: true,
                                   dropdownColor: const Color(0xFF1E293B),
                                   style: const TextStyle(color: Colors.white),
@@ -267,6 +271,10 @@ class _GlassRestockDialogState extends ConsumerState<GlassRestockDialog> {
                       data: (partners) {
                         if (partners.isEmpty) return const SizedBox.shrink();
 
+                        final finalPartnerValue = partners.any((p) => p.id == dialogPartnerId)
+                            ? dialogPartnerId
+                            : partners.first.id;
+
                         if (dialogPartnerId == null || !partners.any((p) => p.id == dialogPartnerId)) {
                            WidgetsBinding.instance.addPostFrameCallback((_) {
                             if (mounted) setState(() => dialogPartnerId = partners.first.id);
@@ -287,7 +295,7 @@ class _GlassRestockDialogState extends ConsumerState<GlassRestockDialog> {
                               ),
                               child: DropdownButtonHideUnderline(
                                 child: DropdownButton<String>(
-                                  value: dialogPartnerId ?? partners.first.id,
+                                  value: finalPartnerValue,
                                   isExpanded: true,
                                   dropdownColor: const Color(0xFF1E293B),
                                   style: const TextStyle(color: Colors.white),
