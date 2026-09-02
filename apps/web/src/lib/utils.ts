@@ -29,3 +29,25 @@ export function isStateMatching(stateA?: string, stateB?: string): boolean {
 
   return false;
 }
+
+export function getCurrencySymbol(country?: string): string {
+  const normCountry = (country || "").toLowerCase().trim();
+  switch (normCountry) {
+    case "nigeria": return "₦";
+    case "kenya": return "KSh";
+    case "ghana": return "GH₵";
+    default: return "$";
+  }
+}
+
+export function formatCurrency(amount: number, country?: string): string {
+  const symbol = getCurrencySymbol(country);
+  
+  // Format with commas and 2 decimal places if needed, otherwise no decimals
+  const formattedAmount = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
+    maximumFractionDigits: 2
+  }).format(amount);
+
+  return `${symbol}${formattedAmount}`;
+}

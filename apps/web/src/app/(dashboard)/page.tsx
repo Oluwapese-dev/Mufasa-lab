@@ -3,6 +3,8 @@ import { OverviewChart } from '@/components/analytics/overview-chart';
 import { DollarSign, ShoppingBag, Users, Activity, TrendingUp, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { createClient } from "@/lib/supabase/server";
+import { cookies } from "next/headers";
+import { formatCurrency } from "@/lib/utils";
 
 export const metadata = {
   title: 'Dashboard | Mufasa CRM'
@@ -13,10 +15,12 @@ export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
+  const cookieStore = await cookies();
+  const currentCountry = cookieStore.get("country")?.value || "Nigeria";
 
   // Fetch real data for KPIs
-  const { data: orders } = await supabase.from("orders").select("total_amount, created_at, status, customers(first_name, last_name, email)").order('created_at', { ascending: false });
-  const { data: customers } = await supabase.from("customers").select("id", { count: 'exact' });
+  const { data: orders } = await supabase.from("orders").select("total_amount, created_at, status, customers(first_name, last_name, email)").eq('country', currentCountry).order('created_at', { ascending: false });
+  const { data: customers } = await supabase.from("customers").select("id", { count: 'exact' }).eq('country', currentCountry);
 
   // Calculate stats
   const totalRevenue = orders?.reduce((acc: number, order: any) => acc + (order.total_amount || 0), 0) || 0;
@@ -75,7 +79,7 @@ export default async function DashboardPage() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-foreground tracking-tight">₦{totalRevenue.toLocaleString()}</div>
+            <div className="text-3xl font-bold text-foreground tracking-tight">{formatCurrency(totalRevenue, currentCountry)}</div>
             <div className="flex items-center gap-1.5 mt-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
               <TrendingUp className="h-3.5 w-3.5" />
               <span>+18.2% from ad campaigns</span>
@@ -183,7 +187,7 @@ export default async function DashboardPage() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400">+₦{(sale.total_amount || 0).toLocaleString()}</p>
+                        <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400">+{formatCurrency(sale.total_amount || 0, currentCountry)}</p>
                         <Badge variant="outline" className="text-[9px] px-1.5 py-0 border-white/20 text-slate-600 dark:text-slate-400 uppercase font-mono">
                           {sale.status || 'NEW'}
                         </Badge>

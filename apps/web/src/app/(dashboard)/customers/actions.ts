@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 
 export async function addCustomer(data: {
   first_name: string;
@@ -13,7 +14,11 @@ export async function addCustomer(data: {
   state?: string;
 }) {
   const supabase = await createClient();
-  const { error } = await supabase.from('customers').insert(data);
+  const cookieStore = await cookies();
+  const currentCountry = cookieStore.get("country")?.value || "Nigeria";
+
+  const payload = { ...data, country: currentCountry };
+  const { error } = await supabase.from('customers').insert(payload);
   if (error) {
     console.error("Error adding customer:", error);
     return { error: error.message };

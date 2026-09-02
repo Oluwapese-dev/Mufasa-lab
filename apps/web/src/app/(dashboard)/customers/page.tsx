@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { cookies } from "next/headers";
 import { CustomersClient } from "./customers-client";
 
 export const metadata = {
@@ -9,9 +10,13 @@ export const metadata = {
 export default async function CustomersPage() {
   const supabase = await createClient();
 
+  const cookieStore = await cookies();
+  const currentCountry = cookieStore.get("country")?.value || "Nigeria";
+
   const { data: customers, error } = await supabase
     .from("customers")
     .select("*")
+    .eq('country', currentCountry)
     .order("created_at", { ascending: false });
 
   if (error) {

@@ -3,6 +3,7 @@
 import { supabase } from "@/lib/supabase"
 import { revalidatePath } from "next/cache"
 import { isStateMatching } from "@/lib/utils"
+import { cookies } from "next/headers"
 
 export async function updateOrderStatus(orderId: string, status: string) {
   // Fetch current order to handle stock deductions and partner assignment
@@ -126,6 +127,9 @@ export async function createOrder(formData: FormData) {
   const state = (rawData.state as string || '').trim();
   const providedCustomerId = (rawData.customer_id as string || '').trim();
   
+  const cookieStore = await cookies();
+  const currentCountry = cookieStore.get("country")?.value || "Nigeria";
+
   let customerId = providedCustomerId;
 
   // 1. Create or update Customer
@@ -139,7 +143,8 @@ export async function createOrder(formData: FormData) {
         phone: rawData.mobile_number,
         whatsapp: rawData.whatsapp_number || null,
         address: address,
-        state: state
+        state: state,
+        country: currentCountry
       })
       .eq("id", customerId);
 
@@ -156,7 +161,8 @@ export async function createOrder(formData: FormData) {
         phone: rawData.mobile_number,
         whatsapp: rawData.whatsapp_number || null,
         address: address,
-        state: state
+        state: state,
+        country: currentCountry
       })
       .select("id")
       .single();
@@ -181,7 +187,8 @@ export async function createOrder(formData: FormData) {
       status: 'NEW',
       total_amount: total_amount,
       discount: discount,
-      shipping_address: shippingAddress
+      shipping_address: shippingAddress,
+      country: currentCountry
     })
     .select("id")
     .single();

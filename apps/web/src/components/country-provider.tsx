@@ -14,15 +14,18 @@ export function CountryProvider({ children }: { children: React.ReactNode }) {
 
   // Load from localStorage on mount
   useEffect(() => {
-    const savedCountry = localStorage.getItem("selectedCountry");
-    if (savedCountry) {
-      setCountryState(savedCountry);
-    }
+    // Check if we need to initialize from cookie or localStorage
+    const savedCountry = localStorage.getItem("selectedCountry") || "Nigeria";
+    setCountryState(savedCountry);
+    
+    // Ensure cookie matches state on initial load for server components
+    document.cookie = `country=${savedCountry}; path=/; max-age=31536000`;
   }, []);
 
   const setCountry = (newCountry: string) => {
     setCountryState(newCountry);
     localStorage.setItem("selectedCountry", newCountry);
+    document.cookie = `country=${newCountry}; path=/; max-age=31536000`;
   };
 
   return (

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { cookies } from "next/headers";
 import { RegionsClient } from "@/components/logistics/regions-client";
 
 export const dynamic = "force-dynamic";
@@ -11,11 +12,14 @@ export const metadata = {
 export default async function LogisticsPage() {
   const supabase = await createClient();
 
+  const cookieStore = await cookies();
+  const currentCountry = cookieStore.get("country")?.value || "Nigeria";
+
   const [partnersResponse, locationsResponse, movementsResponse, productsResponse] = await Promise.all([
-    supabase.from("logistics_partners").select("*").order("company_name", { ascending: true }),
-    supabase.from("locations").select("*").order("name", { ascending: true }),
-    supabase.from("inventory_movements").select("*, products(name)").order("created_at", { ascending: false }),
-    supabase.from("products").select("id, name")
+    supabase.from("logistics_partners").select("*").eq('country', currentCountry).order("company_name", { ascending: true }),
+    supabase.from("locations").select("*").eq('country', currentCountry).order("name", { ascending: true }),
+    supabase.from("inventory_movements").select("*, products(name)").eq('country', currentCountry).order("created_at", { ascending: false }),
+    supabase.from("products").select("id, name").eq('country', currentCountry)
   ]);
 
   const partners = partnersResponse.data || [];

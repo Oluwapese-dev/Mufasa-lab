@@ -2,13 +2,17 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 
 export async function addLocation(name: string) {
   try {
     const supabase = await createClient();
+    const cookieStore = await cookies();
+    const currentCountry = cookieStore.get("country")?.value || "Nigeria";
+
     const { error } = await supabase
       .from("locations")
-      .insert([{ name }]);
+      .insert([{ name, country: currentCountry }]);
 
     if (error) return { error: error.message };
     
@@ -72,6 +76,8 @@ export async function addLogisticsPartner(dataOrFormData: any) {
   }
 
   const supabase = await createClient();
+  const cookieStore = await cookies();
+  const currentCountry = cookieStore.get("country")?.value || "Nigeria";
 
   const { error } = await supabase
     .from("logistics_partners")
@@ -83,6 +89,7 @@ export async function addLogisticsPartner(dataOrFormData: any) {
       contact_email: contactEmail,
       covered_locations: coveredLocations,
       status: 'ACTIVE',
+      country: currentCountry,
     });
 
   if (error) {

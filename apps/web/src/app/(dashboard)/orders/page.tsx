@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { cookies } from "next/headers";
 import { OrderTableClient } from '@/components/orders/order-table-client';
 
 export const metadata = {
@@ -19,6 +20,9 @@ export default async function OrdersPage() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   );
+
+  const cookieStore = await cookies();
+  const currentCountry = cookieStore.get("country")?.value || "Nigeria";
 
   let query = supabaseAdmin
     .from("orders")
@@ -57,7 +61,9 @@ export default async function OrdersPage() {
         quantity,
         price
       )
-    `);
+      )
+    `)
+    .eq('country', currentCountry);
 
   if (user) {
     const { data: profile } = await supabase.from('staff_profiles').select('role, logistics_partner_id').eq('id', user.id).single();
