@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Sidebar } from "@/components/layout/sidebar";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { CountrySwitcher } from "@/components/layout/country-switcher";
 import { Menu, X, Search, Bell, Sparkles, Crown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -89,6 +90,9 @@ export function DashboardShell({
               VERA ONLINE
             </Badge>
 
+            {/* Country Switcher */}
+            <CountrySwitcher />
+
             {/* Interactive Light / Dark Mode Toggle */}
             <ThemeToggle />
 
@@ -123,3 +127,4 @@ export function DashboardShell({
     </div>
   );
 }
+
