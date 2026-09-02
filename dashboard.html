@@ -190,7 +190,7 @@
 <p class="font-label-md text-label-md text-on-surface-variant">Enterprise Suite</p>
 </div>
 <div class="px-4 pb-4">
-<button class="w-full bg-secondary text-on-secondary rounded-lg py-2 px-4 font-label-md text-label-md flex items-center justify-center gap-2 hover:bg-on-secondary-fixed-variant transition-colors">
+<button onclick="openModal('newTaskModal')" class="w-full bg-secondary text-on-secondary rounded-lg py-2 px-4 font-label-md text-label-md flex items-center justify-center gap-2 hover:bg-on-secondary-fixed-variant transition-colors">
 <span class="material-symbols-outlined text-[18px]">add</span>
                 Create Order
             </button>
@@ -244,13 +244,13 @@
 <!-- Country Switcher -->
 <div class="hidden md:flex items-center gap-2 font-label-md text-label-md bg-surface-container-low px-2 py-1 rounded-md border border-outline-variant">
     <span class="material-symbols-outlined text-[16px] text-on-surface-variant">language</span>
-    <select class="bg-transparent text-on-surface focus:outline-none font-label-md cursor-pointer border-none p-0 outline-none">
+    <select id="countrySelector" class="bg-transparent text-on-surface focus:outline-none font-label-md cursor-pointer border-none p-0 outline-none">
         <option value="Nigeria">Nigeria</option>
         <option value="Kenya">Kenya</option>
         <option value="Ghana">Ghana</option>
     </select>
 </div>
-<button class="hidden sm:flex bg-secondary-container text-on-secondary-container px-4 py-1.5 rounded-full font-label-md text-label-md items-center gap-2 hover:bg-secondary hover:text-on-secondary transition-colors">
+<button onclick="openModal('newTaskModal')" class="hidden sm:flex bg-secondary-container text-on-secondary-container px-4 py-1.5 rounded-full font-label-md text-label-md items-center gap-2 hover:bg-secondary hover:text-on-secondary transition-colors">
 <span class="material-symbols-outlined text-[16px]">add</span>
                     New Task
                 </button>
@@ -521,6 +521,43 @@
 </div>
 </div>
 </main>
+
+<!-- Glassmorphism Custom Modal Base -->
+<div id="customModalOverlay" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4 transition-all duration-300">
+    <!-- Backdrop blur -->
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closeModal()"></div>
+    
+    <!-- Modal Content -->
+    <div id="newTaskModal" class="hidden relative w-full max-w-md rounded-2xl border border-white/20 bg-white/10 dark:bg-black/40 backdrop-blur-md p-6 shadow-2xl flex flex-col gap-4 text-on-surface">
+        <div class="flex justify-between items-center border-b border-white/10 pb-3">
+            <h3 class="font-headline-sm text-headline-sm text-white drop-shadow-md" id="modalTitle">Create New Record</h3>
+            <button onclick="closeModal()" class="text-white/70 hover:text-white transition-colors">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        
+        <div class="space-y-4 py-2">
+            <p class="font-body-sm text-white/90">You are creating this record in the context of the selected country.</p>
+            <div>
+                <label class="block font-label-md text-white/80 mb-1">Target Country</label>
+                <input type="text" id="modalCountryInput" readonly class="w-full bg-white/40 dark:bg-black/20 border border-white/20 rounded-lg px-3 py-2 text-white font-medium focus:outline-none cursor-not-allowed">
+            </div>
+            <div>
+                <label class="block font-label-md text-white/80 mb-1">Record Details</label>
+                <textarea rows="3" class="w-full bg-white/40 dark:bg-black/20 border border-white/20 rounded-lg px-3 py-2 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-secondary/50 transition-all" placeholder="Enter details here..."></textarea>
+            </div>
+        </div>
+        
+        <div class="flex justify-end gap-3 pt-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-lg font-label-md text-white bg-white/10 hover:bg-white/20 transition-colors border border-white/10">Cancel</button>
+            <button onclick="simulateSave()" class="px-4 py-2 rounded-lg font-label-md text-white bg-secondary/80 hover:bg-secondary border border-white/20 shadow-lg transition-colors flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">save</span>
+                Save Record
+            </button>
+        </div>
+    </div>
+</div>
+
 <!-- Chart Scripts -->
 <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -623,5 +660,84 @@
                 }
             });
         });
+
+        // -------------------------
+        // Country Selector Workflow
+        // -------------------------
+        const countrySelector = document.getElementById('countrySelector');
+        
+        // 1. Load saved country from localStorage on startup
+        const savedCountry = localStorage.getItem('selectedCountry') || 'Nigeria';
+        countrySelector.value = savedCountry;
+
+        // 2. Listen for changes and save to localStorage
+        countrySelector.addEventListener('change', (e) => {
+            const newCountry = e.target.value;
+            localStorage.setItem('selectedCountry', newCountry);
+            // Example: Here you would normally reload data or fetch API with the new country context
+            console.log(`Country context switched to: ${newCountry}`);
+            
+            // Optional visual feedback
+            showToast(`Switched workspace to ${newCountry}`);
+        });
+
+        // -------------------------
+        // Glassmorphism Modal Logic
+        // -------------------------
+        function openModal(modalId) {
+            const overlay = document.getElementById('customModalOverlay');
+            const modal = document.getElementById(modalId);
+            
+            // Populate country context from localStorage
+            const currentCountry = localStorage.getItem('selectedCountry') || 'Nigeria';
+            document.getElementById('modalCountryInput').value = currentCountry;
+            
+            overlay.classList.remove('hidden');
+            modal.classList.remove('hidden');
+            
+            // Small delay to trigger transition
+            setTimeout(() => {
+                overlay.style.opacity = '1';
+            }, 10);
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('customModalOverlay');
+            const modals = overlay.querySelectorAll('> div:not(.absolute)');
+            
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                modals.forEach(m => m.classList.add('hidden'));
+            }, 300);
+        }
+
+        function simulateSave() {
+            const currentCountry = document.getElementById('modalCountryInput').value;
+            closeModal();
+            setTimeout(() => {
+                showToast(`Record successfully saved to ${currentCountry} database.`);
+            }, 400);
+        }
+
+        function showToast(message) {
+            // Simple glassmorphism toast implementation
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-4 right-4 z-[110] border border-white/20 bg-black/60 backdrop-blur-md rounded-lg px-4 py-3 text-white font-label-md shadow-lg transform transition-all translate-y-10 opacity-0 flex items-center gap-3';
+            toast.innerHTML = `<span class="material-symbols-outlined text-emerald-400">check_circle</span> ${message}`;
+            
+            document.body.appendChild(toast);
+            
+            // Animate in
+            setTimeout(() => {
+                toast.classList.remove('translate-y-10', 'opacity-0');
+            }, 10);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
     </script>
 </body></html>
