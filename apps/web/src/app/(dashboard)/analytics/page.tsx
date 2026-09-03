@@ -2,6 +2,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BarChart3, TrendingUp, DollarSign, Users, Download, Calendar } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { cookies } from "next/headers";
+import { formatCurrency } from "@/lib/utils";
 import { InventoryCharts } from "@/components/analytics/inventory-charts";
 
 export const metadata = {
@@ -13,9 +15,11 @@ export const dynamic = 'force-dynamic';
 
 export default async function AnalyticsPage() {
   const supabase = await createClient();
+  const cookieStore = await cookies();
+  const currentCountry = cookieStore.get("country")?.value || "Nigeria";
 
   // Fetch real order data
-  const { data: orders, error } = await supabase.from('orders').select('status, total_amount, created_at, updated_at, logistics_partner_id');
+  const { data: orders, error } = await supabase.from('orders').select('status, total_amount, created_at, updated_at, logistics_partner_id').eq('country', currentCountry);
   
   let totalRevenue = 0;
   let totalOrders = 0;
@@ -66,15 +70,9 @@ export default async function AnalyticsPage() {
 
   const conversionRate = totalOrders > 0 ? ((convertedOrders / totalOrders) * 100).toFixed(1) : "0.0";
   const returnRate = nonNewOrders > 0 ? ((returnedOrders / nonNewOrders) * 100).toFixed(1) : "0.0";
-  
-  // Format revenue
-  const formatter = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'NGN',
-  });
 
   // Fetch Logistics Partners for Regional Data
-  const { data: partners } = await supabase.from('logistics_partners').select('id, region, company_name');
+  const { data: partners } = await supabase.from('logistics_partners').select('id, region, company_name').eq('country', currentCountry);
   
 
 
@@ -147,7 +145,7 @@ export default async function AnalyticsPage() {
             <DollarSign className="h-4 w-4 text-emerald-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-slate-900 dark:text-white">{formatter.format(totalRevenue)}</div>
+            <div className="text-2xl font-bold text-slate-900 dark:text-white">{formatCurrency(totalRevenue, currentCountry)}</div>
             <p className="text-xs text-emerald-500 mt-1 flex items-center gap-1">
               <TrendingUp className="h-3 w-3" /> Live Data
             </p>

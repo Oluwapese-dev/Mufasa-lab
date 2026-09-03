@@ -5,12 +5,15 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { createBrowserClient } from '@supabase/ssr';
 import { BarChart3, PieChart as PieChartIcon, Package, TrendingUp } from 'lucide-react';
+import { useCountry } from "@/components/providers/country-provider";
+import { formatCurrency } from "@/lib/utils";
 
 export function InventoryCharts() {
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   );
+  const { country } = useCountry();
   const [loading, setLoading] = useState(true);
   const [movementData, setMovementData] = useState<any[]>([]);
   const [categoryData, setCategoryData] = useState<any[]>([]);
@@ -35,7 +38,7 @@ export function InventoryCharts() {
       setMovementData(processedMovements);
 
       // 2. Process Categories
-      const { data: products } = await supabase.from('products').select('category, stock_quantity, sale_price');
+      const { data: products } = await supabase.from('products').select('category, stock_quantity, sale_price').eq('country', country);
       if (products) {
         const catCount: Record<string, number> = {};
         let totalValue = 0;
@@ -59,7 +62,7 @@ export function InventoryCharts() {
       setLoading(false);
     }
     fetchData();
-  }, [supabase]);
+  }, [supabase, country]);
 
   const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8'];
 
@@ -77,7 +80,7 @@ export function InventoryCharts() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-slate-900 dark:text-white">
-              ₦{stats.totalValue.toLocaleString()}
+              {formatCurrency(stats.totalValue, country)}
             </div>
             <p className="text-xs text-slate-500 mt-1">Based on active sale prices</p>
           </CardContent>

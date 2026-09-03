@@ -1,8 +1,10 @@
-﻿'use client';
+'use client';
 
 import { TrendingUp, DollarSign, Target, PieChart, ArrowRight, BarChart2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useCountry } from "@/components/providers/country-provider";
+import { formatCurrency } from "@/lib/utils";
 
 export function FunnelAnalyticsClient({ 
   totalAdSpend, 
@@ -17,6 +19,7 @@ export function FunnelAnalyticsClient({
   totalDeliveredOrders: number; 
   totalCODRevenue: number; 
 }) {
+  const { country } = useCountry();
   const cpl = totalLeads > 0 ? Math.round(totalAdSpend / totalLeads) : 0;
   const cpa = totalDeliveredOrders > 0 ? Math.round(totalAdSpend / totalDeliveredOrders) : 0;
   const roas = totalAdSpend > 0 ? (totalCODRevenue / totalAdSpend).toFixed(2) : '0.00';
@@ -39,7 +42,7 @@ export function FunnelAnalyticsClient({
             <div className="text-3xl font-black font-mono text-emerald-700 dark:text-emerald-300">
               {roas}x ROAS
             </div>
-            <p className="text-xs text-slate-500 mt-1">₦{totalCODRevenue.toLocaleString()} Net Revenue vs ₦{totalAdSpend.toLocaleString()} Ad Spend</p>
+            <p className="text-xs text-slate-500 mt-1">{formatCurrency(totalCODRevenue, country)} Net Revenue vs {formatCurrency(totalAdSpend, country)} Ad Spend</p>
           </CardContent>
         </Card>
 
@@ -52,7 +55,7 @@ export function FunnelAnalyticsClient({
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-black font-mono text-blue-700 dark:text-blue-300">
-              ₦{cpl.toLocaleString()}
+              {formatCurrency(cpl, country)}
             </div>
             <p className="text-xs text-slate-500 mt-1">Average ad spend per lead acquired</p>
           </CardContent>
@@ -67,7 +70,7 @@ export function FunnelAnalyticsClient({
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-black font-mono text-purple-700 dark:text-purple-300">
-              ₦{cpa.toLocaleString()}
+              {formatCurrency(cpa, country)}
             </div>
             <p className="text-xs text-slate-500 mt-1">Average ad cost per delivered order</p>
           </CardContent>

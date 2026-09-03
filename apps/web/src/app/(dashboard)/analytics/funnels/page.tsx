@@ -1,6 +1,7 @@
-﻿import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { FunnelAnalyticsClient } from "@/components/analytics/funnel-analytics-client";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
 
@@ -15,22 +16,28 @@ export default async function FunnelsPage() {
 
   if (!user) redirect("/login");
 
+  const cookieStore = await cookies();
+  const currentCountry = cookieStore.get("country")?.value || "Nigeria";
+
   // Fetch ad campaigns total spend
   const { data: campaigns } = await supabase
     .from("ad_campaigns")
-    .select("ad_spend, leads_count");
+    .select("ad_spend, leads_count")
+    .eq('country', currentCountry);
 
   const totalAdSpend = (campaigns || []).reduce((sum, c) => sum + (Number(c.ad_spend) || 0), 150000); // ₦150k default sample ad spend
 
   // Fetch leads count
   const { count: leadsCount } = await supabase
     .from("leads")
-    .select("*", { count: 'exact', head: true });
+    .select("*", { count: 'exact', head: true })
+    .eq('country', currentCountry);
 
   // Fetch orders
   const { data: orders } = await supabase
     .from("orders")
-    .select("status, total_amount");
+    .select("status, total_amount")
+    .eq('country', currentCountry);
 
   const allOrders = orders || [];
   const confirmedOrders = allOrders.filter(o => o.status === 'CONFIRMED' || o.status === 'ASSIGNED' || o.status === 'IN_TRANSIT' || o.status === 'DELIVERED');
