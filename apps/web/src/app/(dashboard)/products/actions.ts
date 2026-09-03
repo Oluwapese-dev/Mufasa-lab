@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
 import { productSchema } from "@mufasa/shared"
+import { cookies } from "next/headers"
 import { z } from "zod"
 
 export async function addProduct(data: z.infer<typeof productSchema>) {
@@ -13,10 +14,12 @@ export async function addProduct(data: z.infer<typeof productSchema>) {
     }
     
     const supabase = await createClient();
+    const cookieStore = await cookies();
+    const currentCountry = cookieStore.get("country")?.value || "Nigeria";
     
     const { error } = await supabase
       .from("products")
-      .insert([parsed])
+      .insert([{ ...parsed, country: currentCountry }])
 
     if (error) return { error: error.message }
     

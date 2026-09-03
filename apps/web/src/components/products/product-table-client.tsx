@@ -13,9 +13,12 @@ import { Input } from "@/components/ui/input";
 import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { addProduct, updateProduct, deleteProduct, uploadProductImage, addCategory, deleteCategory, addType, deleteType } from '@/app/(dashboard)/products/actions';
+import { useCountry } from '@/components/country-provider';
+import { formatCurrency, getCurrencySymbol } from '@/lib/utils';
 
 export function ProductTableClient({ initialProducts, initialCategories = [], initialTypes = [] }: { initialProducts: any[], initialCategories?: any[], initialTypes?: any[] }) {
   const router = useRouter();
+  const { country } = useCountry();
   const [isPending, startTransition] = useTransition();
   const [searchQuery, setSearchQuery] = useState("");
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -261,11 +264,11 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
                 <div className="mt-auto pt-3 border-t border-slate-100 dark:border-white/5 space-y-1">
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-slate-500 dark:text-slate-400">Sale Price</span>
-                    <span className="font-bold text-slate-900 dark:text-white">₦{Number(p.sale_price || 0).toLocaleString()}</span>
+                    <span className="font-bold text-slate-900 dark:text-white">{formatCurrency(p.sale_price || 0, country)}</span>
                   </div>
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-slate-500 dark:text-slate-400">Cost Price</span>
-                    <span className="text-slate-500 dark:text-slate-400">₦{Number(p.cost_price || 0).toLocaleString()}</span>
+                    <span className="text-slate-500 dark:text-slate-400">{formatCurrency(p.cost_price || 0, country)}</span>
                   </div>
                 </div>
               </CardContent>
@@ -353,7 +356,7 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
                 </select>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Sale Price (₦)</label>
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Sale Price ({getCurrencySymbol(country)})</label>
                 <Input 
                   type="number" 
                   required 
@@ -364,7 +367,7 @@ export function ProductTableClient({ initialProducts, initialCategories = [], in
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Cost Price (₦)</label>
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Cost Price ({getCurrencySymbol(country)})</label>
                 <Input 
                   type="number" 
                   min="0" 
