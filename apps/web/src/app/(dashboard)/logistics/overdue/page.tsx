@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { OverdueClient } from "@/components/logistics/overdue-client";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,9 @@ export default async function OverduePage() {
     .single();
 
   const thresholdHours = parseInt(thresholdData?.value || "24", 10);
+
+  const cookieStore = await cookies();
+  const currentCountry = cookieStore.get("country")?.value || "Nigeria";
 
   // Fetch orders with scheduled/transit status
   const { data: orders } = await supabase
@@ -52,6 +56,7 @@ export default async function OverduePage() {
       )
     `)
     .in("status", ["CONFIRMED", "PACKED", "IN_TRANSIT"])
+    .eq("country", currentCountry)
     .order("updated_at", { ascending: true });
 
   // Filter for overdue orders in memory using threshold hours

@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { RemittancesClient } from "@/components/logistics/remittances-client";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,9 @@ export default async function RemittancesPage() {
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) redirect("/login");
+
+  const cookieStore = await cookies();
+  const currentCountry = cookieStore.get("country")?.value || "Nigeria";
 
   // Fetch hub remittances with logistics hub info
   const { data: remittances } = await supabase
@@ -30,6 +34,7 @@ export default async function RemittancesPage() {
         state
       )
     `)
+    .eq('country', currentCountry)
     .order("created_at", { ascending: false });
 
   return (

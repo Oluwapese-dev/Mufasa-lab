@@ -6,8 +6,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { approveRemittance, rejectRemittance } from "@/app/(dashboard)/logistics/remittances/actions";
+import { useCountry } from "@/components/country-provider";
+import { formatCurrency } from "@/lib/utils";
 
 export function RemittancesClient({ remittances }: { remittances: any[] }) {
+  const { country } = useCountry();
   const [isPending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -49,7 +52,7 @@ export function RemittancesClient({ remittances }: { remittances: any[] }) {
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-black font-mono text-emerald-700 dark:text-emerald-400">
-              ₦{totalApproved.toLocaleString()}
+              {formatCurrency(totalApproved, country)}
             </div>
             <p className="text-xs text-slate-500 mt-1">Confirmed in HQ bank accounts</p>
           </CardContent>
@@ -64,7 +67,7 @@ export function RemittancesClient({ remittances }: { remittances: any[] }) {
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-black font-mono text-amber-700 dark:text-amber-400">
-              ₦{totalPending.toLocaleString()}
+              {formatCurrency(totalPending, country)}
             </div>
             <p className="text-xs text-slate-500 mt-1">Awaiting HQ Accounting review</p>
           </CardContent>
@@ -104,7 +107,7 @@ export function RemittancesClient({ remittances }: { remittances: any[] }) {
                     <th className="p-3 font-semibold">Hub</th>
                     <th className="p-3 font-semibold">Bank Name</th>
                     <th className="p-3 font-semibold">Teller / Ref</th>
-                    <th className="p-3 font-semibold text-right">Amount (₦)</th>
+                    <th className="p-3 font-semibold text-right">Amount</th>
                     <th className="p-3 font-semibold text-center">Status</th>
                     <th className="p-3 font-semibold text-right">HQ Action</th>
                   </tr>
@@ -122,7 +125,7 @@ export function RemittancesClient({ remittances }: { remittances: any[] }) {
                         {rem.reference_number || 'TX-902148'}
                       </td>
                       <td className="p-3 text-right font-mono font-bold text-slate-900 dark:text-white text-sm">
-                        ₦{(Number(rem.amount) || 0).toLocaleString()}
+                        {formatCurrency(Number(rem.amount) || 0, country)}
                       </td>
                       <td className="p-3 text-center">
                         <Badge className={`font-mono text-[10px] ${

@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { DriverAppClient } from "@/components/driver/driver-app-client";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { hasAccessToRoute, getDefaultRouteForRole } from "@/lib/rbac";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +23,9 @@ export default async function DriverPage() {
     .eq('id', user.id)
     .single();
 
+  const cookieStore = await cookies();
+  const currentCountry = cookieStore.get("country")?.value || "Nigeria";
+
   const role = profile?.role || "Staff";
 
   if (!hasAccessToRoute(role, "/driver")) {
@@ -40,6 +44,7 @@ export default async function DriverPage() {
       )
     `)
     .in("status", ["ASSIGNED", "IN_TRANSIT"])
+    .eq("country", currentCountry)
     .order("created_at", { ascending: false });
 
   if (profile?.logistics_partner_id) {

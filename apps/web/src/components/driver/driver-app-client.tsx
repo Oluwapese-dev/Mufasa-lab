@@ -9,9 +9,12 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { updateHubOrderStatus, reportNDR } from "@/app/hub/orders/actions";
 import { useRouter } from 'next/navigation';
+import { useCountry } from "@/components/country-provider";
+import { formatCurrency } from "@/lib/utils";
 
 export function DriverAppClient({ orders, driverName }: { orders: any[]; driverName: string }) {
   const router = useRouter();
+  const { country } = useCountry();
   const [isPending, startTransition] = useTransition();
   const [activeModalOrder, setActiveModalOrder] = useState<any | null>(null);
   const [modalType, setModalType] = useState<'DELIVER' | 'NDR' | null>(null);
@@ -99,14 +102,14 @@ export function DriverAppClient({ orders, driverName }: { orders: any[]; driverN
                 <ShieldCheck className="h-5 w-5" /> Confirm Delivery & COD
               </CardTitle>
               <CardDescription>
-                Collect ₦{(activeModalOrder.total_amount || 0).toLocaleString()} cash from customer.
+                Collect {formatCurrency(activeModalOrder.total_amount || 0, country)} cash from customer.
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-4 space-y-4">
               <div className="p-3 bg-emerald-500/10 rounded-xl border border-emerald-500/20 text-center">
                 <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300 block">Required COD Cash:</span>
                 <span className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
-                  ₦{(activeModalOrder.total_amount || 0).toLocaleString()}
+                  {formatCurrency(activeModalOrder.total_amount || 0, country)}
                 </span>
               </div>
 
@@ -253,7 +256,7 @@ export function DriverAppClient({ orders, driverName }: { orders: any[]; driverN
                   <div className="flex justify-between items-center bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl text-xs">
                     <span className="font-semibold text-slate-500">Collect Cash:</span>
                     <span className="font-extrabold text-emerald-600 font-mono text-base">
-                      ₦{(order.total_amount || 0).toLocaleString()}
+                      {formatCurrency(order.total_amount || 0, country)}
                     </span>
                   </div>
 

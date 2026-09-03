@@ -20,6 +20,8 @@ import {
 import { recordInventoryMovement } from '@/app/(dashboard)/warehouse/actions';
 import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { useCountry } from "@/components/country-provider";
+import { formatCurrency } from "@/lib/utils";
 
 export function WarehouseClient({ 
   initialProducts, 
@@ -31,6 +33,7 @@ export function WarehouseClient({
   logisticsPartners: any[];
 }) {
   const router = useRouter();
+  const { country } = useCountry();
   const [isPending, startTransition] = useTransition();
   const [activeTab, setActiveTab] = useState<'inventory' | 'movements' | 'transfer'>('inventory');
   const [searchQuery, setSearchQuery] = useState('');
@@ -219,7 +222,7 @@ export function WarehouseClient({
                         <tr key={product.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
                           <td className="p-4 font-semibold text-slate-900 dark:text-white">{product.name}</td>
                           <td className="p-4 font-mono text-xs text-slate-500">{product.sku || 'N/A'}</td>
-                          <td className="p-4 font-medium text-slate-700 dark:text-slate-300">₦{(product.base_price || 0).toLocaleString()}</td>
+                          <td className="p-4 font-medium text-slate-700 dark:text-slate-300">{formatCurrency(product.base_price || 0, country)}</td>
                           <td className="p-4 font-bold text-slate-900 dark:text-white">{(product.stock_quantity || 0).toLocaleString()} units</td>
                           <td className="p-4">
                             {isLow ? (

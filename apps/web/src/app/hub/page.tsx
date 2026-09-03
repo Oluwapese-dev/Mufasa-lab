@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { Package, Truck, CheckCircle, AlertTriangle, MapPin, Building2 } from "lucide-react";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 
 export default async function HubDashboard() {
   const supabase = await createClient();
@@ -16,6 +17,9 @@ export default async function HubDashboard() {
     .eq('id', user.id)
     .single();
     
+  const cookieStore = await cookies();
+  const currentCountry = cookieStore.get("country")?.value || "Nigeria";
+
   const hubId = profile?.logistics_partner_id || "00000000-0000-0000-0000-000000000000";
 
   // Fetch the hub's own details
@@ -29,7 +33,8 @@ export default async function HubDashboard() {
   const { data: orders } = await supabase
     .from("orders")
     .select("status")
-    .eq("assigned_hub_id", hubId);
+    .eq("assigned_hub_id", hubId)
+    .eq("country", currentCountry);
 
   const pendingCount = orders?.filter(o => o.status === 'ASSIGNED' || o.status === 'CONFIRMED').length || 0;
   const inTransitCount = orders?.filter(o => o.status === 'IN_TRANSIT').length || 0;
