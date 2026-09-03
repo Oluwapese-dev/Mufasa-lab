@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { SegmentsClient } from "@/components/customers/segments-client";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,9 @@ export default async function SegmentsPage() {
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) redirect("/login");
+
+  const cookieStore = await cookies();
+  const currentCountry = cookieStore.get("country")?.value || "Nigeria";
 
   // Fetch customers with order stats
   const { data: customers } = await supabase
@@ -30,6 +34,7 @@ export default async function SegmentsPage() {
         total_amount
       )
     `)
+    .eq('country', currentCountry)
     .limit(100);
 
   return (

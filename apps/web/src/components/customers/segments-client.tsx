@@ -7,8 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { sendWhatsAppBroadcast } from "@/app/(dashboard)/customers/segments/actions";
+import { useCountry } from "@/components/providers/country-provider";
+import { getCurrencySymbol } from "@/lib/utils";
 
 export function SegmentsClient({ customers }: { customers: any[] }) {
+  const { country } = useCountry();
   const [isPending, startTransition] = useTransition();
   const [selectedSegment, setSelectedSegment] = useState<'VIP' | 'REPEAT' | 'AT_RISK' | 'INACTIVE'>('VIP');
   const [broadcastMessage, setBroadcastMessage] = useState(
@@ -64,7 +67,7 @@ export function SegmentsClient({ customers }: { customers: any[] }) {
             <div className="text-3xl font-black font-mono text-amber-700 dark:text-amber-300">
               {vipCustomers.length}
             </div>
-            <p className="text-xs text-slate-500 mt-1">3+ orders or ₦50k+ spend</p>
+            <p className="text-xs text-slate-500 mt-1">3+ orders or {getCurrencySymbol(country)}50k+ spend</p>
           </CardContent>
         </Card>
 

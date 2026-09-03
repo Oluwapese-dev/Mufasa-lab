@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { AbandonedOrdersClient } from "./abandoned-orders-client";
+import { cookies } from "next/headers";
 
 export const metadata = {
   title: 'Abandoned Orders | Call Center | Mufasa CRM'
@@ -10,6 +11,9 @@ export const dynamic = 'force-dynamic';
 
 export default async function AbandonedOrdersPage() {
   const supabase = await createClient();
+
+  const cookieStore = await cookies();
+  const currentCountry = cookieStore.get("country")?.value || "Nigeria";
 
   // Fetch settings to get threshold
   const { data: settingsData } = await supabase
@@ -48,6 +52,7 @@ export default async function AbandonedOrdersPage() {
       )
     `)
     .eq("status", "NEW")
+    .eq("country", currentCountry)
     .lt("created_at", thresholdDate.toISOString())
     .order("created_at", { ascending: false });
 

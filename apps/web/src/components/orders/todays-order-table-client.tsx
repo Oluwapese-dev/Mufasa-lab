@@ -19,6 +19,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Textarea } from "@/components/ui/textarea";
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { Trash2 } from 'lucide-react';
+import { useCountry } from "@/components/providers/country-provider";
+import { formatCurrency, getCurrencySymbol } from "@/lib/utils";
 
 const formatPhoneWithCountryCode = (phone: string) => {
   let clean = (phone || '').replace(/[^0-9]/g, '');
@@ -45,6 +47,7 @@ function getStatusBadge(status: string) {
 
 export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders: any[], title: string }) {
   const router = useRouter();
+  const { country } = useCountry();
   const [isPending, startTransition] = useTransition();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
@@ -184,7 +187,7 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
       : formattedPhone;
     
     const itemsText = (order.order_items || []).map((item: any) => `${item.product_name}-${item.quantity}`).join('\n');
-    const totalAmount = `₦${(order.total_amount || 0).toLocaleString()}`;
+    const totalAmount = formatCurrency(order.total_amount || 0, country);
     const address = order.shipping_address || 'Address not specified';
     const state = order.customers?.state ? `+${order.customers.state}` : '';
     const date = new Date(order.scheduled_date || order.created_at).toLocaleDateString();
@@ -383,7 +386,7 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
                 <Input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} className="bg-white/40 dark:bg-black/20 text-sm" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Amount Range (₦)</label>
+                <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Amount Range ({getCurrencySymbol(country)})</label>
                 <div className="flex items-center gap-2">
                   <Input type="number" placeholder="Min" value={minAmount} onChange={e => setMinAmount(e.target.value)} className="bg-white/40 dark:bg-black/20 text-sm" />
                   <span className="text-slate-400">-</span>
@@ -476,7 +479,7 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
                           {items.map((item: any, i: number) => (
                             <div key={i} className="flex justify-between text-slate-600 dark:text-slate-400">
                               <span>{item.quantity}x {item.product_name}</span>
-                              <span className="font-semibold text-slate-800 dark:text-slate-200">₦{(item.price || 0).toLocaleString()}</span>
+                              <span className="font-semibold text-slate-800 dark:text-slate-200">{formatCurrency(item.price || 0, country)}</span>
                             </div>
                           ))}
                         </div>
@@ -485,7 +488,7 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
                       <div className="flex justify-between items-center bg-emerald-500/10 p-3 rounded-lg border border-emerald-500/20">
                         <span className="text-xs font-medium text-emerald-700 dark:text-emerald-300">Total Amount:</span>
                         <span className="text-base font-bold text-emerald-600 dark:text-emerald-400">
-                          ₦{(order.total_amount || 0).toLocaleString()}
+                          {formatCurrency(order.total_amount || 0, country)}
                         </span>
                       </div>
 
@@ -598,9 +601,9 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
                       <div key={idx} className="flex justify-between items-center bg-white/40 dark:bg-slate-800/40 p-3 rounded-lg border border-slate-200 dark:border-white/5">
                         <div className="flex flex-col">
                           <span className="font-semibold text-slate-800 dark:text-slate-200">{item.product_name}</span>
-                          <span className="text-sm text-slate-500 dark:text-slate-400">Qty: {item.quantity} × ₦{item.price?.toLocaleString()}</span>
+                          <span className="text-sm text-slate-500 dark:text-slate-400">Qty: {item.quantity} × {formatCurrency(item.price || 0, country)}</span>
                         </div>
-                        <span className="font-bold text-slate-900 dark:text-white">₦{(item.quantity * item.price).toLocaleString()}</span>
+                        <span className="font-bold text-slate-900 dark:text-white">{formatCurrency((item.quantity * item.price) || 0, country)}</span>
                       </div>
                     ))
                   ) : (
@@ -613,7 +616,7 @@ export function ScheduledOrdersClient({ initialOrders, title }: { initialOrders:
                 <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-4">Financial Summary</h4>
                 <div className="flex justify-between items-center bg-blue-500/5 dark:bg-blue-500/10 p-5 rounded-xl border border-blue-500/20 shadow-sm">
                   <span className="font-medium text-slate-700 dark:text-slate-300">Total Amount Paid</span>
-                  <span className="text-2xl font-bold text-slate-900 dark:text-white">₦{selectedOrder.total_amount?.toLocaleString()}</span>
+                  <span className="text-2xl font-bold text-slate-900 dark:text-white">{formatCurrency(selectedOrder.total_amount || 0, country)}</span>
                 </div>
               </div>
 

@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { AbandonedCartsClient } from "./abandoned-carts-client";
+import { cookies } from "next/headers";
 
 export const metadata = {
   title: 'Abandoned Carts | Call Center | Mufasa CRM'
@@ -11,6 +12,9 @@ export const dynamic = 'force-dynamic';
 export default async function AbandonedCartsPage() {
   const supabase = await createClient();
 
+  const cookieStore = await cookies();
+  const currentCountry = cookieStore.get("country")?.value || "Nigeria";
+
   const { data: carts, error } = await supabase
     .from("abandoned_carts")
     .select(`
@@ -18,6 +22,7 @@ export default async function AbandonedCartsPage() {
       products:product_id (name)
     `)
     .eq("recovered", false)
+    .eq("country", currentCountry)
     .order("last_active_at", { ascending: false });
 
   if (error) {

@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { CallCenterClient } from '@/components/call-center/call-center-client';
+import { cookies } from "next/headers";
 
 export const metadata = {
   title: 'Call Center | Mufasa CRM'
@@ -12,6 +13,9 @@ export default async function CallCenterPage() {
   const supabase = await createClient();
 
   const { data: { user } } = await supabase.auth.getUser();
+
+  const cookieStore = await cookies();
+  const currentCountry = cookieStore.get("country")?.value || "Nigeria";
 
   let query = supabase
     .from("orders")
@@ -38,7 +42,8 @@ export default async function CallCenterPage() {
       scheduled_date,
       follow_up_comment
     `)
-    .eq("status", "NEW");
+    .eq("status", "NEW")
+    .eq("country", currentCountry);
 
   if (user) {
     const { data: profile } = await supabase.from('staff_profiles').select('role').eq('id', user.id).single();

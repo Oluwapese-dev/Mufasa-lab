@@ -1,6 +1,7 @@
-﻿import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { DialerClient } from "@/components/call-center/dialer-client";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
 
@@ -15,10 +16,14 @@ export default async function DialerPage() {
 
   if (!user) redirect("/login");
 
+  const cookieStore = await cookies();
+  const currentCountry = cookieStore.get("country")?.value || "Nigeria";
+
   // Fetch pending leads for auto-dialer queue
   const { data: leads } = await supabase
     .from("leads")
     .select("id, customer_name, phone, status, created_at")
+    .eq("country", currentCountry)
     .order("created_at", { ascending: false })
     .limit(20);
 
@@ -26,6 +31,7 @@ export default async function DialerPage() {
   const { data: callLogs } = await supabase
     .from("call_logs")
     .select("id, lead_id, order_id, disposition, duration_seconds, notes, created_at")
+    .eq("country", currentCountry)
     .order("created_at", { ascending: false })
     .limit(10);
 

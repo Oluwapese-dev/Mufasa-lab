@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { ScheduledOrdersClient } from '@/components/orders/todays-order-table-client';
+import { cookies } from "next/headers";
 
 export const metadata = {
   title: 'Tomorrow | Orders | Mufasa CRM'
@@ -11,6 +12,9 @@ export const revalidate = 0;
 
 export default async function TomorrowsOrdersPage() {
   const supabase = await createClient();
+
+  const cookieStore = await cookies();
+  const currentCountry = cookieStore.get("country")?.value || "Nigeria";
 
   // We want to fetch orders that are SCHEDULED and their scheduled_date is tomorrow
   const tomorrowStart = new Date();
@@ -45,6 +49,7 @@ export default async function TomorrowsOrdersPage() {
       )
     `)
     .eq('status', 'SCHEDULED')
+    .eq('country', currentCountry)
     .gte('scheduled_date', tomorrowStart.toISOString())
     .lte('scheduled_date', tomorrowEnd.toISOString())
     .order('scheduled_date', { ascending: true });

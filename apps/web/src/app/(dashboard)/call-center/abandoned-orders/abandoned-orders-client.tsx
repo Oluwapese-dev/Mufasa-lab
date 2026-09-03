@@ -8,10 +8,13 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Phone, User, MapPin, Mail, RefreshCcw, Eye } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useCountry } from "@/components/providers/country-provider";
+import { formatCurrency } from "@/lib/utils";
 
 export function AbandonedOrdersClient({ initialOrders, thresholdHours }: { initialOrders: any[], thresholdHours: number }) {
   const [orders, setOrders] = useState(initialOrders);
   const router = useRouter();
+  const { country } = useCountry();
 
   if (orders.length === 0) {
     return (
@@ -77,7 +80,7 @@ export function AbandonedOrdersClient({ initialOrders, thresholdHours }: { initi
                         {order.order_items && order.order_items.length > 0 ? order.order_items[0].product_name : "Unknown Product"}
                       </span>
                       <span className="text-sm text-muted-foreground mt-1">
-                        Total: ₦{order.total_amount?.toLocaleString() || "0"}
+                        Total: {formatCurrency(order.total_amount || 0, country)}
                       </span>
                     </div>
                   </TableCell>

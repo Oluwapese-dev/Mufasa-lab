@@ -9,11 +9,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Phone, User, MapPin, Mail, RefreshCcw, Trash2, AlertCircle } from "lucide-react";
 import { recoverAbandonedCart, deleteAbandonedCart } from "./actions";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { useCountry } from "@/components/providers/country-provider";
+import { formatCurrency } from "@/lib/utils";
 
 export function AbandonedCartsClient({ initialCarts }: { initialCarts: any[] }) {
   const [carts, setCarts] = useState(initialCarts);
   const [isPending, startTransition] = useTransition();
   const [processingId, setProcessingId] = useState<string | null>(null);
+  const { country } = useCountry();
 
   // Modals state
   const [alertModal, setAlertModal] = useState<{ isOpen: boolean; message: string; isError: boolean }>({
@@ -116,7 +119,7 @@ export function AbandonedCartsClient({ initialCarts }: { initialCarts: any[] }) 
                     <div className="flex flex-col">
                       <span className="font-medium">{cart.products?.name || "Unknown Product"}</span>
                       <span className="text-sm text-muted-foreground mt-1">
-                        Qty: {cart.quantity} | Total: ₦{cart.total_amount?.toLocaleString() || "0"}
+                        Qty: {cart.quantity} | Total: {formatCurrency(cart.total_amount || 0, country)}
                       </span>
                     </div>
                   </TableCell>

@@ -10,6 +10,8 @@ import { useRouter } from 'next/navigation';
 import { confirmOrder, markOrderCancelled, scheduleOrder } from '@/app/(dashboard)/call-center/actions';
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { Textarea } from "@/components/ui/textarea";
+import { useCountry } from "@/components/providers/country-provider";
+import { formatCurrency } from "@/lib/utils";
 
 const formatPhoneWithCountryCode = (phone: string) => {
   let clean = (phone || '').replace(/[^0-9]/g, '');
@@ -23,6 +25,7 @@ const formatPhoneWithCountryCode = (phone: string) => {
 
 export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
   const router = useRouter();
+  const { country } = useCountry();
   const [isPending, startTransition] = useTransition();
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -118,7 +121,7 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
       : formattedPhone;
     
     const itemsText = (order.order_items || []).map((item: any) => `${item.product_name}, ${item.quantity}Qty`).join('\n');
-    const totalAmount = `₦${(order.total_amount || 0).toLocaleString()}`;
+    const totalAmount = formatCurrency(order.total_amount || 0, country);
     const address = order.shipping_address || 'Address not specified';
     const state = order.customers?.state ? order.customers.state : (order.shipping_city || '');
     const date = new Date().toLocaleDateString('en-GB');
@@ -340,7 +343,7 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
                         {items.map((item: any, i: number) => (
                           <div key={i} className="flex justify-between text-slate-600 dark:text-slate-400">
                             <span>{item.quantity}x {item.product_name}</span>
-                            <span className="font-semibold text-slate-800 dark:text-slate-200">₦{(item.price || 0).toLocaleString()}</span>
+                            <span className="font-semibold text-slate-800 dark:text-slate-200">{formatCurrency(item.price || 0, country)}</span>
                           </div>
                         ))}
                       </div>
@@ -350,7 +353,7 @@ export function CallCenterClient({ pendingOrders }: { pendingOrders: any[] }) {
                     <div className="flex justify-between items-center bg-emerald-500/10 p-3 rounded-lg border border-emerald-500/20">
                       <span className="text-xs font-medium text-emerald-700 dark:text-emerald-300">Total COD Amount:</span>
                       <span className="text-base font-bold text-emerald-600 dark:text-emerald-400">
-                        ₦{(order.total_amount || 0).toLocaleString()}
+                        {formatCurrency(order.total_amount || 0, country)}
                       </span>
                     </div>
 
